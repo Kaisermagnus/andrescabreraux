@@ -1,5 +1,6 @@
 import { site } from '../site.mjs';
 import { comprobante, conf, pend } from '../components.mjs';
+import { mapa } from '../partials/mapa.mjs';
 
 const body = `
 <section class="hero" aria-labelledby="h-hero">
@@ -49,13 +50,15 @@ const body = `
     </article>
     <article>
       <h3 class="h3">Experiencias con IA</h3>
-      <p>Evalúo asistentes conversacionales y de datos: intención, exactitud, claridad y casos límite. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
+      <p>${conf('hago-asistente', 'Llevé el Asistente IA de un dashboard de pagos: preguntas en lenguaje natural con respuesta en tabla.')} Evalúo asistentes conversacionales y de datos: intención, exactitud, claridad y casos límite. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
       <ul aria-label="IA" class="chips">
         <li class="chip">IA conversacional</li><li class="chip">Asistentes de datos</li><li class="chip">Evaluación de LLM</li><li class="chip">Diseño de prompts</li>
       </ul>
     </article>
   </div>
 </section>
+
+${mapa()}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
   <h2 class="sec-label" id="h-sistema">Cómo pienso<small>No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 01, vista desde todo lo que sé.</small></h2>
@@ -78,38 +81,6 @@ const body = `
   </div>
 </section>
 
-<section aria-labelledby="h-rieles" class="sec" id="rieles">
-  <h2 class="sec-label" id="h-rieles">Dónde se mueve el dinero<small>Las superficies en las que hago research.</small></h2>
-  <div>
-    <div class="rails">
-      <div class="rail">
-        <h3 class="rail-name">Tarjeta presente</h3>
-        <p class="rail-what">Terminal MPOS: flujo completo de cobro, mensajes de rechazo y roles y permisos, cobros preautorizados, divididos, en efectivo y con QR, y operación por zonas y meseros con PIN. Tap to Pay: cobro sin contacto en el celular del comercio.</p>
-        <ul class="chips"><li class="chip">Terminal MPOS</li><li class="chip">App móvil</li><li class="chip">Dashboard</li></ul>
-      </div>
-      <div class="rail">
-        <h3 class="rail-name">Tarjeta no presente</h3>
-        <p class="rail-what">Checkout para comercio electrónico y links de cobro: flujo de pago, diseño visual y documentación para desarrolladores y administradores.</p>
-        <ul class="chips"><li class="chip">Web</li><li class="chip">Checkout</li><li class="chip">Dashboard</li></ul>
-      </div>
-      <div class="rail">
-        <h3 class="rail-name">Emisión de tarjetas<small>BIN sponsor</small></h3>
-        <p class="rail-what">Tarjeta de crédito con depósito en garantía, física y virtual: tarjeta virtual, compras en tienda y en línea, retiro en cajero automático y alta en billeteras móviles.</p>
-        <ul class="chips"><li class="chip">App móvil</li><li class="chip">Dashboard</li></ul>
-      </div>
-      <div class="rail">
-        <h3 class="rail-name">Cuentas y SPEI</h3>
-        <p class="rail-what">Cuentas para transferir y pagar servicios: registro, inicio de sesión, transferencias SPEI y con QR, tandas, pago de servicios, cuentas, tarjetas y centro de ayuda.</p>
-        <ul class="chips"><li class="chip">App móvil</li><li class="chip">Web</li></ul>
-      </div>
-      <div class="rail">
-        <h3 class="rail-name">Operación del agregador</h3>
-        <p class="rail-what">Alta de comercios con mesa de control (KYC), contracargos del lado del comercio, cargos no reconocidos del lado del tarjetahabiente, gestión de cuentas, terminales y tarjetas, y API de checkout y centro de ayuda.</p>
-        <ul class="chips"><li class="chip">Dashboard</li><li class="chip">Mesa de control</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <h2 class="sec-label" id="h-casos">Portfolio<small>Un caso a fondo, con la norma separada de mis decisiones.</small></h2>

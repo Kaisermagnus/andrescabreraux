@@ -188,6 +188,23 @@ if (BROWSER) {
     await page.getByRole('button', { name: 'Oscuro' }).click();
     const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
+    // Mapa del ecosistema: se maneja con teclado, anuncia el cambio y sigue accesible con un riel activo
+    const riel = page.getByRole('button', { name: 'Tarjeta presente', exact: true });
+    await riel.focus();
+    await page.keyboard.press('Enter');
+    if ((await riel.getAttribute('aria-pressed')) !== 'true') falla('Mapa', 'el botón del riel no queda presionado');
+    if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== 'tp') falla('Mapa', 'el mapa no marca el riel activo');
+    if (!(await page.textContent('[data-mapa-estado]')).includes('Tarjeta presente')) falla('Mapa', 'el lector de pantalla no recibe el cambio');
+    if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
+    if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
+    for (const tema of ['Claro', 'Oscuro']) {
+      await page.getByRole('button', { name: tema }).click();
+      const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
+    }
+    await riel.focus();
+    await page.keyboard.press('Enter');
+    if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== null) falla('Mapa', 'volver a pulsar el riel no regresa a todo el mapa');
     await ctx.close();
   } finally {
     await browser.close();
