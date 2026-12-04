@@ -201,6 +201,11 @@ main:focus{outline:none}
 @media (max-width:1000px){.marco.tres{grid-template-columns:1fr}}
 @media (max-width:760px){.marco{grid-template-columns:1fr}}
 
+/* Enlaces que salen del sitio: abren en una pestaña nueva y lo avisan antes del clic (WCAG, técnica G201) */
+.ico-ext{display:inline-block;width:.78em;height:.78em;margin-left:.28em;vertical-align:-.04em;flex:none}
+.btn .ico-ext{margin-left:2px}
+@media print{.ico-ext,.aviso-ext{display:none!important}}
+
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
    Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */

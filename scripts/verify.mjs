@@ -7,6 +7,8 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { site } from '../src/site.mjs';
+import { esExterno } from '../src/enlaces.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -93,6 +95,18 @@ for (const [ruta, h] of html) {
     const existe = html.has(destino) || existsSync(join(DIST, destino));
     if (!existe) falla(ruta, `enlace roto «${href}»`);
     else if (hash && html.has(destino) && !ids.get(destino).has(hash)) falla(ruta, `ancla rota «${href}»`);
+  }
+
+  // Enlaces que salen del sitio: pestaña nueva, rel seguro y aviso en texto (WCAG G201). Los internos, en la misma pestaña.
+  for (const m of h.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const href = ((m[1].match(/\shref="([^"]+)"/) || [])[1] || '').replace(/&amp;/g, '&');
+    const nueva = /\starget="_blank"/.test(m[1]);
+    if (esExterno(href, site.url)) {
+      const rel = (m[1].match(/\srel="([^"]*)"/) || [])[1] || '';
+      if (!nueva) falla(ruta, `enlace externo sin pestaña nueva: «${href}»`);
+      if (!/\bnoopener\b/.test(rel) || !/\bnoreferrer\b/.test(rel)) falla(ruta, `enlace externo sin rel="noopener noreferrer": «${href}»`);
+      if (!/class="vh aviso-ext"> \((abre en una pestaña nueva|opens in a new tab)\)/.test(m[2])) falla(ruta, `enlace externo sin aviso de pestaña nueva: «${href}»`);
+    } else if (nueva) falla(ruta, `enlace interno que abre otra pestaña: «${href}»`);
   }
 
   // Marcas de borrador
