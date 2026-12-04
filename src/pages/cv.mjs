@@ -109,7 +109,7 @@ ${barraCv('es')}
       </ul>
       <ul class="bul">
         <li><b>Usabilidad y accesibilidad:</b> evalué la usabilidad y la accesibilidad de cada canal digital y prioricé con los Product Owners las fricciones que impedían completar una tarea.</li>
-        <li><b>Filtros y categorías:</b> guié a cuatro especialistas UX en el rediseño de filtros y páginas de categoría, con 80 % de impacto en ventas, con Lean UX y métodos mixtos; el ciclo de entrega bajó de dos meses a tres semanas y la microconversión de búsqueda y selección de producto subió 6 %.</li>
+        <li><b>Filtros y categorías:</b> guié a cuatro especialistas UX, con Lean UX y métodos mixtos, en el rediseño de filtros y páginas de las categorías que suman el 80 % de las ventas; el ciclo de entrega bajó de dos meses a tres semanas y la microconversión de búsqueda y selección de producto subió 6 %.</li>
         <li><b>Priorización y entrega:</b> prioricé fricciones de usabilidad con Atomic Research en flujos y customer journeys; el equipo cumplió 80 % de sus compromisos trimestrales y quedó entre los squads de <span class="nw">e-commerce</span> más constantes en entrega.</li>
       </ul>
       <p class="fig">100+ entrevistas y 50+ pruebas de usabilidad.</p>
@@ -156,6 +156,7 @@ ${barraCv('es')}
       <li><b>Ingeniería en Computación</b>, Universidad de Guadalajara</li>
       <li><b>Scrum Master Accredited Certification (SMAC)</b></li>
       <li><b>Python for Data Analysis</b>, DataCamp, 2024</li>
+      <li><b>Data Analysis with Python</b>, freeCodeCamp, 2024</li>
       <li><b>Introduction to Python</b>, Codedex, 2023</li>
       <li><b>Fundamentos para el diseño de interacción y experiencia de usuario</b>, Sperientia, 2020</li>
     </ul>

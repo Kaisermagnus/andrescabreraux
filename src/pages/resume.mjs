@@ -84,7 +84,7 @@ ${barraCv('en')}
   <section class="cv-sec" aria-labelledby="r-edu">
     <h2 id="r-edu">Education, languages and mentoring</h2>
     <ul class="cv-list">
-      <li><b>B.Eng. in Computer Engineering</b>, Universidad de Guadalajara · Python for Data Analysis, DataCamp (2024)</li>
+      <li><b>B.Eng. in Computer Engineering</b>, Universidad de Guadalajara · Python for data analysis, DataCamp and freeCodeCamp (2024)</li>
       <li><b>Languages:</b> Spanish (native), English (B2)</li>
       <li><b>UX mentor</b>, Laboratoria and ADPList (2018 – present): 150+ mentees in 20+ countries; 15+ landed their first UX job</li>
     </ul>
