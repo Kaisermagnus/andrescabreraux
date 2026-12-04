@@ -1,3 +1,5 @@
+import { etiquetas, leyendaAlcances } from '../casos.mjs';
+
 const body = `
 <div class="wrap">
 <header class="page-head">
@@ -10,6 +12,7 @@ const body = `
   <div class="casos-lista">
     <a class="caso-feature" href="/portfolio/guias-banxico/">
       <p class="caso-n">Caso 01 · Propuesta de autor con datos simulados</p>
+      ${etiquetas('01')}
       <h3 class="caso-t">El flujo que la norma obliga</h3>
       <p class="caso-d">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Cada requisito rastreado de su fuente oficial a su criterio de aceptación y a su caso de prueba.</p>
       <ol aria-label="Etapas de la norma" class="etapas"><li>Inicio</li><li>Captura</li><li>Revisión</li><li>Notificación</li></ol>
@@ -18,6 +21,7 @@ const body = `
     </a>
     <a class="caso-feature" href="/portfolio/este-sitio/">
       <p class="caso-n">Caso 00 · En curso</p>
+      ${etiquetas('00')}
       <h3 class="caso-t">Este sitio, de la entrevista a producción</h3>
       <p class="caso-d">La evidencia técnica de mi titular: research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.</p>
       <ul class="chips"><li class="chip">Sistema de diseño</li><li class="chip">Código</li><li class="chip">Pruebas automáticas</li><li class="chip">Seguridad</li></ul>
@@ -27,15 +31,18 @@ const body = `
       <p class="lead-label">En preparación</p>
       <div class="proximo">
         <p class="caso-n">Caso 02</p>
+        ${etiquetas('02')}
         <h3>Del «no reconozco este cargo» a la resolución</h3>
         <p>Un cargo no reconocido recorrido por las tres superficies: tarjetahabiente, comercio y operación. Dos relojes, dos cobros provisionales y un agregador cargando el riesgo en medio.</p>
       </div>
       <div class="proximo">
         <p class="caso-n">Caso 03</p>
+        ${etiquetas('03')}
         <h3>Por qué el comercio no confía en su depósito</h3>
         <p>Conciliación: explicar un depósito al centavo, con fines de semana, devoluciones y contracargos que llegan después del corte.</p>
       </div>
     </div>
+    ${leyendaAlcances()}
   </div>
 </section>
 

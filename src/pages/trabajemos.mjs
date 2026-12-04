@@ -5,7 +5,7 @@ const body = `
 <div class="wrap">
 <header class="page-head">
   <h1 class="display">Trabajemos</h1>
-  <p class="dek">Tres formas de trabajar conmigo en productos que cobran, pagan o transfieren dinero. En las tres, cada afirmación trae su fuente y cada decisión dice si la pide la norma o la propongo yo.</p>
+  <p class="dek">Tres formas de trabajar conmigo en productos que cobran, pagan o transfieren dinero. En las tres, cada afirmación trae su fuente y cada decisión dice si la pide la norma o la propongo yo: es <a href="/como-pienso/">cómo pienso y cómo construyo</a>.</p>
 </header>
 
 <section aria-labelledby="h-proyectos" class="sec" id="proyectos">

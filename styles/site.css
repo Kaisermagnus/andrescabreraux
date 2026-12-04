@@ -166,6 +166,41 @@ main:focus{outline:none}
 .mapa-tabla tbody th{font:600 15px/1.4 var(--font-sans);color:var(--ink);white-space:normal;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
 .mapa-tabla tbody tr:last-child th{border-bottom:0}
 
+/* Etiquetas de cada caso: dónde vive (plataforma) y hasta dónde llega (alcance) */
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 14px;padding:0}
+.etiquetas>div{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:5px 11px;font:500 13px/1.2 var(--font-sans)}
+.etiquetas dt{color:var(--ink-mute);margin:0}
+.etiquetas dd{margin:0;color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.proximo .etiquetas{margin:4px 0 10px}
+.escala{display:inline-flex;gap:3px;vertical-align:middle}
+.escala i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--slate);box-sizing:border-box}
+.escala i.on{background:var(--slate)}
+.facts .escala{margin-left:8px}
+.leyenda{max-width:860px;padding-top:22px;border-top:1px solid var(--line)}
+.leyenda p{color:var(--ink-soft);margin:0 0 14px;font-size:15.5px;max-width:66ch}
+.alcances{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
+.alcances li{margin:0;display:grid;gap:5px;align-content:start;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.alcances b{color:var(--ink);font-size:15px}
+@media (max-width:760px){.alcances{grid-template-columns:1fr 1fr}}
+
+/* Cómo pienso y cómo construyo: el marco, disciplina por disciplina */
+.marco-intro{max-width:66ch;color:var(--ink-soft);margin:0 0 22px}
+.marco-nota{max-width:66ch;color:var(--ink-soft);margin:18px 0 0}
+.marco-normas{margin:30px 0 10px}
+.marco-ev{margin:18px 0 0;font-weight:600}
+.marco{list-style:none;padding:0;margin:0 0 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 40px;max-width:980px}
+.marco:last-child{margin-bottom:0}
+.marco.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.marco>li{margin:0;padding-top:14px;border-top:1.5px solid var(--ink)}
+.marco h3{font:600 18px/1.3 var(--font-sans);margin:0 0 4px}
+.marco h3 cite{font-family:var(--font-serif);font-weight:500;font-size:23px;font-style:normal;letter-spacing:-.005em}
+.marco .autores{font-size:14px;line-height:1.4;color:var(--ink-mute);margin:0 0 10px}
+.marco p{margin:0 0 10px;color:var(--ink-soft);font-size:16px}
+.marco p.aplico{color:var(--ink)}
+.marco .ev{display:inline-block;font-size:14.5px;font-weight:600}
+@media (max-width:1000px){.marco.tres{grid-template-columns:1fr}}
+@media (max-width:760px){.marco{grid-template-columns:1fr}}
+
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
    Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */

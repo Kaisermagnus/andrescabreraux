@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pend, conf, notaSimulado, avisoSimulacion } from '../components.mjs';
+import { hechosEtiquetas } from '../casos.mjs';
 
 const carriles = readFileSync(new URL('../partials/carriles.svg', import.meta.url), 'utf8');
 
@@ -93,6 +94,7 @@ const body = `
   <h1 class="display">El flujo que la norma obliga</h1>
   <p class="dek">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.</p>
   <dl class="facts">
+    ${hechosEtiquetas('01')}
     <div><dt>Norma</dt><dd>${conf('guias-version', 'Guías v1.1 de Banco de México')}</dd></div>
     <div><dt>Publicadas</dt><dd>${conf('guias-fecha', '28 de agosto de 2026')}</dd></div>
     <div><dt>Obligatorias</dt><dd>14 de diciembre de 2026</dd></div>
