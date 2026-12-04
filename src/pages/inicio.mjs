@@ -1,7 +1,7 @@
 import { site } from '../site.mjs';
 import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
-import { etiquetas } from '../casos.mjs';
+import { tarjetaCaso, filaCaso } from '../casos.mjs';
 
 const body = `
 <section class="hero" aria-labelledby="h-hero">
@@ -87,35 +87,13 @@ ${mapa()}
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <h2 class="sec-label" id="h-casos">Portfolio<small>Un caso a fondo, con la norma separada de mis decisiones.</small></h2>
   <div class="casos">
-    <a class="caso-feature" href="/portfolio/guias-banxico/">
-      <p class="caso-n">Caso 01 · Propuesta de autor con datos simulados</p>
-      ${etiquetas('01')}
-      <h3 class="caso-t">El flujo que la norma obliga</h3>
-      <p class="caso-d">Rediseño del flujo de transferencias móviles conforme a las Guías de Banxico, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta su prueba.</p>
-      <ol aria-label="Etapas de la norma" class="etapas"><li>Inicio</li><li>Captura</li><li>Revisión</li><li>Notificación</li></ol>
-      <ul class="chips"><li class="chip">Research</li><li class="chip">Flujo y boceto</li><li class="chip">Trazabilidad</li><li class="chip">Cumplimiento</li></ul>
-      <span class="caso-cta">Leer el caso</span>
-    </a>
+    ${tarjetaCaso('01')}
     <div class="proximos">
       <p class="lead-label">También en el portfolio</p>
-      <div class="proximo">
-        <p class="caso-n">Caso 00 · En curso</p>
-        ${etiquetas('00')}
-        <h3><a href="/portfolio/este-sitio/">Este sitio, de la entrevista a producción</a></h3>
-        <p>Research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.</p>
-      </div>
-      <div class="proximo">
-        <p class="caso-n">Caso 02 · En preparación</p>
-        ${etiquetas('02')}
-        <h3>Del «no reconozco este cargo» a la resolución</h3>
-        <p>Un cargo no reconocido recorrido por tarjetahabiente, comercio y operación.</p>
-      </div>
-      <div class="proximo">
-        <p class="caso-n">Caso 03 · En preparación</p>
-        ${etiquetas('03')}
-        <h3>Por qué el comercio no confía en su depósito</h3>
-        <p>Conciliación al centavo, con fines de semana, devoluciones y contracargos.</p>
-      </div>
+      ${filaCaso('00')}
+      ${filaCaso('02')}
+      ${filaCaso('03')}
+      <p class="ver-todos"><a href="/portfolio/">Ver todos los casos</a></p>
     </div>
   </div>
 </section>

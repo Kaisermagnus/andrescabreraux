@@ -107,7 +107,7 @@ const body = `
 <a class="back" href="/portfolio/">Volver al portfolio</a>
 <header class="case-head">
   <p class="case-kicker">Caso 01 · Propuesta de autor con datos simulados</p>
-  <h1 class="display">El flujo que la norma obliga</h1>
+  <h1 class="display">Transferencias móviles adaptadas a las nuevas Guías de Banxico</h1>
   <p class="dek">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.</p>
   <dl class="facts">
     ${hechosEtiquetas('01')}
@@ -465,7 +465,7 @@ ${filasTraza}
 export default () => ({
   path: '/portfolio/guias-banxico/',
   lectura: true,
-  title: 'Caso 01: El flujo que la norma obliga',
+  title: 'Caso 01: Transferencias móviles adaptadas a las nuevas Guías de Banxico',
   description: 'Caso de portafolio con datos simulados: flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al requisito, al criterio de aceptación y al caso de prueba.',
   body,
 });

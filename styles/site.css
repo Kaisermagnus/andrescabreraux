@@ -171,15 +171,22 @@ main:focus{outline:none}
 .etiquetas>div{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:5px 11px;font:500 13px/1.2 var(--font-sans)}
 .etiquetas dt{color:var(--ink-mute);margin:0}
 .etiquetas dd{margin:0;color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:7px}
-.proximo .etiquetas{margin:4px 0 10px}
-.escala{display:inline-flex;gap:3px;vertical-align:middle}
-.escala i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--slate);box-sizing:border-box}
-.escala i.on{background:var(--slate)}
-.facts .escala{margin-left:8px}
+.caso-feature .etiquetas{margin:0 0 20px}
+.proximo .etiquetas{margin:12px 0 0}
+/* Tarjetas de caso: ícono, número y estado en una fila; las etapas y los entregables llevan su nombre */
+.caso-top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.caso-top .caso-n{margin:0;line-height:1.3}
+.caso-ico{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-m);background:var(--slate-soft);color:var(--slate)}
+.caso-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.proximo .caso-top{margin:0 0 8px;gap:10px}
+.proximo .caso-ico{width:34px;height:34px;border-radius:var(--r-s)}
+.proximo .caso-ico svg{width:20px;height:20px}
+.etapas-l{font:600 12.5px/1.3 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 8px}
+.ver-todos{margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);font-weight:600}
 .leyenda{max-width:860px;padding-top:22px;border-top:1px solid var(--line)}
 .leyenda p{color:var(--ink-soft);margin:0 0 14px;font-size:15.5px;max-width:66ch}
 .alcances{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
-.alcances li{margin:0;display:grid;gap:5px;align-content:start;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.alcances li{margin:0;display:grid;gap:5px;padding-top:10px;border-top:1.5px solid var(--slate);align-content:start;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
 .alcances b{color:var(--ink);font-size:15px}
 @media (max-width:760px){.alcances{grid-template-columns:1fr 1fr}}
 
