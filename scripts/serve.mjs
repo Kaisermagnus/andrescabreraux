@@ -30,7 +30,7 @@ export function leerHeaders(texto) {
   return reglas;
 }
 
-export async function servidor(dist = join(ROOT, 'dist')) {
+export async function servidor(dist = join(ROOT, 'dist'), base = (process.env.BASE_PATH ?? '').replace(/\/$/, '')) {
   const reglas = leerHeaders(await readFile(join(dist, '_headers'), 'utf8'));
   return createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -41,7 +41,9 @@ export async function servidor(dist = join(ROOT, 'dist')) {
       res.writeHead(400).end();
       return;
     }
-    const aplicar = (r) => reglas.filter((x) => x.re.test(url.pathname)).forEach((x) => x.headers.forEach(([k, v]) => r.setHeader(k, v)));
+    // Con subruta (GitHub Pages de proyecto), todo vive bajo /<base>/ como en producción.
+    if (base) ruta = ruta === base || ruta.startsWith(base + '/') ? ruta.slice(base.length) || '/' : '/__fuera_de_base__';
+    const aplicar = (r) => reglas.filter((x) => x.re.test(ruta)).forEach((x) => x.headers.forEach(([k, v]) => r.setHeader(k, v)));
     let archivo = normalize(join(dist, ruta));
     if (!archivo.startsWith(dist + sep) && archivo !== dist) {
       res.writeHead(403).end();
@@ -64,5 +66,5 @@ export async function servidor(dist = join(ROOT, 'dist')) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173);
-  (await servidor()).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+  (await servidor()).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}${process.env.BASE_PATH ?? ''}/`));
 }

@@ -2,6 +2,10 @@
 import { site, fechaLarga } from './site.mjs';
 import { esc } from './components.mjs';
 
+// Política de contenido también como <meta>: GitHub Pages no permite cabeceras propias.
+// frame-ancestors no vale en <meta> (el navegador la ignora y avisa); en un hosting con cabeceras va en public/_headers.
+export const CSP_META = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests";
+
 const NAV = [
   { href: '/portfolio/', texto: 'Portfolio' },
   { href: '/notas/', texto: 'Notas' },
@@ -67,7 +71,7 @@ function borrador(body) {
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} p.assets rutas con huella de CSS y JS
  */
-export function layout({ path, title, description, body, lang = 'es-MX', jsonld, assets, noindex = false }) {
+export function layout({ path, title, description, body, lang = 'es-MX', jsonld, assets, noindex = false, csp = true }) {
   const full = path === '/' ? `${site.nombre} · ${site.titular}` : `${title} · ${site.nombre}`;
   const canonical = site.url + path;
   const skip = lang.startsWith('en') ? 'Skip to content' : 'Ir al contenido';
@@ -75,14 +79,14 @@ export function layout({ path, title, description, body, lang = 'es-MX', jsonld,
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${canonical}">
+${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${canonical}">
 <meta property="og:type" content="${path === '/' ? 'profile' : 'article'}">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">

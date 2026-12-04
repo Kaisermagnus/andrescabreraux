@@ -1,7 +1,11 @@
 // Genera el sitio estático en dist/. Sin dependencias: solo Node 22.
+//   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
+//   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
+//   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
+//   --release  sin aviso de borrador ni noindex (la verificación de publicación exige cero marcas)
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
@@ -20,10 +24,25 @@ import noEncontrada from '../src/pages/no-encontrada.mjs';
 
 const PAGES = [inicio, portfolio, caso01, caso00, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const DIST = join(ROOT, 'dist');
+const VISTA_PREVIA = process.argv.includes('--vista-previa');
+const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
 const CSS = ['styles/fonts.css', 'styles/tokens.css', 'styles/comprobante.css', 'styles/site.css'];
+const DOMINIO = 'https://andrescabreraux.com';
 
 const huella = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 12);
+
+/** Antepone la subruta a todo enlace interno que empiece con «/». */
+const conBase = (html) => (site.base ? html.replace(/(href|src)="\/(?!\/)/g, `$1="${site.base}/`) : html);
+
+/** Vuelve relativos los enlaces internos según la profundidad del archivo, con index.html explícito. */
+function relativizar(html, archivo) {
+  const prof = relative(DIST, dirname(archivo)).split(sep).filter(Boolean).length;
+  const pre = prof ? '../'.repeat(prof) : './';
+  return html.replace(/(href|src)="\/(?!\/)([^"#]*)(#[^"]*)?"/g, (_, attr, p, hash = '') => {
+    const destino = p === '' || p.endsWith('/') ? `${p}index.html` : p;
+    return `${attr}="${pre}${destino}${hash}"`;
+  });
+}
 
 async function asset(nombre, ext, contenido) {
   const ruta = `/assets/${nombre}.${huella(contenido)}.${ext}`;
@@ -35,16 +54,29 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(join(DIST, 'assets'), { recursive: true });
 await cp(join(ROOT, 'public'), DIST, { recursive: true });
 
-const css = (await Promise.all(CSS.map((f) => readFile(join(ROOT, f), 'utf8')))).join('\n');
+// Archivos de texto públicos: el dominio se reemplaza por la URL real de esta publicación.
+for (const f of ['robots.txt', 'llms.txt', '.well-known/security.txt']) {
+  const ruta = join(DIST, f);
+  await writeFile(ruta, (await readFile(ruta, 'utf8')).replaceAll(DOMINIO, site.url));
+}
+
+let css = (await Promise.all(CSS.map((f) => readFile(join(ROOT, f), 'utf8')))).join('\n');
+css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site.base}/fonts/`);
 const js = await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8');
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
+// Mientras haya marcas de borrador, nadie debe indexar el sitio.
+const paginas = PAGES.map((page) => page());
+const borrador = !process.argv.includes('--release');
+if (borrador) {
+  await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.\nUser-agent: *\nDisallow: /\n`);
+}
+
 const urls = [];
-for (const page of PAGES) {
-  const p = page();
-  const html = layout({ ...p, assets });
-  const file = p.file ?? join(p.path, 'index.html');
-  const out = join(DIST, file);
+for (const p of paginas) {
+  let html = layout({ ...p, assets, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  const out = join(DIST, p.file ?? join(p.path, 'index.html'));
+  html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html);
   if (!p.noindex) urls.push(p.path);
@@ -56,4 +88,6 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${site.actualizado}
 </urlset>
 `;
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
-console.log(`Listo: ${PAGES.length} páginas en dist/ · ${assets.css} · ${assets.js}`);
+
+const total = (await readdir(DIST, { recursive: true })).length;
+console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ' · borrador (noindex)' : ''}`);

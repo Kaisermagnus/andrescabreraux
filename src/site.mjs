@@ -1,6 +1,9 @@
 // Datos del sitio en un solo lugar. Cambiar aquí, no en cada página.
 export const site = {
-  url: 'https://andrescabreraux.com', // Dominio por confirmar con Andrés antes de publicar.
+  // URL pública completa, con la subruta si la hay. Por ahora GitHub Pages; después, el dominio propio.
+  url: (process.env.SITE_URL ?? 'https://andrescabreraux.com').replace(/\/$/, ''),
+  // Subruta donde vive el sitio (GitHub Pages de proyecto: «/andrescabreraux»). Vacía en un dominio propio.
+  base: (process.env.BASE_PATH ?? '').replace(/\/$/, ''),
   nombre: 'Andrés Cabrera',
   titular: 'Product Engineer', // Siempre en inglés y sin traducir.
   cargo: 'Lead UX Researcher',

@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const RELEASE = process.argv.includes('--release');
+const BASE = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
+const { CSP_META } = await import('../src/layout.mjs');
 const BROWSER = !process.argv.includes('--sin-navegador');
 
 const errores = [];
@@ -58,7 +60,7 @@ for (const [ruta, h] of html) {
   for (const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1];
     if (/type="application\/ld\+json"/.test(attrs)) continue;
-    if (!/\ssrc="\/assets\/[^"]+\.js"/.test(attrs) || m[2].trim()) falla(ruta, 'script en línea o de otro origen');
+    if (!attrs.includes(` src="${BASE}/assets/`) || !/\.js"/.test(attrs) || m[2].trim()) falla(ruta, 'script en línea o de otro origen');
   }
   if (/<[^>]+\sstyle=/i.test(h)) falla(ruta, 'atributo style en línea');
   if (/<style\b/i.test(h)) falla(ruta, 'bloque <style> en línea');
@@ -67,6 +69,7 @@ for (const [ruta, h] of html) {
   if (/<(link|script|img|iframe)\b[^>]+(src|href)="(https?:)?\/\//i.test(h.replace(/<link rel="canonical"[^>]*>/g, ''))) {
     falla(ruta, 'recurso cargado de otro origen');
   }
+  if (!h.includes(`<meta http-equiv="Content-Security-Policy" content="${CSP_META}">`)) falla(ruta, 'falta la política de contenido en <meta>');
   const h1 = (h.match(/<h1\b/g) || []).length;
   if (h1 !== 1) falla(ruta, `debe tener un solo h1 y tiene ${h1}`);
 
@@ -74,7 +77,14 @@ for (const [ruta, h] of html) {
   for (const m of h.matchAll(/\shref="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
     if (/^(https?:|mailto:)/.test(href)) continue;
-    const [p, hash] = href.split('#');
+    let [p, hash] = href.split('#');
+    if (BASE && p !== '') {
+      if (p !== BASE && !p.startsWith(BASE + '/')) {
+        falla(ruta, `enlace interno sin la subruta ${BASE}: «${href}»`);
+        continue;
+      }
+      p = p.slice(BASE.length) || '/';
+    }
     const destino = p === '' ? ruta : p;
     if (!destino.startsWith('/')) {
       falla(ruta, `enlace relativo «${href}»: usa rutas que empiecen con /`);
@@ -117,7 +127,8 @@ for (const h of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Cont
 if (/'unsafe-(inline|eval)'/.test(headers)) falla('_headers', 'la política permite código en línea');
 const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
 for (const m of sitemap.matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)) {
-  if (!html.has(m[1])) falla('sitemap.xml', `apunta a una página que no existe: ${m[1]}`);
+  const ruta = BASE && m[1].startsWith(BASE + '/') ? m[1].slice(BASE.length) : m[1];
+  if (!html.has(ruta)) falla('sitemap.xml', `apunta a una página que no existe: ${m[1]}`);
 }
 
 // ---------- 5. En el navegador: accesibilidad, consola, desbordes y apariencia ----------
@@ -128,7 +139,7 @@ if (BROWSER) {
   const { servidor } = await import('./serve.mjs');
   const srv = await servidor(DIST);
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  const base = `http://localhost:${srv.address().port}`;
+  const base = `http://localhost:${srv.address().port}${BASE}`;
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const RUTAS = [...html.keys()].sort();
   const COMBOS = [
