@@ -300,6 +300,47 @@ main:focus{outline:none}
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
 
+/* Página de caso: el mismo ícono y la misma línea «Caso NN · Tema» que su tarjeta */
+.caso-top-pagina{margin:26px 0 14px;gap:14px}
+.caso-top-pagina .case-kicker{margin:0}
+.caso-top-pagina .caso-ico{width:48px;height:48px}
+.caso-top-pagina .caso-ico svg{width:26px;height:26px}
+
+/* Índice «En este caso»: lateral y fijo en escritorio, plegable y fijo arriba en celular y tableta.
+   Solo se ve uno a la vez; el otro queda con display:none, también para el lector de pantalla. */
+.indice-t{font:600 12.5px/1.3 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:0}
+.indice-l{list-style:none;padding:0;margin:0;counter-reset:ind}
+.indice-l>li{counter-increment:ind}
+.indice-l li{margin:0}
+.indice-l ol{list-style:none;padding:0;margin:0}
+.indice-l a{display:block;padding:7px 10px 7px 14px;border-left:2px solid var(--line);color:var(--ink-soft);text-decoration:none;font-size:14.5px;line-height:1.35}
+.indice-l>li>a::before{content:counter(ind) ". ";font-variant-numeric:tabular-nums;color:var(--ink-mute)}
+.indice-l ol a{padding-left:32px;font-size:13.5px}
+.indice-l a:hover{color:var(--ink);border-left-color:var(--ink-mute)}
+.indice-l li:has(ol a[aria-current])>a{color:var(--ink)}
+.indice-l a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--slate)}
+@media print{.indice{display:none}}
+@media screen and (min-width:1200px){
+  .case-body{display:grid;grid-template-columns:216px minmax(0,1fr);column-gap:56px;align-items:start}
+  .indice-lateral{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:24px 4px 24px 0}
+  .indice-lateral .indice-t{margin:0 0 12px}
+  .indice-movil{display:none}
+}
+@media screen and (max-width:1199.98px){
+  .indice-lateral{display:none}
+  .indice-movil{position:sticky;top:62px;z-index:20;margin:0 calc(-1 * var(--gutter));background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .indice-movil summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 var(--gutter);cursor:pointer;list-style:none}
+  .indice-movil summary::-webkit-details-marker{display:none}
+  .indice-movil summary:focus-visible{outline-offset:-3px}
+  .indice-actual{flex:1;min-width:0;font-weight:600;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .indice-flecha{flex:none;margin-left:auto;width:9px;height:9px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:translateY(-2px) rotate(45deg)}
+  .indice-movil details[open] .indice-flecha{transform:translateY(2px) rotate(-135deg)}
+  .indice-movil .indice-l{position:absolute;left:0;right:0;top:100%;max-height:min(70vh,calc(100dvh - 140px));overflow-y:auto;overscroll-behavior:contain;padding:8px var(--gutter) 16px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow-paper)}
+  .indice-movil .indice-l a{padding-top:10px;padding-bottom:10px}
+  .case-main>.block:first-child{border-top:0}
+  html:has(.indice-movil){scroll-padding-top:136px}
+}
+
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
    Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */
