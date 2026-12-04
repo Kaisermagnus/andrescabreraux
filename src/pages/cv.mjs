@@ -81,6 +81,17 @@ ${barraCv('es')}
       <p class="fig">75+ entrevistas y 90+ pruebas de usabilidad.</p>
     </article>
     <article class="job">
+      <h3 class="job-co">Consultoría UX<small>, Guadalajara</small></h3>
+      <ul class="job-titles">
+        <li><b>UX Researcher</b>, Fairplay, <span class="when">agosto – octubre de 2023</span></li>
+        <li><b>UX Strategist</b>, BluePixel, <span class="when">julio de 2023</span></li>
+      </ul>
+      <ul class="bul">
+        <li><b>Research dentro del proceso ágil:</b> entrevisté a líderes y equipos, mapeé cómo entraba el UX en su flujo de producto y propuse planes de research para evaluar la viabilidad de cada proyecto y prácticas para integrar research y diseño en sus ciclos.</li>
+      </ul>
+      <p class="fig">20+ entrevistas con líderes y equipos.</p>
+    </article>
+    <article class="job">
       <h3 class="job-co">Worky<small>, remoto desde Guadalajara</small></h3>
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">mayo de 2022 – febrero de 2023</span></li></ul>
       <ul class="bul">
@@ -92,8 +103,12 @@ ${barraCv('es')}
     </article>
     <article class="job">
       <h3 class="job-co">Coppel<small>, remoto desde Guadalajara</small></h3>
-      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">octubre de 2020 – mayo de 2022</span></li></ul>
+      <ul class="job-titles">
+        <li><b>Sr Usability &amp; Accessibility Analyst</b>, <span class="when">marzo – mayo de 2022</span></li>
+        <li><b>UX Researcher</b>, <span class="when">octubre de 2020 – marzo de 2022</span></li>
+      </ul>
       <ul class="bul">
+        <li><b>Usabilidad y accesibilidad:</b> evalué la usabilidad y la accesibilidad de cada canal digital y prioricé con los Product Owners las fricciones que impedían completar una tarea.</li>
         <li><b>Filtros y categorías:</b> guié a cuatro especialistas UX en el rediseño de filtros y páginas de categoría, con 80 % de impacto en ventas, con Lean UX y métodos mixtos; el ciclo de entrega bajó de dos meses a tres semanas y la microconversión de búsqueda y selección de producto subió 6 %.</li>
         <li><b>Priorización y entrega:</b> prioricé fricciones de usabilidad con Atomic Research en flujos y customer journeys; el equipo cumplió 80 % de sus compromisos trimestrales y quedó entre los squads de <span class="nw">e-commerce</span> más constantes en entrega.</li>
       </ul>
@@ -118,8 +133,14 @@ ${barraCv('es')}
       <p class="fig">25+ entrevistas y 25+ pruebas de usabilidad.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">Experiencia previa<small>, Guadalajara</small></h3>
-      <ul class="job-titles"><li><b>Growth marketing y estrategia UX</b>, <span class="when">julio de 2010 – abril de 2019</span></li></ul>
+      <h3 class="job-co">Marketing digital, estrategia UX y TI<small>, Guadalajara</small></h3>
+      <ul class="job-titles">
+        <li><b>SEO SEM Specialist, Lead Digital Strategist y UX-Web Project Manager</b>, Kubik Interactive, <span class="when">mayo de 2017 – abril de 2019</span></li>
+        <li><b>Growth Marketing Specialist</b>, Bioma Digital, <span class="when">junio de 2015 – mayo de 2017</span></li>
+        <li><b>SEO SEM Specialist y Digital Strategist</b>, Estrasol, <span class="when">mayo de 2012 – mayo de 2015</span></li>
+        <li><b>Soporte técnico, desarrollo web y SEO SEM</b>, Grupo Insoft, <span class="when">enero de 2011 – abril de 2012</span></li>
+        <li><b>Technical Support Engineer</b>, Inteco Mi Gente de Sistemas, <span class="when">julio – diciembre de 2010</span></li>
+      </ul>
       <ul class="bul">
         <li><b>Embudos de conversión:</b> en equipos Scrum optimicé embudos en canales digitales con Design Thinking y pruebas A/B, alineando el producto con los modelos mentales de las personas; la generación de prospectos creció 60 %.</li>
         <li><b>Research y arquitectura de información:</b> pruebas de usabilidad, card sorting y tree testing para guiar el desarrollo web; la conversión subió 35 % y mejoró la calidad de los prospectos.</li>
@@ -133,6 +154,7 @@ ${barraCv('es')}
     <h2 id="cv-edu">Educación y certificaciones</h2>
     <ul class="cv-list">
       <li><b>Ingeniería en Computación</b>, Universidad de Guadalajara</li>
+      <li><b>Scrum Master Accredited Certification (SMAC)</b></li>
       <li><b>Python for Data Analysis</b>, DataCamp, 2024</li>
       <li><b>Introduction to Python</b>, Codedex, 2023</li>
       <li><b>Fundamentos para el diseño de interacción y experiencia de usuario</b>, Sperientia, 2020</li>

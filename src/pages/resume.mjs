@@ -56,16 +56,17 @@ ${barraCv('en')}
     </article>
     <article class="job">
       <h3 class="job-co">Coppel<small>, remote</small></h3>
-      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2020 – May 2022</span></li></ul>
+      <ul class="job-titles"><li><b>Sr Usability &amp; Accessibility Analyst</b>, <span class="when">Mar – May 2022</span> · <b>UX Researcher</b>, <span class="when">Oct 2020 – Mar 2022</span></li></ul>
       <ul class="bul">
-        <li>Led four UX specialists redesigning category filters with Lean UX: delivery from two months to three weeks, +6% micro-conversion.</li>
+        <li>Led four UX specialists redesigning category filters: delivery from two months to three weeks, +6% micro-conversion.</li>
       </ul>
     </article>
     <article class="job">
-      <h3 class="job-co">Earlier roles<small>, Guadalajara</small></h3>
+      <h3 class="job-co">Other roles<small>, Guadalajara</small></h3>
       <ul class="bul">
+        <li><b>UX consulting, Fairplay and BluePixel</b> (Jul–Oct 2023): research plans and UX in Agile workflows.</li>
         <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
-        <li><b>Create for Life Studio</b> (2019) and <b>growth marketing and UX strategy</b> (2010–2019): +60% leads, +35% conversion.</li>
+        <li><b>Create for Life</b> (2019); <b>growth marketing</b> at Kubik, Bioma Digital, Estrasol (2010–2019): +60% leads, +35% conversion.</li>
       </ul>
     </article>
   </section>
