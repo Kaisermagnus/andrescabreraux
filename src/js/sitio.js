@@ -31,6 +31,33 @@
 
   aplicar(leer());
 
+  // Movimiento: con «reducir movimiento» activo en el sistema, todo cambia al instante.
+  var mqReducir = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function sinMovimiento() { return !!(mqReducir && mqReducir.matches); }
+  var reloj = null;
+  function fundidoDeRespaldo() {
+    root.classList.add('tema-en-transicion');
+    window.clearTimeout(reloj);
+    reloj = window.setTimeout(function () { root.classList.remove('tema-en-transicion'); }, 320);
+  }
+  // Cambia de apariencia con un fundido corto (unos 260 ms) en lugar de un golpe de luz.
+  function cambiarTema(v) {
+    if (sinMovimiento()) { aplicar(v); return; }
+    if (document.startViewTransition) {
+      document.startViewTransition(function () { aplicar(v); });
+      return;
+    }
+    fundidoDeRespaldo();
+    aplicar(v);
+  }
+  // Si el sistema cambia de claro a oscuro (por ejemplo, al anochecer), también se funde.
+  var mqOscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  if (mqOscuro && mqOscuro.addEventListener) {
+    mqOscuro.addEventListener('change', function () {
+      if (leer() === 'sistema' && !sinMovimiento()) fundidoDeRespaldo();
+    });
+  }
+
   function cada(lista, fn) { Array.prototype.forEach.call(lista, fn); }
 
   function iniciarMapa(mapa) {
@@ -94,8 +121,8 @@
         b.addEventListener('click', function () {
           var v = b.getAttribute('data-valor');
           if (!VALORES[v]) return;
-          aplicar(v);
           guardar(v);
+          cambiarTema(v);
           Array.prototype.forEach.call(botones, function (x) {
             x.setAttribute('aria-pressed', String(x === b));
           });

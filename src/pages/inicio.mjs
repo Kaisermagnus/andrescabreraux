@@ -1,6 +1,7 @@
 import { site } from '../site.mjs';
 import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
+import { etiquetas } from '../casos.mjs';
 
 const body = `
 <section class="hero" aria-labelledby="h-hero">
@@ -23,11 +24,11 @@ const body = `
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
   <h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?<small>Cinco caminos, según lo que necesitas y el tiempo que tienes.</small></h2>
   <ul class="rutas">
-    <li><a class="ruta" href="/cv/"><span class="ruta-quien">Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span>CV y Resume</span></a></li>
-    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span>Portfolio</span></a></li>
-    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span>Proyectos</span></a></li>
-    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span>Consultoría</span></a></li>
-    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span>Mentoría</span></a></li>
+    <li><a class="ruta" href="/cv/"><span class="ruta-quien">Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
+    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
   </ul>
 </section>
 
@@ -78,6 +79,7 @@ ${mapa()}
       <li><h3>Marketing y confianza</h3><div><p>Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.</p></div></li>
     </ol>
     <p><span class="tag mia">Decisión mía</span> Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.</p>
+    <p><a href="/como-pienso/">El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software</a></p>
   </div>
 </section>
 
@@ -87,6 +89,7 @@ ${mapa()}
   <div class="casos">
     <a class="caso-feature" href="/portfolio/guias-banxico/">
       <p class="caso-n">Caso 01 · Propuesta de autor con datos simulados</p>
+      ${etiquetas('01')}
       <h3 class="caso-t">El flujo que la norma obliga</h3>
       <p class="caso-d">Rediseño del flujo de transferencias móviles conforme a las Guías de Banxico, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta su prueba.</p>
       <ol aria-label="Etapas de la norma" class="etapas"><li>Inicio</li><li>Captura</li><li>Revisión</li><li>Notificación</li></ol>
@@ -97,16 +100,19 @@ ${mapa()}
       <p class="lead-label">También en el portfolio</p>
       <div class="proximo">
         <p class="caso-n">Caso 00 · En curso</p>
+        ${etiquetas('00')}
         <h3><a href="/portfolio/este-sitio/">Este sitio, de la entrevista a producción</a></h3>
         <p>Research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.</p>
       </div>
       <div class="proximo">
         <p class="caso-n">Caso 02 · En preparación</p>
+        ${etiquetas('02')}
         <h3>Del «no reconozco este cargo» a la resolución</h3>
         <p>Un cargo no reconocido recorrido por tarjetahabiente, comercio y operación.</p>
       </div>
       <div class="proximo">
         <p class="caso-n">Caso 03 · En preparación</p>
+        ${etiquetas('03')}
         <h3>Por qué el comercio no confía en su depósito</h3>
         <p>Conciliación al centavo, con fines de semana, devoluciones y contracargos.</p>
       </div>

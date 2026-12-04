@@ -182,10 +182,15 @@ if (BROWSER) {
     await page.getByRole('button', { name: 'Oscuro' }).click();
     await page.reload();
     if ((await page.getAttribute('html', 'data-theme')) !== 'dark') falla('Apariencia', 'el modo oscuro no se aplica o no se recuerda');
+    // El cambio se funde en unos 260 ms: se espera a que termine antes de medir
+    const temaEs = (t) => page.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, t, { timeout: 2000 }).then(() => true, () => false);
     await page.getByRole('button', { name: 'Claro' }).click();
-    if ((await page.getAttribute('html', 'data-theme')) !== 'light') falla('Apariencia', 'el modo claro no se aplica');
+    if (!(await temaEs('light'))) falla('Apariencia', 'el modo claro no se aplica');
+    await page.waitForTimeout(400);
     const fondoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.getByRole('button', { name: 'Oscuro' }).click();
+    if (!(await temaEs('dark'))) falla('Apariencia', 'el modo oscuro no se aplica al pulsarlo');
+    await page.waitForTimeout(400);
     const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
     // Mapa del ecosistema: se maneja con teclado, anuncia el cambio y sigue accesible con un riel activo
@@ -199,6 +204,7 @@ if (BROWSER) {
     if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
     for (const tema of ['Claro', 'Oscuro']) {
       await page.getByRole('button', { name: tema }).click();
+      await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
     }
@@ -207,6 +213,7 @@ if (BROWSER) {
     if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== null) falla('Mapa', 'volver a pulsar el riel no regresa a todo el mapa');
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await page.getByRole('button', { name: 'Claro' }).click();
+    await page.waitForTimeout(400);
     for (const [ruta, maximo, archivo] of [['/cv/resume/', 1, 'Andres-Cabrera-Resume'], ['/cv/', 3, 'Andres-Cabrera-CV']]) {
       await page.goto(base + ruta);
       for (const format of ['Letter', 'A4']) {
@@ -221,6 +228,18 @@ if (BROWSER) {
       if ((await page.title()) !== titulo) falla(`PDF de ${ruta}`, 'después de imprimir no regresa el título de la página');
     }
     await ctx.close();
+    // Reducir movimiento (WCAG 2.3.3): el tema cambia al instante y nada se anima
+    const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
+    const quieto = await ctxQuieto.newPage();
+    await quieto.goto(base + '/');
+    await quieto.getByRole('button', { name: 'Oscuro' }).click();
+    if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
+    const movimiento = await quieto.evaluate(() => {
+      const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : '0s'; };
+      return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.rc-state svg path', 'animationName')];
+    });
+    if (movimiento[0] !== '0s' || movimiento[1] !== '0s' || movimiento[2] !== 'none') falla('Reducir movimiento', `todavía hay movimiento: ${movimiento.join(', ')}`);
+    await ctxQuieto.close();
   } finally {
     await browser.close();
     srv.close();

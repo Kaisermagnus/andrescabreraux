@@ -22,8 +22,9 @@ import privacidad from '../src/pages/privacidad.mjs';
 import accesibilidad from '../src/pages/accesibilidad.mjs';
 import noEncontrada from '../src/pages/no-encontrada.mjs';
 import trabajemos from '../src/pages/trabajemos.mjs';
+import comoPienso from '../src/pages/como-pienso.mjs';
 
-const PAGES = [inicio, portfolio, caso01, caso00, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
+const PAGES = [inicio, portfolio, caso01, caso00, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');

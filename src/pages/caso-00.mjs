@@ -1,12 +1,13 @@
 import { site } from '../site.mjs';
 import { pend } from '../components.mjs';
+import { hechosEtiquetas } from '../casos.mjs';
 
 const FASES = [
   ['Research', 'Entrevistas cortas a reclutadores y hiring managers de pagos: qué buscan en 30 segundos.', 'Guía de entrevista y hallazgos', 'pend-e', 'Pendiente'],
   ['Diseño', 'Sistema «Comprobante»: tokens, 27 componentes, modo claro, oscuro y papel, guías de voz y de ATS.', 'design/tokens.json en el repositorio', 'hecho', 'Hecho'],
   ['Desarrollo', 'Sitio estático generado con Node, sin dependencias en tiempo de ejecución y con tipografías propias: ningún tercero carga código o fuentes en tu navegador.', 'Historial de cambios en el repositorio', 'curso', 'En curso'],
-  ['Pruebas', 'Accesibilidad automática (WCAG 2.1 AA) en cada página en modo claro y oscuro, a ancho de escritorio y de celular, enlaces internos y reglas de contenido.', 'Resultado de la verificación en cada propuesta de cambio', 'curso', 'En curso'],
-  ['Despliegue', 'Publicación desde la rama principal solo después de mi aprobación, con vista previa por cambio.', 'Historial de despliegues', 'pend-e', 'Pendiente'],
+  ['Pruebas', 'Accesibilidad automática (WCAG 2.1 AA) en cada página en modo claro y oscuro, a ancho de escritorio y de celular, enlaces internos, reglas de contenido, y el CV y el Resume impresos en PDF en Carta y A4.', 'Resultado de la verificación en cada propuesta de cambio', 'curso', 'En curso'],
+  ['Despliegue', 'Publicación en GitHub Pages solo desde la rama principal, después de pasar la verificación automática y con mi aprobación en cada cambio.', 'Historial de despliegues en el repositorio', 'hecho', 'Hecho'],
   ['Seguridad', 'Política de seguridad de contenido sin scripts en línea, cabeceras de seguridad, acciones fijadas por versión exacta, actualizaciones vigiladas y security.txt.', 'Cabeceras públicas y archivo .well-known/security.txt', 'curso', 'En curso'],
 ];
 
@@ -18,6 +19,7 @@ const body = `
   <h1 class="display">Este sitio, de la entrevista a producción</h1>
   <p class="dek">Quien contrata a un Product Engineer busca código, pruebas y despliegue reales. Este sitio es esa evidencia: cada fase deja un comprobante público en su repositorio.</p>
   <dl class="facts">
+    ${hechosEtiquetas('00')}
     <div><dt>Inicio</dt><dd>3 de diciembre de 2026</dd></div>
     <div><dt>Estado</dt><dd>En curso</dd></div>
     <div><dt>Código</dt><dd><a href="${site.repo}">Repositorio público</a></dd></div>
@@ -56,14 +58,13 @@ const body = `
     <div><h3>Lo que no protege</h3><p>Una cuenta de GitHub, de hosting o de dominio sin doble factor. Por eso esas cuentas son parte del plan, no un detalle.</p></div>
     <div><h3>Lo que no hay que proteger</h3><p>El sitio no tiene formularios, cuentas de usuario, cookies ni analítica: no guarda datos de nadie.</p></div>
   </div>
-  ${pend('caso00-cuentas', 'Activar en tus cuentas: rama principal protegida y reporte privado de vulnerabilidades en GitHub, doble factor en GitHub, hosting y registrador, y DNSSEC en el dominio.')}
+  ${pend('caso00-cuentas', 'Ya activos: rama principal protegida y reporte privado de vulnerabilidades. Falta en tus cuentas: doble factor en GitHub, hosting y registrador, y DNSSEC cuando migres al dominio.')}
 </section>
 
 <section class="block" id="sigue" aria-labelledby="h-sigue">
   <h2 class="h2" id="h-sigue">Lo que sigue</h2>
   <ul class="moscow">
-    <li><span class="m must">Must</span><span>Conectar hosting y dominio, con publicación solo desde la rama principal.</span></li>
-    <li><span class="m must">Must</span><span>CV y Resume en PDF legibles por ATS, generados en cada cambio.</span></li>
+    <li><span class="m must">Must</span><span>Migrar a mi dominio propio, con la misma regla: publicación solo desde la rama principal.</span></li>
     <li><span class="m should">Should</span><span>Entrevistas a reclutadores y hiring managers de pagos para validar la portada.</span></li>
     <li><span class="m could">Could</span><span>Calificación pública de cabeceras de seguridad enlazada desde aquí.</span></li>
   </ul>
