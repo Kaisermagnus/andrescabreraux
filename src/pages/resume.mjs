@@ -36,8 +36,10 @@ ${barraCv('en')}
       </ul>
       <ul class="bul">
         <li>Lead research and usability strategy across four payment verticals; 20+ initiatives across app, dashboard, MPOS, checkout and internal operations.</li>
-        <li>Redesigned critical mobile journeys: transfers, bill payments, sign-in, onboarding, accounts and cards.</li>
-        <li>Improved the MPOS payment flow, card-decline messages and roles and permissions; defined the checkout payment flow, visual design and developer documentation.</li>
+        <li><b>MPOS terminal:</b> led the full product process, from research to launch, for pre-authorizations, split payments, cash and QR payments, and table-service zones with server PINs; improved the payment flow, card-decline messages, and roles and permissions.</li>
+        <li><b>Mobile app:</b> took rotating savings groups (tandas), SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
+        <li><b>Dashboard:</b> took chargebacks, merchant onboarding, and account, terminal and card management and checkout APIs from research to launch.</li>
+        <li><b>Consumer cooperative:</b> took QR or code invitations, biometric account opening, cash and card funding, and a marketplace from research to launch.</li>
         <li>Evaluated conversational and data-analysis AI assistants for intent, accuracy, clarity and edge cases.</li>
       </ul>
       <p class="fig">70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.</p>

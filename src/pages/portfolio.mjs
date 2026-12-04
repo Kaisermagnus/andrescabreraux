@@ -2,14 +2,14 @@ const body = `
 <div class="wrap">
 <header class="page-head">
   <h1 class="display">Portfolio</h1>
-  <p class="dek">Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Todos usan un agregador ficticio y datos simulados.</p>
+  <p class="dek">Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Cada caso es una propuesta mía sobre un agregador ficticio con datos simulados: no muestro pantallas del producto de mi empleador.</p>
 </header>
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <h2 class="sec-label" id="h-casos">Casos<small>Uno a fondo, uno sobre este mismo sitio y dos en preparación.</small></h2>
   <div class="casos-lista">
     <a class="caso-feature" href="/portfolio/guias-banxico/">
-      <p class="caso-n">Caso 01 · Simulación con datos ficticios</p>
+      <p class="caso-n">Caso 01 · Propuesta de autor con datos simulados</p>
       <h3 class="caso-t">El flujo que la norma obliga</h3>
       <p class="caso-d">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Cada requisito rastreado de su fuente oficial a su criterio de aceptación y a su caso de prueba.</p>
       <ol aria-label="Etapas de la norma" class="etapas"><li>Inicio</li><li>Captura</li><li>Revisión</li><li>Notificación</li></ol>
@@ -57,7 +57,7 @@ const body = `
       </tbody>
     </table>
   </div>
-  <p class="sim-note">Ningún caso ofrece ni opera servicios financieros, y ninguno usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no.</p>
+  <p class="sim-note">Los casos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no.</p>
 </section>
 </div>`;
 

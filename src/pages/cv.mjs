@@ -60,9 +60,11 @@ ${barraCv('es')}
       </ul>
       <ul class="bul">
         <li>Lidero el research y la estrategia de usabilidad de las cuatro verticales: terminales MPOS, checkout <span class="nw">e-commerce</span>, tarjetas emitidas bajo esquema BIN sponsor y frontend SPEI para cuentas y transferencias; 20+ iniciativas en app, dashboard, MPOS, checkout y operación interna.</li>
-        <li>${conf('cv-bullet-dashboard', 'Definí y rediseñé módulos del dashboard para comercios y para la operación interna, como contracargos y alta de comercios para la mesa de control.')}</li>
-        <li>Rediseñé los journeys críticos de la app móvil: transferencias, pago de servicios, inicio de sesión, primer registro, cuentas, tarjetas y tarjeta virtual.</li>
-        <li>En MPOS mejoré el flujo de cobro y los mensajes de rechazo de tarjeta y definí roles y permisos; en checkout, el flujo de pago, el diseño visual y la documentación para desarrolladores.</li>
+        <li><b>Terminal MPOS:</b> llevé el proceso de producto completo, del research al lanzamiento, de cobros preautorizados, cobros divididos, cobros en efectivo y con QR, y la operación por zonas y meseros con PIN; también mejoré el flujo de cobro, los mensajes de rechazo de tarjeta y los roles y permisos.</li>
+        <li><b>App móvil:</b> llevé del research al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual.</li>
+        <li><b>Dashboard:</b> llevé del research al lanzamiento contracargos, alta de comercios para la mesa de control y la gestión de cuentas, terminales, tarjetas y API de checkout.</li>
+        <li><b>Checkout:</b> definí el flujo de pago, el diseño visual y la documentación para desarrolladores.</li>
+        <li><b>Cooperativa de consumo:</b> llevé del research al lanzamiento la invitación por QR o código, la apertura de cuenta con biométricos, el ingreso de dinero en efectivo y con tarjeta presente y no presente, y el marketplace.</li>
         <li>${conf('cv-bullet-ia', 'Evalué experiencias conversacionales con IA, de base de conocimiento y de análisis de datos: intención, exactitud, claridad y casos límite.')}</li>
         <li>${conf('cv-bullet-specs', 'Documento especificaciones funcionales de herramientas internas: flujos, reglas de campos y bocetos por etapa para Diseño UI.')}</li>
         <li>Empecé con una auditoría de las verticales enfocada en la terminal: 25 pruebas de usabilidad y un recorrido heurístico, priorizados con MoSCoW en accesibilidad, usabilidad y ciberseguridad.</li>

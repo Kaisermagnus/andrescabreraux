@@ -89,7 +89,7 @@ const body = `
 <div class="wrap">
 <a class="back" href="/portfolio/">Volver al portfolio</a>
 <header class="case-head">
-  <p class="case-kicker">Caso 01 · Simulación con datos ficticios</p>
+  <p class="case-kicker">Caso 01 · Propuesta de autor con datos simulados</p>
   <h1 class="display">El flujo que la norma obliga</h1>
   <p class="dek">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.</p>
   <dl class="facts">
