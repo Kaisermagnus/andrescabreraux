@@ -1,10 +1,16 @@
 // Datos del sitio en un solo lugar. Cambiar aquí, no en cada página.
+const URL_SITIO = (process.env.SITE_URL ?? 'https://andrescabreraux.com').replace(/\/$/, '');
+
 export const site = {
   // URL pública completa, con la subruta si la hay. Por ahora GitHub Pages; después, el dominio propio.
-  url: (process.env.SITE_URL ?? 'https://andrescabreraux.com').replace(/\/$/, ''),
+  url: URL_SITIO,
+  // Cómo se lee la dirección impresa en el CV: la que de verdad funciona hoy.
+  urlTexto: URL_SITIO.replace(/^https?:\/\//, ''),
   // Subruta donde vive el sitio (GitHub Pages de proyecto: «/andrescabreraux»). Vacía en un dominio propio.
   base: (process.env.BASE_PATH ?? '').replace(/\/$/, ''),
   nombre: 'Andrés Cabrera',
+  // Nombre del archivo al guardar el CV como PDF (sin acentos: algunos portales de empleo los rechazan).
+  archivoPdf: 'Andres-Cabrera',
   titular: 'Product Engineer', // Siempre en inglés y sin traducir.
   cargo: 'Lead UX Researcher',
   ciudad: 'Guadalajara, Jalisco, México',

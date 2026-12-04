@@ -7,7 +7,7 @@ const body = `
 <h1 class="vh">Resume of ${site.nombre}</h1>
 ${barraCv('en')}
 <div class="sheet-wrap">
-<article class="sheet" aria-label="Resume in English">
+<article class="sheet" aria-label="Resume in English" data-titulo-pdf="${site.archivoPdf}-Resume">
   <header class="cv-head">
     <p class="cv-name">${site.nombre}</p>
     <p class="cv-role">${site.titular}, research-led · payments and financial services</p>
@@ -15,7 +15,7 @@ ${barraCv('en')}
       <li>Guadalajara, Mexico · remote or hybrid</li>
       <li><span data-pendiente="resume-email">Domain email: pending</span></li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
-      <li><a href="/">andrescabreraux.com</a></li>
+      <li><a href="${site.url}/">${site.urlTexto}</a></li>
     </ul>
   </header>
 
@@ -90,7 +90,7 @@ ${barraCv('en')}
     </ul>
   </section>
 
-  <p class="cv-foot">Updated ${longDate(site.actualizado)} · andrescabreraux.com/cv/resume</p>
+  <p class="cv-foot">Updated ${longDate(site.actualizado)} · ${site.urlTexto}/cv/resume/</p>
 </article>
 </div>
 </div>`;

@@ -105,6 +105,13 @@
     }
     var mapa = document.querySelector('[data-mapa]');
     if (mapa) iniciarMapa(mapa);
+    // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
+    var hoja = document.querySelector('[data-titulo-pdf]');
+    if (hoja) {
+      var tituloOriginal = document.title;
+      window.addEventListener('beforeprint', function () { document.title = hoja.getAttribute('data-titulo-pdf'); });
+      window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
+    }
     var imprimir = document.querySelector('[data-imprimir]');
     if (imprimir) {
       imprimir.addEventListener('click', function () { window.print(); });

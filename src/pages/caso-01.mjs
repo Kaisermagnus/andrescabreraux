@@ -345,8 +345,8 @@ ${filasTraza}
   <h3 class="h3b">Fuentes</h3>
   <ol class="fuentes">
     <li>Banco de México. ${conf('guias-titulo', '«Guías para la homologación de la experiencia de usuario en transferencias electrónicas de fondos a través de dispositivos móviles», versión 1.1, 28 de agosto de 2026')}. Obligatorias desde el 14 de diciembre de 2026.</li>
-    <li>Banco de México. ${conf('circular-9', 'Circular 9/2026, que modifica la Circular 14/2017 (participantes del SPEI)')}. <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>.</li>
-    <li>Banco de México. ${conf('circular-10', 'Circular 10/2026, que modifica la Circular 3/2012 (instituciones de crédito)')}. <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790863&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>.</li>
+    <li>Banco de México. Circular 9/2026, que modifica la Circular 14/2017 (participantes del SPEI). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>.</li>
+    <li>Banco de México. Circular 10/2026, que modifica la Circular 3/2012 (instituciones de crédito). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790863&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>. Ambas definen las Guías y dan hasta el 14 de diciembre de 2026 para cumplirlas; verificado en el DOF el 4 de diciembre de 2026.</li>
     <li>W3C. <a href="https://www.w3.org/TR/coga-usable/">Making Content Usable for People with Cognitive and Learning Disabilities</a> (COGA).</li>
     <li>Ajzen, I. (1991). The theory of planned behavior. <i>Organizational Behavior and Human Decision Processes</i>, 50(2), 179–211.</li>
   </ol>

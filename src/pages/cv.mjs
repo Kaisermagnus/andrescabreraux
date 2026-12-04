@@ -20,7 +20,7 @@ const body = `
 <h1 class="vh">CV de ${site.nombre}</h1>
 ${barraCv('es')}
 <div class="sheet-wrap">
-<article class="sheet" aria-label="CV en español">
+<article class="sheet" aria-label="CV en español" data-titulo-pdf="${site.archivoPdf}-CV">
   <header class="cv-head">
     <p class="cv-name">${site.nombre}</p>
     <p class="cv-role">${site.titular} · ${site.cargo} en pagos y servicios financieros</p>
@@ -28,7 +28,7 @@ ${barraCv('es')}
       <li>${site.ciudad}</li>
       <li><span data-pendiente="cv-correo">Correo del dominio: pendiente</span></li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
-      <li><a href="/">andrescabreraux.com</a></li>
+      <li><a href="${site.url}/">${site.urlTexto}</a></li>
     </ul>
   </header>
 
@@ -47,7 +47,7 @@ ${barraCv('es')}
       <div><dt>Métodos y marcos:</dt> <dd>Design Thinking, Design Sprint, Lean UX, Dual Track Agile, Scrum, Kanban y Shape Up.</dd></div>
       <div><dt>Construcción y entrega:</dt> <dd>${conf('cv-construccion', 'Git y GitHub, integración continua, pruebas automáticas de accesibilidad, cabeceras de seguridad y despliegue de sitios estáticos.')}</dd></div>
       <div><dt>Experiencias con IA:</dt> <dd>evaluación de asistentes conversacionales y de datos basados en LLM, diseño e iteración de prompts, desarrollo asistido por IA y visualización orientada a decisiones.</dd></div>
-      <div><dt>Regulación:</dt> <dd>Guías de Banxico para transferencias móviles (${conf('cv-circulares', 'Circulares 9/2026 y 10/2026')}), LTOSF, LFPDPPP de 2025, LFPIORPI, PCI DSS, WCAG 2.1 y COGA.</dd></div>
+      <div><dt>Regulación:</dt> <dd>Guías de Banxico para transferencias móviles (Circulares 9/2026 y 10/2026), LTOSF, LFPDPPP de 2025, LFPIORPI, PCI DSS, WCAG 2.1 y COGA.</dd></div>
     </dl>
   </section>
 
@@ -158,7 +158,7 @@ ${barraCv('es')}
     </article>
   </section>
 
-  <p class="cv-foot">Actualizado el ${fechaLarga(site.actualizado)} · andrescabreraux.com/cv</p>
+  <p class="cv-foot">Actualizado el ${fechaLarga(site.actualizado)} · ${site.urlTexto}/cv/</p>
 </article>
 </div>
 </div>`;

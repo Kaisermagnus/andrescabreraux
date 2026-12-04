@@ -205,6 +205,21 @@ if (BROWSER) {
     await riel.focus();
     await page.keyboard.press('Enter');
     if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== null) falla('Mapa', 'volver a pulsar el riel no regresa a todo el mapa');
+    // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
+    await page.getByRole('button', { name: 'Claro' }).click();
+    for (const [ruta, maximo, archivo] of [['/cv/resume/', 1, 'Andres-Cabrera-Resume'], ['/cv/', 3, 'Andres-Cabrera-CV']]) {
+      await page.goto(base + ruta);
+      for (const format of ['Letter', 'A4']) {
+        const pdf = await page.pdf({ format, printBackground: true });
+        const paginas = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+        if (paginas > maximo) falla(`PDF de ${ruta} (${format})`, `${paginas} páginas; el máximo es ${maximo}`);
+      }
+      const titulo = await page.title();
+      await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+      if ((await page.title()) !== archivo) falla(`PDF de ${ruta}`, `al imprimir, el archivo no se llama «${archivo}»`);
+      await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+      if ((await page.title()) !== titulo) falla(`PDF de ${ruta}`, 'después de imprimir no regresa el título de la página');
+    }
     await ctx.close();
   } finally {
     await browser.close();
