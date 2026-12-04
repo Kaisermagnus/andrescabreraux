@@ -9,6 +9,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
+import { marcarExternos } from '../src/enlaces.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
@@ -77,6 +78,7 @@ if (borrador) {
 const urls = [];
 for (const p of paginas) {
   let html = layout({ ...p, assets, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? 'es-MX' });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
   await mkdir(dirname(out), { recursive: true });

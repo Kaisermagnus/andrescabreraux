@@ -16,6 +16,7 @@ const body = `
     <li>Contraste de color calculado para cada par de colores del sistema de diseño en ambos temas.</li>
     <li>Navegación completa con teclado y foco siempre visible.</li>
     <li>Movimiento solo como respuesta a lo que haces, sin bucles ni nada que se mueva solo. Si tu sistema tiene activado «reducir movimiento», el sitio cambia al instante, también al pasar de claro a oscuro (WCAG 2.3.3).</li>
+    <li>Los enlaces que salen del sitio abren en una pestaña nueva y lo avisan antes del clic: con un ícono a la vista y con texto para lector de pantalla. La prueba automática falla si un enlace externo no lo cumple.</li>
     <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
   </ul>
   ${pend('accesibilidad-manual', 'Revisión manual con lector de pantalla (VoiceOver y NVDA) y con zoom al 200 %. Las pruebas automáticas encuentran solo una parte de los problemas.')}

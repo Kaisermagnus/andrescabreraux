@@ -44,6 +44,7 @@ const body = `
 
 export default () => ({
   path: '/notas/podra-no-es-debera/',
+  lectura: true,
   title: '«Podrá» no es «deberá»',
   description: 'Las Guías de Banxico permiten, no obligan, avisar que el nombre del beneficiario no está validado. Qué significa para tu pantalla de revisión.',
   body,

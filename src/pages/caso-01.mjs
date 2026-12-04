@@ -6,14 +6,12 @@ const carriles = readFileSync(new URL('../partials/carriles.svg', import.meta.ur
 
 const TOC = [
   ['resumen', 'Resumen ejecutivo'],
-  ['como-empezo', 'Cómo empezó'],
-  ['carriles', 'Quién actúa y qué decide'],
-  ['boceto', 'Flujo y boceto'],
-  ['captura', 'Qué se captura y quién lo llena'],
-  ['recorridos', 'Cómo puede terminar'],
+  ['como-empezo', 'El reto'],
+  ['prd', 'La norma, en un PRD'],
+  ['laboratorio', 'El laboratorio'],
+  ['historias', 'Historias, criterios y pruebas'],
   ['datos', 'Lo que dijeron los datos'],
   ['norma-decision', 'Norma contra decisión mía'],
-  ['trazabilidad', 'De la norma a la prueba'],
   ['impacto', 'Impacto y qué haría distinto'],
   ['riesgo', 'Riesgo regulatorio'],
   ['convenciones', 'Convenciones y fuentes'],
@@ -79,12 +77,30 @@ const TRAZA = [
 
 const tagHtml = (t) => (t === 'norma' ? '<span class="tag norma">Norma</span>' : '<span class="tag mia">Decisión mía</span>');
 
-const filasTraza = TRAZA.map((r) => `<tr>
+const filasTraza = TRAZA.map((r) => `<tr id="${r.id.toLowerCase()}">
   <td><span class="ca-id">${r.id}</span>${r.fuente}</td>
   <td>${r.req} ${tagHtml(r.tag)}</td>
   <td><span class="ca-id">CA-${r.id.slice(2)}</span>${r.ca}</td>
   <td><span class="ca-id">CP-${r.id.slice(2)}</span>${r.cp}</td>
 </tr>`).join('\n');
+
+// Una historia por necesidad, ligada a su etapa: cada etapa es una épica (estructura de mi plantilla de PRD).
+const HISTORIAS = [
+  { id: 'HU-01', etapa: '1. Inicio', quiero: 'encontrar «Transferencias» siempre en el mismo lugar', para: 'transferir sin buscar, haya iniciado sesión o no', reqs: ['R-01', 'R-02'] },
+  { id: 'HU-02', etapa: '2. Captura', quiero: 'elegir a quién transferir sin teclear de más', para: 'no perder el monto ni el concepto si un canal no responde', reqs: ['R-09'] },
+  { id: 'HU-03', etapa: '3. Revisión', quiero: 'revisar los datos de mi transferencia antes de autorizarla', para: 'corregir un error sin empezar de nuevo y no mandar dinero a quien no es', reqs: ['R-03', 'R-04', 'R-05'] },
+  { id: 'HU-04', etapa: '4. Notificación', quiero: 'ver qué pasó con mi dinero, con su folio', para: 'comprobar la transferencia o rastrearla si algo falla', reqs: ['R-06', 'R-07', 'R-08'] },
+];
+
+const tarjetasHu = HISTORIAS.map((h) => `<li class="hu-card">
+      <p class="hu-k">${h.id} · Etapa ${h.etapa}</p>
+      <p>Como <b>comerciante</b>, quiero <b>${h.quiero}</b>, para <b>${h.para}</b>.</p>
+      <p class="hu-ca"><span>${h.reqs.length === 1 ? '1 criterio' : `${h.reqs.length} criterios`}</span>${h.reqs.map((r) => `<a href="#${r.toLowerCase()}">CA-${r.slice(2)}</a>`).join('')}</p>
+    </li>`).join("\n    ");
+
+// La cadena completa de un requisito, de la norma a la prueba: R-03.
+const R3 = TRAZA.find((r) => r.id === 'R-03');
+const caConVerbos = R3.ca.replace(/^Dado /, '<b>Dado</b> ').replace(/, cuando /, ', <b>cuando</b> ').replace(/, entonces /, ', <b>entonces</b> ');
 
 const body = `
 <div class="wrap">
@@ -117,16 +133,16 @@ const body = `
   <h2 class="h2" id="h-resumen">Resumen ejecutivo</h2>
   <div class="resumen">
     <div><h3>El problema</h3><p>Las Guías obligan a los participantes del SPEI, directos e indirectos, a homologar su flujo de transferencias móviles en cuatro etapas. La pregunta no era cómo cumplir: era dónde termina la norma y dónde empieza el diseño.</p></div>
-    <div><h3>Lo que hice</h3><p>Leí la fuente y no la nota de prensa, mapeé cada requisito a una pantalla, construí el flujo sobre la historia de un agregador simulado y separé en cada pantalla lo que pide la norma de lo que decidí yo.</p></div>
+    <div><h3>Lo que hice</h3><p>Leí la fuente y no la nota de prensa, la convertí en un PRD, probé el flujo en un laboratorio antes de escribir una sola historia y separé en cada pantalla lo que pide la norma de lo que decidí yo.</p></div>
     <div><h3>Lo que encontré</h3><p>La pantalla de revisión atrapa errores solo donde hay riesgo: quien teclea la cuenta corrige cuatro veces más que quien usa un guardado. Y el aviso de «nombre no validado», que la norma permite, aparecería en 9 de cada 10 revisiones.</p></div>
     <div><h3>Lo que decidí</h3><p>Usar ese aviso con medida, ofrecer CLABE cuando Dimo corta el flujo, decir que el CEP todavía no existe en lugar de mostrar un vínculo roto y convertir dos requisitos en reglas que el sistema verifica solo.</p></div>
   </div>
   <div class="cifras" role="list">
-    <div role="listitem"><b class="num">670</b><span>transferencias instruidas en 19 meses</span></div>
-    <div role="listitem"><b class="num">94.6 %</b><span>llegan al final del flujo</span></div>
-    <div role="listitem"><b class="num">4.3×</b><span>más correcciones al teclear la cuenta que al usar un guardado (15.5 % contra 3.6 %)</span></div>
-    <div role="listitem"><b class="num">91.9 %</b><span>de las revisiones mostrarían el aviso de nombre no validado</span></div>
-    <div role="listitem"><b class="num">13.1 %</b><span>mostraron el vínculo al CEP antes de que existiera</span></div>
+    <div role="listitem"><b class="num" data-contar>670</b><span>transferencias instruidas en 19 meses</span></div>
+    <div role="listitem"><b class="num" data-contar>94.6 %</b><span>llegan al final del flujo</span></div>
+    <div role="listitem"><b class="num" data-contar>4.3×</b><span>más correcciones al teclear la cuenta que al usar un guardado (15.5 % contra 3.6 %)</span></div>
+    <div role="listitem"><b class="num" data-contar>91.9 %</b><span>de las revisiones mostrarían el aviso de nombre no validado</span></div>
+    <div role="listitem"><b class="num" data-contar>13.1 %</b><span>mostraron el vínculo al CEP antes de que existiera</span></div>
   </div>
   ${notaSimulado}
   <div class="callout"><p><b>Regla de honestidad del caso.</b> Lo que lleva la etiqueta <span class="tag norma">Norma</span> está en el texto de las Guías v1.1. Lo que lleva <span class="tag mia">Decisión mía</span> es interpretación de diseño: la norma no la pide y no la prohíbe. Presentar una decisión propia como requisito legal es la forma más rápida de perder la confianza de un equipo de cumplimiento.</p></div>
@@ -136,13 +152,81 @@ const body = `
   </section>
 </section>
 
-<section class="block" id="como-empezo" aria-labelledby="h-empezo">
-  <h2 class="h2" id="h-empezo">Cómo empezó</h2>
-  ${pend('caso01-como-empezo', 'El texto de esta sección vive en tu caso completo de «UXR Portfolio». Súbelo para traerlo tal cual.')}
+<section class="block capitulo" id="como-empezo" aria-labelledby="h-empezo">
+  <p class="cap-k">El reto</p>
+  <h2 class="h2" id="h-empezo">Una fecha, cuatro etapas y ninguna excepción</h2>
+  <div class="prose cap-prose">
+    <p>El 17 de junio de 2026, el Diario Oficial de la Federación publicó dos circulares de Banco de México. Las dos apuntan al mismo documento, las Guías para homologar la experiencia de transferir desde el celular, y le ponen fecha: el 14 de diciembre de 2026, cada participante del SPEI debe ofrecer el mismo flujo de cuatro etapas.</p>
+    <p>La pregunta fácil era cómo cumplir. La difícil, dónde termina la norma y dónde empieza el diseño. Para responderla no empecé por las pantallas: empecé por un documento que todo el equipo pudiera leer igual.</p>
+  </div>
+  ${pend('caso01-como-empezo', 'Tu versión de cómo empezó: por qué elegiste este caso. Vive en tu caso completo de «UXR Portfolio»; súbelo y lo integro a este capítulo.')}
 </section>
 
-<section class="block" id="carriles" aria-labelledby="h-carriles">
-  <h2 class="h2" id="h-carriles">Quién actúa y qué decide</h2>
+<section class="block capitulo" id="prd" aria-labelledby="h-prd">
+  <p class="cap-k">La norma, en un PRD</p>
+  <h2 class="h2" id="h-prd">Antes de dibujar una pantalla, un documento que seis personas leen igual</h2>
+  <p class="intro">Convertí las Guías en un PRD con mi plantilla. Empieza con cinco preguntas que cualquiera responde en un minuto.</p>
+  <dl class="cinco">
+    <div><dt>Qué es</dt><dd>El flujo para transferir por SPEI desde la app del Agregador Bancario, rediseñado conforme a las Guías.</dd></div>
+    <div><dt>Para quién</dt><dd>Comerciantes persona física que transfieren desde su celular, como el ficticio «Comercio Unicuenta».</dd></div>
+    <div><dt>Qué problema resuelve</dt><dd>Cumplir a tiempo un flujo obligatorio sin sumar pasos que nadie lee ni avisos que se vuelven ruido.</dd></div>
+    <div><dt>Cómo funciona</dt><dd><ol class="cinco-pasos"><li>Inicio</li><li>Captura</li><li>Revisión</li><li>Notificación</li></ol></dd></div>
+    <div><dt>Qué valor aporta</dt><dd>A la comerciante, no mandar dinero a quien no es. Al agregador, cumplir con evidencia. Al equipo, una sola fuente de verdad.</dd></div>
+  </dl>
+  <h3 class="h3b">Un PRD, seis lectores</h3>
+  <p class="cap-p">Cada rol entra por su puerta y encuentra lo que necesita para decidir, construir o probar, sin leer lo de los demás.</p>
+  <ul class="lectores">
+    <li><b>Negocio</b><span>Qué es, qué valor aporta y qué falta decidir.</span></li>
+    <li><b>Product Owner</b><span>Qué hace cada etapa y cuándo está terminada.</span></li>
+    <li><b>Tech lead</b><span>Qué construye cada equipo y qué falta validar.</span></li>
+    <li><b>Diseño UI</b><span>Cada pantalla, cómo se comporta y qué dice.</span></li>
+    <li><b>Desarrollo</b><span>Cómo responde cada pantalla en cada caso.</span></li>
+    <li><b>QA</b><span>Qué probar y cómo saber que pasó.</span></li>
+  </ul>
+  <h3 class="h3b">Alcance: cada etapa de la norma es una épica</h3>
+  <ul class="moscow">
+    <li><span class="m must">Must</span><span>Las cuatro etapas con lo que la norma exige: «Transferencias» siempre a la vista, los siete datos en la revisión y el folio en cada resultado.</span></li>
+    <li><span class="m should">Should</span><span>El aviso de nombre no validado, con medida: completo solo con beneficiarios nuevos.</span></li>
+    <li><span class="m could">Could</span><span>El nombre validado cuando el canal lo devuelve, como Dimo con celular.</span></li>
+    <li><span class="m wont">Won't</span><span>El flujo del tarjetahabiente: la sección de alcance de las Guías no lo cubre en este movimiento.</span></li>
+  </ul>
+</section>
+
+<section class="block capitulo" id="laboratorio" aria-labelledby="h-lab">
+  <p class="cap-k">El laboratorio</p>
+  <h2 class="h2" id="h-lab">Ver el flujo funcionando antes de escribir una sola historia</h2>
+  <p class="intro">Cada etapa del PRD tiene un laboratorio: tres vistas del mismo recorrido, conectadas. Al elegir un caso, el flujo marca el camino, el boceto muestra la pantalla de cada paso y el caso dice qué debe pasar. Así se discute sobre algo que funciona, no sobre un párrafo.</p>
+  <figure class="lab-mini">
+    <div class="lab-col">
+      <p class="lab-k" id="lab-flujo">Flujo</p>
+      <ol class="lab-flujo" aria-labelledby="lab-flujo">
+        <li>Toca «Transferencias»</li>
+        <li>Elige o captura al beneficiario y el monto</li>
+        <li class="dec">¿El celular está en Dimo?</li>
+        <li>Revisa los siete datos</li>
+        <li class="dec">¿Autoriza con su factor?</li>
+        <li class="fin">Ve el resultado con su folio</li>
+      </ol>
+    </div>
+    <div class="lab-col lab-centro" aria-hidden="true">
+      <p class="lab-k">Boceto</p>
+      <div class="lab-tel"><i class="t"></i><i class="g"></i><i></i><i class="c"></i><b></b><i class="c"></i></div>
+    </div>
+    <div class="lab-col">
+      <p class="lab-k" id="lab-casos">Casos</p>
+      <ul class="lab-casos" aria-labelledby="lab-casos">
+        <li><span class="k ok" aria-hidden="true"></span><span>Enviada<small>Camino feliz</small></span></li>
+        <li><span class="k err" aria-hidden="true"></span><span>Corrige en la revisión<small>Error recuperable</small></span></li>
+        <li><span class="k alt" aria-hidden="true"></span><span>Celular no registrado en Dimo<small>Ruta alterna: sigue con CLABE</small></span></li>
+        <li><span class="k alt" aria-hidden="true"></span><span>Comprobante pendiente<small>Ruta alterna: dice cuándo estará</small></span></li>
+        <li><span class="k fin" aria-hidden="true"></span><span>Rechazada o cancelada<small>Salida del recorrido</small></span></li>
+      </ul>
+    </div>
+    <figcaption>El laboratorio de una etapa, resumido: quién actúa y qué decide, qué ve en cada paso y qué debe pasar en cada camino.</figcaption>
+  </figure>
+
+<section class="sub" id="carriles" aria-labelledby="h-carriles">
+  <h3 class="h3c" id="h-carriles">Quién actúa y qué decide</h3>
   <p class="intro">Cuatro carriles: la comerciante, la app del agregador, el SPEI y el participante receptor. Cada salida del recorrido termina en un círculo.</p>
   <ul aria-label="Cómo leer el diagrama" class="legend">
     <li><span class="lg"></span>Paso de una persona</li>
@@ -159,8 +243,8 @@ ${carriles}
   <p class="boceto-foot">Los grupos de campos del diagrama se detallan en <a href="#captura">Qué se captura y quién lo llena</a>.</p>
 </section>
 
-<section class="block" id="boceto" aria-labelledby="h-boceto">
-  <h2 class="h2" id="h-boceto">Flujo y boceto</h2>
+<section class="sub" id="boceto" aria-labelledby="h-boceto">
+  <h3 class="h3c" id="h-boceto">El boceto de la Etapa 1</h3>
   <p class="intro">Boceto de baja fidelidad de la Etapa 1. Cada número explica si el elemento lo exige la norma o lo decidí yo.</p>
   <div class="stage-area">
     <ol aria-label="Etapas del flujo" class="flowstrip">
@@ -194,8 +278,8 @@ ${carriles}
   ${pend('caso01-etapas-2-4', 'Bocetos de las Etapas 2 a 4 y el controlador de recorridos (siete recorridos posibles). Los tengo como diseño en tu sistema; falta el texto de cada anotación de tu caso completo.')}
 </section>
 
-<section class="block" id="captura" aria-labelledby="h-captura">
-  <h2 class="h2" id="h-captura">Qué se captura y quién lo llena</h2>
+<section class="sub" id="captura" aria-labelledby="h-captura">
+  <h3 class="h3c" id="h-captura">Campos y reglas: qué se captura y quién lo llena</h3>
   <p class="intro">Lo que la persona escribe es carga y riesgo de error; lo que el sistema llena solo, no. Lo bloqueado no se puede editar.</p>
   <div class="matriz-wrap" role="region" aria-label="Matriz de captura, desplazable" tabindex="0">
     <table class="matriz">
@@ -219,8 +303,8 @@ ${carriles}
   </div>
 </section>
 
-<section class="block" id="recorridos" aria-labelledby="h-recorridos">
-  <h2 class="h2" id="h-recorridos">Cómo puede terminar</h2>
+<section class="sub" id="recorridos" aria-labelledby="h-recorridos">
+  <h3 class="h3c" id="h-recorridos">Casos y salidas: cómo puede terminar</h3>
   <p class="intro">Cada salida tiene su pantalla y lo que la norma exige mostrar en ella.</p>
   <div class="tabla-wrap" role="region" aria-label="Salidas del recorrido, desplazable" tabindex="0">
     <table class="tabla">
@@ -234,8 +318,46 @@ ${carriles}
     </table>
   </div>
 </section>
+</section>
 
-<section class="block" id="datos" aria-labelledby="h-datos">
+<section class="block capitulo" id="historias" aria-labelledby="h-hist">
+  <p class="cap-k">Historias, criterios y pruebas</p>
+  <h2 class="h2" id="h-hist">De cada caso, una historia. De cada historia, sus criterios. De cada criterio, su prueba.</h2>
+  <p class="intro">Con el laboratorio funcionando, las historias casi se escriben solas: una por necesidad, ligada a su etapa. Cada criterio de aceptación dice qué caso del laboratorio lo demuestra, y si no tiene caso, se prueba aparte. Este es el recorrido completo de un requisito.</p>
+  <ol class="cadena" aria-label="Recorrido de un requisito, de la norma a la prueba">
+    <li class="eslabon"><p class="esl-k"><span class="tag norma">Norma</span> ${R3.fuente}</p><p>${R3.req}</p></li>
+    <li class="eslabon"><p class="esl-k">Historia · HU-03</p><p>Como <b>comerciante persona física</b> que transfiere desde la app del agregador, quiero <b>revisar los datos de mi transferencia antes de autorizarla</b>, para <b>corregir un error sin empezar de nuevo y no mandar dinero a quien no es</b>.</p></li>
+    <li class="eslabon"><p class="esl-k">Criterio de aceptación · CA-03</p><p>${caConVerbos}</p></li>
+    <li class="eslabon"><p class="esl-k">Caso del laboratorio</p><p>«Corrige en la revisión»: error recuperable, prioridad <span class="m must">Must</span></p></li>
+    <li class="eslabon"><p class="esl-k">Caso de prueba · CP-03</p><p>${R3.cp}</p></li>
+  </ol>
+  <h3 class="h3b">Una historia por etapa</h3>
+  <p class="cap-p">Cada etapa es una épica. Cada historia enlaza sus criterios con la fila de la matriz donde se prueban.</p>
+  <ul class="hus">
+    ${tarjetasHu}
+  </ul>
+
+<section class="sub" id="trazabilidad" aria-labelledby="h-traza">
+  <h3 class="h3c" id="h-traza">La matriz completa: de la norma a la prueba</h3>
+  <p class="intro">Así bajo un requisito regulatorio a algo que un equipo puede construir y probar: cada fila va de la fuente oficial al requisito, del requisito a su criterio de aceptación y del criterio al caso de prueba. Los datos de prueba son ficticios, en pesos mexicanos y con la cuenta siempre enmascarada.</p>
+  <div class="tabla-wrap" role="region" aria-label="Matriz de trazabilidad, desplazable" tabindex="0">
+    <table class="tabla traza">
+      <caption>Matriz de trazabilidad: fuente, requisito, criterio de aceptación y caso de prueba</caption>
+      <thead><tr><th scope="col">Fuente oficial</th><th scope="col">Requisito</th><th scope="col">Criterio de aceptación</th><th scope="col">Caso de prueba</th></tr></thead>
+      <tbody>
+${filasTraza}
+      </tbody>
+    </table>
+  </div>
+  <p class="sim-note">Páginas verificadas el ${conf('guias-verificacion-2', '16 de noviembre de 2026')} donde se indican. Las filas sin página se verifican contra el texto oficial antes de publicar.</p>
+  ${pend('caso01-prd', 'El PRD completo como documento propio, con tu plantilla: métricas de éxito, decisiones y validaciones abiertas, y los casos de prueba de HU-01, HU-02 y HU-04. La estructura de este caso ya la sigue.')}
+  ${pend('caso01-condusef-cnbv', 'Mapear las disposiciones de CONDUSEF y de la CNBV que apliquen a este flujo, con artículo exacto y fecha de verificación. No cito artículos que no haya leído en la fuente.')}
+  ${pend('caso01-demo', 'Demo funcional con base de datos ficticia: beneficiarios precargados, montos en pesos mexicanos y las pruebas automáticas de esta matriz corriendo en cada cambio. No pide ni guarda datos reales.')}
+</section>
+</section>
+
+<section class="block capitulo" id="datos" aria-labelledby="h-datos">
+  <p class="cap-k">Los datos</p>
   <h2 class="h2" id="h-datos">Lo que dijeron los datos</h2>
   <div class="hallazgo">
     <h3>La revisión atrapa errores, pero solo donde hay algo que atrapar</h3>
@@ -257,7 +379,8 @@ ${carriles}
   </div>
 </section>
 
-<section class="block" id="norma-decision" aria-labelledby="h-nd">
+<section class="block capitulo" id="norma-decision" aria-labelledby="h-nd">
+  <p class="cap-k">La decisión</p>
   <h2 class="h2" id="h-nd">Norma contra decisión mía</h2>
   <p class="intro">Etapa por etapa, lo que exige el texto y lo que decidí yo.</p>
   <div class="tabla-wrap" role="region" aria-label="Norma contra decisión mía, desplazable" tabindex="0">
@@ -280,29 +403,8 @@ ${carriles}
   </ul>
 </section>
 
-<section class="block" id="trazabilidad" aria-labelledby="h-traza">
-  <h2 class="h2" id="h-traza">De la norma a la prueba</h2>
-  <p class="intro">Así bajo un requisito regulatorio a algo que un equipo puede construir y probar: cada fila va de la fuente oficial al requisito, del requisito a su criterio de aceptación y del criterio al caso de prueba. Los datos de prueba son ficticios, en pesos mexicanos y con la cuenta siempre enmascarada.</p>
-  <div class="hu">
-    <p class="hu-k">Historia de usuario · HU-03 · Etapa 3</p>
-    <p>Como <b>comerciante persona física</b> que transfiere desde la app del agregador, quiero <b>revisar los datos de mi transferencia antes de autorizarla</b>, para <b>corregir un error sin empezar de nuevo y no mandar dinero a quien no es</b>.</p>
-  </div>
-  <div class="tabla-wrap" role="region" aria-label="Matriz de trazabilidad, desplazable" tabindex="0">
-    <table class="tabla traza">
-      <caption>Matriz de trazabilidad: fuente, requisito, criterio de aceptación y caso de prueba</caption>
-      <thead><tr><th scope="col">Fuente oficial</th><th scope="col">Requisito</th><th scope="col">Criterio de aceptación</th><th scope="col">Caso de prueba</th></tr></thead>
-      <tbody>
-${filasTraza}
-      </tbody>
-    </table>
-  </div>
-  <p class="sim-note">Páginas verificadas el ${conf('guias-verificacion-2', '16 de noviembre de 2026')} donde se indican. Las filas sin página se verifican contra el texto oficial antes de publicar.</p>
-  ${pend('caso01-prd', 'PRD completo con tu plantilla: objetivos, alcance, métricas, historias HU-01 a HU-n, criterios y casos de prueba de las cuatro etapas. Súbela y la lleno con este caso.')}
-  ${pend('caso01-condusef-cnbv', 'Mapear las disposiciones de CONDUSEF y de la CNBV que apliquen a este flujo, con artículo exacto y fecha de verificación. No cito artículos que no haya leído en la fuente.')}
-  ${pend('caso01-demo', 'Demo funcional con base de datos ficticia: beneficiarios precargados, montos en pesos mexicanos y las pruebas automáticas de esta matriz corriendo en cada cambio. No pide ni guarda datos reales.')}
-</section>
-
-<section class="block" id="impacto" aria-labelledby="h-impacto">
+<section class="block capitulo" id="impacto" aria-labelledby="h-impacto">
+  <p class="cap-k">El impacto</p>
   <h2 class="h2" id="h-impacto">Impacto y qué haría distinto</h2>
   <div class="impacto">
     <div><h3>Lo que el sistema ya verifica</h3><p>Dos requisitos se volvieron reglas del motor: toda transferencia entre instituciones lleva clave de rastreo y ninguna sale sin la revisión de la Etapa 3. Corren después de cada día generado; el 23 de septiembre de 2026 pasaron 19 de 19 reglas.</p></div>
@@ -318,14 +420,16 @@ ${filasTraza}
   </ol>
 </section>
 
-<section class="block" id="riesgo" aria-labelledby="h-riesgo">
+<section class="block capitulo" id="riesgo" aria-labelledby="h-riesgo">
+  <p class="cap-k">Apéndice</p>
   <h2 class="h2" id="h-riesgo">Riesgo regulatorio</h2>
   <p class="quote">«podrá señalarse que el nombre no es validado por la Entidad»<small>Guías v1.1, revisión de usuario, p. 25</small></p>
   <div class="callout riesgo"><p><b>⚠ Lo que no verifiqué.</b> No busqué el régimen sancionatorio aplicable a estas Guías ni criterios de supervisión publicados para el 14 de diciembre. Decir «esto se multa» sin haber leído la sanción es exactamente el tipo de afirmación que este caso existe para no hacer. Lo verificable: la obligación existe, tiene fecha y el documento se versiona.</p></div>
   <div class="callout"><p><b>Por qué es una simulación.</b> Este caso no es un producto financiero ni usa información de ningún empleador. Un flujo de transferencias real exige autorización, socios y controles que un portafolio no tiene. Por eso todo corre sobre un agregador ficticio y datos simulados, y la demo nunca pide una cuenta, una tarjeta o un nombre reales.</p></div>
 </section>
 
-<section class="block" id="convenciones" aria-labelledby="h-conv">
+<section class="block capitulo" id="convenciones" aria-labelledby="h-conv">
+  <p class="cap-k">Apéndice</p>
   <h2 class="h2" id="h-conv">Convenciones y fuentes</h2>
   <details class="conv">
     <summary>Cómo leer este caso</summary>
@@ -360,6 +464,7 @@ ${filasTraza}
 
 export default () => ({
   path: '/portfolio/guias-banxico/',
+  lectura: true,
   title: 'Caso 01: El flujo que la norma obliga',
   description: 'Caso de portafolio con datos simulados: flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al requisito, al criterio de aceptación y al caso de prueba.',
   body,

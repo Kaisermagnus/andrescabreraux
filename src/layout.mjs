@@ -72,7 +72,7 @@ function borrador(body) {
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} p.assets rutas con huella de CSS y JS
  */
-export function layout({ path, title, description, body, lang = 'es-MX', jsonld, assets, noindex = false, csp = true }) {
+export function layout({ path, title, description, body, lang = 'es-MX', jsonld, assets, noindex = false, csp = true, lectura = false }) {
   const full = path === '/' ? `${site.nombre} · ${site.titular}` : `${title} · ${site.nombre}`;
   const canonical = site.url + path;
   const skip = lang.startsWith('en') ? 'Skip to content' : 'Ir al contenido';
@@ -100,7 +100,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel=
 <script src="${assets.js}"></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body>
-<a class="skip" href="#contenido">${skip}</a>
+${lectura ? '<div class="progreso" aria-hidden="true"></div>\n' : ''}<a class="skip" href="#contenido">${skip}</a>
 ${encabezado(path)}
 ${borrador(body)}
 <main id="contenido" tabindex="-1">

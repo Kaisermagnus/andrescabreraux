@@ -74,6 +74,7 @@ const body = `
 
 export default () => ({
   path: '/portfolio/este-sitio/',
+  lectura: true,
   title: 'Caso 00: Este sitio, de la entrevista a producción',
   description: 'Cómo se construye este sitio de punta a punta con IA como copiloto: research, diseño, código, pruebas automáticas, despliegue y seguridad.',
   body,
