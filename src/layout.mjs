@@ -34,7 +34,6 @@ function pie() {
     <ul class="foot-links">
       <li><a href="/trabajemos/">Trabajemos</a></li>
       <li><a href="${site.linkedin}" rel="me">LinkedIn</a></li>
-      <li><span data-pendiente="correo-dominio">Correo del dominio: pendiente</span></li>
       <li><a href="/privacidad/">Aviso de privacidad</a></li>
       <li><a href="/accesibilidad/">Accesibilidad</a></li>
       <li><a href="${site.repo}">Código del sitio</a></li>

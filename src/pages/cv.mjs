@@ -26,7 +26,6 @@ ${barraCv('es')}
     <p class="cv-role">${site.titular} · ${site.cargo} en pagos y servicios financieros</p>
     <ul class="cv-contact">
       <li>${site.ciudad}</li>
-      <li><span data-pendiente="cv-correo">Correo del dominio: pendiente</span></li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
       <li><a href="${site.url}/">${site.urlTexto}</a></li>
     </ul>

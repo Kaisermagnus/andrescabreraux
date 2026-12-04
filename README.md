@@ -29,7 +29,7 @@ La verificación abre cada página en Chromium en cuatro combinaciones (escritor
 La verificación hace cumplir las que se pueden revisar con código:
 
 - El titular es **Product Engineer**, en inglés y sin traducir. El cargo en el CV es el real.
-- Ningún correo personal: solo el correo del dominio.
+- Ningún correo ni teléfono personal: el contacto es por LinkedIn (decisión de Andrés, 4 de diciembre de 2026).
 - Nada interno de un empleador. Los casos usan un agregador ficticio y datos simulados, y lo dicen.
 - Lo que lleva la etiqueta **Norma** cita documento, página y fecha de verificación. Lo que lleva **Decisión mía** es interpretación de diseño.
 - Cifras con coma de miles y punto decimal; fechas largas en español.

@@ -105,7 +105,7 @@ for (const f of publicables) {
   const donde = relative(ROOT, f);
   const crudo = await readFile(f, 'utf8');
   const t = f.endsWith('.html') ? textoPlano(crudo) : crudo;
-  if (/@gmail\.com/i.test(crudo)) falla(donde, 'correo personal de Gmail: usa el correo del dominio');
+  if (/@gmail\.com/i.test(crudo)) falla(donde, 'correo personal de Gmail: el contacto es por LinkedIn');
   if (/ingenier[oa]s?\b/i.test(t)) falla(donde, '«ingeniero» en español: el titular es «Product Engineer», sin traducir');
   for (const frase of t.split(/(?<=[.!?])\s+/)) {
     if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);

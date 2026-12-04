@@ -13,7 +13,6 @@ ${barraCv('en')}
     <p class="cv-role">${site.titular}, research-led · payments and financial services</p>
     <ul class="cv-contact">
       <li>Guadalajara, Mexico · remote or hybrid</li>
-      <li><span data-pendiente="resume-email">Domain email: pending</span></li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
       <li><a href="${site.url}/">${site.urlTexto}</a></li>
     </ul>
