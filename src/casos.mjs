@@ -1,113 +1,133 @@
 // Casos del portfolio: una sola fuente para la portada, el portfolio y la ficha de cada caso.
-// Cada tarjeta tiene la misma anatomía: ícono, número y estado, título, descripción corta y tres etiquetas
-// con vocabulario fijo:
-//   Tema: el riel de pago o el hilo del Mapa del ecosistema que recorre el caso (src/partials/mapa.mjs).
-//   Plataforma: dónde vive el caso.
-//   Alcance: hasta dónde llega, de menor a mayor; «End-to-end» exige producto completo y llegar a producción.
-// Las tarjetas destacadas suman sus entregables, con el mismo vocabulario que la tabla «De punta a punta».
-import { HILOS } from './partials/mapa.mjs';
+// Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
+//   «Caso NN · Tema» → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
+// Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
+// Los casos cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
+// sin pantallas, datos ni cifras de ningún empleador.
+import { HILOS, PLATAFORMAS } from './partials/mapa.mjs';
 
 export const ALCANCES = [
   ['Módulo', 'Una función dentro de un producto.'],
   ['Flujo', 'Un recorrido completo que cruza varias pantallas o módulos.'],
-  ['Producto', 'Un producto completo, de la investigación al diseño.'],
-  ['End-to-end', 'Un producto completo, de la investigación a producción: código, pruebas, despliegue y seguridad.'],
+  ['Producto', 'Un producto completo, de la investigación al diseño, sin llegar a producción.'],
+  ['End-to-end', 'Un producto completo, de la investigación al lanzamiento en producción.'],
 ];
 
-export const ENTREGABLES = [
-  'Lectura de la norma', 'Research', 'PRD', 'Laboratorio', 'Historias y criterios', 'Matriz de trazabilidad',
-  'Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad',
+/** Temas: los del Mapa del ecosistema, más los productos completos que no son un riel. */
+const TEMAS = new Map([
+  ...HILOS.map((h) => [h.id, h.nombre]),
+  ...PLATAFORMAS.filter((p) => p.id === 'coop').map((p) => [p.id, p.nombre]),
+  ['marca', 'Marca personal'],
+]);
+
+/** Las partes del PRD, en el orden en que se lee, con quién usa cada una. */
+export const PARTES_PRD = [
+  ['Resumen ejecutivo', 'Qué es, qué valor aporta y qué falta decidir.', ['Negocio']],
+  ['Diagramas de flujo', 'Quién actúa, qué decide y qué ve en cada etapa.', ['Product Owner', 'Diseño UI']],
+  ['Laboratorio', 'El flujo funcionando antes de construirlo: historias de usuario, criterios de aceptación y casos de prueba.', ['Product Owner', 'QA']],
+  ['Reglas de cada campo', 'Qué acepta, qué rechaza y qué dice cada campo.', ['Diseño UI', 'Desarrollo']],
+  ['Reglas del sistema', 'Lo que el sistema decide y guarda, para que no dependa de la pantalla.', ['Tech lead', 'Desarrollo']],
+  ['Pantallas a Figma', 'Los bocetos de cada etapa, exportados como punto de partida para Diseño UI.', ['Diseño UI']],
+  ['Épicas y tareas a Jira', 'Cada etapa como épica, con sus tareas listas para el equipo.', ['Product Owner', 'Tech lead']],
 ];
+
+const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
 
 /** Íconos de línea, 24 × 24, decorativos: el título ya dice de qué trata cada caso. */
 const ICONOS = {
   sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
   transferencia: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
-  disputa: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9h19M11 13.2a1.8 1.8 0 1 1 2.6 1.6c-.5.3-.8.6-.8 1.1M12.8 17.6v.01"/>',
-  conciliacion: '<path d="M12 4v16M7.5 20h9M4.5 7.5h15M4.5 7.5 2 13.5M4.5 7.5 7 13.5M19.5 7.5 17 13.5M19.5 7.5l2.5 6M2 13.5a2.5 2.5 0 0 0 5 0M17 13.5a2.5 2.5 0 0 0 5 0"/>',
+  terminal: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9 6.5h6v4H9zM9 14h.01M12 14h.01M15 14h.01M9 17.5h.01M12 17.5h.01M15 17.5h.01"/>',
+  cooperativa: '<circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M3.5 18.5c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6M11.5 18.5c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6"/>',
 };
 
 export const CASOS = {
   '01': {
-    href: '/portfolio/guias-banxico/', estado: 'Propuesta de autor con datos simulados', icono: 'transferencia',
+    href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
     descripcion: 'Son obligatorias a partir del 14 de diciembre de 2026. Las convertí en un PRD, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
-    temas: ['spei'], plataforma: 'App móvil', alcance: 'Flujo',
+    plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
-    entregables: ['PRD', 'Laboratorio', 'Historias y criterios', 'Matriz de trazabilidad'],
+    entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Laboratorio', 'Reglas de cada campo', 'Reglas del sistema']],
     cta: 'Leer el caso',
   },
   '00': {
-    href: '/portfolio/este-sitio/', estado: 'En curso', icono: 'sitio',
-    titulo: 'Este sitio, de la entrevista a producción',
+    href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
+    titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
     descripcion: 'La evidencia técnica de mi titular: research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.',
-    temas: [], plataforma: 'Sitio web', alcance: 'End-to-end',
-    entregables: ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad'],
+    plataforma: 'Sitio web', alcance: 'End-to-end',
+    entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     cta: 'Ver cómo se construye',
   },
   '02': {
-    estado: 'En preparación', icono: 'disputa',
-    titulo: 'Del «no reconozco este cargo» a la resolución',
-    descripcion: 'Un cargo no reconocido, recorrido por tarjetahabiente, comercio y operación: dos relojes, dos cobros provisionales y el agregador cargando el riesgo en medio.',
-    temas: ['rech'], plataforma: 'App móvil y dashboard web', alcance: 'Flujo',
+    tema: 'tp', icono: 'terminal', estado: 'En preparación',
+    titulo: 'Cobro en restaurantes: zonas y meseros con PIN en la terminal',
+    descripcion: 'Operar la terminal MPOS por zonas y que cada mesero cobre con su PIN, para saber quién cobró qué y dónde.',
+    plataforma: 'Terminal MPOS', alcance: 'Módulo',
   },
   '03': {
-    estado: 'En preparación', icono: 'conciliacion',
-    titulo: 'Por qué el comercio no confía en su depósito',
-    descripcion: 'Conciliación: explicar un depósito al centavo, con fines de semana, devoluciones y contracargos que llegan después del corte.',
-    temas: ['tp', 'cnp'], plataforma: 'Dashboard web', alcance: 'Módulo',
+    tema: 'coop', icono: 'cooperativa', estado: 'En preparación',
+    titulo: 'De la invitación al primer gasto: la app de una cooperativa de consumo',
+    descripcion: 'Las personas socias entran por invitación, abren su cuenta con biométricos, ingresan dinero en efectivo o con tarjeta y gastan con su tarjeta o en el marketplace.',
+    plataforma: 'App móvil', alcance: 'End-to-end',
   },
 };
 
-// El vocabulario es cerrado: si un caso usa un tema, alcance o entregable que no existe, el sitio no se genera.
-const TEMAS = new Map(HILOS.map((h) => [h.id, h.nombre]));
+// El vocabulario es cerrado: si un caso usa un tema, alcance, parte o ícono que no existe, el sitio no se genera.
+const PARTES = new Set([...PARTES_PRD.map(([p]) => p), ...PARTES_SITIO]);
 for (const [id, c] of Object.entries(CASOS)) {
   const mal = [
-    ...c.temas.filter((t) => !TEMAS.has(t)).map((t) => `tema «${t}»`),
+    ...(TEMAS.has(c.tema) ? [] : [`tema «${c.tema}»`]),
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
-    ...(c.entregables || []).filter((e) => !ENTREGABLES.includes(e)).map((e) => `entregable «${e}»`),
+    ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
+    ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
   ];
-  if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no está en el vocabulario de src/casos.mjs`);
+  if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no cumple el vocabulario de src/casos.mjs`);
 }
 
 /** «End-to-end» se marca en inglés para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2). */
 export const nombreAlcance = (alcance) => (alcance === 'End-to-end' ? '<span lang="en">End-to-end</span>' : alcance);
 
-/** «Tarjeta presente y tarjeta no presente»: los temas en una frase, con el nombre que usa el mapa. */
-const nombreTemas = (temas) => temas.map((t, i) => (i ? TEMAS.get(t).replace(/^\p{Lu}/u, (l) => l.toLowerCase()) : TEMAS.get(t))).join(' y ');
+export const nombreTema = (id) => TEMAS.get(CASOS[id].tema);
 
 export const icono = (id) => `<span class="caso-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${ICONOS[CASOS[id].icono]}</svg></span>`;
 
-/** Etiquetas de un caso, siempre en el mismo orden: tema, plataforma y alcance. */
+const encabezado = (id) => `<div class="caso-top">${icono(id)}<p class="caso-n">Caso ${id} · ${nombreTema(id)}</p></div>`;
+
+/** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance y, si no está listo, estado. */
 export function etiquetas(id) {
-  const { temas, plataforma, alcance } = CASOS[id];
+  const { plataforma, alcance, estado } = CASOS[id];
   return `<dl class="etiquetas">
-        ${temas.length ? `<div><dt>Tema</dt><dd>${nombreTemas(temas)}</dd></div>` : ''}
         <div><dt>Plataforma</dt><dd>${plataforma}</dd></div>
         <div><dt>Alcance</dt><dd>${nombreAlcance(alcance)}</dd></div>
+        ${estado ? `<div class="estado-caso"><dt>Estado</dt><dd>${estado}</dd></div>` : ''}
       </dl>`;
 }
 
 /** Las mismas etiquetas como filas de la ficha (dl.facts) en la página de cada caso. */
 export function hechosEtiquetas(id) {
-  const { temas, plataforma, alcance } = CASOS[id];
-  return `${temas.length ? `<div><dt>Tema</dt><dd><a href="/#mapa">${nombreTemas(temas)}</a></dd></div>\n    ` : ''}<div><dt>Plataforma</dt><dd>${plataforma}</dd></div>
+  const { plataforma, alcance } = CASOS[id];
+  return `<div><dt>Tema</dt><dd><a href="/#mapa">${nombreTema(id)}</a></dd></div>
+    <div><dt>Plataforma</dt><dd>${plataforma}</dd></div>
     <div><dt>Alcance</dt><dd><a href="/portfolio/#etiquetas">${nombreAlcance(alcance)}</a></dd></div>`;
 }
 
 /** Tarjeta grande: el caso que se puede leer completo. */
 export function tarjetaCaso(id) {
   const c = CASOS[id];
+  const [nombre, partes] = c.entregable;
   return `<a class="caso-feature" href="${c.href}">
-      <div class="caso-top">${icono(id)}<p class="caso-n">Caso ${id} · ${c.estado}</p></div>
+      ${encabezado(id)}
       <h3 class="caso-t">${c.titulo}</h3>
       <p class="caso-d">${c.descripcion}</p>
       ${etiquetas(id)}
       ${c.etapas ? `<p class="etapas-l" id="etapas-${id}">Las ${c.etapas.length} etapas que fija la norma</p>
       <ol class="etapas" aria-labelledby="etapas-${id}">${c.etapas.map((e) => `<li>${e}</li>`).join('')}</ol>` : ''}
-      <p class="etapas-l" id="entregables-${id}">Entregables</p>
-      <ul class="chips" aria-labelledby="entregables-${id}">${c.entregables.map((e) => `<li class="chip">${e}</li>`).join('')}</ul>
+      <div class="entregable">
+        <p class="etapas-l" id="entregable-${id}">Entregable: <b>${nombre}</b></p>
+        <ul class="chips" aria-labelledby="entregable-${id}">${partes.map((p) => `<li class="chip">${p}</li>`).join('')}</ul>
+      </div>
       <span class="caso-cta">${c.cta}</span>
     </a>`;
 }
@@ -117,7 +137,7 @@ export function filaCaso(id) {
   const c = CASOS[id];
   const titulo = c.href ? `<a href="${c.href}">${c.titulo}</a>` : c.titulo;
   return `<div class="proximo">
-        <div class="caso-top">${icono(id)}<p class="caso-n">Caso ${id} · ${c.estado}</p></div>
+        ${encabezado(id)}
         <h3>${titulo}</h3>
         <p>${c.descripcion}</p>
         ${etiquetas(id)}
@@ -127,10 +147,17 @@ export function filaCaso(id) {
 /** Leyenda del portfolio: qué significa cada etiqueta. */
 export function leyendaAlcances() {
   return `<div class="leyenda" id="etiquetas">
-      <p class="lead-label">Cómo leer las etiquetas</p>
-      <p><b>Tema</b> dice qué riel de pago o qué hilo del <a href="/#mapa">Mapa del ecosistema</a> recorre el caso. <b>Plataforma</b> dice dónde vive: sitio web, app móvil, dashboard web, terminal MPOS o checkout. <b>Alcance</b> dice hasta dónde llega, de menor a mayor:</p>
+      <p class="lead-label">Cómo leer cada caso</p>
+      <p>Junto al número va el <b>tema</b>: el riel de pago o el hilo del <a href="/#mapa">Mapa del ecosistema</a> que recorre, o el producto, si el caso es un producto completo. Debajo de la descripción, la <b>plataforma</b> dice dónde vive y el <b>alcance</b>, hasta dónde llega, de menor a mayor:</p>
       <ol class="alcances">
         ${ALCANCES.map(([a, d]) => `<li><b>${nombreAlcance(a)}</b><span>${d}</span></li>`).join('\n        ')}
       </ol>
     </div>`;
+}
+
+/** Anatomía del PRD: cada parte, en orden de lectura, con quién la usa. */
+export function anatomiaPrd() {
+  return `<ol class="anatomia">
+      ${PARTES_PRD.map(([p, d, quien]) => `<li><b>${p}</b><span>${d}</span><span class="lo-usa"><span class="vh">Lo usa: </span>${quien.map((q) => `<span class="chip">${q}</span>`).join(' ')}</span></li>`).join('\n      ')}
+    </ol>`;
 }
