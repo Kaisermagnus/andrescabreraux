@@ -75,7 +75,7 @@ main:focus{outline:none}
 .rutas li{margin:0;border-bottom:1px solid var(--line)}
 .ruta{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:6px 28px;align-items:baseline;padding:18px 6px;color:var(--ink);text-decoration:none}
 .ruta:hover{background:var(--surface)}
-.ruta:hover .ruta-ir{text-decoration:underline;text-underline-offset:3px}
+.ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
 .ruta-quien{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2}
 .ruta-que{color:var(--ink-soft)}
 .ruta-ir{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:flex-end;font-weight:600;color:var(--slate);white-space:nowrap}
@@ -165,3 +165,60 @@ main:focus{outline:none}
 @media (prefers-reduced-motion:reduce){.plataforma{transition:none}}
 .mapa-tabla tbody th{font:600 15px/1.4 var(--font-sans);color:var(--ink);white-space:normal;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
 .mapa-tabla tbody tr:last-child th{border-bottom:0}
+
+/* ---------- Movimiento con intención ----------
+   Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
+   Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */
+:root{--t-rapido:140ms;--t-medio:220ms;--t-tema:260ms;--curva:cubic-bezier(.2,.8,.2,1)}
+
+/* Estados que existen con o sin movimiento */
+.seg button:hover:not([aria-pressed="true"]),.toggle button:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--surface-2)}
+.ruta-ir::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
+.btn .ico{width:16px;height:16px;flex:none}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Cambio de apariencia: un fundido corto de toda la página, sin golpe de luz */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--t-tema);animation-timing-function:ease-in-out}
+  /* Respaldo: navegadores sin View Transitions y cambios del tema del sistema */
+  html.tema-en-transicion,html.tema-en-transicion *,html.tema-en-transicion *::before,html.tema-en-transicion *::after{
+    transition:background-color var(--t-tema) ease-in-out,color var(--t-tema) ease-in-out,border-color var(--t-tema) ease-in-out,fill var(--t-tema) ease-in-out,stroke var(--t-tema) ease-in-out,box-shadow var(--t-tema) ease-in-out,text-decoration-color var(--t-tema) ease-in-out!important}
+
+  /* El foco del teclado se asienta en su lugar: se encuentra rápido sin distraer */
+  :focus-visible{animation:foco var(--t-medio) var(--curva)}
+  @keyframes foco{from{outline-offset:7px}to{outline-offset:3px}}
+
+  /* Enlaces y menú: el subrayado aparece y sube, en vez de saltar */
+  a{transition:color var(--t-rapido) ease,text-decoration-color var(--t-rapido) ease,text-decoration-thickness var(--t-rapido) ease}
+  .nav a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:10px;transition:color var(--t-rapido) ease,text-decoration-color var(--t-medio) ease,text-underline-offset var(--t-medio) var(--curva)}
+  .nav a:hover,.nav a[aria-current="page"],.nav a[aria-current="true"]{text-decoration-color:currentColor;text-underline-offset:6px}
+
+  /* Botones: responden al presionar, como una tecla */
+  .btn,.seg button,.toggle button,.lang button{transition:background-color var(--t-rapido) ease,border-color var(--t-rapido) ease,color var(--t-rapido) ease,transform var(--t-rapido) var(--curva)}
+  .btn:active{transform:translateY(1px)}
+  .seg button:active,.toggle button:active,.lang button:active{transform:scale(.96)}
+  /* Guardar PDF: la flecha baja, el gesto de descargar */
+  .btn .ico{transition:transform var(--t-medio) var(--curva)}
+  .btn:hover .ico,.btn:focus-visible .ico{transform:translateY(2px)}
+
+  /* Rutas por rol: la flecha avanza hacia donde vas */
+  .ruta{transition:background-color var(--t-medio) ease}
+  .ruta-ir::after{transition:transform var(--t-medio) var(--curva)}
+  .ruta:hover .ruta-ir::after,.ruta:focus-visible .ruta-ir::after{transform:translateX(4px)}
+
+  /* Mapa: el recorrido se dibuja estación por estación y los módulos se encienden */
+  .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}
+  .modulos li{transition:color var(--t-medio) ease}
+  .modulos li::before{transition:background-color var(--t-medio) ease,box-shadow var(--t-medio) ease,transform var(--t-medio) var(--curva)}
+  .mapa[data-activo] .modulos li.en-hilo::before{transform:scale(1.15)}
+  .estaciones li{animation:estacion 320ms var(--curva) both}
+  .estaciones li:nth-child(2){animation-delay:70ms}
+  .estaciones li:nth-child(3){animation-delay:140ms}
+  .estaciones li:nth-child(4){animation-delay:210ms}
+  .recorrido-idea{animation:aparece 360ms ease 220ms both}
+  @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes aparece{from{opacity:0}to{opacity:1}}
+
+  /* Comprobante: la palomita se traza una vez, como una operación aprobada */
+  .rc-state svg path{stroke-dasharray:14;stroke-dashoffset:14;animation:palomita 480ms var(--curva) 450ms forwards}
+  @keyframes palomita{to{stroke-dashoffset:0}}
+}

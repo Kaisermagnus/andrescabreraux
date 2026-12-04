@@ -15,6 +15,7 @@ const body = `
     <li>En cada propuesta de cambio, una prueba automática revisa cada página con axe-core contra WCAG 2.1 A y AA, en modo claro y oscuro, a ancho de escritorio y de celular. Si falla, el cambio no se publica.</li>
     <li>Contraste de color calculado para cada par de colores del sistema de diseño en ambos temas.</li>
     <li>Navegación completa con teclado y foco siempre visible.</li>
+    <li>Movimiento solo como respuesta a lo que haces, sin bucles ni nada que se mueva solo. Si tu sistema tiene activado «reducir movimiento», el sitio cambia al instante, también al pasar de claro a oscuro (WCAG 2.3.3).</li>
     <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
   </ul>
   ${pend('accesibilidad-manual', 'Revisión manual con lector de pantalla (VoiceOver y NVDA) y con zoom al 200 %. Las pruebas automáticas encuentran solo una parte de los problemas.')}

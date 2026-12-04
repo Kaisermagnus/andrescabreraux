@@ -10,7 +10,7 @@ export function barraCv(actual) {
   </nav>
   <span class="grow"></span>
   <p class="hint">Una columna, lista para sistemas de seguimiento de candidatos (ATS).</p>
-  <button class="btn ghost" type="button" data-imprimir hidden>Imprimir o guardar PDF</button>
+  <button class="btn ghost" type="button" data-imprimir hidden><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Imprimir o guardar PDF</button>
 </div>`;
 }
 
