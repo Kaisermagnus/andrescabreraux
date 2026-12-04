@@ -410,13 +410,17 @@ main:focus{outline:none}
 .buscar-abrir .lupa{width:17px;height:17px;flex:none}
 .atajo,.bd-atajo kbd{display:inline-block;font:500 12px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--r-xs);color:var(--ink-mute);background:var(--surface)}
 @media (hover:none),(pointer:coarse){.buscar-abrir .atajo{display:none}}
-/* En celular: marca y lupa arriba, los tres enlaces abajo. Así nada se encima ni desborda. */
+/* En celular: marca y lupa arriba, los tres enlaces abajo. Así nada se encima ni desborda.
+   Alto fijo y exacto (8 + 42 + 2 + 36 + 6 = 94 px, más el borde): --alto-cabecera lo usa lo que se pega debajo
+   del encabezado (por ejemplo, el índice de un caso) y el desplazamiento a cada ancla. */
 @media (max-width:560px){
-  .site-head .wrap{flex-wrap:wrap;row-gap:2px;min-height:0;padding-top:8px;padding-bottom:6px}
-  .buscar-abrir{order:2;padding:10px;border-color:var(--line)}
+  :root{--alto-cabecera:94px}
+  .site-head .wrap{flex-wrap:wrap;row-gap:2px;min-height:0;height:var(--alto-cabecera);padding-top:8px;padding-bottom:6px}
+  .buscar-abrir{order:2;box-sizing:border-box;height:42px;padding:0 11px;border-color:var(--line)}
   .buscar-abrir .buscar-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .nav{order:3;flex-basis:100%;gap:20px}
-  html{scroll-padding-top:114px} /* el encabezado de dos renglones mide unos 94 px: el ancla no queda debajo */
+  .nav{order:3;flex-basis:100%;gap:20px;height:36px}
+  .nav a{line-height:24px}
+  html{scroll-padding-top:calc(var(--alto-cabecera) + 20px)}
 }
 
 .buscar-dialogo{width:min(680px,calc(100vw - 32px));max-width:none;max-height:min(78vh,720px);margin:10vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -30px rgba(16,26,30,.55);overflow:hidden}
