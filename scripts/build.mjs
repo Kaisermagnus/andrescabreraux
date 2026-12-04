@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { layout } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
 import { marcarExternos } from '../src/enlaces.mjs';
+import { indiceDeBusqueda } from '../src/busqueda.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
@@ -24,6 +25,7 @@ import accesibilidad from '../src/pages/accesibilidad.mjs';
 import noEncontrada from '../src/pages/no-encontrada.mjs';
 import trabajemos from '../src/pages/trabajemos.mjs';
 import comoPienso from '../src/pages/como-pienso.mjs';
+import buscar from '../src/pages/buscar.mjs';
 
 const PAGES = [inicio, portfolio, caso01, caso00, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -65,11 +67,16 @@ for (const f of ['robots.txt', 'llms.txt', '.well-known/security.txt']) {
 
 let css = (await Promise.all(CSS.map((f) => readFile(join(ROOT, f), 'utf8')))).join('\n');
 css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site.base}/fonts/`);
-const js = await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8');
+// Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
+// El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
+const paginas = PAGES.map((page) => page());
+const indice = indiceDeBusqueda(paginas);
+const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indice));
+paginas.push(buscar(indice));
+const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8')).replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
 // Mientras haya marcas de borrador, nadie debe indexar el sitio.
-const paginas = PAGES.map((page) => page());
 const borrador = !process.argv.includes('--release');
 if (borrador) {
   await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.\nUser-agent: *\nDisallow: /\n`);

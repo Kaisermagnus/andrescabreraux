@@ -1,6 +1,7 @@
 // Estructura común de todas las páginas: <head>, encabezado, aviso de borrador y pie.
 import { site, fechaLarga } from './site.mjs';
 import { esc } from './components.mjs';
+import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
 
 // Política de contenido también como <meta>: GitHub Pages no permite cabeceras propias.
 // frame-ancestors no vale en <meta> (el navegador la ignora y avisa); en un hosting con cabeceras va en public/_headers.
@@ -23,6 +24,7 @@ function encabezado(path) {
     <nav aria-label="Secciones" class="nav">
       ${links}
     </nav>
+    ${botonBuscar(path)}
   </div>
 </header>`;
 }
@@ -107,6 +109,7 @@ ${borrador(body)}
 ${body}
 </main>
 ${pie()}
+${dialogoBusqueda()}
 </body>
 </html>
 `;

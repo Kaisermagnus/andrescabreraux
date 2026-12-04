@@ -11,6 +11,7 @@ Es también el **Caso 00** del portfolio: la evidencia técnica de cómo constru
 - **Modo claro y oscuro** en todo el sitio: sigue al sistema y se puede fijar en «Apariencia», al pie de cada página. La hoja del CV siempre es papel claro, como un PDF.
 - **Tipografías propias** (Newsreader, Archivo e IBM Plex Mono, licencia SIL OFL 1.1) en `public/fonts/`.
 - **Un solo archivo de JavaScript** (`src/js/sitio.js`), opcional: sin él, el sitio funciona completo.
+- **Buscador con sugerencias**: `src/busqueda.mjs` arma al compilar un índice JSON (con huella, en `assets/`) a partir de las secciones de cada página. El navegador lo pide la primera vez que alguien abre el buscador (botón «Buscar» o tecla `/`, que se puede apagar). No le importan acentos ni mayúsculas, tolera un error de dedo y sigue el patrón combobox de WAI-ARIA. Las búsquedas sugeridas viven en `SUGERIDAS`; la verificación falla si alguna no encuentra nada. Sin JavaScript, «Buscar» lleva a `/buscar/`, un mapa con todas las páginas y sus secciones.
 
 ## Comandos
 
