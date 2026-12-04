@@ -95,6 +95,33 @@ export const icono = (id) => `<span class="caso-ico" aria-hidden="true"><svg vie
 
 const encabezado = (id) => `<div class="caso-top">${icono(id)}<p class="caso-n">Caso ${id} · ${nombreTema(id)}</p></div>`;
 
+/** Encabezado de la página de un caso: el mismo ícono y la misma línea «Caso NN · Tema» que su tarjeta. */
+export const encabezadoPagina = (id) => `<div class="caso-top caso-top-pagina">${icono(id)}<p class="case-kicker">Caso ${id} · ${nombreTema(id)}</p></div>`;
+
+/**
+ * Índice «En este caso»: lateral y fijo en escritorio, plegable y fijo arriba en celular.
+ * Se generan dos menús con los mismos enlaces y el CSS muestra solo uno según el ancho, así nunca hay dos a la vez.
+ * Sin JavaScript los dos funcionan como enlaces; con JavaScript marcan la sección que está en pantalla.
+ * @param {Array<[string, string, Array<[string, string]>?]>} items [id de la sección, texto, subsecciones]
+ */
+export function indiceCaso(items) {
+  const lista = items.map(([id, t, subs]) => `<li><a href="#${id}" data-indice="${id}">${t}</a>${subs ? `<ol>${subs.map(([s, st]) => `<li><a href="#${s}" data-indice="${s}">${st}</a></li>`).join('')}</ol>` : ''}</li>`).join('\n      ');
+  return `<nav aria-label="En este caso" class="indice indice-lateral">
+    <p class="indice-t">En este caso</p>
+    <ol class="indice-l">
+      ${lista}
+    </ol>
+  </nav>
+  <nav aria-label="En este caso" class="indice indice-movil">
+    <details>
+      <summary><span class="indice-t">En este caso</span><span class="indice-actual" data-indice-actual></span><span class="indice-flecha" aria-hidden="true"></span></summary>
+      <ol class="indice-l">
+      ${lista}
+      </ol>
+    </details>
+  </nav>`;
+}
+
 /** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance y, si no está listo, estado. */
 export function etiquetas(id) {
   const { plataforma, alcance, estado } = CASOS[id];
