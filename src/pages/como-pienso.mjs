@@ -90,7 +90,7 @@ const body = `
 <header class="page-head">
   <p class="case-kicker">Marco intelectual</p>
   <h1 class="display">Cómo pienso y cómo construyo</h1>
-  <p class="dek">Un pilar, cinco disciplinas y una forma de construir. Es el marco que apliqué en el agregador de pagos donde trabajo y el que llevo a cualquier equipo. Sirve para una cosa: que cada decisión se pueda rastrear hasta su fundamento.</p>
+  <p class="dek">Un pilar, cinco disciplinas y una forma de construir. Es el marco con el que trabajo en cualquier proyecto, del más pequeño al más regulado, y sirve para una cosa: que cada decisión se pueda rastrear hasta su fundamento.</p>
 </header>
 
 <section aria-labelledby="h-vista" class="sec" id="en-una-vista">
@@ -109,13 +109,13 @@ const body = `
 </section>
 
 <section aria-labelledby="h-cumplimiento" class="sec" id="cumplimiento">
-  <h2 class="sec-label" id="h-cumplimiento">El pilar: cumplimiento<small>En pagos, la norma no limita el diseño: es parte del diseño.</small></h2>
+  <h2 class="sec-label" id="h-cumplimiento">El pilar: cumplimiento<small>En un producto regulado, la norma no limita el diseño: es parte del diseño.</small></h2>
   <div>
     <p class="marco-intro">Leo la fuente oficial, no la nota de prensa, y separo en cada pantalla lo que pide la norma de lo que decido yo. Lo que no he verificado queda marcado como pendiente, no como hecho.</p>
     <div class="resumen">
       ${PRINCIPIOS.map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('\n      ')}
     </div>
-    <p class="lead-label marco-normas" id="l-normas">Lo que reviso en un flujo de pagos en México</p>
+    <p class="lead-label marco-normas" id="l-normas">Por ejemplo, lo que reviso en un flujo de pagos en México</p>
     <ul class="chips" aria-labelledby="l-normas">
       ${NORMAS.map((n) => `<li class="chip">${n}</li>`).join('')}
     </ul>
@@ -160,6 +160,7 @@ const body = `
 
 export default () => ({
   path: '/como-pienso/',
+  lectura: true,
   title: 'Cómo pienso y cómo construyo',
   description: 'El marco intelectual de Andrés Cabrera: cumplimiento regulatorio como pilar, cinco disciplinas de diseño y comunicación de riesgo, e ingeniería de software con la mentalidad de Robert C. Martin.',
   body,

@@ -163,8 +163,11 @@ if (BROWSER) {
     { nombre: 'celular oscuro', colorScheme: 'dark', viewport: { width: 390, height: 844 } },
   ];
   try {
+    // Contraste y estructura se miden con «reducir movimiento»: es el estado final de cada pieza, sin
+    // tomar a medio camino un encabezado que entra o una tarjeta que todavía no aparece. El movimiento
+    // se revisa aparte, recorriendo cada página (abajo).
     for (const combo of COMBOS) {
-      const ctx = await browser.newContext({ colorScheme: combo.colorScheme, viewport: combo.viewport });
+      const ctx = await browser.newContext({ colorScheme: combo.colorScheme, viewport: combo.viewport, reducedMotion: 'reduce' });
       for (const ruta of RUTAS) {
         const page = await ctx.newPage();
         const consola = [];
@@ -185,6 +188,64 @@ if (BROWSER) {
         await page.close();
       }
       await ctx.close();
+    }
+    // Con movimiento: al recorrer cada página de arriba abajo, todo termina visible, cada cifra llega a su
+    // valor real y la página sigue pasando axe en ese estado final.
+    for (const combo of [COMBOS[0], COMBOS[3]]) {
+      const ctxMov = await browser.newContext({ colorScheme: combo.colorScheme, viewport: combo.viewport, reducedMotion: 'no-preference' });
+      for (const ruta of RUTAS) {
+        const page = await ctxMov.newPage();
+        const consola = [];
+        page.on('pageerror', (e) => consola.push(e.message));
+        await page.goto(base + ruta, { waitUntil: 'load' });
+        const donde = `${ruta} (${combo.nombre}, con movimiento)`;
+        await page.evaluate(async () => {
+          const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+          for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo(0, y); await espera(40); }
+          scrollTo(0, document.documentElement.scrollHeight);
+        });
+        await page.waitForTimeout(1200); // la cifra que más tarda en contar dura 900 ms
+        const pendientes = await page.evaluate(() => {
+          const malos = [];
+          for (const el of document.querySelectorAll('main *')) {
+            if (el.closest('[hidden],[aria-hidden="true"]')) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.animationName === 'none') continue;
+            if (parseFloat(cs.opacity) < 0.99) malos.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} opacidad ${cs.opacity}`);
+          }
+          // Lo que se anima al bajar debe seguir el desplazamiento de la página, no el de una caja que recorta
+          for (const a of document.getAnimations()) {
+            const fuente = a.timeline && 'source' in a.timeline ? a.timeline.source : null;
+            if (fuente && fuente !== document.scrollingElement) {
+              const el = a.effect?.target;
+              malos.push(`${el?.tagName.toLowerCase()}.${[...(el?.classList || [])].join('.')} sigue el desplazamiento de ${fuente.tagName.toLowerCase()}.${[...fuente.classList].join('.')}, que no se mueve`);
+            }
+          }
+          for (const v of document.querySelectorAll('[data-conteo]')) {
+            const real = v.previousElementSibling?.textContent;
+            if (real !== v.textContent) malos.push(`cifra «${v.textContent}» no llegó a «${real}»`);
+          }
+          return malos;
+        });
+        for (const m of pendientes.slice(0, 5)) falla(donde, `al terminar de recorrerla: ${m}`);
+        const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axe.violations) {
+          falla(donde, `accesibilidad ${v.id} (${v.impact}): ${v.help} · ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+        }
+        // Laboratorio del Caso 01: el paso encendido a media pantalla conserva el contraste
+        if (await page.locator('.lab-flujo').count()) {
+          for (const n of [1, 3, 6]) {
+            await page.locator(`.lab-flujo li:nth-child(${n})`).evaluate((li) => li.scrollIntoView({ block: 'center' }));
+            await page.waitForTimeout(80);
+            const axeLab = await new AxeBuilder({ page }).include('.lab-flujo').withTags(['wcag2aa']).analyze();
+            for (const v of axeLab.violations) falla(`${donde}, paso ${n} del laboratorio`, `accesibilidad ${v.id}: ${v.help}`);
+          }
+        }
+        for (const c of consola) falla(donde, `error en consola: ${c.slice(0, 200)}`);
+        revisadas++;
+        await page.close();
+      }
+      await ctxMov.close();
     }
     // La página que no existe responde 404
     const ctx = await browser.newContext();
@@ -253,6 +314,19 @@ if (BROWSER) {
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.rc-state svg path', 'animationName')];
     });
     if (movimiento[0] !== '0s' || movimiento[1] !== '0s' || movimiento[2] !== 'none') falla('Reducir movimiento', `todavía hay movimiento: ${movimiento.join(', ')}`);
+    // En un caso: nada entra, nada aparece al bajar, sin barra de lectura y las cifras no cuentan
+    await quieto.goto(base + '/portfolio/guias-banxico/');
+    const caso = await quieto.evaluate(() => {
+      const anim = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).animationName : 'falta ' + sel; };
+      return {
+        animadas: ['.case-head > *', '.lab-mini', '.lab-flujo li', '.hu-card', '.eslabon'].map((s) => [s, anim(s)]).filter(([, a]) => a !== 'none'),
+        progreso: getComputedStyle(document.querySelector('.progreso')).display,
+        conteos: document.querySelectorAll('[data-conteo]').length,
+      };
+    });
+    for (const [sel, a] of caso.animadas) falla('Reducir movimiento', `${sel} todavía se anima (${a})`);
+    if (caso.progreso !== 'none') falla('Reducir movimiento', 'la barra de lectura se muestra');
+    if (caso.conteos) falla('Reducir movimiento', 'las cifras cuentan desde cero');
     await ctxQuieto.close();
   } finally {
     await browser.close();

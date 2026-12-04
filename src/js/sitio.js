@@ -111,6 +111,60 @@
     filtros.hidden = false;
   }
 
+
+  // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
+  // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
+  function iniciarConteos(cifras) {
+    if (sinMovimiento() || !('IntersectionObserver' in window)) return;
+    var formato = function (n, decimales) {
+      return n.toLocaleString('es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+    };
+    var obs = new IntersectionObserver(function (entradas) {
+      cada(entradas, function (e) {
+        if (!e.isIntersecting) return;
+        obs.unobserve(e.target);
+        var visible = e.target.querySelector('[data-conteo]');
+        var meta = parseFloat(visible.getAttribute('data-conteo'));
+        var decimales = (visible.getAttribute('data-conteo').split('.')[1] || '').length;
+        var resto = visible.getAttribute('data-resto');
+        var inicio = null;
+        var paso = function (t) {
+          if (inicio === null) inicio = t;
+          var x = Math.min(1, (t - inicio) / 900);
+          var suave = 1 - Math.pow(1 - x, 3);
+          visible.textContent = formato(meta * suave, decimales) + resto;
+          if (x < 1) window.requestAnimationFrame(paso);
+        };
+        window.requestAnimationFrame(paso);
+      });
+    }, { threshold: 0.6 });
+    // Al imprimir, cada cifra queda en su valor final aunque no se haya visto.
+    window.addEventListener('beforeprint', function () {
+      cada(document.querySelectorAll('[data-conteo]'), function (v) {
+        var meta = v.getAttribute('data-conteo');
+        v.textContent = formato(parseFloat(meta), (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
+      });
+    });
+    cada(cifras, function (b) {
+      var texto = b.textContent;
+      var m = texto.match(/^([\d,]+(?:\.\d+)?)(.*)$/);
+      if (!m) return;
+      var limpio = m[1].replace(/,/g, '');
+      b.textContent = '';
+      var lector = document.createElement('span');
+      lector.className = 'vh';
+      lector.textContent = texto;
+      var visible = document.createElement('span');
+      visible.setAttribute('aria-hidden', 'true');
+      visible.setAttribute('data-conteo', limpio);
+      visible.setAttribute('data-resto', m[2]);
+      visible.textContent = formato(0, (limpio.split('.')[1] || '').length) + m[2];
+      b.appendChild(lector);
+      b.appendChild(visible);
+      obs.observe(b);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var caja = document.querySelector('[data-apariencia]');
     if (caja) {
@@ -132,6 +186,8 @@
     }
     var mapa = document.querySelector('[data-mapa]');
     if (mapa) iniciarMapa(mapa);
+    var cifras = document.querySelectorAll('[data-contar]');
+    if (cifras.length) iniciarConteos(cifras);
     // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
     var hoja = document.querySelector('[data-titulo-pdf]');
     if (hoja) {

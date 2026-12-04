@@ -54,7 +54,8 @@ const body = `
       <tbody>
         <tr><td>Lectura de la norma</td><td>Requisitos tomados de la fuente oficial, con página y fecha de verificación.</td><td><span class="estado hecho">Hecho</span></td></tr>
         <tr><td>Research</td><td>Preguntas, método y hallazgos, separados de las decisiones.</td><td><span class="estado hecho">Hecho</span></td></tr>
-        <tr><td>PRD</td><td>Objetivos, alcance, métricas, riesgos y lo que queda fuera.</td><td><span class="estado pend-e">Pendiente</span></td></tr>
+        <tr><td>PRD</td><td>Cinco preguntas, seis lectores, alcance con MoSCoW y lo que queda fuera.</td><td><span class="estado curso">Muestra</span></td></tr>
+        <tr><td>Laboratorio</td><td>El flujo funcionando antes de escribir historias: quién actúa, qué ve y qué debe pasar en cada caso.</td><td><span class="estado curso">Muestra</span></td></tr>
         <tr><td>Historias de usuario y criterios de aceptación</td><td>Cada requisito convertido en algo que un equipo puede construir.</td><td><span class="estado curso">Muestra</span></td></tr>
         <tr><td>Matriz de trazabilidad</td><td>Fuente oficial, requisito, criterio y caso de prueba en una fila.</td><td><span class="estado curso">Muestra</span></td></tr>
         <tr><td>Flujo, carriles y boceto</td><td>Quién actúa, qué decide y qué ve en cada etapa.</td><td><span class="estado curso">Etapa 1</span></td></tr>
