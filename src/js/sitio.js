@@ -2,7 +2,9 @@
 // 1. Apariencia: Sistema, Claro u Oscuro. Se aplica antes de pintar para evitar el destello.
 // 2. Botón de imprimir o guardar como PDF en la página del CV.
 // 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
-// Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista y los botones no aparecen.
+// 4. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
+// Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
+// y «Buscar» lleva al mapa del sitio en /buscar/.
 (function () {
   'use strict';
   var KEY = 'apariencia';
@@ -165,6 +167,681 @@
     });
   }
 
+  // 4. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
+  //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
+  //    Patrón combobox de ARIA 1.2: el foco se queda en el campo y las flechas recorren las opciones.
+  var INDICE = '__INDICE_BUSQUEDA__';
+  var scriptPropio = document.currentScript;
+  var KEY_ATAJO = 'atajo-buscar';
+  var VACIAS = {};
+  ('a al ante con como de del e el en es esa ese eso esta este esto la las lo los mi mis o para pero por que se si sin ' +
+    'su sus sobre un una uno y the of and to in for on with an or is are by at from as').split(' ').forEach(function (w) { VACIAS[w] = true; });
+
+  var motor = null;
+  var carga = null;
+  function urlIndice() {
+    return new URL(INDICE, scriptPropio && scriptPropio.src ? scriptPropio.src : window.location.href);
+  }
+  function cargarIndice() {
+    if (!carga) {
+      carga = window.fetch(urlIndice().href)
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (datos) {
+          motor = preparar(datos);
+          return motor;
+        });
+      carga.catch(function () { carga = null; }); // la próxima vez se vuelve a intentar
+    }
+    return carga;
+  }
+
+  // Normaliza letra por letra («Guías» → «guias»): el texto normalizado mide lo mismo que el original,
+  // así una coincidencia encontrada sin acentos se marca en el texto con acentos.
+  var cacheLetra = {};
+  function normalizar(s) {
+    var o = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      var n = cacheLetra[c];
+      if (n === undefined) {
+        n = c.normalize('NFD').charAt(0).toLowerCase();
+        if (!/[a-z0-9]/.test(n)) n = ' ';
+        cacheLetra[c] = n;
+      }
+      o += n;
+    }
+    return o;
+  }
+  function palabras(n) { return n.split(' ').filter(Boolean); }
+  function contar(n) {
+    var m = Object.create(null);
+    palabras(n).forEach(function (w) { m[w] = (m[w] || 0) + 1; });
+    return m;
+  }
+
+  function preparar(datos) {
+    var vocab = Object.create(null);
+    var docs = datos.d.map(function (d) {
+      var pag = datos.p[d.p];
+      var doc = { pag: pag, a: d.a || '', o: !!d.o, h: d.h, x: d.x || '' };
+      var sub = d.s || '';
+      doc.tn = normalizar(doc.h);
+      doc.xn = normalizar(doc.x);
+      var sn = normalizar(sub);
+      doc.T = contar(doc.tn);
+      doc.S = contar(sn);
+      doc.C = doc.o ? Object.create(null) : contar(normalizar(pag.t));
+      doc.B = contar(doc.xn);
+      doc.tc = doc.tn.replace(/ +/g, ' ');
+      doc.xc = doc.xn.replace(/ +/g, ' ');
+      var visto = Object.create(null);
+      [[doc.h, doc.tn, true], [sub, sn, true], [doc.x, doc.xn, false]].forEach(function (f) {
+        var re = /[a-z0-9]+/g;
+        var m;
+        while ((m = re.exec(f[1]))) {
+          var w = m[0];
+          var v = vocab[w] || (vocab[w] = { df: 0, formas: Object.create(null), titulo: false });
+          var forma = f[0].substr(m.index, w.length);
+          v.formas[forma] = (v.formas[forma] || 0) + 1;
+          if (f[2]) v.titulo = true;
+          if (!visto[w]) { visto[w] = true; v.df++; }
+        }
+      });
+      return doc;
+    });
+    var idf = Object.create(null);
+    var lista = Object.keys(vocab);
+    lista.forEach(function (w) { idf[w] = 1 + Math.log(docs.length / vocab[w].df); });
+    var formas = Object.create(null);
+    function forma(w) {
+      if (formas[w]) return formas[w];
+      var v = vocab[w];
+      if (!v) return w;
+      var mejor = w;
+      var n = -1;
+      for (var f in v.formas) {
+        var c = v.formas[f];
+        if (c > n || (c === n && f === f.toLowerCase())) { mejor = f; n = c; }
+      }
+      return (formas[w] = mejor);
+    }
+    var sug = datos.s.map(function (s) {
+      return { t: s.t, d: !!s.d, n: normalizar(s.t).replace(/ +/g, ' ').trim(), a: (s.a || []).map(function (a) { return normalizar(a).replace(/ +/g, ' ').trim(); }) };
+    });
+    return { docs: docs, vocab: vocab, lista: lista, idf: idf, forma: forma, sug: sug, sin: datos.w || {} };
+  }
+
+  // Distancia de edición con transposición («bnaxico» está a 1 de «banxico»). Se rinde al pasar de max.
+  function distancia(a, b, max) {
+    var la = a.length;
+    var lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    var antes2 = null;
+    var antes = [];
+    var j;
+    for (j = 0; j <= lb; j++) antes[j] = j;
+    for (var i = 1; i <= la; i++) {
+      var fila = [i];
+      var menor = i;
+      for (j = 1; j <= lb; j++) {
+        var v = Math.min(antes[j] + 1, fila[j - 1] + 1, antes[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) v = Math.min(v, antes2[j - 2] + 1);
+        fila[j] = v;
+        if (v < menor) menor = v;
+      }
+      if (menor > max) return max + 1;
+      antes2 = antes;
+      antes = fila;
+    }
+    return antes[lb];
+  }
+
+  // Palabras del sitio que cuentan como lo que se escribió: igual, sinónimo, empieza igual o se parece.
+  function variantes(M, q, abierta) {
+    var res = Object.create(null);
+    function sumar(w, peso, tipo) {
+      if (!res[w] || res[w].peso < peso) res[w] = { w: w, peso: peso, tipo: tipo };
+    }
+    var exacta = !!M.vocab[q];
+    if (exacta) sumar(q, 1, 'exacta');
+    if (M.sin[q]) palabras(M.sin[q]).forEach(function (w) { if (M.vocab[w]) sumar(w, 0.95, 'sinonimo'); });
+    var prefijo = abierta ? q.length >= 2 : q.length >= 4;
+    var parecida = q.length >= 4 && !exacta;
+    var max = q.length >= 8 ? 2 : 1;
+    for (var i = 0; i < M.lista.length; i++) {
+      var w = M.lista[i];
+      if (w === q) continue;
+      if (prefijo && w.lastIndexOf(q, 0) === 0) { sumar(w, abierta ? 0.9 : 0.75, 'prefijo'); continue; }
+      if (!parecida) continue;
+      var d = distancia(q, w, max);
+      if (d <= max) sumar(w, d === 1 ? 0.6 : 0.45, 'parecida');
+      else if (abierta && w.length > q.length && distancia(q, w.slice(0, q.length), 1) <= 1) sumar(w, 0.5, 'parecida');
+    }
+    return Object.keys(res).map(function (k) { return res[k]; });
+  }
+
+  function buscar(M, consulta) {
+    var crudas = palabras(normalizar(consulta));
+    var clave = crudas.filter(function (w) { return !VACIAS[w] && w.length > 1; });
+    if (!clave.length) clave = crudas;
+    var vacio = { lista: [], parcial: false, correccion: '' };
+    if (!clave.length || (clave.length === 1 && clave[0].length < 2)) return vacio;
+    var abierta = !/\s$/.test(consulta); // la última palabra puede ir a medias
+    var terminos = clave.map(function (w, i) { return variantes(M, w, abierta && i === clave.length - 1); });
+    var frase = crudas.join(' ');
+    var res = [];
+    M.docs.forEach(function (d) {
+      var total = 0;
+      var hallados = 0;
+      var usadas = [];
+      terminos.forEach(function (vs) {
+        var mejor = 0;
+        var cual = null;
+        vs.forEach(function (e) {
+          var w = e.w;
+          var campo = d.T[w] ? 8 : d.S[w] ? 4 : d.C[w] ? 2.5 : d.B[w] ? 1 + Math.min(d.B[w], 6) * 0.15 : 0;
+          var p = campo * e.peso * M.idf[w];
+          if (p > mejor) { mejor = p; cual = e; }
+        });
+        usadas.push(cual);
+        if (cual) { total += mejor; hallados++; }
+      });
+      if (!hallados) return;
+      if (crudas.length > 1) {
+        if (d.tc.indexOf(frase) !== -1) total += 12;
+        else if (d.xc.indexOf(frase) !== -1) total += 5;
+      }
+      if (d.o) total *= 1.2;
+      res.push({ d: d, puntos: total, hallados: hallados, usadas: usadas });
+    });
+    var completos = res.filter(function (r) { return r.hallados === terminos.length; });
+    var parcial = !completos.length && terminos.length > 1;
+    var lista = (parcial ? res : completos).sort(function (a, b) { return b.hallados - a.hallados || b.puntos - a.puntos; });
+    // Si una palabra solo se encontró por parecido, se dice qué se buscó en su lugar.
+    var correccion = '';
+    if (lista.length) {
+      var corregida = false;
+      var partes = clave.map(function (w, i) {
+        var algunaFiel = lista.some(function (r) { return r.usadas[i] && r.usadas[i].tipo !== 'parecida'; });
+        var e = lista[0].usadas[i];
+        if (!algunaFiel && e) { corregida = true; return M.forma(e.w); }
+        return M.vocab[w] ? M.forma(w) : w;
+      });
+      if (corregida) correccion = partes.join(' ');
+    }
+    return { lista: lista, parcial: parcial, correccion: correccion };
+  }
+
+  // Búsquedas sugeridas según lo escrito: primero las curadas (por término o alias), luego completar la
+  // última palabra con el vocabulario del sitio. Solo se sugiere lo que lleva al menos a un resultado.
+  function sugerir(M, consulta) {
+    var limpio = normalizar(consulta).replace(/ +/g, ' ').trim();
+    var out = [];
+    var vistos = Object.create(null);
+    function sumar(t) {
+      var k = normalizar(t).replace(/ +/g, ' ').trim();
+      if (vistos[k] || k === limpio) return;
+      // Sin variantes de lo mismo: «historias» sobra si ya está «Historias de usuario», e «historia» si ya está «historias».
+      for (var v in vistos) {
+        if (v.lastIndexOf(k + ' ', 0) === 0 || v === k + 's' || v === k + 'es' || k === v + 's' || k === v + 'es') return;
+      }
+      vistos[k] = true;
+      out.push(t);
+    }
+    if (!limpio) {
+      M.sug.forEach(function (s) { if (s.d) sumar(s.t); });
+      return out;
+    }
+    M.sug.forEach(function (s) {
+      var claves = [s.n].concat(s.a);
+      for (var i = 0; i < claves.length; i++) {
+        var k = claves[i];
+        var cerca = limpio.length >= 4 && Math.min(distancia(limpio, k, 1), distancia(limpio, k.slice(0, limpio.length + 1), 1)) <= 1;
+        if (k.lastIndexOf(limpio, 0) === 0 || (limpio.length >= 3 && (' ' + k).indexOf(' ' + limpio) !== -1) || cerca) {
+          sumar(s.t);
+          break;
+        }
+      }
+    });
+    var partes = limpio.split(' ');
+    var ultima = partes[partes.length - 1];
+    if (!/\s$/.test(consulta) && ultima.length >= 2) {
+      var previo = consulta.replace(/\s*\S+$/, '');
+      var candidatas = [];
+      M.lista.forEach(function (w) {
+        if (w === ultima || w.lastIndexOf(ultima, 0) !== 0 || VACIAS[w] || /^\d+$/.test(w)) return;
+        var f = M.forma(w);
+        if (w.length < 4 && f !== f.toUpperCase()) return;
+        var v = M.vocab[w];
+        candidatas.push({ t: (previo ? previo + ' ' : '') + f, p: v.df * (v.titulo ? 3 : 1) });
+      });
+      candidatas.sort(function (a, b) { return b.p - a.p; }).slice(0, 8).forEach(function (c) { sumar(c.t); });
+    }
+    return out.filter(function (t) { return buscar(M, t + ' ').lista.length > 0; }).slice(0, 4);
+  }
+
+  function destacadas(M) { return M.sug.filter(function (s) { return s.d; }).map(function (s) { return s.t; }); }
+
+  // Pinta el texto con <mark> en las palabras encontradas (comparando sin acentos).
+  function marcar(el, texto, ws) {
+    el.textContent = '';
+    var set = Object.create(null);
+    ws.forEach(function (w) { set[w] = true; });
+    var n = normalizar(texto);
+    var re = /[a-z0-9]+/g;
+    var m;
+    var desde = 0;
+    while ((m = re.exec(n))) {
+      if (!set[m[0]]) continue;
+      if (m.index > desde) el.appendChild(document.createTextNode(texto.slice(desde, m.index)));
+      var mk = document.createElement('mark');
+      mk.textContent = texto.substr(m.index, m[0].length);
+      el.appendChild(mk);
+      desde = m.index + m[0].length;
+    }
+    if (desde < texto.length) el.appendChild(document.createTextNode(texto.slice(desde)));
+  }
+
+  // Un pedazo del texto alrededor de la primera coincidencia; si la coincidencia está en el título, el inicio.
+  function fragmento(d, ws) {
+    var x = d.x;
+    if (!x) return '';
+    var pos = -1;
+    var largo = 0;
+    ws.forEach(function (w) {
+      var m = new RegExp('(^| )' + w + '( |$)').exec(d.xn);
+      if (m) {
+        var p = m.index + m[1].length;
+        if (pos < 0 || p < pos) { pos = p; largo = w.length; }
+      }
+    });
+    if (pos < 0) {
+      // La coincidencia está en el título: en una página, su descripción; en una sección, cómo empieza.
+      if (d.o && d.pag.e) x = d.pag.e;
+      return x.length > 150 ? x.slice(0, x.lastIndexOf(' ', 150)) + '…' : x;
+    }
+    var ini = Math.max(0, pos - 45);
+    var fin = Math.min(x.length, pos + largo + 100);
+    if (ini > 0) {
+      var a = x.indexOf(' ', ini);
+      if (a !== -1 && a < pos) ini = a + 1;
+    }
+    if (fin < x.length) {
+      var b = x.lastIndexOf(' ', fin);
+      if (b > pos + largo) fin = b;
+    }
+    return (ini > 0 ? '…' : '') + x.slice(ini, fin) + (fin < x.length ? '…' : '');
+  }
+
+  // En el buscador de la ventana: hasta 3 secciones por página, para que quepan varias páginas.
+  function recortar(lista, limite) {
+    var porPagina = {};
+    var out = [];
+    for (var i = 0; i < lista.length && out.length < limite; i++) {
+      var u = lista[i].d.pag.u;
+      porPagina[u] = (porPagina[u] || 0) + 1;
+      if (porPagina[u] <= 3) out.push(lista[i]);
+    }
+    return out;
+  }
+
+  // Rutas: el índice vive en /assets/, así que la raíz del sitio está un nivel arriba (sirve con subruta).
+  function urlPagina(u) {
+    if (/\/index\.html$/.test(window.location.pathname) && (u === '' || /\/$/.test(u))) u += 'index.html'; // vista previa
+    return new URL(u, new URL('../', urlIndice()));
+  }
+  function urlDe(d) {
+    var url = urlPagina(d.pag.u);
+    if (d.a) url.hash = d.a;
+    return url;
+  }
+  function urlBusqueda(q) {
+    var url = urlPagina('buscar/');
+    url.search = '?q=' + encodeURIComponent(q.trim());
+    return url;
+  }
+
+  function plural(n, uno, varios) { return n.toLocaleString('es-MX') + ' ' + (n === 1 ? uno : varios); }
+
+  function iniciarBuscador(raiz, alCerrar) {
+    var input = raiz.querySelector('input[role="combobox"]');
+    var lista = raiz.querySelector('[data-buscador-lista]');
+    var estado = raiz.querySelector('[data-buscador-estado]');
+    var nota = raiz.querySelector('[data-buscador-nota]');
+    var limite = parseInt(raiz.getAttribute('data-limite'), 10) || 0;
+    var enPagina = !limite;
+    var pre = input.id.replace(/-q$/, '');
+    var ops = [];
+    var activa = -1;
+    var reloj = null;
+
+    function expandida(si) {
+      lista.hidden = !si;
+      input.setAttribute('aria-expanded', String(si));
+    }
+    function avisar(texto, enlace) {
+      nota.textContent = texto;
+      if (enlace) {
+        var a = document.createElement('a');
+        a.href = urlPagina('buscar/').href;
+        a.textContent = enlace;
+        nota.appendChild(document.createTextNode(' '));
+        nota.appendChild(a);
+      }
+      nota.hidden = !texto;
+    }
+    function anunciar(texto) {
+      window.clearTimeout(reloj);
+      reloj = window.setTimeout(function () { estado.textContent = texto; }, 650);
+    }
+    function activar(i) {
+      if (activa >= 0 && ops[activa]) ops[activa].el.setAttribute('aria-selected', 'false');
+      activa = i;
+      if (i < 0) { input.removeAttribute('aria-activedescendant'); return; }
+      ops[i].el.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', ops[i].el.id);
+      ops[i].el.scrollIntoView({ block: 'nearest' });
+    }
+    function mover(paso) {
+      if (!ops.length) return;
+      activar(activa < 0 ? (paso > 0 ? 0 : ops.length - 1) : (activa + paso + ops.length) % ops.length);
+    }
+    function grupo(titulo) {
+      var cab = document.createElement('div');
+      cab.className = 'op-grupo';
+      cab.id = pre + '-g' + lista.children.length;
+      cab.setAttribute('aria-hidden', 'true');
+      cab.textContent = titulo;
+      var g = document.createElement('div');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-labelledby', cab.id);
+      lista.appendChild(cab);
+      lista.appendChild(g);
+      return g;
+    }
+    function opcion(g, clase, accion) {
+      var el = document.createElement('div');
+      el.setAttribute('role', 'option');
+      el.setAttribute('aria-selected', 'false');
+      el.id = pre + '-o' + ops.length;
+      el.className = 'op ' + clase;
+      ops.push({ el: el, accion: accion });
+      g.appendChild(el);
+      return el;
+    }
+    function span(clase, texto) {
+      var s = document.createElement('span');
+      s.className = clase;
+      if (texto) s.textContent = texto;
+      return s;
+    }
+    function sugerencia(g, t, q) {
+      var el = opcion(g, 'op-sug', function () { usar(t); });
+      el.innerHTML = LUPA;
+      var txt = span('op-t');
+      // Lo que ya se escribió va normal y lo que completa la sugerencia, en negritas.
+      var escrito = normalizar(q).replace(/\s+$/, '');
+      if (escrito && normalizar(t).lastIndexOf(escrito, 0) === 0 && t.length > escrito.length) {
+        txt.appendChild(document.createTextNode(t.slice(0, escrito.length)));
+        txt.appendChild(span('op-completa', t.slice(escrito.length)));
+      } else txt.textContent = t;
+      el.appendChild(txt);
+    }
+    function resultado(g, r) {
+      var d = r.d;
+      var pag = d.pag;
+      var el = opcion(g, 'op-res', function () { ir(urlDe(d)); });
+      if (pag.l.indexOf('en') === 0) el.setAttribute('lang', 'en');
+      var ws = r.usadas.filter(Boolean).map(function (e) { return e.w; });
+      var t = span('op-t');
+      marcar(t, d.h, ws);
+      var donde = d.o ? (pag.g === d.h || pag.g === 'Sitio' ? 'Página' : pag.g) : pag.c === pag.g ? pag.t : pag.c + ' · ' + pag.t.replace(/^[^:]+:\s*/, '');
+      el.appendChild(t);
+      el.appendChild(span('op-c', donde));
+      var frag = fragmento(d, ws);
+      if (frag) {
+        var x = span('op-x');
+        x.setAttribute('aria-hidden', 'true'); // el lector de pantalla oye título y lugar; el fragmento es apoyo visual
+        marcar(x, frag, ws);
+        el.appendChild(x);
+      }
+    }
+    function usar(t) {
+      input.value = t;
+      pintar();
+      input.focus();
+      input.setSelectionRange(t.length, t.length);
+    }
+    function ir(url) {
+      var aqui = window.location;
+      if (url.pathname === aqui.pathname && url.hash) {
+        // Misma página: se cierra el buscador y el foco va a la sección elegida.
+        if (alCerrar) alCerrar(false);
+        var destino = document.getElementById(url.hash.slice(1));
+        if (aqui.hash === url.hash && destino) destino.scrollIntoView();
+        else aqui.hash = url.hash;
+        if (destino) {
+          if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+          destino.focus({ preventScroll: true });
+        }
+        return;
+      }
+      aqui.assign(url.href);
+    }
+
+    function pintar() {
+      lista.textContent = '';
+      ops = [];
+      activa = -1;
+      input.removeAttribute('aria-activedescendant');
+      if (!motor) return;
+      var q = input.value;
+      var hay = q.trim().length > 0;
+      var r = buscar(motor, q);
+      var sugs = sugerir(motor, q);
+      var mensaje;
+      var tituloSug = 'Búsquedas sugeridas';
+      if (hay && !r.lista.length && !sugs.length) {
+        sugs = destacadas(motor);
+        tituloSug = 'Prueba con';
+      }
+      if (sugs.length) {
+        var gs = grupo(tituloSug);
+        sugs.forEach(function (t) { sugerencia(gs, t, q); });
+      }
+      if (r.lista.length) {
+        var visibles = limite ? recortar(r.lista, limite) : r.lista;
+        var gr = grupo(r.parcial ? 'Coincidencias parciales' : 'Resultados');
+        visibles.forEach(function (x) { resultado(gr, x); });
+        if (visibles.length < r.lista.length) {
+          var todos = opcion(gr, 'op-todos', function () { ir(urlBusqueda(input.value)); });
+          todos.textContent = 'Ver los ' + r.lista.length.toLocaleString('es-MX') + ' resultados';
+        }
+      }
+      expandida(ops.length > 0);
+      var cita = '«' + q.trim() + '»';
+      if (!hay) {
+        avisar('');
+        mensaje = plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '. Usa las flechas para recorrerlas.';
+      } else if (!r.lista.length) {
+        avisar(q.trim().length < 2 ? '' : 'Sin resultados para ' + cita + '.');
+        mensaje = (q.trim().length < 2 ? '' : 'Sin resultados para ' + cita + '. ') + plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '.';
+      } else {
+        var total = plural(r.lista.length, 'resultado', 'resultados');
+        if (r.correccion) {
+          avisar('Sin coincidencias para ' + cita + '. Te muestro resultados para «' + r.correccion + '».');
+          mensaje = 'Sin coincidencias para ' + cita + '. ' + total + ' para «' + r.correccion + '».';
+        } else if (r.parcial) {
+          avisar('Ningún resultado tiene todas las palabras. Te muestro los que tienen alguna.');
+          mensaje = total + ' con alguna de las palabras de ' + cita + '.';
+        } else {
+          avisar('');
+          mensaje = total + ' para ' + cita + '.';
+        }
+        if (sugs.length) mensaje += ' ' + plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '.';
+      }
+      anunciar(mensaje);
+      if (enPagina) {
+        var url = q.trim() ? '?q=' + encodeURIComponent(q.trim()) : window.location.pathname;
+        try { window.history.replaceState(null, '', url); } catch (e) { /* vista previa en un marco */ }
+      }
+    }
+
+    function preparar() {
+      if (motor) { pintar(); return; }
+      avisar('Cargando el índice del sitio…');
+      cargarIndice().then(function () {
+        avisar('');
+        pintar();
+        raiz.setAttribute('data-listo', '');
+      }, function () {
+        expandida(false);
+        avisar('No pude cargar el buscador.', enPagina ? '' : 'Abre el mapa del sitio');
+        anunciar('No pude cargar el buscador.');
+      });
+    }
+
+    input.addEventListener('input', function () { if (motor) pintar(); });
+    input.addEventListener('focus', function () { if (lista.hidden) preparar(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (lista.hidden) pintar();
+        mover(e.key === 'ArrowDown' ? 1 : -1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activa >= 0) ops[activa].accion();
+        else if (!input.value.trim()) return;
+        else if (!enPagina) { if (motor && buscar(motor, input.value).lista.length) ir(urlBusqueda(input.value)); }
+        else {
+          // En la página de búsqueda los resultados ya están a la vista: Enter lleva al primero.
+          for (var i = 0; i < ops.length; i++) if (ops[i].el.className.indexOf('op-res') !== -1) { activar(i); break; }
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); // también evita que el campo de búsqueda se borre solo
+        if (alCerrar) alCerrar(true);
+        else if (activa >= 0) activar(-1);
+        else if (input.value) { input.value = ''; pintar(); }
+      }
+    });
+    // El foco se queda en el campo al usar el ratón; el clic elige la opción.
+    lista.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    lista.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[role="option"]') : null;
+      if (!el) return;
+      for (var i = 0; i < ops.length; i++) {
+        if (ops[i].el === el) { activar(i); ops[i].accion(); return; }
+      }
+    });
+    raiz.hidden = false;
+    return { input: input, preparar: preparar, pintar: pintar };
+  }
+
+  var LUPA = '<svg aria-hidden="true" class="lupa" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>';
+
+  function atajoActivo() {
+    try { return window.localStorage.getItem(KEY_ATAJO) !== 'no'; } catch (e) { return true; }
+  }
+
+  function iniciarBusqueda() {
+    var abridores = document.querySelectorAll('[data-buscar-abrir]');
+    var dialogo = document.querySelector('[data-buscar-dialogo]');
+    var raizPagina = document.querySelector('.buscador.en-pagina[data-buscador]');
+    var enDialogo = null;
+    var abridor = null;
+    var devolverFoco = true;
+
+    function cerrar(devolver) {
+      devolverFoco = devolver !== false;
+      if (dialogo && dialogo.open) dialogo.close();
+    }
+    if (dialogo && dialogo.showModal) {
+      enDialogo = iniciarBuscador(dialogo.querySelector('[data-buscador]'), cerrar);
+      dialogo.addEventListener('close', function () {
+        if (devolverFoco && abridor && abridor.focus) abridor.focus();
+        devolverFoco = true;
+      });
+      // Clic fuera de la caja (en el fondo oscurecido) cierra.
+      dialogo.addEventListener('click', function (e) { if (e.target === dialogo) cerrar(); });
+      dialogo.querySelector('[data-buscar-cerrar]').addEventListener('click', function () { cerrar(); });
+    }
+    var enLaPagina = raizPagina ? iniciarBuscador(raizPagina, null) : null;
+    if (enLaPagina) {
+      var q = new URLSearchParams(window.location.search).get('q');
+      if (q) enLaPagina.input.value = q.slice(0, 120);
+      enLaPagina.preparar();
+    }
+
+    function abrir(desde) {
+      if (enLaPagina) {
+        enLaPagina.input.focus();
+        enLaPagina.input.select();
+        return;
+      }
+      if (!enDialogo) return false;
+      abridor = desde || document.activeElement;
+      if (!dialogo.open) dialogo.showModal();
+      enDialogo.input.focus();
+      enDialogo.input.select();
+      enDialogo.preparar();
+      return true;
+    }
+
+    // Atajo «/» (WCAG 2.1.4): una sola tecla, así que se puede apagar y no actúa mientras se escribe.
+    var casilla = dialogo ? dialogo.querySelector('[data-atajo]') : null;
+    function reflejarAtajo() {
+      var si = atajoActivo();
+      if (casilla) casilla.checked = si;
+      cada(abridores, function (a) {
+        if (si) a.setAttribute('aria-keyshortcuts', '/');
+        else a.removeAttribute('aria-keyshortcuts');
+        var pista = a.querySelector('[data-atajo-pista]');
+        if (pista) pista.hidden = !si;
+      });
+    }
+    if (casilla) {
+      casilla.addEventListener('change', function () {
+        try {
+          if (casilla.checked) window.localStorage.removeItem(KEY_ATAJO);
+          else window.localStorage.setItem(KEY_ATAJO, 'no');
+        } catch (e) { /* sin almacenamiento: vale para esta visita */ }
+        reflejarAtajo();
+      });
+    }
+    reflejarAtajo();
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.isComposing) return;
+      if (casilla ? !casilla.checked : !atajoActivo()) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (dialogo && dialogo.open) return;
+      e.preventDefault();
+      abrir(null);
+    });
+
+    cada(abridores, function (a) {
+      if (!enLaPagina) {
+        a.setAttribute('role', 'button');
+        a.setAttribute('aria-haspopup', 'dialog');
+      }
+      a.addEventListener('click', function (e) {
+        if (!enLaPagina && !enDialogo) return; // navegador sin <dialog>: el enlace lleva a /buscar/
+        e.preventDefault();
+        abrir(a);
+      });
+      a.addEventListener('keydown', function (e) {
+        if (e.key === ' ' && !enLaPagina && enDialogo) { e.preventDefault(); abrir(a); }
+      });
+      // El índice se pide en cuanto hay intención de buscar, para que ya esté al abrir.
+      a.addEventListener('pointerenter', function () { cargarIndice().catch(function () {}); });
+      a.addEventListener('focus', function () { cargarIndice().catch(function () {}); });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var caja = document.querySelector('[data-apariencia]');
     if (caja) {
@@ -195,6 +872,7 @@
       window.addEventListener('beforeprint', function () { document.title = hoja.getAttribute('data-titulo-pdf'); });
       window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
     }
+    iniciarBusqueda();
     var imprimir = document.querySelector('[data-imprimir]');
     if (imprimir) {
       imprimir.addEventListener('click', function () { window.print(); });
