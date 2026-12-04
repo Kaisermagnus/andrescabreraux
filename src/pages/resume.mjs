@@ -1,0 +1,103 @@
+import { site, longDate } from '../site.mjs';
+import { barraCv } from './cv.mjs';
+
+
+const body = `
+<div class="wrap">
+<h1 class="vh">Resume of ${site.nombre}</h1>
+${barraCv('en')}
+<div class="sheet-wrap">
+<article class="sheet" aria-label="Resume in English" data-titulo-pdf="${site.archivoPdf}-Resume">
+  <header class="cv-head">
+    <p class="cv-name">${site.nombre}</p>
+    <p class="cv-role">${site.titular}, research-led · payments and financial services</p>
+    <ul class="cv-contact">
+      <li>Guadalajara, Mexico · remote or hybrid</li>
+      <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
+      <li><a href="${site.url}/">${site.urlTexto}</a></li>
+    </ul>
+  </header>
+
+  <section class="cv-sec" aria-labelledby="r-sum">
+    <h2 id="r-sum">Summary</h2>
+    <p>UX research lead with 10+ years and 600+ interviews and usability tests across payments, AI and e-commerce. I lead research for a Mexican payment aggregator across card-present, card-not-present, BIN-sponsored issuing and SPEI, and take products end to end with AI: research, requirements, user stories, test cases, code, deployment and security.</p>
+  </section>
+
+  <section class="cv-sec" aria-labelledby="r-exp">
+    <h2 id="r-exp">Experience</h2>
+    <article class="job">
+      <h3 class="job-co">Espiralapp<small>, payment aggregator · Zapopan, Mexico (hybrid)</small></h3>
+      <ul class="job-titles">
+        <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span> · <b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
+      </ul>
+      <ul class="bul">
+        <li><b>Dashboard (web, desktop and mobile):</b> took home, accounts, cards, terminals, investments and chargebacks, plus merchant onboarding and checkout APIs, from research to launch.</li>
+        <li><b>Dashboard AI assistant:</b> led and evaluated the module, which answers plain-language questions with tables and charts, for intent, accuracy, clarity and edge cases.</li>
+        <li><b>iOS and Android app:</b> took tandas, SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
+        <li><b>MPOS terminal:</b> took pre-authorizations, split, cash and QR payments, and table-service zones with server PINs from research to launch; improved decline messages and roles.</li>
+        <li><b>E-commerce checkout and payment links:</b> defined the payment flow, visual design and developer documentation.</li>
+        <li><b>Consumer cooperative app:</b> took invitations, biometric account opening, cash and card funding, and the marketplace from research to launch.</li>
+      </ul>
+      <p class="fig">70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.</p>
+    </article>
+    <article class="job">
+      <h3 class="job-co">AMCO<small>, Guadalajara (hybrid)</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2023 – Sep 2024</span></li></ul>
+      <ul class="bul">
+        <li>Led prompt iteration for OpenAI-based apps: development time cut 50%, from two weeks to one, and 94% user satisfaction.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Worky<small>, remote</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">May 2022 – Feb 2023</span></li></ul>
+      <ul class="bul">
+        <li>Applied the theory of planned behavior to align product modules with user expectations, cutting customer churn by 5%.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Coppel<small>, remote</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2020 – May 2022</span></li></ul>
+      <ul class="bul">
+        <li>Led four UX specialists redesigning category filters with Lean UX: delivery from two months to three weeks, +6% micro-conversion.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Earlier roles<small>, Guadalajara</small></h3>
+      <ul class="bul">
+        <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
+        <li><b>Create for Life Studio</b> (2019) and <b>growth marketing and UX strategy</b> (2010–2019): +60% leads, +35% conversion.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="cv-sec" aria-labelledby="r-skills">
+    <h2 id="r-skills">Skills</h2>
+    <dl class="skills">
+      <div><dt>Payments:</dt> <dd>acquiring, issuing, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
+      <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
+      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
+      <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1, COGA.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cv-sec" aria-labelledby="r-edu">
+    <h2 id="r-edu">Education, languages and mentoring</h2>
+    <ul class="cv-list">
+      <li><b>B.Eng. in Computer Engineering</b>, Universidad de Guadalajara · Python for Data Analysis, DataCamp (2024)</li>
+      <li><b>Languages:</b> Spanish (native), English (B2)</li>
+      <li><b>UX mentor</b>, Laboratoria and ADPList (2018 – present): 150+ mentees in 20+ countries; 15+ landed their first UX job</li>
+    </ul>
+  </section>
+
+  <p class="cv-foot">Updated ${longDate(site.actualizado)} · ${site.urlTexto}/cv/resume/</p>
+</article>
+</div>
+</div>`;
+
+export default () => ({
+  path: '/cv/resume/',
+  title: 'Resume',
+  lang: 'en',
+  description: 'One-page resume of Andrés Cabrera, research-led Product Engineer in payments and financial services in Mexico.',
+  body,
+});

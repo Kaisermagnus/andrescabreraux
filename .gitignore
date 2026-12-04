@@ -7,3 +7,4 @@ playwright-report/
 *.pem
 *.key
 .DS_Store
+dist-vista-previa/

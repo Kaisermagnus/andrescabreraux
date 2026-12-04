@@ -1,0 +1,39 @@
+import { site, fechaLarga } from '../site.mjs';
+import { pend } from '../components.mjs';
+
+const body = `
+<div class="wrap">
+<article class="doc">
+  <h1 class="display">Accesibilidad</h1>
+  <p class="dek">Quiero que este sitio se pueda leer y usar sin esfuerzo extra, con o sin tecnologías de asistencia, y con poca carga cognitiva.</p>
+
+  <h2>Objetivo</h2>
+  <p>Las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.1, nivel AA, y los patrones de accesibilidad cognitiva (COGA) del W3C: una idea por bloque, navegación de tres enlaces siempre en el mismo lugar, nada que se mueva solo, lenguaje claro y cifras con su contexto.</p>
+
+  <h2>Cómo lo verifico</h2>
+  <ul>
+    <li>En cada propuesta de cambio, una prueba automática revisa cada página con axe-core contra WCAG 2.1 A y AA, en modo claro y oscuro, a ancho de escritorio y de celular. Si falla, el cambio no se publica.</li>
+    <li>Contraste de color calculado para cada par de colores del sistema de diseño en ambos temas.</li>
+    <li>Navegación completa con teclado y foco siempre visible.</li>
+    <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
+  </ul>
+  ${pend('accesibilidad-manual', 'Revisión manual con lector de pantalla (VoiceOver y NVDA) y con zoom al 200 %. Las pruebas automáticas encuentran solo una parte de los problemas.')}
+
+  <h2>Limitaciones conocidas</h2>
+  <ul>
+    <li>El diagrama de carriles del Caso 01 se desplaza hacia los lados en pantallas angostas. Su contenido completo también está en texto en la descripción del diagrama y en las tablas del caso.</li>
+    <li>El boceto de baja fidelidad es una imagen con descripción; sus anotaciones están en una lista numerada junto a él.</li>
+  </ul>
+
+  <h2>Si algo no funciona para ti</h2>
+  <p>Escríbeme por <a href="${site.linkedin}">LinkedIn</a> y dime en qué página y con qué herramienta. Lo corrijo y te aviso.</p>
+  <p class="small mute">Declaración actualizada el ${fechaLarga(site.actualizado)}.</p>
+</article>
+</div>`;
+
+export default () => ({
+  path: '/accesibilidad/',
+  title: 'Accesibilidad',
+  description: 'Declaración de accesibilidad: WCAG 2.1 AA y COGA del W3C, cómo se verifica y limitaciones conocidas.',
+  body,
+});

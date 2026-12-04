@@ -1,0 +1,121 @@
+// Único JavaScript del sitio. Se carga como archivo propio (la política de contenido prohíbe scripts en línea).
+// 1. Apariencia: Sistema, Claro u Oscuro. Se aplica antes de pintar para evitar el destello.
+// 2. Botón de imprimir o guardar como PDF en la página del CV.
+// 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
+// Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista y los botones no aparecen.
+(function () {
+  'use strict';
+  var KEY = 'apariencia';
+  var VALORES = { sistema: true, claro: true, oscuro: true };
+  var root = document.documentElement;
+
+  function leer() {
+    try {
+      var v = window.localStorage.getItem(KEY);
+      return VALORES[v] ? v : 'sistema';
+    } catch (e) {
+      return 'sistema';
+    }
+  }
+  function guardar(v) {
+    try {
+      if (v === 'sistema') window.localStorage.removeItem(KEY);
+      else window.localStorage.setItem(KEY, v);
+    } catch (e) { /* almacenamiento bloqueado: el cambio vale solo para esta visita */ }
+  }
+  function aplicar(v) {
+    if (v === 'claro') root.setAttribute('data-theme', 'light');
+    else if (v === 'oscuro') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+  }
+
+  aplicar(leer());
+
+  function cada(lista, fn) { Array.prototype.forEach.call(lista, fn); }
+
+  function iniciarMapa(mapa) {
+    var filtros = mapa.querySelector('[data-mapa-filtros]');
+    var botones = mapa.querySelectorAll('button[data-hilo]');
+    var recorridos = mapa.querySelectorAll('[data-recorrido]');
+    var modulos = mapa.querySelectorAll('[data-hilos]');
+    var plataformas = mapa.querySelectorAll('[data-plataforma]');
+    var estado = mapa.querySelector('[data-mapa-estado]');
+    if (!filtros) return;
+
+    function elegir(hilo, anunciar) {
+      var todo = hilo === 'todo';
+      var nombre = '';
+      if (todo) mapa.removeAttribute('data-activo');
+      else mapa.setAttribute('data-activo', hilo);
+      cada(botones, function (b) {
+        var si = b.getAttribute('data-hilo') === hilo;
+        b.setAttribute('aria-pressed', String(si));
+        if (si) nombre = b.textContent;
+      });
+      cada(recorridos, function (r) { r.hidden = todo || r.getAttribute('data-recorrido') !== hilo; });
+      var nModulos = 0;
+      cada(modulos, function (m) {
+        var si = !todo && (' ' + m.getAttribute('data-hilos') + ' ').indexOf(' ' + hilo + ' ') !== -1;
+        m.classList.toggle('en-hilo', si);
+        if (si) nModulos++;
+      });
+      var nPlataformas = 0;
+      cada(plataformas, function (p) {
+        var si = !todo && p.querySelector('.en-hilo') !== null;
+        p.classList.toggle('en-hilo', si);
+        p.classList.toggle('fuera', !todo && !si);
+        if (si) nPlataformas++;
+      });
+      if (anunciar && estado) {
+        estado.textContent = todo
+          ? 'Se muestra todo el mapa.'
+          : nombre + ': pasa por ' + nPlataformas + ' plataformas y ' + nModulos + ' módulos, resaltados en el mapa.';
+      }
+    }
+
+    cada(botones, function (b) {
+      b.addEventListener('click', function () {
+        var hilo = b.getAttribute('data-hilo');
+        // Volver a pulsar el riel o hilo activo regresa a todo el mapa.
+        elegir(hilo !== 'todo' && b.getAttribute('aria-pressed') === 'true' ? 'todo' : hilo, true);
+      });
+    });
+    elegir('todo', false);
+    filtros.hidden = false;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var caja = document.querySelector('[data-apariencia]');
+    if (caja) {
+      var actual = leer();
+      var botones = caja.querySelectorAll('button[data-valor]');
+      Array.prototype.forEach.call(botones, function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-valor') === actual));
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-valor');
+          if (!VALORES[v]) return;
+          aplicar(v);
+          guardar(v);
+          Array.prototype.forEach.call(botones, function (x) {
+            x.setAttribute('aria-pressed', String(x === b));
+          });
+        });
+      });
+      caja.hidden = false;
+    }
+    var mapa = document.querySelector('[data-mapa]');
+    if (mapa) iniciarMapa(mapa);
+    // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
+    var hoja = document.querySelector('[data-titulo-pdf]');
+    if (hoja) {
+      var tituloOriginal = document.title;
+      window.addEventListener('beforeprint', function () { document.title = hoja.getAttribute('data-titulo-pdf'); });
+      window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
+    }
+    var imprimir = document.querySelector('[data-imprimir]');
+    if (imprimir) {
+      imprimir.addEventListener('click', function () { window.print(); });
+      imprimir.hidden = false;
+    }
+  });
+})();

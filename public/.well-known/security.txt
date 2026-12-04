@@ -1,0 +1,6 @@
+# Reporta vulnerabilidades de este sitio de forma privada. / Report vulnerabilities in this site privately.
+Contact: https://github.com/Kaisermagnus/andrescabreraux/security/advisories/new
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://andrescabreraux.com/.well-known/security.txt
+Policy: https://github.com/Kaisermagnus/andrescabreraux/blob/main/SECURITY.md

@@ -1,0 +1,80 @@
+<svg aria-labelledby="sl-title sl-desc" class="swimlane" role="img" viewBox="0 0 1080 1278" xmlns="http://www.w3.org/2000/svg">
+<title id="sl-title">Quién actúa y qué decide en una transferencia móvil</title>
+<desc id="sl-desc">Cuatro carriles: la comerciante, la app del agregador, el SPEI y el participante receptor. La comerciante toca Transferencias, elige al beneficiario, captura monto y concepto, revisa siete datos y autoriza. La app pone la cuenta origen, identifica la institución, valida saldo y límites y envía la orden. Salidas posibles: termina en la búsqueda por celular, cancelada, rechazada, abonada o devuelta.</desc>
+<defs><marker id="sl-arrow" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"><path class="sl-ah" d="M0,0 L10,5 L0,10 z"></path></marker></defs>
+<rect class="sl-band sl-band-alt" height="86" width="1080" x="0" y="76"></rect>
+<rect class="sl-band" height="390" width="1080" x="0" y="162"></rect>
+<rect class="sl-band sl-band-alt" height="390" width="1080" x="0" y="552"></rect>
+<rect class="sl-band" height="324" width="1080" x="0" y="942"></rect>
+<rect class="sl-head" height="58" width="1080" x="0" y="0"></rect>
+<text class="sl-lt" text-anchor="middle" x="125.0" y="26.0">Comerciante</text>
+<text class="sl-ls" text-anchor="middle" x="125.0" y="44.0">persona física ordenante</text>
+<text class="sl-lt" text-anchor="middle" x="375.0" y="26.0">App del agregador</text>
+<text class="sl-ls" text-anchor="middle" x="375.0" y="44.0">la entidad</text>
+<line class="sl-div" x1="250" x2="250" y1="0" y2="1278"></line>
+<text class="sl-lt" text-anchor="middle" x="615.0" y="26.0">SPEI y Administrador</text>
+<text class="sl-ls" text-anchor="middle" x="615.0" y="44.0">Banco de México</text>
+<line class="sl-div" x1="500" x2="500" y1="0" y2="1278"></line>
+<text class="sl-lt" text-anchor="middle" x="830.0" y="26.0">Participante receptor</text>
+<text class="sl-ls" text-anchor="middle" x="830.0" y="44.0">banco del beneficiario</text>
+<line class="sl-div" x1="730" x2="730" y1="0" y2="1278"></line>
+<text class="sl-lt" text-anchor="middle" x="1005.0" y="26.0">Etapa y salida</text>
+<text class="sl-ls" text-anchor="middle" x="1005.0" y="44.0">dónde termina</text>
+<line class="sl-div" x1="930" x2="930" y1="0" y2="1278"></line>
+<text class="sl-st" text-anchor="middle" x="1005.0" y="106.0">Etapa 1</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="122.0">Inicio</text>
+<text class="sl-st" text-anchor="middle" x="1005.0" y="184.0">Etapa 2</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="200.0">Ingreso de</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="214.0">información</text>
+<text class="sl-st" text-anchor="middle" x="1005.0" y="574.0">Etapa 3</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="590.0">Consistencia</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="604.0">e integridad</text>
+<text class="sl-st" text-anchor="middle" x="1005.0" y="964.0">Etapa 4</text>
+<text class="sl-ss" text-anchor="middle" x="1005.0" y="980.0">Notificación</text>
+<text class="sl-l" text-anchor="start" x="22.0" y="643.0">corrige sin</text>
+<text class="sl-l" text-anchor="start" x="22.0" y="657.0">reiniciar</text>
+<path class="sl-e" d="M217.0,123.0 L375.0,123.0 L375.0,175.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M375.0,227.0 L375.0,279.0 L217.0,279.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M125.0,309.0 L125.0,357.0 L283.0,357.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e sl-dashed" d="M467.0,357.0 L523.0,357.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M375.0,383.0 L375.0,404.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M450.0,435.0 L972.0,435.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="middle" x="466.0" y="427.0">No</text>
+<path class="sl-e" d="M375.0,466.0 L375.0,513.0 L217.0,513.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="start" x="389.0" y="482.0">Sí</text>
+<path class="sl-e" d="M125.0,543.0 L125.0,561.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M125.0,621.0 L125.0,638.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M50.0,669.0 L14.0,669.0 L14.0,591.0 L33.0,591.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M200.0,669.0 L972.0,669.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="middle" x="228.0" y="661.0">Cancela</text>
+<path class="sl-e" d="M125.0,700.0 L125.0,747.0 L283.0,747.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="start" x="139.0" y="716.0">Sí</text>
+<path class="sl-e" d="M375.0,773.0 L375.0,794.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M450.0,825.0 L972.0,825.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="middle" x="466.0" y="817.0">No</text>
+<path class="sl-e" d="M375.0,856.0 L375.0,871.0 L125.0,871.0 L125.0,877.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="middle" x="351.0" y="865.0">Sí</text>
+<path class="sl-e" d="M217.0,903.0 L375.0,903.0 L375.0,951.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M283.0,981.0 L217.0,981.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M467.0,981.0 L523.0,981.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M707.0,981.0 L830.0,981.0 L830.0,1028.0" marker-end="url(#sl-arrow)"></path>
+<path class="sl-e" d="M905.0,1059.0 L972.0,1059.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="middle" x="917.0" y="1051.0">Sí</text>
+<path class="sl-e" d="M830.0,1090.0 L830.0,1137.0 L467.0,1137.0" marker-end="url(#sl-arrow)"></path><text class="sl-l" text-anchor="start" x="844.0" y="1106.0">No</text>
+<path class="sl-e" d="M375.0,1163.0 L375.0,1215.0 L972.0,1215.0" marker-end="url(#sl-arrow)"></path>
+<g class="sl-n sl-paso"><rect height="52" rx="8" width="184" x="33.0" y="97.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="119.0">Toca «Transferencias»</text><text class="sl-s" text-anchor="middle" x="125.0" y="137.0">en el inicio o al abrir sesión</text></g>
+<g class="sl-n sl-sys"><rect height="52" rx="8" width="184" x="283.0" y="175.0"></rect><text class="sl-t" text-anchor="middle" x="375.0" y="197.0">Pone la cuenta origen</text><text class="sl-s" text-anchor="middle" x="375.0" y="215.0">si es única, sin preguntar</text></g>
+<g class="sl-n sl-paso"><rect height="60" rx="8" width="184" x="33.0" y="249.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="271.0">Elige al beneficiario</text><g class="sl-chip"><rect height="20" rx="5" width="91.2" x="79.4" y="280.0"></rect><text class="sl-chip-t" text-anchor="middle" x="125.0" y="294.0">Beneficiario</text></g></g>
+<g class="sl-n sl-sys"><rect height="52" rx="8" width="184" x="283.0" y="331.0"></rect><text class="sl-t" text-anchor="middle" x="375.0" y="353.0">Identifica la institución</text><text class="sl-s" text-anchor="middle" x="375.0" y="371.0">la deriva o la consulta</text></g>
+<g class="sl-n sl-cond"><rect height="52" rx="8" width="184" x="523.0" y="331.0"></rect><text class="sl-t" text-anchor="middle" x="615.0" y="353.0">Consulta a Dimo</text><text class="sl-s" text-anchor="middle" x="615.0" y="371.0">solo si es celular</text></g>
+<g class="sl-dec sl-dashed"><polygon points="375.0,404.0 450.0,435.0 375.0,466.0 300.0,435.0"></polygon><text class="sl-d" text-anchor="middle" x="375.0" y="432.0">¿El celular</text><text class="sl-d" text-anchor="middle" x="375.0" y="448.0">está en Dimo?</text></g>
+<g class="sl-n sl-paso"><rect height="60" rx="8" width="184" x="33.0" y="483.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="505.0">Captura monto y concepto</text><g class="sl-chip"><rect height="20" rx="5" width="97.8" x="76.1" y="514.0"></rect><text class="sl-chip-t" text-anchor="middle" x="125.0" y="528.0">Transferencia</text></g></g>
+<g class="sl-n sl-paso"><rect height="60" rx="8" width="184" x="33.0" y="561.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="583.0">Revisa los siete datos</text><g class="sl-chip"><rect height="20" rx="5" width="64.8" x="92.6" y="592.0"></rect><text class="sl-chip-t" text-anchor="middle" x="125.0" y="606.0">Revisión</text></g></g>
+<g class="sl-dec"><polygon points="125.0,638.0 200.0,669.0 125.0,700.0 50.0,669.0"></polygon><text class="sl-d" text-anchor="middle" x="125.0" y="666.0">¿Todo</text><text class="sl-d" text-anchor="middle" x="125.0" y="682.0">correcto?</text></g>
+<g class="sl-n sl-sys"><rect height="52" rx="8" width="184" x="283.0" y="721.0"></rect><text class="sl-t" text-anchor="middle" x="375.0" y="743.0">Valida saldo y límites</text><text class="sl-s" text-anchor="middle" x="375.0" y="761.0">seguridad y regulación</text></g>
+<g class="sl-dec"><polygon points="375.0,794.0 450.0,825.0 375.0,856.0 300.0,825.0"></polygon><text class="sl-d" text-anchor="middle" x="375.0" y="822.0">¿Pasa la</text><text class="sl-d" text-anchor="middle" x="375.0" y="838.0">validación?</text></g>
+<g class="sl-n sl-paso"><rect height="52" rx="8" width="184" x="33.0" y="877.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="899.0">Autoriza con su factor</text><text class="sl-s" text-anchor="middle" x="125.0" y="917.0">si falla, reintenta</text></g>
+<g class="sl-n sl-sys"><rect height="60" rx="8" width="184" x="283.0" y="951.0"></rect><text class="sl-t" text-anchor="middle" x="375.0" y="973.0">Envía la orden</text><g class="sl-chip"><rect height="20" rx="5" width="84.6" x="332.7" y="982.0"></rect><text class="sl-chip-t" text-anchor="middle" x="375.0" y="996.0">Comprobante</text></g></g>
+<g class="sl-n sl-paso"><rect height="52" rx="8" width="184" x="33.0" y="955.0"></rect><text class="sl-t" text-anchor="middle" x="125.0" y="977.0">Ve el estado</text><text class="sl-s" text-anchor="middle" x="125.0" y="995.0">folio, clave y CEP</text></g>
+<g class="sl-n sl-sys"><rect height="52" rx="8" width="184" x="523.0" y="955.0"></rect><text class="sl-t" text-anchor="middle" x="615.0" y="977.0">Liquida y emite el CEP</text><text class="sl-s" text-anchor="middle" x="615.0" y="995.0">el CEP puede tardar</text></g>
+<g class="sl-dec"><polygon points="830.0,1028.0 905.0,1059.0 830.0,1090.0 755.0,1059.0"></polygon><text class="sl-d" text-anchor="middle" x="830.0" y="1056.0">¿Existe la</text><text class="sl-d" text-anchor="middle" x="830.0" y="1072.0">cuenta?</text></g>
+<g class="sl-n sl-sys"><rect height="52" rx="8" width="184" x="283.0" y="1111.0"></rect><text class="sl-t" text-anchor="middle" x="375.0" y="1133.0">Reintegra el saldo</text><text class="sl-s" text-anchor="middle" x="375.0" y="1151.0">y avisa «Devuelta»</text></g>
+<g class="sl-x"><circle cx="1005.0" cy="435.0" r="33"></circle><text class="sl-xt" text-anchor="middle" x="1005.0" y="439.5">Termina</text><text class="sl-xn" text-anchor="middle" x="1005.0" y="483.0">ofrece CLABE</text></g>
+<g class="sl-x"><circle cx="1005.0" cy="669.0" r="33"></circle><text class="sl-xt" text-anchor="middle" x="1005.0" y="673.5">Cancelada</text><text class="sl-xn" text-anchor="middle" x="1005.0" y="717.0">sin cargo</text></g>
+<g class="sl-x"><circle cx="1005.0" cy="825.0" r="33"></circle><text class="sl-xt" text-anchor="middle" x="1005.0" y="829.5">Rechazada</text><text class="sl-xn" text-anchor="middle" x="1005.0" y="873.0">con folio</text></g>
+<g class="sl-x"><circle cx="1005.0" cy="1059.0" r="33"></circle><text class="sl-xt" text-anchor="middle" x="1005.0" y="1063.5">Abonada</text><text class="sl-xn" text-anchor="middle" x="1005.0" y="1107.0">CEP listo o en camino</text></g>
+<g class="sl-x"><circle cx="1005.0" cy="1215.0" r="33"></circle><text class="sl-xt" text-anchor="middle" x="1005.0" y="1219.5">Devuelta</text><text class="sl-xn" text-anchor="middle" x="1005.0" y="1263.0">saldo reintegrado</text></g>
+</svg>
