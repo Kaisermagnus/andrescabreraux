@@ -85,7 +85,7 @@ ${mapa()}
 
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
-  <h2 class="sec-label" id="h-casos">Portfolio<small>Un caso a fondo, con la norma separada de mis decisiones.</small></h2>
+  <h2 class="sec-label" id="h-casos">Portfolio<small>Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</small></h2>
   <div class="casos">
     ${tarjetaCaso('01')}
     <div class="proximos">

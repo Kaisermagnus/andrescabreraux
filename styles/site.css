@@ -182,6 +182,20 @@ main:focus{outline:none}
 .proximo .caso-ico{width:34px;height:34px;border-radius:var(--r-s)}
 .proximo .caso-ico svg{width:20px;height:20px}
 .etapas-l{font:600 12.5px/1.3 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 8px}
+.etiquetas .estado-caso{border-style:dashed}
+.entregable{margin:0 0 4px;padding:14px 16px 12px;border-radius:var(--r-m);background:var(--surface-2)}
+.entregable .etapas-l b{color:var(--ink);letter-spacing:.02em}
+.entregable .chips{margin:0}
+.entregable .chip{background:var(--surface)}
+/* Anatomía del PRD: cada parte en orden de lectura, con quién la usa */
+.anatomia{list-style:none;margin:0;padding:0;max-width:900px;border-left:2px solid var(--slate)}
+.anatomia li{margin:0;display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:12px 0 12px 20px;border-bottom:1px solid var(--line)}
+.anatomia li:last-child{border-bottom:0}
+.anatomia b{font-size:16px}
+.anatomia li>span{color:var(--ink-soft);font-size:15px;line-height:1.45}
+.anatomia .lo-usa{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.anatomia .lo-usa .chip{font-size:12.5px;padding:4px 9px}
+@media (max-width:760px){.anatomia li{grid-template-columns:1fr}.anatomia .lo-usa{justify-content:flex-start;margin-top:4px}}
 .ver-todos{margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);font-weight:600}
 .leyenda{max-width:860px;padding-top:22px;border-top:1px solid var(--line)}
 .leyenda p{color:var(--ink-soft);margin:0 0 14px;font-size:15.5px;max-width:66ch}
@@ -363,7 +377,7 @@ main:focus{outline:none}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     /* Aparece al entrar en pantalla: sube 24 px y se asienta */
-    .hago article,.caso-feature,.proximo,.plataforma,.rutas li,.resumen>div,.cifras>div,.marco>li,.miradas>li,.impacto>div,.alcances li,.oferta>div,.nota-card,.lab-mini,.eslabon,.hu-card,.cinco>div,.lectores li,.distinto li,.bitacora li,.decision,.lab-casos li{
+    .hago article,.caso-feature,.proximo,.plataforma,.rutas li,.resumen>div,.cifras>div,.marco>li,.miradas>li,.impacto>div,.alcances li,.oferta>div,.nota-card,.lab-mini,.eslabon,.hu-card,.cinco>div,.lectores li,.distinto li,.bitacora li,.decision,.lab-casos li,.anatomia li{
       animation-name:revela;animation-duration:auto;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;animation-timeline:view();animation-range:entry 0% entry 55%}
     @keyframes revela{from{opacity:0;translate:0 24px}to{opacity:1;translate:none}}
     /* Laboratorio: un paso a la vez se enciende mientras bajas, como si el flujo avanzara contigo.
