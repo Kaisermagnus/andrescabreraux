@@ -1,8 +1,7 @@
 import { site, longDate } from '../site.mjs';
-import { pend, conf } from '../components.mjs';
+import { conf } from '../components.mjs';
 import { barraCv } from './cv.mjs';
 
-const P = { lang: 'en' };
 
 const body = `
 <div class="wrap">
@@ -23,7 +22,7 @@ ${barraCv('en')}
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum">Summary</h2>
-    <p>UX research lead with ${conf('resume-years', '10+ years of qualitative and quantitative research')}. I lead research for a Mexican payment aggregator across card-present, card-not-present, BIN-sponsored card issuing and SPEI transfers. I take products end to end with AI: research, product requirements, user stories with acceptance criteria, test cases, code, deployment and security, with Mexican financial regulation in view.</p>
+    <p>UX research lead with 10+ years and 600+ interviews and usability tests across payments, AI and e-commerce. I lead research for a Mexican payment aggregator across card-present, card-not-present, BIN-sponsored issuing and SPEI, and take products end to end with AI: research, requirements, user stories, test cases, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
@@ -31,37 +30,65 @@ ${barraCv('en')}
     <article class="job">
       <h3 class="job-co">Espiralapp<small>, payment aggregator · Zapopan, Mexico (hybrid)</small></h3>
       <ul class="job-titles">
-        <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span></li>
-        <li><b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
+        <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span> · <b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
       </ul>
       <ul class="bul">
-        <li>Lead research and usability strategy across four payment verticals; 20+ initiatives across app, dashboard, MPOS, checkout and internal operations.</li>
-        <li><b>Dashboard (web, desktop and mobile):</b> took chargebacks, merchant onboarding, and account, terminal and card management and checkout APIs from research to launch. ${conf('resume-asistente-ia', 'Also its AI Assistant module, which answers plain-language questions with tables, such as “approved Mastercard payments, last 30 days.”')}</li>
-        <li><b>iOS and Android app:</b> the dashboard’s fastest tasks; took rotating savings groups (tandas), SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
-        <li><b>MPOS terminal:</b> led the full product process, from research to launch, for pre-authorizations, split payments, cash and QR payments, and table-service zones with server PINs; improved the payment flow, card-decline messages, and roles and permissions.</li>
+        <li><b>Dashboard (web, desktop and mobile):</b> took chargebacks, merchant onboarding, and account, terminal and card management and checkout APIs from research to launch.</li>
+        <li><b>Dashboard AI assistant:</b> evaluated an analytics assistant that answers plain-language questions with tables and charts, for intent, accuracy, clarity and edge cases.</li>
+        <li><b>iOS and Android app:</b> took tandas, SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
+        <li><b>MPOS terminal:</b> took pre-authorizations, split, cash and QR payments, and table-service zones with server PINs from research to launch; improved decline messages and roles.</li>
         <li><b>E-commerce checkout and payment links:</b> defined the payment flow, visual design and developer documentation.</li>
-        <li><b>Consumer cooperative app:</b> members fund their account and spend with an assigned card or in the marketplace; took QR or code invitations, biometric account opening, cash and card funding, and the marketplace from research to launch.</li>
-        <li>Evaluated conversational and data-analysis AI assistants for intent, accuracy, clarity and edge cases.</li>
+        <li><b>Consumer cooperative app:</b> took invitations, biometric account opening, cash and card funding, and the marketplace from research to launch.</li>
       </ul>
       <p class="fig">70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.</p>
     </article>
-    ${pend('resume-earlier', 'Earlier experience, 2010 to October 2024.', P)}
+    <article class="job">
+      <h3 class="job-co">AMCO<small>, Guadalajara (hybrid)</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2023 – Sep 2024</span></li></ul>
+      <ul class="bul">
+        <li>Led prompt iteration for OpenAI-based apps: development time cut 50%, from two weeks to one, and 94% user satisfaction.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Worky<small>, remote</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">May 2022 – Feb 2023</span></li></ul>
+      <ul class="bul">
+        <li>Applied the theory of planned behavior to align product modules with user expectations, cutting customer churn by 5%.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Coppel<small>, remote</small></h3>
+      <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2020 – May 2022</span></li></ul>
+      <ul class="bul">
+        <li>Led four UX specialists redesigning category filters with Lean UX: delivery from two months to three weeks, +6% micro-conversion.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job-co">Earlier roles<small>, Guadalajara</small></h3>
+      <ul class="bul">
+        <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
+        <li><b>Create for Life Studio</b> (2019) and <b>growth marketing and UX strategy</b> (2010–2019): +60% leads, +35% conversion.</li>
+      </ul>
+    </article>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-skills">
     <h2 id="r-skills">Skills</h2>
     <dl class="skills">
-      <div><dt>Payments:</dt> <dd>acquiring and issuing, card-present and card-not-present, SPEI, CoDi, DiMo, chargebacks, reconciliation, merchant onboarding and KYC.</dd></div>
-      <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristic evaluation, surveys and A/B testing.</dd></div>
-      <div><dt>Product:</dt> <dd>product requirements documents, user stories and acceptance criteria, test cases and regulatory traceability.</dd></div>
-      <div><dt>Build:</dt> <dd>Figma, HTML, CSS, JavaScript, React, Python, Git and GitHub, continuous integration and automated accessibility testing.</dd></div>
-      <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1 and COGA.</dd></div>
+      <div><dt>Payments:</dt> <dd>acquiring, issuing, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
+      <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
+      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
+      <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1, COGA.</dd></div>
     </dl>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-edu">
-    <h2 id="r-edu">Education and languages</h2>
-    ${pend('resume-education', 'Education, certifications and languages.', P)}
+    <h2 id="r-edu">Education, languages and mentoring</h2>
+    <ul class="cv-list">
+      <li><b>${conf('resume-degree', 'Computer Engineering')}</b>, Universidad de Guadalajara · Python for Data Analysis, DataCamp (2024)</li>
+      <li><b>Languages:</b> Spanish (native), English (B2)</li>
+      <li><b>UX mentor</b>, Laboratoria and ADPList (2018 – present): 150+ mentees in 20+ countries; 15+ landed their first UX job</li>
+    </ul>
   </section>
 
   <p class="cv-foot">Updated ${longDate(site.actualizado)} · andrescabreraux.com/cv/resume</p>

@@ -27,7 +27,7 @@ export function comprobante() {
     <p class="rc-state">${palomita}En curso</p>
   </div>
   <p class="rc-k">Monto</p>
-  <p class="rc-amount num">${conf('monto-600', '600+')}</p>
+  <p class="rc-amount num">600+</p>
   <p class="rc-amount-sub">entrevistas y pruebas de usabilidad</p>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
@@ -35,8 +35,8 @@ export function comprobante() {
     <div><dt>Ordenante</dt><dd>Andrés Cabrera</dd></div>
     <div><dt>Institución</dt><dd>Agregador de pagos, México</dd></div>
     <div><dt>Superficies</dt><dd>MPOS, app, checkout, web y dashboard</dd></div>
-    <div><dt>Trayectoria</dt><dd>${conf('trayectoria', '16 años en digital, 10+ en research')}</dd></div>
-    <div><dt>Clave de rastreo</dt><dd class="mono">${conf('clave-rastreo', 'UXR2010GDL2026')}</dd></div>
+    <div><dt>Trayectoria</dt><dd>16 años en digital, 10+ en research</dd></div>
+    <div><dt>Clave de rastreo</dt><dd class="mono">UXR2010GDL2026</dd></div>
     <div><dt>Folio</dt><dd class="mono">00000600</dd></div>
   </dl>
   <a class="rc-cep" href="/cv/">Ver el CV completo</a>

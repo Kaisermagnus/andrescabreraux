@@ -1,7 +1,7 @@
 // Mapa del ecosistema: plataformas que llevé del research al lanzamiento, cruzadas por rieles de pago
 // e hilos transversales. Sin JavaScript se lee completo (recorridos en lista, plataformas y tabla).
 // Con JavaScript, los botones resaltan por dónde pasa cada riel o hilo. No muestra pantallas ni datos de ningún empleador.
-import { conf, esc } from '../components.mjs';
+import { esc } from '../components.mjs';
 
 /** Riel de Tap to Pay: tarjeta presente, como lo procesan las redes (decidido por Andrés, 4 de diciembre de 2026). */
 const TAP_RIEL = 'tp';
@@ -29,7 +29,7 @@ export const PLATAFORMAS = [
       { t: 'Terminales', h: ['tp'] },
       { t: 'Tarjetas', h: ['emi'] },
       { t: 'API de checkout', h: ['cnp', 'datos'] },
-      { t: conf('mapa-asistente', 'Asistente IA: preguntas en lenguaje natural, respuestas en tabla'), h: ['datos', 'tp', 'cnp'], ia: true },
+      { t: 'Asistente IA: preguntas en lenguaje natural, respuestas en tabla', h: ['datos', 'tp', 'cnp'], ia: true },
     ],
   },
   {
@@ -191,7 +191,7 @@ function plataforma(p) {
 export function mapa() {
   return `
 <section aria-labelledby="h-mapa" class="sec" id="mapa">
-  <h2 class="sec-label" id="h-mapa">Mapa del ecosistema<small>Lo que llevé del research al lanzamiento. Sin pantallas ni datos de mi empleador.</small></h2>
+  <h2 class="sec-label" id="h-mapa">Mapa del ecosistema<small>Lo que he llevado en research y producto. Sin pantallas ni datos de mi empleador.</small></h2>
   <div class="mapa" data-mapa>
     <p class="mapa-resumen"><b>${PLATAFORMAS.length} plataformas y ${totalModulos} módulos</b>, cruzados por ${rieles.length} rieles de pago y ${hilos.length} hilos que ningún riel resuelve solo.</p>
     <div class="mapa-filtros" data-mapa-filtros hidden>

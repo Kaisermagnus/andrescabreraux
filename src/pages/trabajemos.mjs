@@ -32,6 +32,7 @@ const body = `
 <section aria-labelledby="h-mentoria" class="sec" id="mentoria">
   <h2 class="sec-label" id="h-mentoria">Mentoría<small>Para quien empieza en research o en producto, o llega a pagos desde otra industria.</small></h2>
   <div>
+    <p>Mentoreo desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 ya consiguieron su primer trabajo en UX.</p>
     <ul class="chips" aria-label="Temas de mentoría">
       <li class="chip">Research en industrias reguladas</li><li class="chip">Portafolio que se puede auditar</li><li class="chip">IA en el proceso de diseño</li><li class="chip">De research a producto</li><li class="chip">Carrera en pagos</li>
     </ul>

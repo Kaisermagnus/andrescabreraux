@@ -1,5 +1,5 @@
 import { site } from '../site.mjs';
-import { comprobante, conf, pend } from '../components.mjs';
+import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 
 const body = `
@@ -27,7 +27,7 @@ const body = `
     <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span>Portfolio</span></a></li>
     <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span>Proyectos</span></a></li>
     <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span>Consultoría</span></a></li>
-    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos, para quien empieza o llega de otra industria.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span>Mentoría</span></a></li>
+    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span>Mentoría</span></a></li>
   </ul>
 </section>
 
@@ -36,7 +36,7 @@ const body = `
   <div class="hago">
     <article>
       <h3 class="h3">Research que decide</h3>
-      <p>Entrevistas, pruebas de usabilidad, card sorting, tree testing, evaluación heurística, encuestas y A/B testing. En pagos: ${conf('cifras-pagos', '70+ entrevistas y 100+ pruebas de usabilidad')} con comercios, usuarios finales y equipos de operación, priorizadas con MoSCoW.</p>
+      <p>Entrevistas, pruebas de usabilidad, card sorting, tree testing, evaluación heurística, encuestas y A/B testing. En pagos: 70+ entrevistas y 100+ pruebas de usabilidad con comercios, usuarios finales y equipos de operación, priorizadas con MoSCoW.</p>
       <ul aria-label="Métodos" class="chips">
         <li class="chip">Usabilidad</li><li class="chip">Entrevistas</li><li class="chip">Card sorting</li><li class="chip">Tree testing</li><li class="chip">Atomic Research</li><li class="chip">Research Ops</li>
       </ul>
@@ -50,7 +50,7 @@ const body = `
     </article>
     <article>
       <h3 class="h3">Experiencias con IA</h3>
-      <p>${conf('hago-asistente', 'Llevé el Asistente IA de un dashboard de pagos: preguntas en lenguaje natural con respuesta en tabla.')} Evalúo asistentes conversacionales y de datos: intención, exactitud, claridad y casos límite. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
+      <p>Evalúo asistentes conversacionales y de datos, como el de un dashboard de pagos que responde en tablas: intención, exactitud, claridad y casos límite. En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
       <ul aria-label="IA" class="chips">
         <li class="chip">IA conversacional</li><li class="chip">Asistentes de datos</li><li class="chip">Evaluación de LLM</li><li class="chip">Diseño de prompts</li>
       </ul>
