@@ -34,7 +34,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.cargo} con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. ${conf('cv-fechas-perfil', 'Desde noviembre de 2024 hago el research de un agregador de pagos mexicano, y lo lidero desde enero de 2025,')} en sus cuatro verticales: tarjeta presente (terminales MPOS y Tap to Pay), tarjeta no presente (checkout y links de cobro), emisión de tarjetas bajo esquema BIN sponsor y frontend SPEI. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. ${conf('cv-busco', 'Busco roles de Product Engineer y UX Research en pagos, banca digital y fintech, híbridos o remotos.')}</p>
+    <p>${site.cargo} con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. Desde noviembre de 2024 hago el research de un agregador de pagos mexicano, y lo lidero desde enero de 2025, en sus cuatro verticales: tarjeta presente (terminales MPOS y Tap to Pay), tarjeta no presente (checkout y links de cobro), emisión de tarjetas bajo esquema BIN sponsor y frontend SPEI. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. ${conf('cv-busco', 'Busco roles de Product Engineer y UX Research en pagos, banca digital y fintech, híbridos o remotos.')}</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
@@ -61,8 +61,8 @@ ${barraCv('es')}
       </ul>
       <ul class="bul">
         <li>Lidero el research y la estrategia de usabilidad de las cuatro verticales: terminales MPOS, checkout <span class="nw">e-commerce</span>, tarjetas emitidas bajo esquema BIN sponsor y frontend SPEI para cuentas y transferencias; 20+ iniciativas en app, dashboard, MPOS, checkout y operación interna.</li>
-        <li><b>Dashboard web, en escritorio y celular:</b> llevé del research al lanzamiento contracargos, alta de comercios para la mesa de control y la gestión de cuentas, terminales, tarjetas y API de checkout.</li>
-        <li><b>Asistente IA del dashboard:</b> evalué un chatbot de base de conocimiento y un asistente analítico que interpreta preguntas en lenguaje natural, consulta los datos, los muestra en tablas y gráficas para decidir, como «aprobados con Mastercard en los últimos 30 días», y enlaza al dashboard ya filtrado. Probé reconocimiento de intención, exactitud, claridad y casos límite.</li>
+        <li><b>Dashboard web, en escritorio y celular:</b> llevé del research al lanzamiento los módulos de inicio, cuentas, tarjetas, terminales, inversiones y contracargos, además del alta de comercios para la mesa de control y la API de checkout.</li>
+        <li><b>Asistente IA del dashboard:</b> llevé el módulo y evalué un chatbot de base de conocimiento y un asistente analítico que interpreta preguntas en lenguaje natural, consulta los datos, los muestra en tablas y gráficas para decidir, como «aprobados con Mastercard en los últimos 30 días», y enlaza al dashboard ya filtrado. Probé reconocimiento de intención, exactitud, claridad y casos límite.</li>
         <li><b>App iOS y Android:</b> las tareas más rápidas del dashboard. Llevé del research al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual.</li>
         <li><b>Terminal MPOS:</b> llevé el proceso de producto completo, del research al lanzamiento, de cobros preautorizados, cobros divididos, cobros en efectivo y con QR, y la operación por zonas y meseros con PIN; también mejoré el flujo de cobro, los mensajes de rechazo de tarjeta y los roles y permisos.</li>
         <li><b>Checkout de <span class="nw">e-commerce</span> y link de cobro:</b> definí el flujo de pago, el diseño visual y la documentación para desarrolladores.</li>
@@ -134,7 +134,7 @@ ${barraCv('es')}
   <section class="cv-sec" aria-labelledby="cv-edu">
     <h2 id="cv-edu">Educación y certificaciones</h2>
     <ul class="cv-list">
-      <li><b>${conf('cv-titulo', 'Ingeniería en Computación')}</b>, Universidad de Guadalajara</li>
+      <li><b>Ingeniería en Computación</b>, Universidad de Guadalajara</li>
       <li><b>Python for Data Analysis</b>, DataCamp, 2024</li>
       <li><b>Introduction to Python</b>, Codedex, 2023</li>
       <li><b>Fundamentos para el diseño de interacción y experiencia de usuario</b>, Sperientia, 2020</li>

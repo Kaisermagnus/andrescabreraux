@@ -50,7 +50,7 @@ const body = `
     </article>
     <article>
       <h3 class="h3">Experiencias con IA</h3>
-      <p>Evalúo asistentes conversacionales y de datos, como el de un dashboard de pagos que responde en tablas: intención, exactitud, claridad y casos límite. En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
+      <p>Llevé y evalué el asistente IA de un dashboard de pagos, que responde preguntas con tablas: intención, exactitud, claridad y casos límite. En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
       <ul aria-label="IA" class="chips">
         <li class="chip">IA conversacional</li><li class="chip">Asistentes de datos</li><li class="chip">Evaluación de LLM</li><li class="chip">Diseño de prompts</li>
       </ul>

@@ -1,5 +1,4 @@
 import { site, longDate } from '../site.mjs';
-import { conf } from '../components.mjs';
 import { barraCv } from './cv.mjs';
 
 
@@ -33,8 +32,8 @@ ${barraCv('en')}
         <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span> · <b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
       </ul>
       <ul class="bul">
-        <li><b>Dashboard (web, desktop and mobile):</b> took chargebacks, merchant onboarding, and account, terminal and card management and checkout APIs from research to launch.</li>
-        <li><b>Dashboard AI assistant:</b> evaluated an analytics assistant that answers plain-language questions with tables and charts, for intent, accuracy, clarity and edge cases.</li>
+        <li><b>Dashboard (web, desktop and mobile):</b> took home, accounts, cards, terminals, investments and chargebacks, plus merchant onboarding and checkout APIs, from research to launch.</li>
+        <li><b>Dashboard AI assistant:</b> led and evaluated the module, which answers plain-language questions with tables and charts, for intent, accuracy, clarity and edge cases.</li>
         <li><b>iOS and Android app:</b> took tandas, SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
         <li><b>MPOS terminal:</b> took pre-authorizations, split, cash and QR payments, and table-service zones with server PINs from research to launch; improved decline messages and roles.</li>
         <li><b>E-commerce checkout and payment links:</b> defined the payment flow, visual design and developer documentation.</li>
@@ -85,7 +84,7 @@ ${barraCv('en')}
   <section class="cv-sec" aria-labelledby="r-edu">
     <h2 id="r-edu">Education, languages and mentoring</h2>
     <ul class="cv-list">
-      <li><b>${conf('resume-degree', 'Computer Engineering')}</b>, Universidad de Guadalajara · Python for Data Analysis, DataCamp (2024)</li>
+      <li><b>B.Eng. in Computer Engineering</b>, Universidad de Guadalajara · Python for Data Analysis, DataCamp (2024)</li>
       <li><b>Languages:</b> Spanish (native), English (B2)</li>
       <li><b>UX mentor</b>, Laboratoria and ADPList (2018 – present): 150+ mentees in 20+ countries; 15+ landed their first UX job</li>
     </ul>

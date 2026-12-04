@@ -23,9 +23,11 @@ export const PLATAFORMAS = [
   {
     id: 'dash', nombre: 'Dashboard', donde: 'Web, en escritorio y celular. El centro de la operación del comercio.', ancho: true,
     modulos: [
+      { t: 'Inicio', h: [] },
       { t: 'Alta de comercios con mesa de control (KYC)', h: ['id'] },
       { t: 'Contracargos y cargos no reconocidos', h: ['rech', 'tp', 'cnp'] },
       { t: 'Gestión de cuentas', h: ['spei'] },
+      { t: 'Inversiones', h: [] },
       { t: 'Terminales', h: ['tp'] },
       { t: 'Tarjetas', h: ['emi'] },
       { t: 'API de checkout', h: ['cnp', 'datos'] },
