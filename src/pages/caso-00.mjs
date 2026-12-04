@@ -1,0 +1,79 @@
+import { site } from '../site.mjs';
+import { pend } from '../components.mjs';
+
+const FASES = [
+  ['Research', 'Entrevistas cortas a reclutadores y hiring managers de pagos: qué buscan en 30 segundos.', 'Guía de entrevista y hallazgos', 'pend-e', 'Pendiente'],
+  ['Diseño', 'Sistema «Comprobante»: tokens, 27 componentes, modo claro, oscuro y papel, guías de voz y de ATS.', 'design/tokens.json en el repositorio', 'hecho', 'Hecho'],
+  ['Desarrollo', 'Sitio estático generado con Node, sin dependencias en tiempo de ejecución y con tipografías propias: ningún tercero carga código o fuentes en tu navegador.', 'Historial de cambios en el repositorio', 'curso', 'En curso'],
+  ['Pruebas', 'Accesibilidad automática (WCAG 2.1 AA) en cada página en modo claro y oscuro, a ancho de escritorio y de celular, enlaces internos y reglas de contenido.', 'Resultado de la verificación en cada propuesta de cambio', 'curso', 'En curso'],
+  ['Despliegue', 'Publicación desde la rama principal solo después de mi aprobación, con vista previa por cambio.', 'Historial de despliegues', 'pend-e', 'Pendiente'],
+  ['Seguridad', 'Política de seguridad de contenido sin scripts en línea, cabeceras de seguridad, acciones fijadas por versión exacta, actualizaciones vigiladas y security.txt.', 'Cabeceras públicas y archivo .well-known/security.txt', 'curso', 'En curso'],
+];
+
+const body = `
+<div class="wrap">
+<a class="back" href="/portfolio/">Volver al portfolio</a>
+<header class="case-head">
+  <p class="case-kicker">Caso 00 · En curso</p>
+  <h1 class="display">Este sitio, de la entrevista a producción</h1>
+  <p class="dek">Quien contrata a un Product Engineer busca código, pruebas y despliegue reales. Este sitio es esa evidencia: cada fase deja un comprobante público en su repositorio.</p>
+  <dl class="facts">
+    <div><dt>Inicio</dt><dd>3 de diciembre de 2026</dd></div>
+    <div><dt>Estado</dt><dd>En curso</dd></div>
+    <div><dt>Código</dt><dd><a href="${site.repo}">Repositorio público</a></dd></div>
+    <div><dt>Cómo se hace</dt><dd>Con IA como copiloto; yo decido, reviso y apruebo</dd></div>
+    <div><dt>Accesibilidad</dt><dd>WCAG 2.1 AA y COGA del W3C</dd></div>
+    <div><dt>Sistema de diseño</dt><dd>«Comprobante», propio</dd></div>
+  </dl>
+</header>
+
+<div class="case-body">
+<section class="block" id="fases" aria-labelledby="h-fases">
+  <h2 class="h2" id="h-fases">Fase por fase</h2>
+  <div class="tabla-wrap" role="region" aria-label="Fases del proyecto, desplazable" tabindex="0">
+    <table class="tabla">
+      <thead><tr><th scope="col">Fase</th><th scope="col">Qué se hace</th><th scope="col">Comprobante público</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        ${FASES.map(([f, q, c, e, t]) => `<tr><td>${f}</td><td>${q}</td><td>${c}</td><td><span class="estado ${e}">${t}</span></td></tr>`).join('\n        ')}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="ia" aria-labelledby="h-ia">
+  <h2 class="h2" id="h-ia">Cómo uso la IA</h2>
+  <div class="prose">
+    <p>La IA escribe borradores de código y de texto, propone pruebas y revisa lo que se le escapa a una sola persona. Yo defino qué se construye, separo lo que exige la norma de lo que decido, reviso cada cambio y lo apruebo.</p>
+    <p>Nada llega a producción sin una propuesta de cambio que yo apruebe y sin pasar la verificación automática. El historial queda en el repositorio: quien quiera auditar cómo se hizo, puede.</p>
+  </div>
+</section>
+
+<section class="block" id="seguridad" aria-labelledby="h-seg">
+  <h2 class="h2" id="h-seg">Qué protege la seguridad y qué no</h2>
+  <p class="intro">Seguridad dicha con precisión: con qué y hasta dónde.</p>
+  <div class="impacto">
+    <div><h3>Lo que protege</h3><p>Que un tercero inyecte código en las páginas, que el sitio se muestre dentro de otro para engañar, que una dependencia o una acción de GitHub cambie sin que yo lo vea, y que un cambio se publique sin revisión.</p></div>
+    <div><h3>Lo que no protege</h3><p>Una cuenta de GitHub, de hosting o de dominio sin doble factor. Por eso esas cuentas son parte del plan, no un detalle.</p></div>
+    <div><h3>Lo que no hay que proteger</h3><p>El sitio no tiene formularios, cuentas de usuario, cookies ni analítica: no guarda datos de nadie.</p></div>
+  </div>
+  ${pend('caso00-cuentas', 'Activar en tus cuentas: rama principal protegida y reporte privado de vulnerabilidades en GitHub, doble factor en GitHub, hosting y registrador, y DNSSEC en el dominio.')}
+</section>
+
+<section class="block" id="sigue" aria-labelledby="h-sigue">
+  <h2 class="h2" id="h-sigue">Lo que sigue</h2>
+  <ul class="moscow">
+    <li><span class="m must">Must</span><span>Conectar hosting y dominio, con publicación solo desde la rama principal.</span></li>
+    <li><span class="m must">Must</span><span>CV y Resume en PDF legibles por ATS, generados en cada cambio.</span></li>
+    <li><span class="m should">Should</span><span>Entrevistas a reclutadores y hiring managers de pagos para validar la portada.</span></li>
+    <li><span class="m could">Could</span><span>Calificación pública de cabeceras de seguridad enlazada desde aquí.</span></li>
+  </ul>
+</section>
+</div>
+</div>`;
+
+export default () => ({
+  path: '/portfolio/este-sitio/',
+  title: 'Caso 00: Este sitio, de la entrevista a producción',
+  description: 'Cómo se construye este sitio de punta a punta con IA como copiloto: research, diseño, código, pruebas automáticas, despliegue y seguridad.',
+  body,
+});

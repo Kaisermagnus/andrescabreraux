@@ -1,0 +1,199 @@
+// Verificación del sitio construido en dist/. Corre en cada propuesta de cambio (CI) y antes de publicar.
+//   npm run verify            → falla por errores; lista las marcas de borrador sin fallar
+//   npm run verify:release    → además falla si queda alguna marca de borrador (data-pendiente o data-confirmar)
+//   --sin-navegador           → solo revisiones estáticas
+// Variable opcional CHROMIUM_PATH para usar un Chromium ya instalado.
+import { existsSync } from 'node:fs';
+import { readFile, readdir } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const DIST = join(ROOT, 'dist');
+const RELEASE = process.argv.includes('--release');
+const BROWSER = !process.argv.includes('--sin-navegador');
+
+const errores = [];
+const falla = (donde, que) => errores.push(`${donde}: ${que}`);
+
+async function archivos(dir, filtro = () => true) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (['node_modules', '.git', 'dist', 'test-results'].includes(e.name) && dir === ROOT) continue;
+      out.push(...(await archivos(p, filtro)));
+    } else if (filtro(p)) out.push(p);
+  }
+  return out;
+}
+
+const rutaPublica = (f) => '/' + relative(DIST, f).split(sep).join('/').replace(/index\.html$/, '');
+const textoPlano = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+
+if (!existsSync(DIST)) {
+  console.error('No existe dist/. Corre primero: npm run build');
+  process.exit(1);
+}
+
+// ---------- 1. Revisiones estáticas de cada página ----------
+const paginas = await archivos(DIST, (f) => f.endsWith('.html'));
+const html = new Map();
+for (const f of paginas) html.set(rutaPublica(f), await readFile(f, 'utf8'));
+
+const ids = new Map();
+for (const [ruta, h] of html) {
+  const lista = [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const vistos = new Set();
+  for (const id of lista) {
+    if (vistos.has(id)) falla(ruta, `id repetido «${id}»`);
+    vistos.add(id);
+  }
+  ids.set(ruta, vistos);
+}
+
+const marcas = [];
+for (const [ruta, h] of html) {
+  // Política de contenido: nada en línea que el navegador tenga que ejecutar o interpretar como estilo.
+  for (const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    const attrs = m[1];
+    if (/type="application\/ld\+json"/.test(attrs)) continue;
+    if (!/\ssrc="\/assets\/[^"]+\.js"/.test(attrs) || m[2].trim()) falla(ruta, 'script en línea o de otro origen');
+  }
+  if (/<[^>]+\sstyle=/i.test(h)) falla(ruta, 'atributo style en línea');
+  if (/<style\b/i.test(h)) falla(ruta, 'bloque <style> en línea');
+  if (/<[^>]+\son[a-z]+\s*=/i.test(h)) falla(ruta, 'manejador de evento en línea (on…=)');
+  if (/javascript:/i.test(h)) falla(ruta, 'enlace javascript:');
+  if (/<(link|script|img|iframe)\b[^>]+(src|href)="(https?:)?\/\//i.test(h.replace(/<link rel="canonical"[^>]*>/g, ''))) {
+    falla(ruta, 'recurso cargado de otro origen');
+  }
+  const h1 = (h.match(/<h1\b/g) || []).length;
+  if (h1 !== 1) falla(ruta, `debe tener un solo h1 y tiene ${h1}`);
+
+  // Enlaces internos y anclas
+  for (const m of h.matchAll(/\shref="([^"]+)"/g)) {
+    const href = m[1].replace(/&amp;/g, '&');
+    if (/^(https?:|mailto:)/.test(href)) continue;
+    const [p, hash] = href.split('#');
+    const destino = p === '' ? ruta : p;
+    if (!destino.startsWith('/')) {
+      falla(ruta, `enlace relativo «${href}»: usa rutas que empiecen con /`);
+      continue;
+    }
+    const existe = html.has(destino) || existsSync(join(DIST, destino));
+    if (!existe) falla(ruta, `enlace roto «${href}»`);
+    else if (hash && html.has(destino) && !ids.get(destino).has(hash)) falla(ruta, `ancla rota «${href}»`);
+  }
+
+  // Marcas de borrador
+  for (const m of h.matchAll(/data-(pendiente|confirmar)="([^"]+)"/g)) marcas.push({ ruta, tipo: m[1], id: m[2] });
+}
+
+// ---------- 2. Reglas de contenido (lo que se publica) ----------
+const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js)$/.test(f) || f.endsWith('_headers'));
+for (const f of publicables) {
+  const donde = relative(ROOT, f);
+  const crudo = await readFile(f, 'utf8');
+  const t = f.endsWith('.html') ? textoPlano(crudo) : crudo;
+  if (/@gmail\.com/i.test(crudo)) falla(donde, 'correo personal de Gmail: usa el correo del dominio');
+  if (/ingenier[oa]s?\b/i.test(t)) falla(donde, '«ingeniero» en español: el titular es «Product Engineer», sin traducir');
+  for (const frase of t.split(/(?<=[.!?])\s+/)) {
+    if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);
+  }
+  if (/(Especificación|Homologación) de Transferencias/i.test(t)) falla(donde, 'nombre de un documento interno de un empleador');
+}
+
+// ---------- 3. Secretos en todo el repositorio ----------
+const SECRETOS = /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{32,}/;
+for (const f of await archivos(ROOT, (p) => !/\.(woff2|png|jpg|ico)$/.test(p))) {
+  if (SECRETOS.test(await readFile(f, 'utf8'))) falla(relative(ROOT, f), 'parece contener una credencial');
+}
+
+// ---------- 4. Cabeceras y mapa del sitio ----------
+const headers = await readFile(join(DIST, '_headers'), 'utf8');
+for (const h of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options', 'frame-ancestors']) {
+  if (!headers.includes(h)) falla('_headers', `falta ${h}`);
+}
+if (/'unsafe-(inline|eval)'/.test(headers)) falla('_headers', 'la política permite código en línea');
+const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
+for (const m of sitemap.matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)) {
+  if (!html.has(m[1])) falla('sitemap.xml', `apunta a una página que no existe: ${m[1]}`);
+}
+
+// ---------- 5. En el navegador: accesibilidad, consola, desbordes y apariencia ----------
+let revisadas = 0;
+if (BROWSER) {
+  const { chromium } = await import('playwright');
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  const { servidor } = await import('./serve.mjs');
+  const srv = await servidor(DIST);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://localhost:${srv.address().port}`;
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const RUTAS = [...html.keys()].sort();
+  const COMBOS = [
+    { nombre: 'escritorio claro', colorScheme: 'light', viewport: { width: 1280, height: 900 } },
+    { nombre: 'escritorio oscuro', colorScheme: 'dark', viewport: { width: 1280, height: 900 } },
+    { nombre: 'celular claro', colorScheme: 'light', viewport: { width: 390, height: 844 } },
+    { nombre: 'celular oscuro', colorScheme: 'dark', viewport: { width: 390, height: 844 } },
+  ];
+  try {
+    for (const combo of COMBOS) {
+      const ctx = await browser.newContext({ colorScheme: combo.colorScheme, viewport: combo.viewport });
+      for (const ruta of RUTAS) {
+        const page = await ctx.newPage();
+        const consola = [];
+        page.on('console', (m) => { if (m.type() === 'error') consola.push(m.text()); });
+        page.on('pageerror', (e) => consola.push(e.message));
+        const res = await page.goto(base + ruta, { waitUntil: 'load' });
+        const donde = `${ruta} (${combo.nombre})`;
+        if (res.status() !== 200) falla(donde, `respuesta ${res.status()}`);
+        if (!res.headers()['content-security-policy']) falla(donde, 'sin cabecera Content-Security-Policy');
+        const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (desborde > 1) falla(donde, `desborde horizontal de ${desborde}px`);
+        const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axe.violations) {
+          falla(donde, `accesibilidad ${v.id} (${v.impact}): ${v.help} · ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+        }
+        for (const c of consola) falla(donde, `error en consola: ${c.slice(0, 200)}`);
+        revisadas++;
+        await page.close();
+      }
+      await ctx.close();
+    }
+    // La página que no existe responde 404
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const r404 = await page.goto(base + '/no-existe/');
+    if (r404.status() !== 404) falla('/no-existe/', `debería responder 404 y respondió ${r404.status()}`);
+    // Apariencia: el interruptor cambia el tema y se recuerda
+    await page.goto(base + '/');
+    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await page.reload();
+    if ((await page.getAttribute('html', 'data-theme')) !== 'dark') falla('Apariencia', 'el modo oscuro no se aplica o no se recuerda');
+    await page.getByRole('button', { name: 'Claro' }).click();
+    if ((await page.getAttribute('html', 'data-theme')) !== 'light') falla('Apariencia', 'el modo claro no se aplica');
+    const fondoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.getByRole('button', { name: 'Oscuro' }).click();
+    const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
+    await ctx.close();
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+}
+
+// ---------- Resumen ----------
+const porRuta = Map.groupBy(marcas, (m) => m.ruta);
+console.log(`\nPáginas: ${html.size} · revisiones en navegador: ${revisadas}`);
+console.log(`Marcas de borrador: ${marcas.length} (${marcas.filter((m) => m.tipo === 'pendiente').length} pendientes, ${marcas.filter((m) => m.tipo === 'confirmar').length} por confirmar)`);
+for (const [ruta, ms] of porRuta) console.log(`  ${ruta}: ${ms.map((m) => `${m.tipo === 'pendiente' ? '▢' : '≈'} ${m.id}`).join(', ')}`);
+if (RELEASE && marcas.length) falla('publicación', `quedan ${marcas.length} marcas de borrador; resuélvelas antes de publicar`);
+
+if (errores.length) {
+  console.error(`\n✗ ${errores.length} ${errores.length === 1 ? 'problema' : 'problemas'}:`);
+  for (const e of errores) console.error('  - ' + e);
+  process.exit(1);
+}
+console.log('\n✓ Verificación completa sin problemas.');

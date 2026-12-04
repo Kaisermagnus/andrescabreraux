@@ -1,0 +1,27 @@
+// Datos del sitio en un solo lugar. Cambiar aquí, no en cada página.
+export const site = {
+  url: 'https://andrescabreraux.com', // Dominio por confirmar con Andrés antes de publicar.
+  nombre: 'Andrés Cabrera',
+  titular: 'Product Engineer', // Siempre en inglés y sin traducir.
+  cargo: 'Lead UX Researcher',
+  ciudad: 'Guadalajara, Jalisco, México',
+  linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',
+  linkedinTexto: 'linkedin.com/in/andrescabrerauxr',
+  repo: 'https://github.com/Kaisermagnus/andrescabreraux',
+  actualizado: '2026-12-04',
+};
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** 2026-12-04 → «4 de diciembre de 2026» */
+export function fechaLarga(iso) {
+  const [a, m, d] = iso.split('-').map(Number);
+  return `${d} de ${MESES[m - 1]} de ${a}`;
+}
+
+/** 2026-12-04 → «December 4, 2026» */
+export function longDate(iso) {
+  const [a, m, d] = iso.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${a}`;
+}

@@ -1,3 +1,57 @@
 # andrescabreraux.com
 
-Sitio personal de Andrés Cabrera. La primera versión está en revisión en una propuesta de cambio.
+Sitio personal de Andrés Cabrera, Product Engineer en pagos y servicios financieros: portfolio, notas, CV en español y Resume en inglés.
+
+Es también el **Caso 00** del portfolio: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
+
+## Cómo está hecho
+
+- **Generador estático propio** en Node 22, sin dependencias en tiempo de ejecución. El HTML se arma en `src/` y se publica desde `dist/`.
+- **Sistema de diseño «Comprobante»**: los tokens viven en `design/tokens.json` y `npm run tokens` genera `styles/tokens.css`. Los componentes están en `styles/comprobante.css`.
+- **Modo claro y oscuro** en todo el sitio: sigue al sistema y se puede fijar en «Apariencia», al pie de cada página. La hoja del CV siempre es papel claro, como un PDF.
+- **Tipografías propias** (Newsreader, Archivo e IBM Plex Mono, licencia SIL OFL 1.1) en `public/fonts/`.
+- **Un solo archivo de JavaScript** (`src/js/sitio.js`), opcional: sin él, el sitio funciona completo.
+
+## Comandos
+
+```sh
+npm ci                 # dependencias exactas (solo para verificar)
+npm run build          # genera dist/
+npm run serve          # http://localhost:4173 con las mismas cabeceras de seguridad que producción
+npm run verify         # accesibilidad, consola, enlaces, seguridad y reglas de contenido
+npm run verify:release # además falla si queda alguna marca de borrador
+```
+
+La verificación abre cada página en Chromium en cuatro combinaciones (escritorio y celular, claro y oscuro) y corre axe-core contra WCAG 2.1 A y AA. Para usar un Chromium ya instalado: `CHROMIUM_PATH=/ruta/al/chrome npm run verify`.
+
+## Reglas de contenido
+
+La verificación hace cumplir las que se pueden revisar con código:
+
+- El titular es **Product Engineer**, en inglés y sin traducir. El cargo en el CV es el real.
+- Ningún correo personal: solo el correo del dominio.
+- Nada interno de un empleador. Los casos usan un agregador ficticio y datos simulados, y lo dicen.
+- Lo que lleva la etiqueta **Norma** cita documento, página y fecha de verificación. Lo que lleva **Decisión mía** es interpretación de diseño.
+- Cifras con coma de miles y punto decimal; fechas largas en español.
+
+### Marcas de borrador
+
+- `pend(id, texto)` dibuja un recuadro punteado para lo que falta subir (`data-pendiente`).
+- `conf(id, texto)` subraya con guiones un dato por confirmar (`data-confirmar`).
+
+`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Nada se publica con marcas.
+
+## Flujo de publicación
+
+1. Cada cambio entra por una propuesta de cambio (pull request) en su propia rama.
+2. GitHub Actions construye y verifica. Si algo falla, no se publica.
+3. Andrés revisa la vista previa y aprueba.
+4. Al unir a `main`, el hosting publica `dist/` con las cabeceras de `public/_headers`.
+
+## Seguridad
+
+Ver [SECURITY.md](SECURITY.md). Para reportar una vulnerabilidad, usa el reporte privado de GitHub o el contacto de `/.well-known/security.txt`.
+
+## Derechos
+
+© 2026 Andrés Cabrera. Todos los derechos reservados sobre el contenido y el diseño. El código es público para que se pueda auditar; no se concede licencia de uso. Las tipografías conservan su licencia SIL Open Font License 1.1.
