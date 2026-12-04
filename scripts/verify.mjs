@@ -303,8 +303,9 @@ if (BROWSER) {
         if (a.length !== 1 || a[0] !== id) falla(donde, `al llegar a #${id} el índice marca «${a.join(', ') || 'nada'}»`);
       }
       const visible = escritorio ? '.indice-lateral' : '.indice-movil';
-      const arriba = await pi.locator(visible).evaluate((n) => n.getBoundingClientRect().top);
-      if (arriba < 0 || arriba > 100) falla(donde, `el índice no se queda a la vista al bajar (top ${Math.round(arriba)} px)`);
+      const { arriba, cabecera } = await pi.locator(visible).evaluate((n) => ({ arriba: n.getBoundingClientRect().top, cabecera: document.querySelector('.site-head').getBoundingClientRect().bottom }));
+      if (arriba < 0 || arriba > cabecera + 40) falla(donde, `el índice no se queda a la vista al bajar (top ${Math.round(arriba)} px)`);
+      if (arriba < cabecera - 2) falla(donde, `el encabezado del sitio tapa el índice (índice en ${Math.round(arriba)} px, encabezado hasta ${Math.round(cabecera)} px)`);
       if (!escritorio) {
         if ((await pi.textContent('[data-indice-actual]')) !== 'Lo que dijeron los datos') falla(donde, 'el botón del índice no dice en qué sección estás');
         const resumen = pi.locator('.indice-movil summary');
