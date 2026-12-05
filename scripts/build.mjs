@@ -14,8 +14,8 @@ import { indiceDeBusqueda } from '../src/busqueda.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
-import caso01 from '../src/pages/caso-01.mjs';
 import caso00 from '../src/pages/caso-00.mjs';
+import caso01 from '../src/pages/caso-01.mjs';
 import notas from '../src/pages/notas.mjs';
 import notaPodra from '../src/pages/nota-podra.mjs';
 import cv from '../src/pages/cv.mjs';
@@ -27,7 +27,7 @@ import trabajemos from '../src/pages/trabajemos.mjs';
 import comoPienso from '../src/pages/como-pienso.mjs';
 import buscar from '../src/pages/buscar.mjs';
 
-const PAGES = [inicio, portfolio, caso01, caso00, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
+const PAGES = [inicio, portfolio, caso00, caso01, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');

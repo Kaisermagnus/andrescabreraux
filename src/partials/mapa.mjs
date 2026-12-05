@@ -52,9 +52,12 @@ export const PLATAFORMAS = [
       { t: 'Flujo de cobro con tarjeta', h: ['tp'] },
       { t: 'Cobros preautorizados', h: ['tp'] },
       { t: 'Cobros divididos', h: ['tp'] },
+      { t: '<span lang="en">Cashless</span>', h: ['tp'] },
       { t: 'Mensajes de rechazo de tarjeta', h: ['tp', 'rech'] },
       { t: 'Cobro en efectivo', h: ['qre'] },
       { t: 'Cobro con QR', h: ['qre'] },
+      { t: 'Historial de transacciones', h: ['tp', 'qre', 'datos'] },
+      { t: 'Corte X y corte Z: el parcial y el cierre del día', h: ['tp', 'qre'] },
       { t: 'Zonas y meseros con PIN', h: ['id'] },
       { t: 'Roles y permisos', h: ['id'] },
       ...(TAP_RIEL === 'tp' ? [tap] : []),
@@ -65,7 +68,7 @@ export const PLATAFORMAS = [
     modulos: [
       { t: 'Flujo de pago del checkout de <span class="nw">e-commerce</span>', h: ['cnp'] },
       { t: 'Diseño visual del checkout', h: ['cnp'] },
-      { t: 'Link de cobro', h: ['cnp'] },
+      { t: 'Link de cobro, con un flujo que explica el pago en efectivo y si lleva comisión', h: ['cnp', 'qre'] },
       { t: 'Documentación para desarrolladores', h: ['cnp', 'datos'] },
       ...(TAP_RIEL === 'cnp' ? [tap] : []),
     ],
@@ -86,7 +89,7 @@ export const PLATAFORMAS = [
 const RECORRIDOS = {
   tp: {
     estaciones: [
-      [TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', 'Se cobra completo, preautorizado o dividido.'],
+      [TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
       ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
       ['Asistente IA', 'Se pregunta: «aprobados con Mastercard en los últimos 30 días».'],
     ],
@@ -115,7 +118,7 @@ const RECORRIDOS = {
       ['Dashboard', 'Se gestionan las cuentas.'],
     ],
     idea: 'Abrir la cuenta es la promesa; la primera transferencia es la prueba.',
-    enlace: ['/portfolio/guias-banxico/', 'Por eso el Caso 01 empieza ahí'],
+    enlace: ['/portfolio/guias-banxico/', 'Por eso el Caso 00 empieza ahí'],
   },
   id: {
     estaciones: [
@@ -135,7 +138,8 @@ const RECORRIDOS = {
   },
   qre: {
     estaciones: [
-      ['Terminal MPOS', 'Cobro en efectivo y con QR.'],
+      ['Terminal MPOS', 'Cobro en efectivo y con QR, y el efectivo cuadrado en cada corte.'],
+      ['Link de cobro', 'Pago en efectivo, sabiendo antes si lleva comisión.'],
       ['App', 'Transferir con QR.'],
       ['Cooperativa', 'Invitar con QR e ingresar efectivo.'],
     ],
@@ -143,6 +147,7 @@ const RECORRIDOS = {
   },
   datos: {
     estaciones: [
+      ['Terminal MPOS', 'Historial de transacciones.'],
       ['Checkout', 'Documentación para desarrolladores.'],
       ['Dashboard', 'API de checkout, terminales y tarjetas.'],
       ['Asistente IA', 'Preguntas en lenguaje natural, respuestas en tabla.'],
