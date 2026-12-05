@@ -52,7 +52,7 @@ export const PLATAFORMAS = [
       { t: 'Flujo de cobro con tarjeta', h: ['tp'] },
       { t: 'Cobros preautorizados', h: ['tp'] },
       { t: 'Cobros divididos', h: ['tp'] },
-      { t: '<span lang="en">Cashless</span>', h: ['tp'] },
+      { t: '<span lang="en">Cashless</span>: cobro con saldo prepagado', h: ['tp'] },
       { t: 'Mensajes de rechazo de tarjeta', h: ['tp', 'rech'] },
       { t: 'Cobro en efectivo', h: ['qre'] },
       { t: 'Cobro con QR', h: ['qre'] },
@@ -68,7 +68,7 @@ export const PLATAFORMAS = [
     modulos: [
       { t: 'Flujo de pago del checkout de <span class="nw">e-commerce</span>', h: ['cnp'] },
       { t: 'Diseño visual del checkout', h: ['cnp'] },
-      { t: 'Link de cobro, con un flujo que explica el pago en efectivo y si lleva comisión', h: ['cnp', 'qre'] },
+      { t: 'Link de cobro', h: ['cnp'] },
       { t: 'Documentación para desarrolladores', h: ['cnp', 'datos'] },
       ...(TAP_RIEL === 'cnp' ? [tap] : []),
     ],
@@ -139,7 +139,6 @@ const RECORRIDOS = {
   qre: {
     estaciones: [
       ['Terminal MPOS', 'Cobro en efectivo y con QR, y el efectivo cuadrado en cada corte.'],
-      ['Link de cobro', 'Pago en efectivo, sabiendo antes si lleva comisión.'],
       ['App', 'Transferir con QR.'],
       ['Cooperativa', 'Invitar con QR e ingresar efectivo.'],
     ],
