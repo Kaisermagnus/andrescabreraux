@@ -2,7 +2,7 @@
 //   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
-//   --release  sin aviso de borrador ni noindex (la verificación de publicación exige cero marcas)
+//   --release  sin noindex (la verificación de publicación exige cero marcas)
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';

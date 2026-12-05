@@ -385,10 +385,17 @@ if (BROWSER) {
     await quieto.getByRole('button', { name: 'Oscuro' }).click();
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
     const movimiento = await quieto.evaluate(() => {
-      const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : '0s'; };
-      return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.rc-state svg path', 'animationName')];
+      const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
+      return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];
     });
     if (movimiento[0] !== '0s' || movimiento[1] !== '0s' || movimiento[2] !== 'none') falla('Reducir movimiento', `todavía hay movimiento: ${movimiento.join(', ')}`);
+    // El verbo de la portada se queda en «Investigo» y el lector de pantalla oye los tres verbos
+    const verbo = await quieto.evaluate(() => ({
+      visibles: [...document.querySelectorAll('.verbo > span')].filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent),
+      lector: document.querySelector('#h-hero .vh')?.textContent || '',
+    }));
+    if (verbo.visibles.join() !== 'Investigo') falla('Reducir movimiento', `el verbo de la portada muestra «${verbo.visibles.join(', ')}» en vez de «Investigo»`);
+    if (!/^Investigo, diseño y analizo /.test(verbo.lector)) falla('Portada', 'el lector de pantalla no oye los tres verbos del titular');
     // En un caso: nada entra, nada aparece al bajar, sin barra de lectura y las cifras no cuentan
     await quieto.goto(base + '/portfolio/guias-banxico/');
     const caso = await quieto.evaluate(() => {

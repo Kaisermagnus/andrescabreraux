@@ -1,4 +1,5 @@
 // Piezas reutilizables del sistema «Comprobante» y marcas de borrador.
+import { site } from './site.mjs';
 
 /** Escapa texto para HTML. */
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -16,31 +17,28 @@ export function pend(id, html, { lang = 'es' } = {}) {
 /** Dato que existe pero hay que confirmar antes de publicar. Se ve subrayado con guiones. */
 export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</span>`;
 
-/** Palomita del estado del comprobante. */
-const palomita = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>';
-
-/** El Comprobante de trayectoria de la portada. */
+/**
+ * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
+ * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
+ */
 export function comprobante() {
   return `<aside aria-labelledby="rc-t" class="receipt">
   <div class="rc-head">
-    <p class="rc-title" id="rc-t">Comprobante de trayectoria</p>
-    <p class="rc-state">${palomita}En curso</p>
+    <p class="rc-title" id="rc-t">Trayectoria en resumen</p>
   </div>
-  <p class="rc-k">Monto</p>
   <p class="rc-amount num">600+</p>
   <p class="rc-amount-sub">entrevistas y pruebas de usabilidad</p>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Concepto</dt><dd>UX Research en pagos</dd></div>
-    <div><dt>Ordenante</dt><dd>Andrés Cabrera</dd></div>
-    <div><dt>Institución</dt><dd>Agregador de pagos, México</dd></div>
-    <div><dt>Superficies</dt><dd>MPOS, app, checkout, web y dashboard</dd></div>
-    <div><dt>Trayectoria</dt><dd>16 años en digital, 10+ en research</dd></div>
-    <div><dt>Clave de rastreo</dt><dd class="mono">UXR2010GDL2026</dd></div>
-    <div><dt>Folio</dt><dd class="mono">00000600</dd></div>
+    <div><dt>Cargo actual</dt><dd>${site.cargo}</dd></div>
+    <div><dt>Empresa</dt><dd>Agregador de pagos en México</dd></div>
+    <div><dt>Especialidad</dt><dd>UX Research en pagos</dd></div>
+    <div><dt>Productos</dt><dd>Terminal MPOS, app, checkout, web y dashboard</dd></div>
+    <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en research</dd></div>
+    <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
   </dl>
   <a class="rc-cep" href="/cv/">Ver el CV completo</a>
-  <p class="rc-note">Armado con las reglas de la Etapa 4 de las Guías de Banxico: el monto va primero y es lo más visible.</p>
+  <p class="rc-note">Tiene forma de comprobante de transferencia: la cifra que más importa va primero.</p>
 </aside>`;
 }
 

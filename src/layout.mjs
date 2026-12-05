@@ -1,4 +1,5 @@
-// Estructura común de todas las páginas: <head>, encabezado, aviso de borrador y pie.
+// Estructura común de todas las páginas: <head>, encabezado y pie.
+// Sin aviso de borrador desde el 5 de diciembre de 2026 (decidido por Andrés): mientras queden marcas, el sitio sigue con noindex.
 import { site, fechaLarga } from './site.mjs';
 import { esc } from './components.mjs';
 import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
@@ -56,14 +57,6 @@ function pie() {
 </footer>`;
 }
 
-function borrador(body) {
-  const n = (body.match(/data-(pendiente|confirmar)=/g) || []).length;
-  if (!n) return '';
-  return `<div class="borrador" role="note" lang="es">
-  <div class="wrap"><p><b>Borrador en revisión.</b> Lo que va en recuadro punteado falta por subir y lo subrayado con guiones está por confirmar. Esta página tiene ${n} ${n === 1 ? 'marca' : 'marcas'}.</p></div>
-</div>`;
-}
-
 /**
  * @param {object} p
  * @param {string} p.path ruta pública con diagonal final, por ejemplo «/cv/»
@@ -104,7 +97,6 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <body>
 ${lectura ? '<div class="progreso" aria-hidden="true"></div>\n' : ''}<a class="skip" href="#contenido">${skip}</a>
 ${encabezado(path)}
-${borrador(body)}
 <main id="contenido" tabindex="-1">
 ${body}
 </main>

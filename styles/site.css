@@ -2,9 +2,6 @@
    (la política de seguridad de contenido prohíbe atributos style). */
 
 /* Marcas de borrador: desaparecen antes de publicar. `npm run verify:release` falla si queda alguna. */
-.borrador{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink-soft)}
-.borrador .wrap{padding-top:10px;padding-bottom:10px}
-.borrador p{margin:0}
 .pend{margin:16px 0;padding:14px 16px;border:1.5px dashed var(--control);border-radius:var(--r-m);color:var(--ink-soft);font-size:15px;line-height:1.5;max-width:78ch}
 .pend p{margin:0}
 .pend p+p{margin-top:6px}
@@ -12,7 +9,6 @@
 [data-confirmar]{text-decoration:underline dashed var(--ink-mute);text-decoration-thickness:1px;text-underline-offset:4px}
 .sheet .pend{border-color:var(--sheet-line);color:var(--sheet-soft)}
 .sheet [data-confirmar]{text-decoration-color:var(--sheet-mute)}
-@media print{.borrador{display:none}}
 
 /* Selector CV y Resume con enlaces (el sistema lo resolvía con botones y JavaScript) */
 .lang a{display:inline-block;font:600 13px/1 var(--font-sans);padding:9px 12px;border-radius:var(--r-pill);color:var(--ink-soft);text-decoration:none}
@@ -302,6 +298,17 @@ main:focus{outline:none}
 @media (max-width:760px){.hus{grid-template-columns:1fr}}
 .traza tr:target td{background:var(--slate-soft)}
 
+/* Portada: titular con ícono, verbo destacado en su propio renglón y skills en chips */
+.hero-role{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--ink-soft)}
+.hero-dato{display:inline-flex;align-items:center;gap:8px}
+.hero-dato b{color:var(--slate);font-weight:700}
+.hero-ico{flex:none;width:18px;height:18px;fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.verbo{display:grid;color:var(--slate)}
+.verbo>span{grid-area:1/1}
+.verbo>span+span{opacity:0}
+.hero-skills{margin:0 0 30px;max-width:46ch}
+.hero-skills .chip{font-size:14px;padding:6px 11px}
+
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
 
@@ -401,9 +408,15 @@ main:focus{outline:none}
   @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes aparece{from{opacity:0}to{opacity:1}}
 
-  /* Comprobante: la palomita se traza una vez, como una operación aprobada */
-  .rc-state svg path{stroke-dasharray:14;stroke-dashoffset:14;animation:palomita 480ms var(--curva) 450ms forwards}
-  @keyframes palomita{to{stroke-dashoffset:0}}
+  /* Portada: el verbo cambia una sola vez al cargar (Investigo, Diseño, Analizo) y regresa a «Investigo».
+     Dura menos de 5 segundos y no se repite (WCAG 2.2.2). */
+  .verbo>span{animation-duration:4s;animation-delay:.9s;animation-timing-function:var(--curva);animation-fill-mode:both}
+  .verbo>span:nth-child(1){animation-name:verbo-1}
+  .verbo>span:nth-child(2){animation-name:verbo-2}
+  .verbo>span:nth-child(3){animation-name:verbo-3}
+  @keyframes verbo-1{0%,22%{opacity:1;transform:none}30%{opacity:0;transform:translateY(-.22em)}30.1%,82%{opacity:0;transform:translateY(.22em)}90%,100%{opacity:1;transform:none}}
+  @keyframes verbo-2{0%,22%{opacity:0;transform:translateY(.22em)}30%,52%{opacity:1;transform:none}60%,100%{opacity:0;transform:translateY(-.22em)}}
+  @keyframes verbo-3{0%,52%{opacity:0;transform:translateY(.22em)}60%,82%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-.22em)}}
 }
 
 /* ---------- Movimiento al recorrer la página ----------
