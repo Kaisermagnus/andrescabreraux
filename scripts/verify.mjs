@@ -114,7 +114,7 @@ for (const [ruta, h] of html) {
 }
 
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
-const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js)$/.test(f) || f.endsWith('_headers'));
+const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js|json)$/.test(f) || f.endsWith('_headers'));
 for (const f of publicables) {
   const donde = relative(ROOT, f);
   const crudo = await readFile(f, 'utf8');
@@ -143,6 +143,33 @@ const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
 for (const m of sitemap.matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)) {
   const ruta = BASE && m[1].startsWith(BASE + '/') ? m[1].slice(BASE.length) : m[1];
   if (!html.has(ruta)) falla('sitemap.xml', `apunta a una página que no existe: ${m[1]}`);
+}
+
+// ---------- 4b. Buscador: el índice apunta a páginas y secciones reales, y ninguna sugerencia lleva a la nada ----------
+const indices = (await readdir(join(DIST, 'assets'))).filter((f) => /^busqueda\.[0-9a-f]{12}\.json$/.test(f));
+if (indices.length !== 1) falla('buscador', `debe haber un índice en assets/ y hay ${indices.length}`);
+else {
+  const indice = JSON.parse(await readFile(join(DIST, 'assets', indices[0]), 'utf8'));
+  const scripts = (await readdir(join(DIST, 'assets'))).filter((f) => /^sitio\.[0-9a-f]{12}\.js$/.test(f));
+  for (const f of scripts) {
+    if (!(await readFile(join(DIST, 'assets', f), 'utf8')).includes(`'${indices[0]}'`)) falla('buscador', `${f} no apunta al índice de esta publicación`);
+  }
+  for (const pag of indice.p) {
+    const ruta = '/' + pag.u;
+    if (!html.has(ruta)) falla('buscador', `el índice apunta a una página que no existe: ${ruta}`);
+    if (/noindex/.test(html.get(ruta) ?? '') && !/<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '')) falla('buscador', `el índice incluye una página que no se indexa: ${ruta}`);
+  }
+  if (indice.p.some((pag) => ['buscar/', '404.html'].includes(pag.u))) falla('buscador', 'el índice incluye la página de búsqueda o la de error');
+  for (const d of indice.d) {
+    const ruta = '/' + indice.p[d.p].u;
+    if (d.a && html.has(ruta) && !ids.get(ruta).has(d.a)) falla('buscador', `sección con ancla rota: ${ruta}#${d.a}`);
+  }
+  const norm = (t) => ' ' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const corpus = indice.d.map((d) => norm([indice.p[d.p].t, d.h, d.s ?? '', d.x].join(' ')));
+  for (const sug of indice.s) {
+    if (!corpus.some((c) => c.includes(norm(sug.t)))) falla('buscador', `la búsqueda sugerida «${sug.t}» no encuentra nada en el sitio`);
+  }
+  if (indice.s.filter((sug) => sug.d).length < 4) falla('buscador', 'con el campo vacío deben ofrecerse al menos 4 búsquedas sugeridas');
 }
 
 // ---------- 5. En el navegador: accesibilidad, consola, desbordes y apariencia ----------
@@ -176,6 +203,9 @@ if (BROWSER) {
         const res = await page.goto(base + ruta, { waitUntil: 'load' });
         const donde = `${ruta} (${combo.nombre})`;
         if (res.status() !== 200) falla(donde, `respuesta ${res.status()}`);
+        if (await page.locator('.buscador.en-pagina').count()) {
+          await page.waitForSelector('.buscador.en-pagina[data-listo]', { timeout: 5000 }).catch(() => falla(donde, 'el buscador de la página no cargó su índice'));
+        }
         if (!res.headers()['content-security-policy']) falla(donde, 'sin cabecera Content-Security-Policy');
         const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (desborde > 1) falla(donde, `desborde horizontal de ${desborde}px`);
@@ -373,6 +403,110 @@ if (BROWSER) {
     if (caso.progreso !== 'none') falla('Reducir movimiento', 'la barra de lectura se muestra');
     if (caso.conteos) falla('Reducir movimiento', 'las cifras cuentan desde cero');
     await ctxQuieto.close();
+
+    // Buscador: «/» lo abre, sugiere con el campo vacío, tolera acentos y errores, se maneja con teclado,
+    // anuncia los resultados y es accesible con una opción activa en claro y oscuro.
+    const ctxB = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const pb = await ctxB.newPage();
+    pb.setDefaultTimeout(5000);
+    const errB = [];
+    pb.on('pageerror', (e) => errB.push(e.message));
+    pb.on('console', (m) => { if (m.type() === 'error') errB.push(m.text()); });
+    try {
+      const abierto = () => pb.evaluate(() => !!document.querySelector('[data-buscar-dialogo]')?.open);
+      const opciones = () => pb.$$eval('#bd-lista [role="option"]', (os) => os.map((o) => ({ id: o.id, clase: o.className, texto: o.textContent })));
+      const escribir = async (q) => {
+        await pb.fill('#bd-q', q, { timeout: 3000 }).catch(() => falla('Buscador', `no se pudo escribir «${q}»: el campo no está a la vista`));
+        await pb.waitForTimeout(120);
+      };
+      await pb.goto(base + '/portfolio/');
+      await pb.keyboard.press('/');
+      if (!(await abierto())) {
+        falla('Buscador', 'la tecla «/» no abre el buscador');
+        await pb.click('[data-buscar-abrir]'); // para seguir revisando lo demás
+      }
+      if (!(await pb.evaluate(() => document.activeElement?.id === 'bd-q'))) falla('Buscador', 'al abrir, el foco no queda en el campo');
+      const conSugerencias = await pb.waitForSelector('#bd-lista .op-sug', { timeout: 5000 }).then(() => true, () => false);
+      if (!conSugerencias) falla('Buscador', 'con el campo vacío no ofrece búsquedas sugeridas');
+      if ((await pb.getAttribute('#bd-q', 'aria-expanded')) !== 'true') falla('Buscador', 'aria-expanded no dice que la lista está abierta');
+      // Una búsqueda sugerida se elige con flechas y Enter, llena el campo y trae resultados
+      await pb.keyboard.press('ArrowDown');
+      const marcada = await pb.evaluate(() => {
+        const el = document.getElementById(document.getElementById('bd-q').getAttribute('aria-activedescendant') || '-');
+        return !!el && el.getAttribute('role') === 'option' && el.getAttribute('aria-selected') === 'true';
+      });
+      if (!marcada) falla('Buscador', 'la flecha abajo no marca la opción activa (aria-activedescendant y aria-selected)');
+      await pb.keyboard.press('Enter');
+      if (!(await pb.inputValue('#bd-q')).trim()) falla('Buscador', 'elegir una búsqueda sugerida no la escribe en el campo');
+      if (!(await opciones()).some((o) => o.clase.includes('op-res'))) falla('Buscador', 'una búsqueda sugerida no trae resultados');
+      // Sugerencias que dependen de lo escrito
+      await escribir('histo');
+      if (!(await opciones()).some((o) => o.clase.includes('op-sug') && /Historias de usuario/.test(o.texto))) falla('Buscador', '«histo» no sugiere «Historias de usuario»');
+      // Sin acentos y con un error de dedo
+      await escribir('guias');
+      if (!(await opciones()).some((o) => o.clase.includes('op-res') && o.texto.includes('Guías'))) falla('Buscador', '«guias» sin acento no encuentra «Guías»');
+      await escribir('banxco');
+      if (!(await opciones()).some((o) => o.clase.includes('op-res') && o.texto.includes('Banxico'))) falla('Buscador', '«banxco» no encuentra «Banxico»');
+      if (!(await pb.textContent('[data-buscar-dialogo] [data-buscador-nota]')).includes('Banxico')) falla('Buscador', 'no dice que buscó «Banxico» en lugar de «banxco»');
+      await pb.waitForTimeout(900);
+      if (!/resultado/.test(await pb.textContent('[data-buscar-dialogo] [role="status"]'))) falla('Buscador', 'el lector de pantalla no recibe cuántos resultados hay');
+      // En la ventana, a lo más 7 resultados y una opción para ver todos
+      await escribir('banxico');
+      const enVentana = await opciones();
+      if (enVentana.filter((o) => o.clase.includes('op-res')).length > 7) falla('Buscador', 'la ventana muestra más de 7 resultados');
+      if (!enVentana.some((o) => o.clase.includes('op-todos'))) falla('Buscador', 'falta la opción «Ver los N resultados»');
+      for (const tema of ['light', 'dark']) {
+        await pb.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+        await escribir('banxico');
+        await pb.keyboard.press('ArrowDown');
+        await pb.keyboard.press('ArrowDown');
+        await pb.waitForTimeout(100);
+        const axeB = await new AxeBuilder({ page: pb }).include('[data-buscar-dialogo]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axeB.violations) falla(`Buscador abierto (${tema})`, `accesibilidad ${v.id}: ${v.help} · ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+      }
+      await pb.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+      // Elegir un resultado con el teclado lleva a su sección
+      await escribir('matriz completa');
+      const destino = (await opciones()).findIndex((o) => o.clase.includes('op-res'));
+      for (let i = 0; i <= destino; i++) await pb.keyboard.press('ArrowDown');
+      await Promise.all([pb.waitForURL(/\/portfolio\/guias-banxico\/#h-traza$/, { timeout: 5000 }).catch(() => falla('Buscador', 'Enter en un resultado no lleva a su sección')), pb.keyboard.press('Enter')]);
+      // Esc cierra y el foco vuelve al botón que lo abrió
+      await pb.waitForLoadState('load');
+      await pb.click('[data-buscar-abrir]');
+      if (!(await abierto())) falla('Buscador', 'el botón «Buscar» no abre el buscador');
+      await pb.keyboard.press('Escape');
+      if (await abierto()) falla('Buscador', 'Esc no cierra el buscador');
+      if (!(await pb.evaluate(() => document.activeElement?.matches('[data-buscar-abrir]')))) falla('Buscador', 'al cerrar, el foco no vuelve al botón «Buscar»');
+      // El atajo se puede apagar (WCAG 2.1.4) y la preferencia se recuerda
+      await pb.click('[data-buscar-abrir]');
+      await pb.uncheck('[data-atajo]', { timeout: 3000 }).catch(() => falla('Buscador', 'no se encontró la casilla para apagar el atajo'));
+      await pb.click('[data-buscar-cerrar]', { timeout: 3000 }).catch(() => falla('Buscador', 'no se encontró el botón «Cerrar»'));
+      await pb.reload();
+      await pb.keyboard.press('/');
+      if (await abierto()) falla('Buscador', 'con el atajo apagado, «/» todavía abre el buscador');
+      if (await pb.getAttribute('[data-buscar-abrir]', 'aria-keyshortcuts')) falla('Buscador', 'con el atajo apagado, el botón todavía anuncia el atajo');
+      await pb.evaluate(() => localStorage.removeItem('atajo-buscar'));
+      // Página de búsqueda: lee ?q=, muestra todos los resultados y «/» se escribe en el campo sin abrir nada
+      await pb.goto(base + '/buscar/?q=prd');
+      await pb.waitForSelector('.buscador.en-pagina[data-listo]', { timeout: 5000 }).catch(() => {});
+      if ((await pb.inputValue('#bp-q')) !== 'prd') falla('Buscar', 'la página no toma la búsqueda de la dirección (?q=)');
+      if ((await pb.locator('#bp-lista .op-res').count()) < 4) falla('Buscar', 'la página no muestra los resultados de «prd»');
+      await pb.focus('#bp-q');
+      await pb.keyboard.press('End');
+      await pb.keyboard.type('/');
+      if ((await pb.inputValue('#bp-q')) !== 'prd/' || (await abierto())) falla('Buscar', '«/» dentro del campo debe escribirse, no abrir el buscador');
+    } catch (e) {
+      falla('Buscador', `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+    }
+    for (const e of errB) falla('Buscador', `error en consola: ${e.slice(0, 200)}`);
+    await ctxB.close();
+    // Con «reducir movimiento», la ventana aparece sin animación
+    const ctxBQ = await browser.newContext({ reducedMotion: 'reduce' });
+    const pq = await ctxBQ.newPage();
+    await pq.goto(base + '/');
+    await pq.click('[data-buscar-abrir]');
+    if ((await pq.evaluate(() => getComputedStyle(document.querySelector('[data-buscar-dialogo]')).animationName)) !== 'none') falla('Reducir movimiento', 'la ventana del buscador se anima');
+    await ctxBQ.close();
   } finally {
     await browser.close();
     srv.close();

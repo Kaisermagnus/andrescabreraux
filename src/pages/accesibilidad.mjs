@@ -16,6 +16,7 @@ const body = `
     <li>Contraste de color calculado para cada par de colores del sistema de diseño en ambos temas.</li>
     <li>Navegación completa con teclado y foco siempre visible.</li>
     <li>Movimiento solo como respuesta a lo que haces, sin bucles ni nada que se mueva solo. Si tu sistema tiene activado «reducir movimiento», el sitio cambia al instante, también al pasar de claro a oscuro (WCAG 2.3.3).</li>
+    <li>El buscador sigue el patrón de cuadro combinado de WAI-ARIA: se usa completo con teclado, anuncia cuántos resultados hay y no le importan los acentos ni un error de dedo. La tecla <kbd>/</kbd> lo abre desde cualquier página y se puede apagar desde el mismo buscador (WCAG 2.1.4). Sin JavaScript, «Buscar» lleva a un mapa con todas las páginas y sus secciones.</li>
     <li>Los enlaces que salen del sitio abren en una pestaña nueva y lo avisan antes del clic: con un ícono a la vista y con texto para lector de pantalla. La prueba automática falla si un enlace externo no lo cumple.</li>
     <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
   </ul>

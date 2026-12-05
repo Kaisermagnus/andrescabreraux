@@ -5,6 +5,7 @@ const body = `
   <p class="dek">El enlace puede estar mal escrito o la página cambió de lugar. Nada se perdió de tu lado.</p>
   <div class="btn-row">
     <a class="btn" href="/">Ir al inicio</a>
+    <a class="btn ghost" href="/buscar/">Buscar en el sitio</a>
     <a class="btn ghost" href="/portfolio/">Ver el portfolio</a>
   </div>
 </div>
