@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pend, conf, notaSimulado, avisoSimulacion } from '../components.mjs';
-import { hechosEtiquetas } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
 
 const carriles = readFileSync(new URL('../partials/carriles.svg', import.meta.url), 'utf8');
 
@@ -8,8 +8,15 @@ const TOC = [
   ['resumen', 'Resumen ejecutivo'],
   ['como-empezo', 'El reto'],
   ['prd', 'La norma, en un PRD'],
-  ['laboratorio', 'El laboratorio'],
-  ['historias', 'Historias, criterios y pruebas'],
+  ['laboratorio', 'El laboratorio', [
+    ['carriles', 'Quién actúa y qué decide'],
+    ['boceto', 'El boceto de la Etapa 1'],
+    ['captura', 'Campos y reglas'],
+    ['recorridos', 'Casos y salidas'],
+  ]],
+  ['historias', 'Historias, criterios y pruebas', [
+    ['trazabilidad', 'La matriz de trazabilidad'],
+  ]],
   ['datos', 'Lo que dijeron los datos'],
   ['norma-decision', 'Norma contra decisión mía'],
   ['impacto', 'Impacto y qué haría distinto'],
@@ -106,11 +113,12 @@ const body = `
 <div class="wrap">
 <a class="back" href="/portfolio/">Volver al portfolio</a>
 <header class="case-head">
-  <p class="case-kicker">Caso 01 · Propuesta de autor con datos simulados</p>
-  <h1 class="display">Transferencias móviles adaptadas a las nuevas Guías de Banxico</h1>
+  ${encabezadoPagina('01')}
+  <h1 class="display">${CASOS['01'].titulo}</h1>
   <p class="dek">Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.</p>
   <dl class="facts">
     ${hechosEtiquetas('01')}
+    <div><dt>Tipo de caso</dt><dd>Propuesta de autor con datos simulados</dd></div>
     <div><dt>Norma</dt><dd>${conf('guias-version', 'Guías v1.1 de Banco de México')}</dd></div>
     <div><dt>Publicadas</dt><dd>${conf('guias-fecha', '28 de agosto de 2026')}</dd></div>
     <div><dt>Obligatorias</dt><dd>14 de diciembre de 2026</dd></div>
@@ -122,12 +130,8 @@ const body = `
 </header>
 
 <div class="case-body">
-<nav aria-label="En este caso" class="toc">
-  <p>En este caso</p>
-  <ol>
-    ${TOC.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('\n    ')}
-  </ol>
-</nav>
+  ${indiceCaso(TOC)}
+<div class="case-main">
 
 <section class="block" id="resumen" aria-labelledby="h-resumen">
   <h2 class="h2" id="h-resumen">Resumen ejecutivo</h2>
@@ -460,12 +464,13 @@ ${filasTraza}
   ${avisoSimulacion}
 </section>
 </div>
+</div>
 </div>`;
 
 export default () => ({
   path: '/portfolio/guias-banxico/',
   lectura: true,
-  title: 'Caso 01: Transferencias móviles adaptadas a las nuevas Guías de Banxico',
+  title: `Caso 01: ${CASOS['01'].titulo}`,
   description: 'Caso de portafolio con datos simulados: flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al requisito, al criterio de aceptación y al caso de prueba.',
   body,
 });

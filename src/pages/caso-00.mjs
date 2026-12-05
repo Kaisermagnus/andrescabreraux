@@ -1,6 +1,6 @@
 import { site } from '../site.mjs';
 import { pend } from '../components.mjs';
-import { hechosEtiquetas } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
 
 const FASES = [
   ['Research', 'Entrevistas cortas a reclutadores y hiring managers de pagos: qué buscan en 30 segundos.', 'Guía de entrevista y hallazgos', 'pend-e', 'Pendiente'],
@@ -11,12 +11,19 @@ const FASES = [
   ['Seguridad', 'Política de seguridad de contenido sin scripts en línea, cabeceras de seguridad, acciones fijadas por versión exacta, actualizaciones vigiladas y security.txt.', 'Cabeceras públicas y archivo .well-known/security.txt', 'curso', 'En curso'],
 ];
 
+const TOC = [
+  ['fases', 'Fase por fase'],
+  ['ia', 'Cómo uso la IA'],
+  ['seguridad', 'Qué protege la seguridad'],
+  ['sigue', 'Lo que sigue'],
+];
+
 const body = `
 <div class="wrap">
 <a class="back" href="/portfolio/">Volver al portfolio</a>
 <header class="case-head">
-  <p class="case-kicker">Caso 00 · En curso</p>
-  <h1 class="display">Este sitio, de la entrevista a producción</h1>
+  ${encabezadoPagina('00')}
+  <h1 class="display">${CASOS['00'].titulo}</h1>
   <p class="dek">Quien contrata a un Product Engineer busca código, pruebas y despliegue reales. Este sitio es esa evidencia: cada fase deja un comprobante público en su repositorio.</p>
   <dl class="facts">
     ${hechosEtiquetas('00')}
@@ -30,6 +37,8 @@ const body = `
 </header>
 
 <div class="case-body">
+  ${indiceCaso(TOC)}
+<div class="case-main">
 <section class="block" id="fases" aria-labelledby="h-fases">
   <h2 class="h2" id="h-fases">Fase por fase</h2>
   <div class="tabla-wrap" role="region" aria-label="Fases del proyecto, desplazable" tabindex="0">
@@ -70,12 +79,13 @@ const body = `
   </ul>
 </section>
 </div>
+</div>
 </div>`;
 
 export default () => ({
   path: '/portfolio/este-sitio/',
   lectura: true,
-  title: 'Caso 00: Este sitio, de la entrevista a producción',
+  title: `Caso 00: ${CASOS['00'].titulo}`,
   description: 'Cómo se construye este sitio de punta a punta con IA como copiloto: research, diseño, código, pruebas automáticas, despliegue y seguridad.',
   body,
 });
