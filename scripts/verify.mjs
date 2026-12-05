@@ -316,6 +316,51 @@ if (BROWSER) {
     await riel.focus();
     await page.keyboard.press('Enter');
     if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== null) falla('Mapa', 'volver a pulsar el riel no regresa a todo el mapa');
+    // Índice «En este caso»: lateral en escritorio, plegable en celular; marca la sección en pantalla
+    for (const [ancho, alto] of [[1280, 900], [390, 844]]) {
+      const ctxIndice = await browser.newContext({ viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
+      const pi = await ctxIndice.newPage();
+      await pi.goto(base + '/portfolio/guias-banxico/');
+      const donde = `Índice del Caso 01 (${ancho} px)`;
+      const escritorio = ancho >= 1200;
+      const [lateral, plegable] = await Promise.all([pi.locator('.indice-lateral').isVisible(), pi.locator('.indice-movil').isVisible()]);
+      if (lateral !== escritorio || plegable === escritorio) falla(donde, `se ve el índice equivocado (lateral ${lateral}, plegable ${plegable})`);
+      const ir = (id) => pi.evaluate((id) => { scrollTo(0, document.getElementById(id).getBoundingClientRect().top + scrollY + 40); }, id).then(() => pi.waitForTimeout(120));
+      const activa = () => pi.evaluate(() => [...document.querySelectorAll('[aria-current="location"]')].filter((a) => a.offsetParent).map((a) => a.getAttribute('data-indice')));
+      for (const id of ['laboratorio', 'trazabilidad', 'datos']) {
+        await ir(id);
+        const a = await activa();
+        if (a.length !== 1 || a[0] !== id) falla(donde, `al llegar a #${id} el índice marca «${a.join(', ') || 'nada'}»`);
+      }
+      const visible = escritorio ? '.indice-lateral' : '.indice-movil';
+      const { arriba, cabecera } = await pi.locator(visible).evaluate((n) => ({ arriba: n.getBoundingClientRect().top, cabecera: document.querySelector('.site-head').getBoundingClientRect().bottom }));
+      if (arriba < 0 || arriba > cabecera + 40) falla(donde, `el índice no se queda a la vista al bajar (top ${Math.round(arriba)} px)`);
+      if (arriba < cabecera - 2) falla(donde, `el encabezado del sitio tapa el índice (índice en ${Math.round(arriba)} px, encabezado hasta ${Math.round(cabecera)} px)`);
+      if (!escritorio) {
+        if ((await pi.textContent('[data-indice-actual]')) !== 'Lo que dijeron los datos') falla(donde, 'el botón del índice no dice en qué sección estás');
+        const resumen = pi.locator('.indice-movil summary');
+        await resumen.focus();
+        await pi.keyboard.press('Enter');
+        if (!(await pi.locator('.indice-movil details').evaluate((d) => d.open))) falla(donde, 'no se abre con el teclado');
+        const axeIndice = await new AxeBuilder({ page: pi }).include('.indice-movil').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axeIndice.violations) falla(`${donde}, abierto`, `accesibilidad ${v.id}: ${v.help}`);
+        await pi.keyboard.press('Escape');
+        const tras = await pi.evaluate(() => ({ abierto: document.querySelector('.indice-movil details').open, foco: document.activeElement.tagName }));
+        if (tras.abierto || tras.foco !== 'SUMMARY') falla(donde, 'Escape no lo cierra o no regresa el foco al botón');
+        await pi.keyboard.press('Enter');
+        const caja = await pi.locator('.indice-movil a[href="#historias"]').boundingBox();
+        await pi.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+        await pi.waitForTimeout(200);
+        const llegada = await pi.evaluate(() => ({
+          abierto: document.querySelector('.indice-movil details').open,
+          titulo: document.getElementById('h-hist').getBoundingClientRect().top,
+          barra: document.querySelector('.indice-movil').getBoundingClientRect().bottom,
+        }));
+        if (llegada.abierto) falla(donde, 'el índice sigue abierto después de elegir una sección');
+        if (llegada.titulo < llegada.barra) falla(donde, 'el título de la sección elegida queda debajo de la barra del índice');
+      }
+      await ctxIndice.close();
+    }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await page.getByRole('button', { name: 'Claro' }).click();
     await page.waitForTimeout(400);

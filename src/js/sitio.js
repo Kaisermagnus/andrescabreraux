@@ -2,7 +2,8 @@
 // 1. Apariencia: Sistema, Claro u Oscuro. Se aplica antes de pintar para evitar el destello.
 // 2. Botón de imprimir o guardar como PDF en la página del CV.
 // 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
-// 4. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
+// 4. Índice «En este caso»: marca la sección que está en pantalla y cierra el índice plegable al elegir una.
+// 5. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/.
 (function () {
@@ -167,7 +168,7 @@
     });
   }
 
-  // 4. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
+  // 5. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
   //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
   //    Patrón combobox de ARIA 1.2: el foco se queda en el campo y las flechas recorren las opciones.
   var INDICE = '__INDICE_BUSQUEDA__';
@@ -842,7 +843,86 @@
     });
   }
 
+  // Índice de cada caso. La sección activa es la última cuyo inicio ya pasó la línea de lectura.
+  // Cambia al instante, sin movimiento, y no se anuncia: el lector de pantalla la oye al llegar al índice.
+  function iniciarIndice() {
+    var enlaces = document.querySelectorAll('[data-indice]');
+    var lateral = document.querySelector('.indice-lateral');
+    var plegable = document.querySelector('.indice-movil details');
+    var actual = document.querySelector('[data-indice-actual]');
+    var ids = [];
+    cada(enlaces, function (a) {
+      var id = a.getAttribute('data-indice');
+      if (ids.indexOf(id) < 0) ids.push(id);
+    });
+    var secciones = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!secciones.length) return;
+    var activo;
+    var pendiente = false;
+
+    function marcar() {
+      pendiente = false;
+      var linea = Math.max(160, window.innerHeight * 0.3);
+      var nueva = null;
+      for (var i = 0; i < secciones.length; i++) {
+        if (secciones[i].getBoundingClientRect().top <= linea) nueva = secciones[i];
+      }
+      // Al llegar al final, la última sección cuenta aunque su inicio no alcance la línea.
+      var raiz = document.documentElement;
+      if (nueva && window.innerHeight + window.scrollY >= raiz.scrollHeight - 2) nueva = secciones[secciones.length - 1];
+      var id = nueva ? nueva.id : '';
+      if (id === activo) return;
+      activo = id;
+      var texto = '';
+      cada(enlaces, function (a) {
+        if (a.getAttribute('data-indice') === id) {
+          a.setAttribute('aria-current', 'location');
+          texto = a.textContent;
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+      if (actual) actual.textContent = texto;
+      // En el índice lateral, el enlace activo siempre queda a la vista, sin mover la página.
+      var enLateral = lateral && id ? lateral.querySelector('[data-indice="' + id + '"]') : null;
+      if (enLateral && lateral.scrollHeight > lateral.clientHeight) {
+        var arriba = enLateral.offsetTop;
+        var abajo = arriba + enLateral.offsetHeight;
+        if (arriba < lateral.scrollTop || abajo > lateral.scrollTop + lateral.clientHeight) {
+          lateral.scrollTop = Math.max(0, arriba - lateral.clientHeight / 3);
+        }
+      }
+    }
+    function pedir() {
+      if (pendiente) return;
+      pendiente = true;
+      window.requestAnimationFrame(marcar);
+    }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    marcar();
+
+    if (!plegable) return;
+    var resumen = plegable.querySelector('summary');
+    // Al elegir una sección, el índice se cierra para dejar ver el contenido.
+    plegable.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) plegable.open = false;
+    });
+    // Escape lo cierra y regresa el foco al botón que lo abrió.
+    plegable.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && plegable.open) {
+        plegable.open = false;
+        resumen.focus();
+      }
+    });
+    // Tocar fuera también lo cierra.
+    document.addEventListener('click', function (e) {
+      if (plegable.open && !plegable.contains(e.target)) plegable.open = false;
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    if (document.querySelector('[data-indice]')) iniciarIndice();
     var caja = document.querySelector('[data-apariencia]');
     if (caja) {
       var actual = leer();
