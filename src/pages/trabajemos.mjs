@@ -13,7 +13,7 @@ const body = `
   <div class="oferta">
     <div><h3>Para quién</h3><p>Productos de pagos, banca digital o servicios financieros en México que necesitan research, producto y construcción en una sola persona, con la regulación a la vista desde el primer día.</p></div>
     <div><h3>Qué entrego</h3><ul><li>Research con personas usuarias y lectura de la norma aplicable</li><li>PRD con historias de usuario, criterios de aceptación y casos de prueba</li><li>Flujo, prototipo y diseño accesible (WCAG 2.1 AA)</li><li>Código con pruebas automáticas, despliegue y seguridad</li></ul></div>
-    <div><h3>Cómo se ve</h3><p>Como el <a href="/portfolio/guias-banxico/">Caso 01</a> y este mismo sitio, el <a href="/portfolio/este-sitio/">Caso 00</a>: cada fase con su comprobante.</p></div>
+    <div><h3>Cómo se ve</h3><p>Como el <a href="/portfolio/guias-banxico/">Caso 00</a> y este mismo sitio, el <a href="/portfolio/este-sitio/">Caso 01</a>: cada fase con su comprobante.</p></div>
     <div><h3>Qué no incluye</h3><p>Operar dinero de terceros ni sustituir a tus socios regulados o a tu equipo de cumplimiento.</p></div>
   </div>
 </section>

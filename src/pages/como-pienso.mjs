@@ -73,7 +73,7 @@ const LIBROS = [
     t: 'Clean Agile',
     idea: 'Entregas pequeñas, pruebas de aceptación como acuerdo entre negocio y desarrollo, y datos para saber pronto, y con honestidad, dónde está el proyecto.',
     aplico: 'Cada requisito llega a un criterio de aceptación y a un caso de prueba. En este sitio, nada se publica sin pasar la verificación automática y sin mi aprobación.',
-    ev: ['/portfolio/este-sitio/', 'Ver el Caso 00'],
+    ev: ['/portfolio/este-sitio/', 'Ver el Caso 01'],
   },
 ];
 
@@ -119,7 +119,7 @@ const body = `
     <ul class="chips" aria-labelledby="l-normas">
       ${NORMAS.map((n) => `<li class="chip">${n}</li>`).join('')}
     </ul>
-    <p class="marco-ev"><a href="/portfolio/guias-banxico/#norma-decision">Verlo aplicado: norma contra decisión mía en el Caso 01</a></p>
+    <p class="marco-ev"><a href="/portfolio/guias-banxico/#norma-decision">Verlo aplicado: norma contra decisión mía en el Caso 00</a></p>
   </div>
 </section>
 

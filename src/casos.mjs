@@ -1,4 +1,5 @@
 // Casos del portfolio: una sola fuente para la portada, el portfolio y la ficha de cada caso.
+// El Caso 00 es la cara del portfolio: Banxico; después la marca personal y los demás (decidido por Andrés, 5 de diciembre de 2026).
 // Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
 //   «Caso NN · Tema» → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
 // Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
@@ -20,15 +21,20 @@ const TEMAS = new Map([
   ['marca', 'Marca personal'],
 ]);
 
-/** Las partes del PRD, en el orden en que se lee, con quién usa cada una. */
+/**
+ * Las partes del PRD, en el orden en que se lee, con quién las usa. El primer rol es a quien más le sirve.
+ * Roles con el nombre que usa un equipo de producto (decidido por Andrés, 5 de diciembre de 2026).
+ */
 export const PARTES_PRD = [
-  ['Resumen ejecutivo', 'Qué es, qué valor aporta y qué falta decidir.', ['Negocio']],
-  ['Diagramas de flujo', 'Quién actúa, qué decide y qué ve en cada etapa.', ['Product Owner', 'Diseño UI']],
-  ['Laboratorio', 'El flujo funcionando antes de construirlo: historias de usuario, criterios de aceptación y casos de prueba.', ['Product Owner', 'QA']],
-  ['Reglas de cada campo', 'Qué acepta, qué rechaza y qué dice cada campo.', ['Diseño UI', 'Desarrollo']],
-  ['Reglas del sistema', 'Lo que el sistema decide y guarda, para que no dependa de la pantalla.', ['Tech lead', 'Desarrollo']],
-  ['Pantallas a Figma', 'Los bocetos de cada etapa, exportados como punto de partida para Diseño UI.', ['Diseño UI']],
-  ['Épicas y tareas a Jira', 'Cada etapa como épica, con sus tareas listas para el equipo.', ['Product Owner', 'Tech lead']],
+  ['Resumen ejecutivo', 'Qué es, qué valor aporta y qué falta decidir.', ['Negocio', 'Product Owner']],
+  ['Diagramas de flujo', 'Quién actúa, qué decide y qué ve en cada etapa.', ['Product Owner', 'UI Designer']],
+  ['Historias de usuario', 'Qué necesita cada persona y cuándo queda resuelto: cada historia con sus criterios de aceptación.', ['Tech Lead', 'Product Owner']],
+  ['Bocetos', 'La pantalla de cada paso, con lo que exige la norma y lo que decidí anotado encima.', ['UI Designer']],
+  ['Casos de uso', 'Cada forma en que puede terminar el recorrido y qué debe pasar en cada una: de ahí salen los casos de prueba.', ['QA']],
+  ['Reglas de cada campo', 'Qué acepta, qué rechaza y qué dice cada campo.', ['Desarrollo', 'UI Designer']],
+  ['Reglas del sistema', 'Lo que el sistema decide y guarda, para que no dependa de la pantalla.', ['Desarrollo', 'Tech Lead']],
+  ['Pantallas a Figma', 'Los bocetos de cada etapa, exportados como punto de partida del diseño visual.', ['UI Designer']],
+  ['Épicas y tareas a Jira', 'Cada etapa como épica, con sus tareas listas para el equipo.', ['Product Owner', 'Tech Lead']],
 ];
 
 const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
@@ -42,16 +48,16 @@ const ICONOS = {
 };
 
 export const CASOS = {
-  '01': {
+  '00': {
     href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
     descripcion: 'Son obligatorias a partir del 14 de diciembre de 2026. Las convertí en un PRD, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
-    entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Laboratorio', 'Reglas de cada campo', 'Reglas del sistema']],
+    entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     cta: 'Leer el caso',
   },
-  '00': {
+  '01': {
     href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
     descripcion: 'La evidencia técnica de mi titular: research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.',
@@ -182,9 +188,17 @@ export function leyendaAlcances() {
     </div>`;
 }
 
+/** Quién usa una parte del PRD: el primer rol, destacado, es a quien más le sirve. */
+export function loUsa(parte) {
+  const fila = PARTES_PRD.find(([p]) => p === parte);
+  if (!fila) throw new Error(`Parte del PRD desconocida: «${parte}»`);
+  const [principal, ...otros] = fila[2];
+  return `<span class="lo-usa"><span class="vh">Le sirve sobre todo a: </span><span class="chip principal">${principal}</span>${otros.length ? `<span class="vh">. También a: </span>${otros.map((q) => `<span class="chip">${q}</span>`).join(' ')}` : ''}</span>`;
+}
+
 /** Anatomía del PRD: cada parte, en orden de lectura, con quién la usa. */
 export function anatomiaPrd() {
   return `<ol class="anatomia">
-      ${PARTES_PRD.map(([p, d, quien]) => `<li><b>${p}</b><span>${d}</span><span class="lo-usa"><span class="vh">Lo usa: </span>${quien.map((q) => `<span class="chip">${q}</span>`).join(' ')}</span></li>`).join('\n      ')}
+      ${PARTES_PRD.map(([p, d]) => `<li><b>${p}</b><span>${d}</span>${loUsa(p)}</li>`).join('\n      ')}
     </ol>`;
 }

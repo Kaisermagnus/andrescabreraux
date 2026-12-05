@@ -262,7 +262,7 @@ if (BROWSER) {
         for (const v of axe.violations) {
           falla(donde, `accesibilidad ${v.id} (${v.impact}): ${v.help} · ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
         }
-        // Laboratorio del Caso 01: el paso encendido a media pantalla conserva el contraste
+        // Laboratorio del Caso 00: el paso encendido a media pantalla conserva el contraste
         if (await page.locator('.lab-flujo').count()) {
           for (const n of [1, 3, 6]) {
             await page.locator(`.lab-flujo li:nth-child(${n})`).evaluate((li) => li.scrollIntoView({ block: 'center' }));
@@ -321,7 +321,7 @@ if (BROWSER) {
       const ctxIndice = await browser.newContext({ viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
       const pi = await ctxIndice.newPage();
       await pi.goto(base + '/portfolio/guias-banxico/');
-      const donde = `Índice del Caso 01 (${ancho} px)`;
+      const donde = `Índice del Caso 00 (${ancho} px)`;
       const escritorio = ancho >= 1200;
       const [lateral, plegable] = await Promise.all([pi.locator('.indice-lateral').isVisible(), pi.locator('.indice-movil').isVisible()]);
       if (lateral !== escritorio || plegable === escritorio) falla(donde, `se ve el índice equivocado (lateral ${lateral}, plegable ${plegable})`);

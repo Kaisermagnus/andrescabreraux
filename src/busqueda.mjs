@@ -57,7 +57,7 @@ const GRUPOS = [
 ];
 const grupoDe = (path) => (path === '/' ? 'Inicio' : GRUPOS.find(([pre]) => path.startsWith(pre))[1]);
 
-/** «Caso 01: Transferencias…» → contexto «Caso 01». Notas → «Nota». El resto, su grupo. */
+/** «Caso 00: Transferencias…» → contexto «Caso 00». Notas → «Nota». El resto, su grupo. */
 function contextoDe(path, titulo) {
   const caso = titulo.match(/^(Caso \d+):/);
   if (caso) return caso[1];

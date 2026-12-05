@@ -24,7 +24,7 @@ const body = `
 
   <h2>Limitaciones conocidas</h2>
   <ul>
-    <li>El diagrama de carriles del Caso 01 se desplaza hacia los lados en pantallas angostas. Su contenido completo también está en texto en la descripción del diagrama y en las tablas del caso.</li>
+    <li>El diagrama de carriles del Caso 00 se desplaza hacia los lados en pantallas angostas. Su contenido completo también está en texto en la descripción del diagrama y en las tablas del caso.</li>
     <li>El boceto de baja fidelidad es una imagen con descripción; sus anotaciones están en una lista numerada junto a él.</li>
   </ul>
 

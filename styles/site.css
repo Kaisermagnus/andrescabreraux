@@ -193,8 +193,13 @@ main:focus{outline:none}
 .anatomia li:last-child{border-bottom:0}
 .anatomia b{font-size:16px}
 .anatomia li>span{color:var(--ink-soft);font-size:15px;line-height:1.45}
-.anatomia .lo-usa{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.anatomia .lo-usa .chip{font-size:12.5px;padding:4px 9px}
+.lo-usa{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.anatomia .lo-usa{justify-content:flex-end}
+.lo-usa .chip{font-size:12.5px;padding:4px 9px}
+.lo-usa .chip.principal{background:var(--slate-soft);border-color:transparent;color:var(--slate);font-weight:600}
+/* En el Caso 00, cada sección dice qué parte del PRD muestra y a quién le sirve */
+.parte-prd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-6px 0 18px;font-size:14px;color:var(--ink-mute)}
+.parte-prd b{color:var(--ink-soft);font-weight:600}
 @media (max-width:760px){.anatomia li{grid-template-columns:1fr}.anatomia .lo-usa{justify-content:flex-start;margin-top:4px}}
 .ver-todos{margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);font-weight:600}
 .leyenda{max-width:860px;padding-top:22px;border-top:1px solid var(--line)}

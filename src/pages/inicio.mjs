@@ -62,7 +62,7 @@ const body = `
 ${mapa()}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <h2 class="sec-label" id="h-sistema">Cómo pienso<small>No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 01, vista desde todo lo que sé.</small></h2>
+  <h2 class="sec-label" id="h-sistema">Cómo pienso<small>No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.</small></h2>
   <div>
     <div class="decision">
       <p class="hu-k">La decisión</p>
@@ -87,10 +87,10 @@ ${mapa()}
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <h2 class="sec-label" id="h-casos">Portfolio<small>Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</small></h2>
   <div class="casos">
-    ${tarjetaCaso('01')}
+    ${tarjetaCaso('00')}
     <div class="proximos">
       <p class="lead-label">También en el portfolio</p>
-      ${filaCaso('00')}
+      ${filaCaso('01')}
       ${filaCaso('02')}
       ${filaCaso('03')}
       <p class="ver-todos"><a href="/portfolio/">Ver todos los casos</a></p>
@@ -102,7 +102,7 @@ ${mapa()}
   <h2 class="sec-label" id="h-bitacora">Bitácora<small>Lo que estoy aprendiendo, con fecha. Si no tiene fecha, no pasó.</small></h2>
   <div>
     <ol class="bitacora" reversed>
-      <li><time datetime="2026-12-04">4 de diciembre de 2026</time><p>Construí este sitio de punta a punta con IA como copiloto: política de seguridad de contenido sin código en línea, y pruebas de accesibilidad automáticas en modo claro y oscuro, en celular y escritorio. <a href="/portfolio/este-sitio/">Caso 00</a></p></li>
+      <li><time datetime="2026-12-04">4 de diciembre de 2026</time><p>Construí este sitio de punta a punta con IA como copiloto: política de seguridad de contenido sin código en línea, y pruebas de accesibilidad automáticas en modo claro y oscuro, en celular y escritorio. <a href="/portfolio/este-sitio/">Caso 01</a></p></li>
       <li><time datetime="2026-11-16">16 de noviembre de 2026</time><p>Separé «podrá» de «deberá» en las Guías de Banxico, y corregí una decisión que había tratado como obligatoria. <a href="/notas/podra-no-es-debera/">La nota</a></p></li>
     </ol>
     ${pend('bitacora-mes', 'Lo que estás estudiando o leyendo este mes, con fecha y una línea de lo que aprendiste. Una entrada al mes basta para que se note el ritmo.')}
