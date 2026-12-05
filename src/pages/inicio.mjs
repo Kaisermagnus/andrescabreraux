@@ -3,18 +3,31 @@ import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { tarjetaCaso, filaCaso } from '../casos.mjs';
 
+// Titular de la portada. El verbo cambia una sola vez al cargar (Investigo, Diseño, Analizo) y termina en el primero,
+// en menos de 5 segundos (WCAG 2.2.2) y sin bucle. Con «reducir movimiento» o sin CSS se queda en «Investigo».
+// El lector de pantalla oye la frase completa con los tres verbos, una sola vez.
+const VERBOS = ['Investigo', 'Diseño', 'Analizo'];
+const VERBOS_LECTOR = 'Investigo, diseño y analizo';
+const SKILLS = ['Research', 'Producto', 'Diseño', 'Código', 'Pruebas', 'Despliegue', 'Seguridad', 'Regulación mexicana'];
+const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
+const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+
 const body = `
 <section class="hero" aria-labelledby="h-hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="hero-role">${site.titular} · pagos y servicios financieros</p>
-      <h1 class="display" id="h-hero">Investigo cómo se cobra, se paga y se transfiere dinero. Y lo construyo de punta a punta, con IA.</h1>
-      <p class="dek">Research, producto, diseño, código, pruebas, despliegue y seguridad para web y móvil, con la regulación mexicana a la vista.</p>
+      <p class="hero-role">
+        <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> en pagos y servicios financieros</span></span>
+        <span class="hero-dato">${ICO_LUGAR}<span>${site.ciudad}</span></span>
+      </p>
+      <h1 class="display" id="h-hero"><span class="vh">${VERBOS_LECTOR} cómo se cobra, se paga y se transfiere dinero. Y lo construyo de punta a punta, con IA.</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> cómo se cobra, se paga y se transfiere dinero. Y lo construyo de punta a punta, con IA.</span></h1>
+      <ul aria-label="Lo que hago" class="chips hero-skills">
+        ${SKILLS.map((k) => `<li class="chip">${k}</li>`).join('')}
+      </ul>
       <div class="btn-row">
-        <a class="btn" href="/portfolio/guias-banxico/">Leer el caso de las Guías de Banxico</a>
+        <a class="btn" href="/portfolio/">Ver portfolio</a>
         <a class="btn ghost" href="/cv/">Ver CV y Resume</a>
       </div>
-      <p class="hero-where small mute">${site.ciudad} · ${site.cargo} en un agregador de pagos</p>
     </div>
     ${comprobante()}
   </div>
