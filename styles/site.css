@@ -299,22 +299,31 @@ main:focus{outline:none}
 .traza tr:target td{background:var(--slate-soft)}
 
 /* Portada: titular con ícono, verbo destacado en su propio renglón y skills en chips.
-   Más compacta que .display: titular, chips y botones caben en el primer pliegue en 1440×900, en una laptop de
-   1366×768 con la barra del navegador y en celular (verify lo mide). */
-.hero{padding-top:clamp(28px,4.2vw,60px)}
-.hero-role{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--ink-soft);margin-bottom:14px}
+   Titular más compacto que .display, con aire entre bloques medido con los tokens de espaciado (s-*): titular, chips
+   y botones caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
+   celular (verify lo mide). El aire que sobraba abajo pasa arriba: el bloque baja sin que el hero crezca. */
+.hero{padding:clamp(var(--s-6),5vw,var(--s-9)) 0 clamp(var(--s-7),5vw,var(--s-8))}
+.hero-role{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);color:var(--ink-soft);margin-bottom:var(--s-5)}
 .hero-dato{display:inline-flex;align-items:center;gap:8px}
 .hero-dato b{color:var(--slate);font-weight:700}
 .hero-ico{flex:none;width:18px;height:18px;fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.titular{margin:0 0 22px}
-.hero .titular h1{margin:0;font-size:clamp(34px,4.2vw,58px);line-height:1.06}
+.titular{margin:0 0 var(--s-6)}
+.hero .titular h1{margin:0;font-size:clamp(34px,4vw,56px);line-height:1.12}
 .verbo{display:grid;justify-items:start;color:var(--slate)}
 .verbo>span{grid-area:1/1}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
 @media print{.verbo>span{animation:none!important}}
-.hero-skills{margin:0 0 26px;max-width:44rem}
+.hero-skills{gap:var(--s-2);margin:0 0 var(--s-6);max-width:44rem}
 .hero-skills .chip{font-size:14px;padding:6px 11px}
+.hero .btn-row{gap:var(--s-3)}
+/* Tarjeta de la portada: el relleno que pide el sistema para el comprobante (s-5) y filas que respiran */
+.hero .receipt{padding:var(--s-5)}
+.hero .rc-cut{margin:var(--s-5) calc(-1 * var(--s-5))}
+.hero .rc-rows{gap:var(--s-3)}
+.hero .rc-cep{margin-top:var(--s-5)}
+/* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-skills{margin-bottom:var(--s-5)}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
