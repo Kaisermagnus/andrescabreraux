@@ -1,6 +1,6 @@
 # andrescabreraux.com
 
-Sitio personal de Andrés Cabrera, Product Engineer en pagos y servicios financieros: portfolio, notas, CV en español y Resume en inglés.
+Sitio personal de Andrés Cabrera, Product Designer en pagos y servicios financieros: portfolio, notas, CV en español y Resume en inglés.
 
 Es también el **Caso 00** del portfolio: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
 
@@ -29,7 +29,7 @@ La verificación abre cada página en Chromium en cuatro combinaciones (escritor
 
 La verificación hace cumplir las que se pueden revisar con código:
 
-- El titular es **Product Engineer**, en inglés y sin traducir. El cargo en el CV es el real.
+- El titular es **Product Designer**, en inglés y sin traducir. El cargo en el CV es el real. «Product Engineer» queda fuera hasta que los casos muestren producto de punta a punta hecho con IA, y nada dice «ingeniero» en español.
 - Ningún correo ni teléfono personal: el contacto es por LinkedIn (decisión de Andrés, 4 de diciembre de 2026).
 - Nada interno de un empleador. Los casos usan un agregador ficticio y datos simulados, y lo dicen.
 - Lo que lleva la etiqueta **Norma** cita documento, página y fecha de verificación. Lo que lleva **Decisión mía** es interpretación de diseño.

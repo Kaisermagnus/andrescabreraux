@@ -24,7 +24,7 @@ const body = `
 <header class="case-head">
   ${encabezadoPagina('01')}
   <h1 class="display">${CASOS['01'].titulo}</h1>
-  <p class="dek">Quien contrata a un Product Engineer busca código, pruebas y despliegue reales. Este sitio es esa evidencia: cada fase deja un comprobante público en su repositorio.</p>
+  <p class="dek">Un diseño se pone a prueba cuando llega a producción. Este sitio lo llevé del research al despliegue con IA como copiloto, y cada fase deja un comprobante público en su repositorio.</p>
   <dl class="facts">
     ${hechosEtiquetas('01')}
     <div><dt>Inicio</dt><dd>3 de diciembre de 2026</dd></div>

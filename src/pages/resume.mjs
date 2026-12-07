@@ -99,6 +99,6 @@ export default () => ({
   path: '/cv/resume/',
   title: 'Resume',
   lang: 'en',
-  description: 'One-page resume of Andrés Cabrera, research-led Product Engineer in payments and financial services in Mexico.',
+  description: 'One-page resume of Andrés Cabrera, research-led Product Designer in payments and financial services in Mexico.',
   body,
 });
