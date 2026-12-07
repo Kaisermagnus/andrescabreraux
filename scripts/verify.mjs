@@ -120,7 +120,7 @@ for (const f of publicables) {
   const crudo = await readFile(f, 'utf8');
   const t = f.endsWith('.html') ? textoPlano(crudo) : crudo;
   if (/@gmail\.com/i.test(crudo)) falla(donde, 'correo personal de Gmail: el contacto es por LinkedIn');
-  if (/ingenier[oa]s?\b/i.test(t)) falla(donde, '«ingeniero» en español: sin cédula no se usa ese título');
+  if (/ingenier[oa]s?\b/i.test(t)) falla(donde, '«ingeniero» en español: el titular va en inglés, sin traducir');
   if (/product engineer/i.test(t)) falla(donde, '«Product Engineer»: el titular es «Product Designer» hasta que los casos muestren producto de punta a punta hecho con IA');
   for (const frase of t.split(/(?<=[.!?])\s+/)) {
     if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);
