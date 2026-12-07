@@ -306,21 +306,13 @@ main:focus{outline:none}
 .hero-dato{display:inline-flex;align-items:center;gap:8px}
 .hero-dato b{color:var(--slate);font-weight:700}
 .hero-ico{flex:none;width:18px;height:18px;fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.titular{--tam-titular:clamp(34px,4.2vw,58px);--alto-renglon:1.06;position:relative;margin:0 0 22px}
-.hero .titular h1{margin:0;font-size:var(--tam-titular);line-height:var(--alto-renglon)}
+.titular{margin:0 0 22px}
+.hero .titular h1{margin:0;font-size:clamp(34px,4.2vw,58px);line-height:1.06}
 .verbo{display:grid;justify-items:start;color:var(--slate)}
 .verbo>span{grid-area:1/1}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
-/* Botón para pausar el verbo (WCAG 2.2.2): en el renglón del verbo, justo después del más largo, para que no brinque.
-   Sin JavaScript no aparece porque el verbo no se mueve. */
-.verbo-pausa{position:absolute;left:calc(var(--ancho-verbo,0px) + 14px);top:calc(var(--tam-titular) * var(--alto-renglon) / 2 - 16px);display:inline-flex;align-items:center;gap:6px;min-width:6.9em;height:32px;padding:0 12px 0 9px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface);color:var(--ink-soft);font:600 13px/1 var(--font-sans);cursor:pointer}
-.verbo-pausa:hover{color:var(--ink);border-color:var(--slate)}
-.verbo-pausa svg{flex:none;width:14px;height:14px;fill:currentColor}
-.verbo-pausa .ico-seguir,.verbo-pausa[data-pausado] .ico-pausa{display:none}
-.verbo-pausa[data-pausado] .ico-seguir{display:block}
-@media (prefers-reduced-motion:reduce){.verbo-pausa{display:none!important}}
-@media print{.verbo-pausa{display:none!important}.verbo>span{animation:none!important}}
+@media print{.verbo>span{animation:none!important}}
 .hero-skills{margin:0 0 26px;max-width:44rem}
 .hero-skills .chip{font-size:14px;padding:6px 11px}
 
@@ -423,17 +415,20 @@ main:focus{outline:none}
   @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes aparece{from{opacity:0}to{opacity:1}}
 
-  /* Portada: el verbo recorre Investigo, Defino, Diseño, Pruebo y Simplifico en ciclo, 3 segundos cada uno.
-     Solo con JavaScript (que muestra el botón de pausa) y se detiene con el botón o al pasar el cursor por el titular
-     (WCAG 2.2.2). El primero arranca ya visible: la página no abre con el titular vacío. */
-  .verbo[data-ciclo]>span{animation:verbo-ciclo 15s var(--curva) -.45s infinite both}
-  .verbo[data-ciclo]>span:nth-child(2){animation-delay:2.55s}
-  .verbo[data-ciclo]>span:nth-child(3){animation-delay:5.55s}
-  .verbo[data-ciclo]>span:nth-child(4){animation-delay:8.55s}
-  .verbo[data-ciclo]>span:nth-child(5){animation-delay:11.55s}
-  .verbo[data-pausado]>span,.titular h1:hover .verbo>span{animation-play-state:paused}
-  @keyframes verbo-ciclo{0%{opacity:0;transform:translateY(.22em)}3%,20%{opacity:1;transform:none}23%,100%{opacity:0;transform:translateY(-.22em)}}
-  .verbo-pausa{transition:color var(--t-rapido) ease,border-color var(--t-rapido) ease}
+  /* Portada: el verbo da una vuelta completa al abrir (Investigo, Defino, Diseño, Pruebo, Simplifico) y se queda en
+     «Investigo». Cada palabra dura 0.9 s (0.65 s quieta y 0.25 s de cambio) y todo termina en 4.75 s, antes de los
+     5 segundos de WCAG 2.2.2, así que no necesita botón de pausa. No se repite. */
+  .verbo>span{animation-duration:4.75s;animation-timing-function:var(--curva);animation-fill-mode:both}
+  .verbo>span:nth-child(1){animation-name:verbo-1}
+  .verbo>span:nth-child(2){animation-name:verbo-2}
+  .verbo>span:nth-child(3){animation-name:verbo-3}
+  .verbo>span:nth-child(4){animation-name:verbo-4}
+  .verbo>span:nth-child(5){animation-name:verbo-5}
+  @keyframes verbo-1{0%,18.9%{opacity:1;transform:none}24.2%{opacity:0;transform:translateY(-.22em)}24.3%,94.7%{opacity:0;transform:translateY(.22em)}100%{opacity:1;transform:none}}
+  @keyframes verbo-2{0%,18.9%{opacity:0;transform:translateY(.22em)}24.2%,37.9%{opacity:1;transform:none}43.2%,100%{opacity:0;transform:translateY(-.22em)}}
+  @keyframes verbo-3{0%,37.9%{opacity:0;transform:translateY(.22em)}43.2%,56.8%{opacity:1;transform:none}62.1%,100%{opacity:0;transform:translateY(-.22em)}}
+  @keyframes verbo-4{0%,56.8%{opacity:0;transform:translateY(.22em)}62.1%,75.8%{opacity:1;transform:none}81.1%,100%{opacity:0;transform:translateY(-.22em)}}
+  @keyframes verbo-5{0%,75.8%{opacity:0;transform:translateY(.22em)}81.1%,94.7%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.22em)}}
 }
 
 /* ---------- Movimiento al recorrer la página ----------

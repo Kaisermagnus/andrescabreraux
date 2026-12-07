@@ -390,14 +390,12 @@ if (BROWSER) {
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];
     });
     if (movimiento[0] !== '0s' || movimiento[1] !== '0s' || movimiento[2] !== 'none') falla('Reducir movimiento', `todavía hay movimiento: ${movimiento.join(', ')}`);
-    // El verbo de la portada se queda en «Investigo», sin botón de pausa, y el lector de pantalla oye los cinco verbos
+    // El verbo de la portada se queda en «Investigo» y el lector de pantalla oye los cinco verbos
     const verbo = await quieto.evaluate(() => ({
       visibles: [...document.querySelectorAll('.verbo > span')].filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent),
       lector: document.querySelector('#h-hero .vh')?.textContent || '',
-      boton: !!document.querySelector('.verbo-pausa')?.checkVisibility(),
     }));
     if (verbo.visibles.join() !== 'Investigo') falla('Reducir movimiento', `el verbo de la portada muestra «${verbo.visibles.join(', ')}» en vez de «Investigo»`);
-    if (verbo.boton) falla('Reducir movimiento', 'se muestra el botón de pausa aunque el verbo no se mueve');
     if (!/^Investigo, defino, diseño, pruebo y simplifico /.test(verbo.lector)) falla('Portada', 'el lector de pantalla no oye los cinco verbos del titular');
     // En un caso: nada entra, nada aparece al bajar, sin barra de lectura y las cifras no cuentan
     await quieto.goto(base + '/portfolio/guias-banxico/');
@@ -425,41 +423,26 @@ if (BROWSER) {
       await ctxP.close();
     }
 
-    // Verbo en ciclo (WCAG 2.2.2): lo que se mueve más de 5 segundos se puede detener. Botón visible junto al titular
-    // que dice qué pausa; al pulsarlo nada se mueve y dice «Reanudar»; también se pausa al pasar el cursor.
+    // Verbo de la portada (WCAG 2.2.2): lo que se mueve solo y no tiene botón de pausa da una sola vuelta, termina
+    // antes de 5 segundos y se queda en «Investigo».
     const ctxV = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     const pv = await ctxV.newPage();
     await pv.goto(base + '/');
-    const pausa = pv.getByRole('button', { name: 'Pausar los verbos del titular', exact: true });
-    const estados = () => pv.$$eval('.verbo > span', (vs) => vs.flatMap((v) => v.getAnimations().map((a) => a.playState)).join());
-    if (!(await pausa.isVisible())) falla('Portada', 'el verbo cambia en ciclo y no hay botón visible para pausarlo (WCAG 2.2.2)');
+    const animVerbo = await pv.$$eval('.verbo > span', (vs) => vs.map((v) => {
+      const cs = getComputedStyle(v);
+      return { nombre: cs.animationName, vueltas: cs.animationIterationCount, ms: (parseFloat(cs.animationDelay) + parseFloat(cs.animationDuration)) * 1000 };
+    }));
+    if (!animVerbo.length || animVerbo.some((a) => a.nombre === 'none')) falla('Portada', 'el verbo del titular no cambia');
     else {
-      if (!/running/.test(await estados())) falla('Portada', 'el verbo del titular no cambia');
-      const choca = await pv.evaluate(() => {
-        const b = document.querySelector('.verbo-pausa').getBoundingClientRect();
-        return Math.max(...[...document.querySelectorAll('.verbo > span')].map((v) => v.getBoundingClientRect().right)) > b.left;
-      });
-      if (choca) falla('Portada', 'el botón de pausa tapa el verbo más largo');
-      await pv.hover('#h-hero .frase');
-      if (/running/.test(await estados())) falla('Portada', 'el verbo no se pausa al pasar el cursor por el titular');
-      await pv.mouse.move(2, 2);
-      await pausa.focus();
-      await pv.keyboard.press('Enter');
-      if (/running/.test(await estados())) falla('Portada', 'el botón no pausa el verbo');
-      const reanudar = pv.getByRole('button', { name: 'Reanudar los verbos del titular', exact: true });
-      if (!(await reanudar.isVisible())) falla('Portada', 'en pausa, el botón no dice «Reanudar»');
-      await pv.keyboard.press('Enter');
-      if (!/running/.test(await estados())) falla('Portada', 'el botón no reanuda el verbo');
+      if (animVerbo.some((a) => a.vueltas !== '1')) falla('Portada', 'el verbo se repite sin botón de pausa: debe detenerse antes de 5 segundos (WCAG 2.2.2)');
+      const dura = Math.max(...animVerbo.map((a) => a.ms));
+      if (dura >= 5000) falla('Portada', `el verbo se mueve ${Math.round(dura)} ms sin botón de pausa: debe detenerse antes de 5 segundos (WCAG 2.2.2)`);
+      if (await pv.locator('.verbo-pausa, [data-verbo-pausa]').count()) falla('Portada', 'quedó un botón de pausa que ya no hace falta');
+      await pv.waitForTimeout(Math.min(dura, 5000) + 250);
+      const final = await pv.$$eval('.verbo > span', (vs) => vs.filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent).join());
+      if (final !== 'Investigo') falla('Portada', `al terminar, el verbo muestra «${final}» en vez de «Investigo»`);
     }
     await ctxV.close();
-    // Sin JavaScript el verbo no se mueve y no hay botón
-    const ctxSinJs = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
-    const ps = await ctxSinJs.newPage();
-    await ps.goto(base + '/');
-    if (await ps.locator('.verbo-pausa').isVisible()) falla('Portada sin JavaScript', 'se muestra el botón de pausa sin nada que pausar');
-    const animSinJs = await ps.locator('.verbo > span').evaluateAll((vs) => vs.filter((v) => v.getAnimations().length).length);
-    if (animSinJs) falla('Portada sin JavaScript', 'el verbo se mueve y no hay botón para pausarlo');
-    await ctxSinJs.close();
 
     // Buscador: «/» lo abre, sugiere con el campo vacío, tolera acentos y errores, se maneja con teclado,
     // anuncia los resultados y es accesible con una opción activa en claro y oscuro.
