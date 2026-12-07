@@ -4,9 +4,8 @@
 // 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
 // 4. Índice «En este caso»: marca la sección que está en pantalla y cierra el índice plegable al elegir una.
 // 5. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
-// 6. Verbo del titular de la portada: arranca el ciclo y su botón de pausa.
-// Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen,
-// el verbo de la portada se queda quieto y «Buscar» lleva al mapa del sitio en /buscar/.
+// Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
+// y «Buscar» lleva al mapa del sitio en /buscar/.
 (function () {
   'use strict';
   var KEY = 'apariencia';
@@ -922,43 +921,7 @@
     });
   }
 
-  // 6. Verbo del titular: el ciclo vive en el CSS y solo corre si este script lo arranca, porque es quien muestra el
-  // botón de pausa (WCAG 2.2.2: lo que se mueve más de 5 segundos se tiene que poder detener). El botón se coloca
-  // después del verbo más largo, así no brinca cuando cambia la palabra. Con «reducir movimiento» el CSS no anima
-  // nada y esconde el botón. La pausa no se guarda: el aviso de privacidad dice que solo se guarda la apariencia.
-  function iniciarVerbo(caja) {
-    var verbo = caja.querySelector('.verbo');
-    var boton = caja.querySelector('[data-verbo-pausa]');
-    var accion = boton && boton.querySelector('[data-verbo-accion]');
-    if (!verbo || !accion) return;
-    var palabras = verbo.children;
-    function medir() {
-      var ancho = 0;
-      cada(palabras, function (p) { ancho = Math.max(ancho, p.getBoundingClientRect().width); });
-      caja.style.setProperty('--ancho-verbo', Math.ceil(ancho) + 'px');
-    }
-    function pausar(si) {
-      [verbo, boton].forEach(function (el) {
-        if (si) el.setAttribute('data-pausado', '');
-        else el.removeAttribute('data-pausado');
-      });
-      accion.textContent = si ? 'Reanudar' : 'Pausar';
-    }
-    boton.addEventListener('click', function () { pausar(!verbo.hasAttribute('data-pausado')); });
-    medir();
-    if ('ResizeObserver' in window) {
-      var obs = new ResizeObserver(medir);
-      cada(palabras, function (p) { obs.observe(p); });
-    } else {
-      window.addEventListener('resize', medir);
-    }
-    verbo.setAttribute('data-ciclo', '');
-    boton.hidden = false;
-  }
-
   document.addEventListener('DOMContentLoaded', function () {
-    var titular = document.querySelector('[data-titular]');
-    if (titular) iniciarVerbo(titular);
     if (document.querySelector('[data-indice]')) iniciarIndice();
     var caja = document.querySelector('[data-apariencia]');
     if (caja) {
