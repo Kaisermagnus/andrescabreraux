@@ -11,7 +11,9 @@ export const site = {
   nombre: 'Andrés Cabrera',
   // Nombre del archivo al guardar el CV como PDF (sin acentos: algunos portales de empleo los rechazan).
   archivoPdf: 'Andres-Cabrera',
-  titular: 'Product Engineer', // Siempre en inglés y sin traducir.
+  // Siempre en inglés y sin traducir. «Product Engineer» queda para cuando los casos muestren producto de punta a punta
+  // hecho con IA (decisión de Andrés, 6 de diciembre de 2026); verify falla si reaparece antes.
+  titular: 'Product Designer',
   cargo: 'Lead UX Researcher',
   ciudad: 'Guadalajara, Jalisco, México',
   linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',

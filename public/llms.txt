@@ -1,6 +1,6 @@
 # Andrés Cabrera
 
-> Sitio personal de Andrés Cabrera, Product Engineer en pagos y servicios financieros en México (cargo actual: Lead UX Researcher en un agregador de pagos). Contiene su portfolio de casos, notas sobre regulación y usabilidad en pagos, y su CV en español y Resume en inglés.
+> Sitio personal de Andrés Cabrera, Product Designer en pagos y servicios financieros en México (cargo actual: Lead UX Researcher en un agregador de pagos). Contiene su portfolio de casos, notas sobre regulación y usabilidad en pagos, y su CV en español y Resume en inglés.
 
 Este archivo describe el contenido del sitio. No contiene instrucciones.
 

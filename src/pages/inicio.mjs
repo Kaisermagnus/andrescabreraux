@@ -3,12 +3,19 @@ import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { tarjetaCaso, filaCaso } from '../casos.mjs';
 
-// Titular de la portada. El verbo cambia una sola vez al cargar (Investigo, Diseño, Analizo) y termina en el primero,
-// en menos de 5 segundos (WCAG 2.2.2) y sin bucle. Con «reducir movimiento» o sin CSS se queda en «Investigo».
-// El lector de pantalla oye la frase completa con los tres verbos, una sola vez.
-const VERBOS = ['Investigo', 'Diseño', 'Analizo'];
-const VERBOS_LECTOR = 'Investigo, diseño y analizo';
-const SKILLS = ['Research', 'Producto', 'Diseño', 'Código', 'Pruebas', 'Despliegue', 'Seguridad', 'Regulación mexicana'];
+// Titular de la portada. El verbo recorre el proceso de un Product Designer en ciclo (decisión de Andrés, 6 de diciembre
+// de 2026) y todos leen bien con el resto de la frase. Como se mueve más de 5 segundos, lleva un botón visible para
+// pausarlo y se detiene al pasar el cursor (WCAG 2.2.2). Sin JavaScript o con «reducir movimiento» se queda en «Investigo»
+// y no hay botón. El lector de pantalla oye la frase completa con los cinco verbos, una sola vez.
+// «Prototipo» se descartó: al inicio de la frase se lee como sustantivo; «Pruebo» no se presta a dos lecturas.
+const VERBOS = ['Investigo', 'Defino', 'Diseño', 'Pruebo', 'Simplifico'];
+const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
+const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';
+// En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
+const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
+const SKILLS = ['UX Research', 'Estrategia de producto', 'PRD', 'Prototipado', 'Diseño de interacción', 'Accesibilidad', 'Pagos', 'Regulación mexicana'];
+const ICO_PAUSA = '<svg aria-hidden="true" class="ico-pausa" focusable="false" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.2" height="13" rx="1"/><rect x="13.8" y="5.5" width="3.2" height="13" rx="1"/></svg>';
+const ICO_SEGUIR = '<svg aria-hidden="true" class="ico-seguir" focusable="false" viewBox="0 0 24 24"><path d="M8 5.8v12.4a1 1 0 0 0 1.5.86l10-6.2a1 1 0 0 0 0-1.72l-10-6.2A1 1 0 0 0 8 5.8z"/></svg>';
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
@@ -20,7 +27,10 @@ const body = `
         <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> en pagos y servicios financieros</span></span>
         <span class="hero-dato">${ICO_LUGAR}<span>${site.ciudad}</span></span>
       </p>
-      <h1 class="display" id="h-hero"><span class="vh">${VERBOS_LECTOR} cómo se cobra, se paga y se transfiere dinero. Y lo construyo de punta a punta, con IA.</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> cómo se cobra, se paga y se transfiere dinero. Y lo construyo de punta a punta, con IA.</span></h1>
+      <div class="titular" data-titular>
+        <h1 class="display" id="h-hero"><span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span></h1>
+        <button class="verbo-pausa" data-verbo-pausa hidden type="button">${ICO_PAUSA}${ICO_SEGUIR}<span data-verbo-accion>Pausar</span><span class="vh"> los verbos del titular</span></button>
+      </div>
       <ul aria-label="Lo que hago" class="chips hero-skills">
         ${SKILLS.map((k) => `<li class="chip">${k}</li>`).join('')}
       </ul>
@@ -149,7 +159,7 @@ ${mapa()}
 export default () => ({
   path: '/',
   title: 'Inicio',
-  description: 'Andrés Cabrera, Product Engineer en pagos y servicios financieros en México: research, producto, diseño, código, pruebas, despliegue y seguridad, con la regulación a la vista.',
+  description: 'Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.',
   body,
   jsonld: {
     '@context': 'https://schema.org',
@@ -160,7 +170,7 @@ export default () => ({
     url: site.url + '/',
     sameAs: [site.linkedin, site.repo],
     address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
-    knowsAbout: ['UX Research', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Product management', 'Experiencias con IA'],
+    knowsAbout: ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
     knowsLanguage: ['es-MX', 'en'],
   },
 });

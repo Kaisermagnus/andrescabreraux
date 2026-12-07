@@ -60,7 +60,7 @@ export const CASOS = {
   '01': {
     href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
-    descripcion: 'La evidencia técnica de mi titular: research, diseño, código, pruebas, despliegue y seguridad, cada fase con su comprobante público en el repositorio.',
+    descripcion: 'Lo llevé del research al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     cta: 'Ver cómo se construye',

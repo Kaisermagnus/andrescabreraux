@@ -20,14 +20,16 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
 /**
  * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
+ * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
+ * con clientes financieros en consultoras y agencias. Sin nota explicativa al pie: la forma se explica sola.
  */
 export function comprobante() {
   return `<aside aria-labelledby="rc-t" class="receipt">
   <div class="rc-head">
     <p class="rc-title" id="rc-t">Trayectoria en resumen</p>
   </div>
-  <p class="rc-amount num">600+</p>
-  <p class="rc-amount-sub">entrevistas y pruebas de usabilidad</p>
+  <p class="rc-amount num">4+</p>
+  <p class="rc-amount-sub">años en servicios financieros</p>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
     <div><dt>Cargo actual</dt><dd>${site.cargo}</dd></div>
@@ -38,7 +40,6 @@ export function comprobante() {
     <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
   </dl>
   <a class="rc-cep" href="/cv/">Ver el CV completo</a>
-  <p class="rc-note">Tiene forma de comprobante de transferencia: la cifra que más importa va primero.</p>
 </aside>`;
 }
 
