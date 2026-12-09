@@ -242,8 +242,14 @@ export const dialogoPreguntas = () => `<dialog class="pr-dialogo" aria-labelledb
 </div>
 </dialog>`;
 
-/** Enlace que abre la ventana. Sin JavaScript lleva a /preguntas/. */
-export const enlacePreguntas = (texto = NOMBRE) => `<a href="/preguntas/" data-preguntas-abrir>${texto}</a>`;
+/**
+ * Enlace que abre la ventana. Sin JavaScript lleva a /preguntas/.
+ * En las páginas en inglés aún no hay ventana (el banco está en español): lleva a /preguntas/ y lo avisa.
+ */
+export const enlacePreguntas = (texto = NOMBRE, i = 'es') =>
+  i === 'en'
+    ? `<a href="/preguntas/" hreflang="es">Quick questions <span class="en-es">(in Spanish)</span></a>`
+    : `<a href="/preguntas/" data-preguntas-abrir>${texto}</a>`;
 
 /** Lista de respuestas para /preguntas/ (la versión sin JavaScript). */
 export function enlacesDe(ver) {

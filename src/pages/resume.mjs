@@ -2,10 +2,10 @@ import { site, longDate } from '../site.mjs';
 import { barraCv } from './cv.mjs';
 
 
-const body = `
+const cuerpo = (i) => `
 <div class="wrap">
 <h1 class="vh">Resume of ${site.nombre}</h1>
-${barraCv('en')}
+${barraCv('en', i)}
 <div class="sheet-wrap">
 <article class="sheet" aria-label="Resume in English" data-titulo-pdf="${site.archivoPdf}-Resume">
   <header class="cv-head">
@@ -14,7 +14,7 @@ ${barraCv('en')}
     <ul class="cv-contact">
       <li>Guadalajara, Mexico · remote or hybrid</li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
-      <li><a href="${site.url}/">${site.urlTexto}</a></li>
+      <li><a href="${site.url}/en/">${site.urlTexto}</a></li>
     </ul>
   </header>
 
@@ -88,15 +88,18 @@ ${barraCv('en')}
     </ul>
   </section>
 
-  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/cv/resume/</p>
+  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/en/resume/</p>
 </article>
 </div>
 </div>`;
 
-export default () => ({
-  path: '/cv/resume/',
+// El Resume vive en /en/resume/ (sitio en inglés). /cv/resume/ sigue funcionando para los enlaces ya compartidos,
+// con el marco en español, y declara /en/resume/ como su dirección principal para que Google no vea dos Resumes.
+export default (i = 'es') => ({
+  path: i === 'en' ? '/en/resume/' : '/cv/resume/',
   title: 'Resume',
-  lang: 'en',
+  lang: 'en-US',
   description: 'One-page resume of Andrés Cabrera, research-led Product Designer in payments and financial services in Mexico.',
-  body,
+  body: cuerpo(i),
+  ...(i === 'en' ? {} : { canonical: '/en/resume/' }),
 });

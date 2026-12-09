@@ -19,7 +19,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',
   linkedinTexto: 'linkedin.com/in/andrescabrerauxr',
   repo: 'https://github.com/Kaisermagnus/andrescabreraux',
-  actualizado: '2026-12-04',
+  actualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-09',
 };
