@@ -39,6 +39,20 @@ El título de cada sección `.sec` acompaña mientras la recorres: en celular se
 
 `npm run verify` revisa esa forma, que el título se quede a la vista y ceda su lugar, que ocupe un renglón en celular y que nada fijo tape el elemento con foco al recorrer la página con Tab y Mayús+Tab (WCAG 2.4.11).
 
+### Cierre de bloque
+
+La línea que va debajo de un bloque y lleva a otra página tiene una sola forma: `cierre(contexto, enlace)` en `src/components.mjs`. Solo texto, sin contenedor ni botón (los botones quedan para la acción principal de la vista). Línea fina arriba, una frase de contexto en gris y, debajo, el enlace con su flecha, siempre en el borde izquierdo del bloque.
+
+```js
+cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])
+```
+
+- El contexto dice qué encuentras al otro lado, en una frase.
+- El enlace dice a dónde vas: el título de la página destino, o «Todos los…/Todas las…» si es el índice de lo que acabas de ver. Nunca «Ver más» ni «aquí».
+- En la portada, cada sección termina en su cierre, salvo el Mapa (su tabla es otra vista del mismo contenido) y Contacto (cierra la página con botones).
+
+`npm run verify` revisa esa forma y que todos los cierres de la portada se vean igual en claro, oscuro, escritorio y celular.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

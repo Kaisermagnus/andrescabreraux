@@ -53,6 +53,19 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .sec-label{font-family:var(--font-serif);font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.005em;color:var(--ink)}
 .sec-bajada{font:500 14.5px/1.45 var(--font-sans);color:var(--ink-mute);margin:8px 0 0}
 @media (max-width:860px){.sec{grid-template-columns:1fr;padding:56px 0}}
+/* Cierre de bloque: la línea que va debajo de un bloque y lleva a otra página. Un solo estándar (Andrés, 9 de diciembre
+   de 2026): solo texto, sin contenedor ni botón. Línea fina arriba, una frase de contexto en gris y debajo el enlace con
+   su flecha, siempre en el borde izquierdo del bloque. Si el bloque ya termina en una línea (la lista de rutas), esa
+   misma hace de línea del cierre. El enlace mide 24 px de alto como mínimo. */
+.cierre{margin:var(--s-6) 0 0;padding-top:var(--s-4);border-top:1px solid var(--line)}
+.rutas+.cierre{margin-top:0;border-top:0}
+.cierre-ctx{display:block;max-width:78ch;margin:0 0 var(--s-1);font-size:15.5px;line-height:1.5;color:var(--ink-soft);text-wrap:pretty}
+.cierre a{display:inline-block;font-weight:600;line-height:24px}
+.cierre a::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
+@media (prefers-reduced-motion:no-preference){
+  .cierre a::after{transition:transform var(--t-medio) var(--curva)}
+  .cierre a:hover::after,.cierre a:focus-visible::after{transform:translateX(4px)}
+}
 
 /* Botones */
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--font-sans);padding:13px 18px;border-radius:var(--r-s);border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer}

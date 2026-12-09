@@ -65,3 +65,17 @@ export const notaSimulado = `<p class="sim-note"><span class="tag sim">Dato simu
 
 /** Aviso de alcance: simulación de portafolio, no un servicio financiero. */
 export const avisoSimulacion = `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
+
+/**
+ * Cierre de bloque (Andrés, 9 de diciembre de 2026): un solo estándar para la línea que va debajo de cada bloque y lleva
+ * a otra página. Solo texto: sin contenedor (competiría con las tarjetas de contenido) ni botón (los botones son para la
+ * acción principal de la vista, regla de Comprobante). Línea fina arriba, una frase de contexto en gris y debajo el
+ * enlace con su flecha, siempre en el mismo lugar: el borde izquierdo del bloque.
+ * @param {string} contexto qué encuentras al otro lado, en una frase (HTML permitido)
+ * @param {[string, string] | string} enlace `[texto, href]`, o el `<a>` ya armado (como `enlacePreguntas()`). El texto dice
+ *   a dónde vas: el título de la página destino, o «Todos los…/Todas las…» si es el índice de lo que acabas de ver.
+ */
+export const cierre = (contexto, enlace) => {
+  const a = Array.isArray(enlace) ? `<a href="${esc(enlace[1])}">${enlace[0]}</a>` : enlace;
+  return `<p class="cierre"><span class="cierre-ctx">${contexto}</span> ${a}</p>`;
+};
