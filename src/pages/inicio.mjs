@@ -20,20 +20,22 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
 // sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
 const ESTRELLAS = ['00', '01'];
-// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras y el tiempo
-// estimado va debajo del enlace. El tiempo no se escribe a mano: la compilación lo mide con las palabras de la página
-// o sección destino (src/lectura.mjs). verify revisa las dos cosas.
+// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras, dice lo que de
+// verdad le importa a ese perfil y le habla en su idioma (a quien quiere construir un producto, sin siglas como PRD).
+// Consultoría: auditar y guiar en usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// El tiempo estimado va debajo del enlace y no se escribe a mano: la compilación lo mide con las palabras de la página o
+// sección destino (src/lectura.mjs). verify revisa las 17 palabras y el tiempo.
 const RUTAS = [
   { icono: 'reclutar', quien: 'Reclutas talento', href: '/cv/', dest: 'CV y Resume',
-    que: 'Cargos, cifras y trayectoria: CV en español y Resume en inglés de una página, legibles por ATS.' },
+    que: 'Cargos, empresas, logros con cifras, habilidades, nivel de inglés y modalidad: lo que revisas antes de llamar.' },
   { icono: 'equipo', quien: 'Contratas para tu equipo', href: '/portfolio/', dest: 'Portfolio',
-    que: 'Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.' },
+    que: 'Cómo pienso y cómo construyo: el proceso, las decisiones y su porqué, de la investigación al producto.' },
   { icono: 'capas', quien: 'Necesitas construir un producto', href: '/trabajemos/#proyectos', dest: 'Proyectos',
-    que: 'Research, PRD, diseño, código, pruebas y seguridad, con la regulación a la vista desde el primer día.' },
+    que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
   { icono: 'revision', quien: 'Buscas una consultoría', href: '/trabajemos/#consultoria', dest: 'Consultoría',
-    que: 'Revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad, en semanas, no meses.' },
+    que: 'Audito tu producto y te guío en usabilidad, accesibilidad y seguridad, con mi experiencia en productos financieros.' },
   { icono: 'brujula', quien: 'Quieres una mentoría', href: '/trabajemos/#mentoria', dest: 'Mentoría',
-    que: 'Research, producto y carrera en pagos: 150+&nbsp;personas mentoradas y 15+ con su primer trabajo en UX.' },
+    que: 'Te acompaño en diseño de experiencia de usuario y Growth Marketing: productos financieros, retail, educación y videojuegos.' },
 ];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
