@@ -37,8 +37,8 @@ export const DOMINIO = [
 ];
 
 const RC = {
-  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en digital, 10+ en diseño de experiencia de usuario', ment: 'Mentoría', mentD: '150+ personas desde 2018', cv: 'Ver el CV completo' },
-  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in digital, 10+ in user experience design', ment: 'Mentoring', mentD: '150+ people since 2018', cv: 'See the full resume' },
+  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software<span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
+  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software<span class="rc-dd-sub">6 in UX · 10 in growth marketing, overlapping</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
 };
 
 /**
@@ -46,6 +46,8 @@ const RC = {
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
  * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
  * con clientes financieros en consultoras y agencias. Sin nota explicativa al pie: la forma se explica sola.
+ * Filas (Andrés, 9 de diciembre de 2026): Experiencia con su desglose y Formación; la mentoría salió de la tarjeta (sigue en
+ * Trabajemos y en el CV). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
 export function comprobante(i = 'es') {
   const t = RC[i];
@@ -62,7 +64,7 @@ export function comprobante(i = 'es') {
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
     <div><dt>${t.exp}</dt><dd>${t.expD}</dd></div>
-    <div><dt>${t.ment}</dt><dd>${t.mentD}</dd></div>
+    <div><dt>${t.form}</dt><dd>${t.formD}</dd></div>
   </dl>
   <a class="rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
 </aside>`;

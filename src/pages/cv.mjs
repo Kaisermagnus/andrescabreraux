@@ -44,7 +44,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.titular} guiado por research: más de 10 años en diseño de experiencia de usuario y 600+ entrevistas y pruebas de usabilidad. En servicios financieros: agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Busco roles de Product Designer y UX Research.</p>
+    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en TI y software: 6 en UX y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
@@ -52,7 +52,7 @@ ${barraCv('es')}
     <dl class="skills">
       <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización de tarjetas en billeteras móviles como Google Wallet, roles y permisos.</dd></div>
       <div><dt>Research:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
-      <div><dt>Producto:</dt> <dd>PRD, historias de usuario con criterios de aceptación, casos de prueba, matrices de trazabilidad normativa y especificación funcional.</dd></div>
+      <div><dt>Producto:</dt> <dd>PRD, historias de usuario con criterios de aceptación, casos de prueba, especificación funcional y diseño apegado a la normativa aplicable.</dd></div>
       <div><dt>Prototipado y datos:</dt> <dd>Figma, Miro, Adobe XD, HTML, CSS y JavaScript, React, Python con pandas, NumPy, Matplotlib y bibliotecas de OpenAI en Google Colab, diccionarios de eventos, Looker Studio, Google Analytics, Hotjar, UXCam, Maze y Optimal Workshop.</dd></div>
       <div><dt>Métodos y marcos:</dt> <dd>Design Thinking, Design Sprint, Lean UX, Dual Track Agile, Scrum, Kanban y Shape Up.</dd></div>
       <div><dt>Construcción y entrega:</dt> <dd>Git y GitHub, integración continua, pruebas automáticas de accesibilidad, cabeceras de seguridad y despliegue de sitios estáticos.</dd></div>

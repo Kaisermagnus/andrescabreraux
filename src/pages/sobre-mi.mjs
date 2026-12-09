@@ -90,7 +90,7 @@ const body = `
 <header class="page-head">
   <p class="case-kicker">Sobre mí</p>
   <h1 class="display">Convierto lo que la gente necesita en decisiones de producto</h1>
-  <p class="dek">Soy ${site.nombre}, ${site.titular} guiado por research, en Guadalajara. Llevo más de 10 años diseñando experiencias de usuario, más de 4 de ellos en servicios financieros. Hoy me dedico a cómo se cobra, se paga y se transfiere dinero en México.</p>
+  <p class="dek">Soy ${site.nombre}, ${site.titular} guiado por research, en Guadalajara. Llevo 16 años en TI y software: 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo. Más de 4 de esos años han sido en servicios financieros. Hoy me dedico a cómo se cobra, se paga y se transfiere dinero en México.</p>
 </header>
 
 <section aria-labelledby="h-para-que" class="sec" id="para-que">

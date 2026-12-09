@@ -156,6 +156,19 @@ for (const f of publicables) {
     if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);
   }
   if (/(Especificación|Homologación) de Transferencias/i.test(t)) falla(donde, 'nombre de un documento interno de un empleador');
+  // Años de experiencia (Andrés, 9 de diciembre de 2026): 16 en TI y software, 6 en UX y 10 en Growth Marketing, en paralelo.
+  if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital/i.test(t)) {
+    falla(donde, 'años de experiencia anteriores: son 16 en TI y software, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
+  }
+}
+
+// Habilidades del CV y Skills del Resume (Andrés, 9 de diciembre de 2026): sin regulación ni trazabilidad normativa, para no
+// leerse como experto legal; sin CoDi ni DiMo en pagos. Diseña apegado a la norma, y eso es lo único que dice.
+for (const [ruta, id] of [['/cv/', 'cv-hab'], ['/cv/resume/', 'r-skills']]) {
+  const sec = textoPlano(((html.get(ruta) ?? '').match(new RegExp(`<section[^>]*aria-labelledby="${id}"[\\s\\S]*?</section>`)) || [])[0] ?? '');
+  if (!sec) { falla(ruta, `no se encontró la sección de habilidades (#${id})`); continue; }
+  const prohibido = sec.match(/Regulación:|Regulation:|trazabilidad|traceability|\bCoDi\b|\bDiMo\b/i);
+  if (prohibido) falla(ruta, `las habilidades mencionan «${prohibido[0]}»`);
 }
 
 // ---------- 3. Secretos en todo el repositorio ----------

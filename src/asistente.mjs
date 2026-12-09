@@ -64,7 +64,7 @@ export const BANCO = [
   // Perfil 1 · Reclutas talento
   { id: 'R1', perfil: 'reclutador', p: '¿Qué rol busca?', r: 'Roles de Product Designer y UX Research en pagos y servicios financieros, remotos o híbridos.', ver: [V.cv],
     claves: ['busca', 'buscando', 'vacante', 'disponible', 'remoto', 'híbrido', 'modalidad', 'home office', 'tipo de rol'], apoyo: ['rol', 'trabajo', 'empleo', 'oportunidad'] },
-  { id: 'R2', perfil: 'reclutador', p: '¿Cuántos años de experiencia tiene?', r: '16 años en digital, más de 10 en diseño de experiencia de usuario y más de 4 en servicios financieros.', ver: [V.trayectoria],
+  { id: 'R2', perfil: 'reclutador', p: '¿Cuántos años de experiencia tiene?', r: '16 años en TI y software: 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo, y más de 4 en servicios financieros.', ver: [V.trayectoria],
     claves: ['años', 'años de experiencia', 'cuántos años', 'trayectoria', 'seniority', 'senior'], apoyo: ['experiencia', 'tiempo', 'carrera'] },
   { id: 'R3', perfil: 'reclutador', p: '¿Habla inglés?', r: 'Español nativo e inglés nivel B2. Su Resume en inglés ocupa una página.', ver: [V.cvIdiomas, V.resume],
     claves: ['inglés', 'english', 'idioma', 'idiomas', 'bilingüe'], apoyo: ['nivel', 'habla'] },

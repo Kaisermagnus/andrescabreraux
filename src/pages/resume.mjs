@@ -20,7 +20,7 @@ ${barraCv('en', i)}
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum">Summary</h2>
-    <p>10+ years of UX design and 600+ interviews and usability tests across payments, AI and e-commerce. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
+    <p>16 years in IT and software (6 in UX, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
@@ -75,7 +75,7 @@ ${barraCv('en', i)}
     <dl class="skills">
       <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
-      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
+      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, design that follows applicable regulations, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
     </dl>
   </section>
 
