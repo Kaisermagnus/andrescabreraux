@@ -39,6 +39,13 @@ export const PARTES_PRD = [
 
 const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
 
+/**
+ * Habilidades de la portada. Ya no van sueltas en una fila: cada caso estrella muestra las que demuestra
+ * (Andrés, 8 de diciembre de 2026). Vocabulario cerrado: una habilidad que no esté aquí no genera el sitio.
+ * Caben en una fila de la tarjeta: tres cortas o dos largas, o el botón sale del primer pliegue en 1366×768.
+ */
+export const HABILIDADES = ['UX Research', 'Estrategia de producto', 'PRD', 'Prototipado', 'Diseño de interacción', 'Accesibilidad', 'Pagos', 'Regulación mexicana'];
+
 /** Íconos de línea, 24 × 24, decorativos: el título ya dice de qué trata cada caso. */
 const ICONOS = {
   sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
@@ -55,6 +62,7 @@ export const CASOS = {
     plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
+    habilidades: ['UX Research', 'PRD', 'Regulación mexicana'],
     cta: 'Leer el caso',
   },
   '01': {
@@ -63,6 +71,7 @@ export const CASOS = {
     descripcion: 'Lo llevé del research al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
+    habilidades: ['Diseño de interacción', 'Accesibilidad'],
     cta: 'Ver cómo se construye',
   },
   '02': {
@@ -87,6 +96,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
+    ...(c.habilidades || []).filter((h) => !HABILIDADES.includes(h)).map((h) => `habilidad «${h}»`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
   ];
   if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no cumple el vocabulario de src/casos.mjs`);
@@ -163,6 +173,23 @@ export function tarjetaCaso(id) {
       </div>
       <span class="caso-cta">${c.cta}</span>
     </a>`;
+}
+
+const FLECHA = '<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/**
+ * Tarjeta estrella del inicio de la portada: toda la tarjeta es un solo enlace a la página del caso, sin enlaces dentro.
+ * Lleva el mismo ícono, la misma línea «Caso NN · Tema» y el mismo título que la tarjeta del portfolio, y en vez de la
+ * descripción, las habilidades que ese caso demuestra. Solo un caso con página puede ser estrella.
+ */
+export function tarjetaEstrella(id) {
+  const c = CASOS[id];
+  if (!c.href || !c.habilidades?.length) throw new Error(`Caso ${id}: una tarjeta estrella necesita página propia y habilidades`);
+  return `<a class="estrella" href="${c.href}">
+          <div class="caso-top">${icono(id)}<p class="caso-n">Caso ${id} · ${nombreTema(id)}${c.estado ? `<span class="vh">. Estado: </span><span class="estrella-estado">${c.estado}</span>` : ''}</p><span class="estrella-ir" aria-hidden="true">${FLECHA}</span></div>
+          <h2 class="estrella-t">${c.titulo}</h2>
+          <ul class="chips" aria-label="Lo que demuestra">${c.habilidades.map((h) => `<li class="chip">${h}</li>`).join('')}</ul>
+        </a>`;
 }
 
 /** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación. */

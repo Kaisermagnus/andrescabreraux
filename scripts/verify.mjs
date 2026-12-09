@@ -412,14 +412,41 @@ if (BROWSER) {
     if (caso.conteos) falla('Reducir movimiento', 'las cifras cuentan desde cero');
     await ctxQuieto.close();
 
-    // Primer pliegue de la portada: titular, chips y botones se ven sin bajar, también en una laptop con la barra del
-    // navegador y en celular.
+    // Primer pliegue de la portada: titular, casos estrella y botón se ven sin bajar, también en una laptop con la barra
+    // del navegador y en celular. Cada tarjeta es un solo enlace a la página de su caso, sin enlaces ni botones dentro.
+    // En celular se deslizan de lado: la primera se ve completa, la segunda asoma y ninguna pasa de 320 px (WCAG 1.4.10).
     for (const [nombre, width, height] of [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]]) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const pp = await ctxP.newPage();
       await pp.goto(base + '/');
-      const fondo = await pp.evaluate(() => document.querySelector('.hero .btn-row')?.getBoundingClientRect().bottom ?? Infinity);
-      if (fondo > height - 16) falla('Portada', `en ${nombre} los botones del inicio quedan abajo del primer pliegue (${Math.round(fondo)} px de ${height})`);
+      const hero = await pp.evaluate(() => {
+        const caja = (el) => el?.getBoundingClientRect() ?? { top: Infinity, bottom: Infinity, left: Infinity, right: Infinity, width: Infinity };
+        const tarjetas = [...document.querySelectorAll('.hero .estrellas > li > a.estrella')];
+        return {
+          boton: caja(document.querySelector('.hero .btn-row')).bottom,
+          titular: caja(document.querySelector('.hero .titular')).bottom,
+          tarjetas: tarjetas.map((a) => { const b = caja(a); return { href: a.getAttribute('href'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, ancho: b.width, dentro: a.querySelectorAll('a, button, input, select, textarea, [tabindex]').length }; }),
+          botones: document.querySelectorAll('.hero .btn-row a, .hero .btn-row button').length,
+          cv: !!document.querySelector('.hero .receipt a[href$="/cv/"]'),
+        };
+      });
+      const limite = height - 16;
+      if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
+      if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
+      if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);
+      for (const t of hero.tarjetas) {
+        if (!/\/portfolio\/[^/]+\/$/.test(t.href || '')) falla('Portada', `una tarjeta estrella no lleva a la página de un caso (${t.href})`);
+        if (t.dentro) falla('Portada', `la tarjeta estrella de ${t.href} tiene enlaces o controles dentro de otro enlace`);
+      }
+      const [primera, segunda] = hero.tarjetas;
+      if (primera && primera.bottom > limite) falla('Portada', `en ${nombre} la primera tarjeta estrella queda abajo del primer pliegue`);
+      if (width < 561 && primera && segunda) {
+        if (primera.left < 0 || primera.right > width) falla('Portada', 'en celular la primera tarjeta estrella no se ve completa');
+        if (segunda.left >= width) falla('Portada', 'en celular la segunda tarjeta estrella no asoma: no se nota que hay más');
+        if (hero.tarjetas.some((t) => t.ancho > 320)) falla('Portada', 'en celular una tarjeta estrella mide más de 320 px (WCAG 1.4.10)');
+      } else if (width >= 561 && hero.tarjetas.some((t) => t.bottom > limite)) falla('Portada', `en ${nombre} alguna tarjeta estrella queda abajo del primer pliegue`);
+      if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
+      if (!hero.cv) falla('Portada', 'la tarjeta «Trayectoria en resumen» ya no lleva al CV: es el único acceso al CV desde el inicio');
       await ctxP.close();
     }
 
