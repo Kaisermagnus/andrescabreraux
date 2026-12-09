@@ -73,10 +73,11 @@ main:focus{outline:none}
 .ruta:hover{background:var(--surface)}
 .ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
 .ruta-quien{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2}
-.ruta-que{color:var(--ink-soft)}
-.ruta-ir{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:flex-end;font-weight:600;color:var(--slate);white-space:nowrap}
+.ruta-que{color:var(--ink-soft);text-wrap:pretty}
+/* El tiempo estimado va debajo del enlace (Andrés, 9 de diciembre de 2026); la flecha acompaña al destino, no al tiempo */
+.ruta-ir{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600;color:var(--slate);white-space:nowrap}
 .ruta-t{font:500 13.5px/1.2 var(--font-sans);color:var(--ink-mute)}
-@media (max-width:860px){.ruta{grid-template-columns:1fr}.ruta-ir{justify-content:flex-start}}
+@media (max-width:860px){.ruta{grid-template-columns:1fr}.ruta-ir{align-items:flex-start}}
 /* Ícono de cada perfil (Andrés, 9 de diciembre de 2026): decorativo, del mismo set y trazo que los de la tarjeta
    «Trayectoria en resumen». Sangría colgante: si el perfil ocupa dos renglones, el segundo se alinea con el texto. */
 .ruta-quien{padding-left:34px;text-indent:-34px}
@@ -448,7 +449,7 @@ main:focus{outline:none}
 
 /* Estados que existen con o sin movimiento */
 .seg button:hover:not([aria-pressed="true"]),.toggle button:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--surface-2)}
-.ruta-ir::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
+.ruta-dest::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
 .btn .ico{width:16px;height:16px;flex:none}
 
 @media (prefers-reduced-motion:no-preference){
@@ -477,8 +478,8 @@ main:focus{outline:none}
 
   /* Rutas por rol: la flecha avanza hacia donde vas */
   .ruta{transition:background-color var(--t-medio) ease}
-  .ruta-ir::after{transition:transform var(--t-medio) var(--curva)}
-  .ruta:hover .ruta-ir::after,.ruta:focus-visible .ruta-ir::after{transform:translateX(4px)}
+  .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
+  .ruta:hover .ruta-dest::after,.ruta:focus-visible .ruta-dest::after{transform:translateX(4px)}
 
   /* Mapa: el recorrido se dibuja estación por estación y los módulos se encienden */
   .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}

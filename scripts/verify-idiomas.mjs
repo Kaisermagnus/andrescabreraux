@@ -134,10 +134,12 @@ export function estatico({ html, falla, BASE, SITE }) {
     if (letra) falla(ruta, `letra del español sin lang="es" en una página en inglés: «…${visible.slice(Math.max(0, letra.index - 40), letra.index + 20).trim()}…»`);
 
     // Cifras: cada cifra de una sección en español aparece en la misma sección de su par. Así las versiones no se desalinean.
-    // El CV y el Resume no son traducción uno del otro: no se comparan.
+    // El CV y el Resume no son traducción uno del otro: no se comparan. Tampoco los tiempos de lectura (.ruta-t): cada
+    // versión mide lo que abre su propio enlace (la portada en español mide el CV; la de inglés, el Resume).
     if (par && par !== '/cv/') {
-      const secEs = secciones(html.get(par) ?? '');
-      const secEn = secciones(h);
+      const sinTiempos = (x) => x.replace(/<span class="ruta-t">[^<]*<\/span>/g, '');
+      const secEs = secciones(sinTiempos(html.get(par) ?? ''));
+      const secEn = secciones(sinTiempos(h));
       for (const [id, cuerpo] of secEs) {
         if (!secEn.has(id)) continue;
         const faltan = [...cifras(textoSinEspanol(cuerpo))].filter((n) => !cifras(textoSinEspanol(secEn.get(id))).has(n));

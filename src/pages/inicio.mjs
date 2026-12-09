@@ -5,6 +5,7 @@ import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
+import { lectura } from '../lectura.mjs';
 
 // La portada existe en español (/) y en inglés (/en/). Cada texto va con su traducción al lado, t(español, inglés):
 // quien cambie uno ve en el mismo lugar el otro. Las dos versiones comparten marcado, ids y cifras.
@@ -30,13 +31,48 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
 // sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
 const ESTRELLAS = ['00', '01'];
+// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras, dice lo que de
+// verdad le importa a ese perfil y le habla en su idioma (a quien quiere construir un producto, sin siglas como PRD).
+// Consultoría: auditar y guiar en usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// El tiempo estimado va debajo del enlace y no se escribe a mano: la compilación lo mide con las palabras de la página o
+// sección destino (src/lectura.mjs). verify revisa las 17 palabras y el tiempo.
+// En inglés valen las mismas reglas: 17 palabras y el tiempo de lo que abre el enlace en esa versión (el Resume, no el CV;
+// una sección en español mientras no tenga traducción, marcada «(in Spanish)»).
+const RUTAS = [
+  { icono: 'reclutar', href: '/cv/',
+    es: { quien: 'Reclutas talento', dest: 'CV y Resume',
+      que: 'Cargos, empresas, logros con cifras, habilidades, nivel de inglés y modalidad: lo que revisas antes de llamar.' },
+    en: { quien: 'You’re recruiting', dest: 'Resume',
+      que: 'Roles, companies, achievements with numbers, skills, English level and work arrangement: what you check before you call.' } },
+  { icono: 'equipo', href: '/portfolio/',
+    es: { quien: 'Contratas para tu equipo', dest: 'Portfolio',
+      que: 'Cómo pienso y cómo construyo: el proceso, las decisiones y su porqué, de la investigación al producto.' },
+    en: { quien: 'You’re hiring for your team', dest: 'Portfolio',
+      que: 'How I think and how I build: the process, each decision and why, from research to product.' } },
+  { icono: 'capas', href: '/trabajemos/#proyectos',
+    es: { quien: 'Necesitas construir un producto', dest: 'Proyectos',
+      que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
+    en: { quien: 'You need to build a product', dest: 'Projects',
+      que: 'From first idea to launch: I talk to your customers, design the solution and handle the rest.' } },
+  { icono: 'revision', href: '/trabajemos/#consultoria',
+    es: { quien: 'Buscas una consultoría', dest: 'Consultoría',
+      que: 'Audito tu producto y te guío en usabilidad, accesibilidad y seguridad, con mi experiencia en productos financieros.' },
+    en: { quien: 'You’re looking for consulting', dest: 'Consulting',
+      que: 'I audit your product and guide you on usability, accessibility and security, with experience in financial products.' } },
+  { icono: 'brujula', href: '/trabajemos/#mentoria',
+    es: { quien: 'Quieres una mentoría', dest: 'Mentoría',
+      que: 'Te acompaño en diseño de experiencia de usuario y Growth Marketing: productos financieros, retail, educación y videojuegos.' },
+    en: { quien: 'You want mentoring', dest: 'Mentoring',
+      que: 'I mentor you in user experience design and Growth Marketing: financial products, retail, education and video games.' } },
+];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
-/** Tarjeta de un perfil de «¿Qué te trae por aquí?»: toda la tarjeta es un enlace. */
-function ruta(i, rutaEs, icono, quien, que, tiempo, dest) {
-  const d = destino(i, rutaEs);
-  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-t">${tiempo}</span><span class="ruta-dest">${dest}${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</span></span></a></li>`;
+/** Tarjeta de un perfil de «¿Qué te trae por aquí?»: toda la tarjeta es un enlace; el tiempo va debajo del destino. */
+function ruta(i, r) {
+  const d = destino(i, r.href);
+  const { quien, que, dest } = r[i];
+  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-dest">${dest}${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</span>${lectura(d.href)}</span></a></li>`;
 }
 
 const cuerpo = (i) => {
@@ -74,11 +110,7 @@ const cuerpo = (i) => {
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Cinco caminos, según lo que necesitas y el tiempo que tienes.', 'Five paths, depending on what you need and how much time you have.')}</p></hgroup>
   <div>
   <ul class="rutas">
-    ${ruta(i, '/cv/', 'reclutar', t('Reclutas talento', 'You’re recruiting'), t('Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.', 'Role, numbers and track record on one page, in English or Spanish, readable by any ATS.'), t('30 segundos', '30 seconds'), t('CV y Resume', 'Resume'))}
-    ${ruta(i, '/portfolio/', 'equipo', t('Contratas para tu equipo', 'You’re hiring for your team'), t('Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.', 'How I think and how I build: one regulated case in depth and this site’s public code.'), t('10 minutos', '10 minutes'), 'Portfolio')}
-    ${ruta(i, '/trabajemos/#proyectos', 'capas', t('Necesitas construir un producto', 'You need to build a product'), t('De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.', 'From research to deployment: research, PRD, design, code, testing and security.'), t('5 minutos', '5 minutes'), t('Proyectos', 'Projects'))}
-    ${ruta(i, '/trabajemos/#consultoria', 'revision', t('Buscas una consultoría', 'You’re looking for consulting'), t('Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.', 'A sourced review of a payment flow: regulation, usability, accessibility and security.'), t('5 minutos', '5 minutes'), t('Consultoría', 'Consulting'))}
-    ${ruta(i, '/trabajemos/#mentoria', 'brujula', t('Quieres una mentoría', 'You want mentoring'), t('Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.', 'Research, product and careers in payments. 150+ people mentored since 2018, and 15+ have landed their first UX job.'), t('3 minutos', '3 minutes'), t('Mentoría', 'Mentoring'))}
+    ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
   </ul>
   ${t(`<p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>`, '')}
   </div>

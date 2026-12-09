@@ -13,6 +13,7 @@ import { marcarExternos } from '../src/enlaces.mjs';
 import { indiceDeBusqueda } from '../src/busqueda.mjs';
 import { IDIOMAS, PARES, idiomaDeRuta } from '../src/i18n.mjs';
 import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
+import { rellenarLecturas } from '../src/lectura.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
@@ -86,6 +87,9 @@ const paginas = [...PAGES.map((page) => page()), ...PAGES_EN.map((page) => page(
   const conPar = new Set(PARES.map(([, en]) => en));
   for (const p of paginas) if (idiomaDeRuta(p.path) === 'en' && !conPar.has(p.path) && !p.noindex) throw new Error(`Página en inglés sin par en PARES: ${p.path}`);
 }
+// Tiempos de lectura («¿Qué te trae por aquí?»): se miden sobre el contenido ya generado de cada página destino,
+// en el idioma de la página que enlaza (la portada en inglés mide el Resume, no el CV).
+rellenarLecturas(paginas);
 // «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
 const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
 const banco = bancoPublicado(pendientes);
