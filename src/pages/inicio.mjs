@@ -4,6 +4,7 @@ import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
+import { lectura } from '../lectura.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
 // Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): cada palabra dura 0.9 s, el recorrido da una vuelta
@@ -19,6 +20,21 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
 // sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
 const ESTRELLAS = ['00', '01'];
+// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras y el tiempo
+// estimado va debajo del enlace. El tiempo no se escribe a mano: la compilación lo mide con las palabras de la página
+// o sección destino (src/lectura.mjs). verify revisa las dos cosas.
+const RUTAS = [
+  { icono: 'reclutar', quien: 'Reclutas talento', href: '/cv/', dest: 'CV y Resume',
+    que: 'Cargos, cifras y trayectoria: CV en español y Resume en inglés de una página, legibles por ATS.' },
+  { icono: 'equipo', quien: 'Contratas para tu equipo', href: '/portfolio/', dest: 'Portfolio',
+    que: 'Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.' },
+  { icono: 'capas', quien: 'Necesitas construir un producto', href: '/trabajemos/#proyectos', dest: 'Proyectos',
+    que: 'Research, PRD, diseño, código, pruebas y seguridad, con la regulación a la vista desde el primer día.' },
+  { icono: 'revision', quien: 'Buscas una consultoría', href: '/trabajemos/#consultoria', dest: 'Consultoría',
+    que: 'Revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad, en semanas, no meses.' },
+  { icono: 'brujula', quien: 'Quieres una mentoría', href: '/trabajemos/#mentoria', dest: 'Mentoría',
+    que: 'Research, producto y carrera en pagos: 150+&nbsp;personas mentoradas y 15+ con su primer trabajo en UX.' },
+];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
@@ -49,11 +65,7 @@ const body = `
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?</h2><p class="sec-bajada">Cinco caminos, según lo que necesitas y el tiempo que tienes.</p></hgroup>
   <div>
   <ul class="rutas">
-    <li><a class="ruta" href="/cv/"><span class="ruta-quien">${svgIcono('reclutar', 'ruta-ico')}Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
-    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">${svgIcono('equipo', 'ruta-ico')}Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">${svgIcono('capas', 'ruta-ico')}Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">${svgIcono('revision', 'ruta-ico')}Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">${svgIcono('brujula', 'ruta-ico')}Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
+    ${RUTAS.map((r) => `<li><a class="ruta" href="${r.href}"><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${r.quien}</span><span class="ruta-que">${r.que}</span><span class="ruta-ir"><span class="ruta-dest">${r.dest}</span>${lectura(r.href)}</span></a></li>`).join('\n    ')}
   </ul>
   <p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>
   </div>

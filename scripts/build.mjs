@@ -12,6 +12,7 @@ import { site } from '../src/site.mjs';
 import { marcarExternos } from '../src/enlaces.mjs';
 import { indiceDeBusqueda } from '../src/busqueda.mjs';
 import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
+import { rellenarLecturas } from '../src/lectura.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
@@ -73,6 +74,8 @@ css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site
 // Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
 // El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
 const paginas = PAGES.map((page) => page());
+// Tiempos de lectura («¿Qué te trae por aquí?»): se miden sobre el contenido ya generado de cada página destino.
+rellenarLecturas(paginas);
 // «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
 const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
 const banco = bancoPublicado(pendientes);
