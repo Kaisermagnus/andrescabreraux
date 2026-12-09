@@ -6,11 +6,14 @@ import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
-// Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): cada palabra dura 0.9 s, el recorrido da una vuelta
-// completa y se queda en «Investigo» antes de 5 segundos (WCAG 2.2.2 no pide control para lo que dura menos de 5 s).
-// Con «reducir movimiento» se queda en «Investigo». El lector de pantalla oye la frase completa con los cinco verbos.
+// Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): el recorrido da una sola vuelta y se detiene antes
+// de 5 segundos (WCAG 2.2.2 no pide control para lo que dura menos de 5 s).
+// «Diseño» es el verbo por defecto (Andrés, 9 de diciembre de 2026): la vuelta abre y cierra en «Diseño» y sigue el
+// ciclo del proceso desde ahí (Diseño, Pruebo, Simplifico, Investigo, Defino, Diseño). El primero de la lista es el que
+// se ve sin animación: con «reducir movimiento», al imprimir y si no carga el CSS de movimiento.
+// El lector de pantalla oye la frase completa con los cinco verbos, en el orden del proceso.
 // «Prototipo» se descartó: al inicio de la frase se lee como sustantivo; «Pruebo» no se presta a dos lecturas.
-const VERBOS = ['Investigo', 'Defino', 'Diseño', 'Pruebo', 'Simplifico'];
+const VERBOS = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino'];
 const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
 const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
