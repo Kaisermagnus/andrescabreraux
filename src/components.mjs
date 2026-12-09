@@ -1,5 +1,6 @@
 // Piezas reutilizables del sistema «Comprobante» y marcas de borrador.
 import { site } from './site.mjs';
+import { svgIcono } from './iconos.mjs';
 
 /** Escapa texto para HTML. */
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,15 +22,17 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
  * Dominio en servicios financieros (Andrés, 8 de diciembre de 2026): una sola lista bajo la cifra, sin cargo actual ni empresa.
  * Junta Especialidad, Productos y sus cuatro áreas sin repetir: las dos primeras áreas (agregación y aceptación de pagos;
  * cuentas digitales, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente.
+ * Cada área lleva un ícono de línea en vez de viñeta (Andrés, 8 de diciembre de 2026): decorativo, sin logos de marcas.
+ * Cada área cabe en un renglón en 1366×768 salvo SPEI: si un texto se alarga, la tarjeta crece y «Ver el CV completo» sale del pliegue.
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
  */
 export const DOMINIO = [
-  'Tarjeta presente: terminales MPOS y <span class="nw">Tap to Pay</span>',
-  'Tarjeta no presente: checkout y links de cobro',
-  'Emisión BIN sponsor: tarjetas de crédito',
-  'Frontend SPEI: cuentas digitales y transferencias',
-  'Crédito personal y micropréstamos',
-  'Cooperativas de consumo',
+  ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>'],
+  ['carrito', 'Tarjeta no presente: checkout y link de cobro'],
+  ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito'],
+  ['transferencia', 'Frontend SPEI: cuentas digitales y transferencias'],
+  ['moneda', 'Crédito personal y micropréstamos'],
+  ['cooperativa', 'Cooperativas de consumo'],
 ];
 
 /**
@@ -46,11 +49,11 @@ export function comprobante() {
   <p class="rc-amount num">4+</p>
   <p class="rc-amount-sub">años en servicios financieros</p>
   <ul aria-label="Dominio en servicios financieros" class="rc-dominio">
-    ${DOMINIO.map((d) => `<li>${d}</li>`).join('\n    ')}
+    ${DOMINIO.map(([ico, t]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${t}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en research</dd></div>
+    <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en diseño de experiencia de usuario</dd></div>
     <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
   </dl>
   <a class="rc-cep" href="/cv/">Ver el CV completo</a>

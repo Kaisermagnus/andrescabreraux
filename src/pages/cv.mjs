@@ -32,7 +32,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.titular} guiado por research, con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. En servicios financieros, mi experiencia abarca agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
+    <p>${site.titular} guiado por research, con más de 10 años en diseño de experiencia de usuario para pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. En servicios financieros, mi experiencia abarca agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">

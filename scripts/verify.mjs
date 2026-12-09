@@ -428,11 +428,15 @@ if (BROWSER) {
           tarjetas: tarjetas.map((a) => { const b = caja(a); return { href: a.getAttribute('href'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, ancho: b.width, dentro: a.querySelectorAll('a, button, input, select, textarea, [tabindex]').length }; }),
           botones: document.querySelectorAll('.hero .btn-row a, .hero .btn-row button').length,
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"]'),
+          altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
         };
       });
       const limite = height - 16;
       if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
       if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
+      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366). Si un área del dominio se parte
+      // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
+      if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
       if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);
       for (const t of hero.tarjetas) {
         if (!/\/portfolio\/[^/]+\/$/.test(t.href || '')) falla('Portada', `una tarjeta estrella no lleva a la página de un caso (${t.href})`);
