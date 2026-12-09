@@ -521,12 +521,12 @@ if (BROWSER) {
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];
     });
     if (movimiento[0] !== '0s' || movimiento[1] !== '0s' || movimiento[2] !== 'none') falla('Reducir movimiento', `todavía hay movimiento: ${movimiento.join(', ')}`);
-    // El verbo de la portada se queda en «Investigo» y el lector de pantalla oye los cinco verbos
+    // El verbo de la portada se queda en «Diseño» y el lector de pantalla oye los cinco verbos
     const verbo = await quieto.evaluate(() => ({
       visibles: [...document.querySelectorAll('.verbo > span')].filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent),
       lector: document.querySelector('#h-hero .vh')?.textContent || '',
     }));
-    if (verbo.visibles.join() !== 'Investigo') falla('Reducir movimiento', `el verbo de la portada muestra «${verbo.visibles.join(', ')}» en vez de «Investigo»`);
+    if (verbo.visibles.join() !== 'Diseño') falla('Reducir movimiento', `el verbo de la portada muestra «${verbo.visibles.join(', ')}» en vez de «Diseño»`);
     if (!/^Investigo, defino, diseño, pruebo y simplifico /.test(verbo.lector)) falla('Portada', 'el lector de pantalla no oye los cinco verbos del titular');
     // En un caso: nada entra, nada aparece al bajar, sin barra de lectura y las cifras no cuentan
     await quieto.goto(base + '/portfolio/guias-banxico/');
@@ -586,7 +586,7 @@ if (BROWSER) {
     }
 
     // Verbo de la portada (WCAG 2.2.2): lo que se mueve solo y no tiene botón de pausa da una sola vuelta, termina
-    // antes de 5 segundos y se queda en «Investigo».
+    // antes de 5 segundos, abre y se queda en «Diseño» (Andrés, 9 de diciembre de 2026).
     const ctxV = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     const pv = await ctxV.newPage();
     await pv.goto(base + '/');
@@ -602,7 +602,22 @@ if (BROWSER) {
       if (await pv.locator('.verbo-pausa, [data-verbo-pausa]').count()) falla('Portada', 'quedó un botón de pausa que ya no hace falta');
       await pv.waitForTimeout(Math.min(dura, 5000) + 250);
       const final = await pv.$$eval('.verbo > span', (vs) => vs.filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent).join());
-      if (final !== 'Investigo') falla('Portada', `al terminar, el verbo muestra «${final}» en vez de «Investigo»`);
+      if (final !== 'Diseño') falla('Portada', `al terminar, el verbo muestra «${final}» en vez de «Diseño»`);
+      // Ya quieto, repasa la vuelta cuadro por cuadro (cada 50 ms) y anota la palabra que se ve completa, sin repetir seguidas
+      const vuelta = await pv.evaluate((total) => {
+        const spans = [...document.querySelectorAll('.verbo > span')];
+        const anims = spans.flatMap((v) => v.getAnimations());
+        anims.forEach((a) => a.pause());
+        const vistas = [];
+        for (let t = 0; t <= total; t += 50) {
+          anims.forEach((a) => { a.currentTime = t; });
+          const v = spans.filter((s) => getComputedStyle(s).opacity === '1').map((s) => s.textContent).join('+');
+          if (v && v !== vistas[vistas.length - 1]) vistas.push(v);
+        }
+        return vistas;
+      }, dura);
+      const esperada = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino', 'Diseño'];
+      if (vuelta.join() !== esperada.join()) falla('Portada', `la vuelta del verbo es «${vuelta.join(', ')}» y debe ser «${esperada.join(', ')}»`);
     }
     await ctxV.close();
 
