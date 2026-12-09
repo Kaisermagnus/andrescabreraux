@@ -1,5 +1,5 @@
 import { site } from '../site.mjs';
-import { comprobante } from '../components.mjs';
+import { comprobante, cierre } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
@@ -72,7 +72,7 @@ const body = `
   <ul class="rutas">
     ${RUTAS.map((r) => `<li><a class="ruta" href="${r.href}"><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${r.quien}</span><span class="ruta-que">${r.que}</span><span class="ruta-ir"><span class="ruta-dest">${r.dest}</span>${lectura(r.href)}</span></a></li>`).join('\n    ')}
   </ul>
-  <p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>
+  ${cierre('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', enlacePreguntas())}
   </div>
 </section>
 
@@ -102,7 +102,7 @@ const body = `
       </ul>
     </article>
   </div>
-  <p class="ver-todos hago-mas"><a href="/sobre-mi/">Sobre mí: cómo llegué aquí, mi proceso y mis herramientas</a></p>
+  ${cierre('Cómo llegué aquí, mi proceso y mis herramientas.', ['Sobre mí', '/sobre-mi/'])}
   </div>
 </section>
 
@@ -126,22 +126,24 @@ ${mapa()}
       <li><h3>Marketing y confianza</h3><div><p>Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.</p></div></li>
     </ol>
     <p><span class="tag mia">Decisión mía</span> Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.</p>
-    <p><a href="/como-pienso/">El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software</a></p>
+    ${cierre('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software.', ['Cómo pienso y cómo construyo', '/como-pienso/'])}
   </div>
 </section>
 
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</p></hgroup>
-  <div class="casos">
-    ${tarjetaCaso('00')}
-    <div class="proximos">
-      <p class="lead-label">También en el portfolio</p>
-      ${filaCaso('01')}
-      ${filaCaso('02')}
-      ${filaCaso('03')}
-      <p class="ver-todos"><a href="/portfolio/">Ver todos los casos</a></p>
+  <div>
+    <div class="casos">
+      ${tarjetaCaso('00')}
+      <div class="proximos">
+        <p class="lead-label">También en el portfolio</p>
+        ${filaCaso('01')}
+        ${filaCaso('02')}
+        ${filaCaso('03')}
+      </div>
     </div>
+    ${cierre('Cada caso con su alcance, qué incluye mi PRD y qué entrego de punta a punta.', ['Todos los casos', '/portfolio/'])}
   </div>
 </section>
 
@@ -153,7 +155,7 @@ ${mapa()}
       <h3>«Podrá» no es «deberá»</h3>
       <p>A 28 días de que las Guías de Banxico sean obligatorias, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
     </a>
-    <p><a href="/notas/">Todas las notas</a></p>
+    ${cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])}
   </div>
 </section>
 

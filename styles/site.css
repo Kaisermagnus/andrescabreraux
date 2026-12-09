@@ -640,12 +640,9 @@ main:focus{outline:none}
 .rol-aprendi{margin:0;color:var(--ink)}
 .rol-aprendi b{font-weight:600}
 .sm-fases{margin:var(--s-6) 0 var(--s-3)}
-.hago-mas{margin-top:var(--s-7)}
 .rol-co{text-wrap:balance}
 
 /* Preguntas rápidas: respuestas fijas por perfil (src/asistente.mjs). Ventana, panel y /preguntas/ */
-.rutas-preguntas{margin:var(--s-5) 0 0;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
-.rutas-preguntas a{font-weight:600}
 .pr-dialogo{width:min(620px,calc(100vw - 32px));max-width:none;max-height:min(86vh,760px);margin:7vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -30px rgba(16,26,30,.55);overflow:hidden}
 .pr-dialogo::backdrop{background:rgba(12,18,21,.5)}
 .pr-caja{display:flex;flex-direction:column;max-height:inherit}
