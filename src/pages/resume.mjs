@@ -20,7 +20,7 @@ ${barraCv('en')}
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum">Summary</h2>
-    <p>UX research lead with 10+ years and 600+ interviews and usability tests across payments, AI and e-commerce. I lead research for a Mexican payment aggregator across card-present, card-not-present, BIN-sponsored issuing and SPEI, and take products end to end with AI: research, requirements, user stories, test cases, code, deployment and security.</p>
+    <p>10+ years of UX research and 600+ interviews and usability tests across payments, AI and e-commerce. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
@@ -66,7 +66,7 @@ ${barraCv('en')}
       <ul class="bul">
         <li><b>UX consulting, Fairplay and BluePixel</b> (Jul–Oct 2023): research plans and UX in Agile workflows.</li>
         <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
-        <li><b>Create for Life</b> (2019); <b>growth marketing</b> at Kubik, Bioma Digital, Estrasol (2010–2019): +60% leads, +35% conversion.</li>
+        <li><b>UX and growth</b> at Kubik (loan sign-up and payment calculator), Bioma Digital, Estrasol (2010–2019): +60% leads.</li>
       </ul>
     </article>
   </section>
@@ -74,7 +74,7 @@ ${barraCv('en')}
   <section class="cv-sec" aria-labelledby="r-skills">
     <h2 id="r-skills">Skills</h2>
     <dl class="skills">
-      <div><dt>Payments:</dt> <dd>acquiring, issuing, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
+      <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
       <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
       <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1, COGA.</dd></div>
@@ -90,7 +90,7 @@ ${barraCv('en')}
     </ul>
   </section>
 
-  <p class="cv-foot">Updated ${longDate(site.actualizado)} · ${site.urlTexto}/cv/resume/</p>
+  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/cv/resume/</p>
 </article>
 </div>
 </div>`;

@@ -22,7 +22,7 @@ ${barraCv('es')}
 <article class="sheet" aria-label="CV en español" data-titulo-pdf="${site.archivoPdf}-CV">
   <header class="cv-head">
     <p class="cv-name">${site.nombre}</p>
-    <p class="cv-role">${site.titular} · ${site.cargo} en pagos y servicios financieros</p>
+    <p class="cv-role">${site.titular} en pagos y servicios financieros</p>
     <ul class="cv-contact">
       <li>${site.ciudad}</li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
@@ -32,13 +32,13 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.cargo} con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. Desde noviembre de 2024 hago el research de un agregador de pagos mexicano, y lo lidero desde enero de 2025, en sus cuatro verticales: tarjeta presente (terminales MPOS y Tap to Pay), tarjeta no presente (checkout y links de cobro), emisión de tarjetas bajo esquema BIN sponsor y frontend SPEI. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
+    <p>${site.titular} guiado por research, con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. En servicios financieros, mi experiencia abarca agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
     <h2 id="cv-hab">Habilidades</h2>
     <dl class="skills">
-      <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, CoDi y DiMo, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización en billeteras móviles, roles y permisos.</dd></div>
+      <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, CoDi y DiMo, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización de tarjetas en billeteras móviles como Google Wallet, roles y permisos.</dd></div>
       <div><dt>Research:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
       <div><dt>Producto:</dt> <dd>PRD, historias de usuario con criterios de aceptación, casos de prueba, matrices de trazabilidad normativa y especificación funcional.</dd></div>
       <div><dt>Prototipado y datos:</dt> <dd>Figma, Miro, Adobe XD, HTML, CSS y JavaScript, React, Python con pandas, NumPy, Matplotlib y bibliotecas de OpenAI en Google Colab, diccionarios de eventos, Looker Studio, Google Analytics, Hotjar, UXCam, Maze y Optimal Workshop.</dd></div>
@@ -61,7 +61,7 @@ ${barraCv('es')}
         <li>Lidero el research y la estrategia de usabilidad de las cuatro verticales: terminales MPOS, checkout <span class="nw">e-commerce</span>, tarjetas emitidas bajo esquema BIN sponsor y frontend SPEI para cuentas y transferencias; 20+ iniciativas en app, dashboard, MPOS, checkout y operación interna.</li>
         <li><b>Dashboard web, en escritorio y celular:</b> llevé del research al lanzamiento los módulos de inicio, cuentas, tarjetas, terminales, inversiones y contracargos, además del alta de comercios para la mesa de control y la API de checkout.</li>
         <li><b>Asistente IA del dashboard:</b> llevé el módulo y evalué un chatbot de base de conocimiento y un asistente analítico que interpreta preguntas en lenguaje natural, consulta los datos, los muestra en tablas y gráficas para decidir, como «aprobados con Mastercard en los últimos 30 días», y enlaza al dashboard ya filtrado. Probé reconocimiento de intención, exactitud, claridad y casos límite.</li>
-        <li><b>App iOS y Android:</b> las tareas más rápidas del dashboard. Llevé del research al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual.</li>
+        <li><b>App iOS y Android:</b> las tareas más rápidas del dashboard. Llevé del research al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual, y definí el flujo para agregar la tarjeta a Google Wallet.</li>
         <li><b>Terminal MPOS:</b> llevé el proceso de producto completo, del research al lanzamiento, de cobros preautorizados, cobros divididos, cobros en efectivo y con QR, y la operación por zonas y meseros con PIN; también mejoré el flujo de cobro, los mensajes de rechazo de tarjeta y los roles y permisos.</li>
         <li><b>Checkout de <span class="nw">e-commerce</span> y link de cobro:</b> definí el flujo de pago, el diseño visual y la documentación para desarrolladores.</li>
         <li><b>Cooperativa de consumo:</b> app donde las personas socias ingresan su dinero y gastan con su tarjeta asignada o en el marketplace. Llevé del research al lanzamiento la invitación por QR o código, la apertura de cuenta con biométricos, el ingreso de dinero en efectivo y con tarjeta presente y no presente, y el marketplace.</li>
@@ -142,6 +142,7 @@ ${barraCv('es')}
         <li><b>Technical Support Engineer</b>, Inteco Mi Gente de Sistemas, <span class="when">julio – diciembre de 2010</span></li>
       </ul>
       <ul class="bul">
+        <li><b>Crédito personal y micropréstamos:</b> en Kubik Interactive diseñé el diagrama de flujo del registro en el sitio web y la calculadora de pagos según la frecuencia elegida, como semanal o quincenal; hice los wireframes y prototipos, y optimicé los embudos de solicitud con SEO, SEM y pruebas A/B.</li>
         <li><b>Embudos de conversión:</b> en equipos Scrum optimicé embudos en canales digitales con Design Thinking y pruebas A/B, alineando el producto con los modelos mentales de las personas; la generación de prospectos creció 60 %.</li>
         <li><b>Research y arquitectura de información:</b> pruebas de usabilidad, card sorting y tree testing para guiar el desarrollo web; la conversión subió 35 % y mejoró la calidad de los prospectos.</li>
         <li><b>SEO y contenido:</b> estrategias de SEO y contenido para varios sitios, con videos que superaron 200,000 reproducciones.</li>
@@ -179,7 +180,7 @@ ${barraCv('es')}
     </article>
   </section>
 
-  <p class="cv-foot">Actualizado el ${fechaLarga(site.actualizado)} · ${site.urlTexto}/cv/</p>
+  <p class="cv-foot">Actualizado el ${fechaLarga(site.cvActualizado)} · ${site.urlTexto}/cv/</p>
 </article>
 </div>
 </div>`;
@@ -187,6 +188,6 @@ ${barraCv('es')}
 export default () => ({
   path: '/cv/',
   title: 'CV',
-  description: 'CV en español de Andrés Cabrera, Product Designer y Lead UX Researcher en pagos y servicios financieros. Una columna, legible por ATS.',
+  description: 'CV en español de Andrés Cabrera, Product Designer en pagos y servicios financieros. Una columna, legible por ATS.',
   body,
 });

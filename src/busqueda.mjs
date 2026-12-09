@@ -20,6 +20,7 @@ export const SUGERIDAS = [
   { t: 'Trazabilidad', alias: ['norma requisito'] },
   { t: 'Transferencias', alias: ['spei', 'envio de dinero'] },
   { t: 'Tap to Pay', alias: ['contactless', 'sin contacto'] },
+  { t: 'Google Wallet', alias: ['billetera', 'wallet', 'google pay', 'tokenizacion'] },
   { t: 'Checkout', alias: ['link de cobro', 'comercio electronico', 'e commerce'] },
   { t: 'Cooperativa de consumo', alias: ['cooperativa'] },
   { t: 'CNBV', alias: ['comision nacional bancaria'] },
