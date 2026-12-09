@@ -566,3 +566,10 @@ main:focus{outline:none}
 .mapa-sitio ul{list-style:none;padding:0 0 0 12px;margin:8px 0 0;border-left:1px solid var(--line);display:grid;gap:5px;font-size:14.5px;line-height:1.4}
 .mapa-sitio ul li{margin:0}
 @media print{.buscar-abrir,.buscar-dialogo{display:none!important}}
+
+/* Sobre mí: lo que aprendió en cada etapa de la trayectoria, y aire antes de la tabla de métodos por fase */
+.rol-aprendi{margin:0;color:var(--ink)}
+.rol-aprendi b{font-weight:600}
+.sm-fases{margin:var(--s-6) 0 var(--s-3)}
+.hago-mas{margin-top:var(--s-7)}
+.rol-co{text-wrap:balance}

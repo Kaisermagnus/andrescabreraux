@@ -54,6 +54,7 @@ const body = `
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
   <h2 class="sec-label" id="h-hago">Lo que hago<small>Un titular y tres maneras de llegar a la evidencia.</small></h2>
+  <div>
   <div class="hago">
     <article>
       <h3 class="h3">Research que decide</h3>
@@ -76,6 +77,8 @@ const body = `
         <li class="chip">IA conversacional</li><li class="chip">Asistentes de datos</li><li class="chip">Evaluación de LLM</li><li class="chip">Diseño de prompts</li>
       </ul>
     </article>
+  </div>
+  <p class="ver-todos hago-mas"><a href="/sobre-mi/">Sobre mí: cómo llegué aquí, mi proceso y mis herramientas</a></p>
   </div>
 </section>
 

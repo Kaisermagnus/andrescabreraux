@@ -25,9 +25,10 @@ import accesibilidad from '../src/pages/accesibilidad.mjs';
 import noEncontrada from '../src/pages/no-encontrada.mjs';
 import trabajemos from '../src/pages/trabajemos.mjs';
 import comoPienso from '../src/pages/como-pienso.mjs';
+import sobreMi from '../src/pages/sobre-mi.mjs';
 import buscar from '../src/pages/buscar.mjs';
 
-const PAGES = [inicio, portfolio, caso00, caso01, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
+const PAGES = [inicio, portfolio, caso00, caso01, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
