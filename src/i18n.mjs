@@ -21,6 +21,9 @@ export const otroIdioma = (i) => (i === 'en' ? 'es' : 'en');
  */
 export const PARES = [
   ['/', '/en/'],
+  ['/portfolio/', '/en/portfolio/'],
+  ['/portfolio/guias-banxico/', '/en/portfolio/banxico-guidelines/'],
+  ['/portfolio/este-sitio/', '/en/portfolio/this-site/'],
   ['/cv/', '/en/resume/'],
 ];
 

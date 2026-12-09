@@ -69,7 +69,12 @@ export function comprobante(i = 'es') {
 }
 
 /** Nota de datos simulados, la misma en todo el sitio. */
-export const notaSimulado = `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
+const AB = '<span lang="es-MX">Agregador Bancario</span>';
+export const notaSimulado = (i = 'es') => i === 'en'
+  ? `<p class="sim-note"><span class="tag sim">Simulated data</span> Every figure comes from the engine of the ${AB}, a fictional aggregator with 19 months of reproducible operation. Read them as direction, not proof.</p>`
+  : `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
 
 /** Aviso de alcance: simulación de portafolio, no un servicio financiero. */
-export const avisoSimulacion = `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
+export const avisoSimulacion = (i = 'es') => i === 'en'
+  ? `<p class="aviso">The ${AB} is a fictional aggregator created for portfolio purposes, and the screens are my own proposals: they don’t show my employer’s product or any other company’s. I don’t offer or operate financial services: no institution, partner, client or data corresponds to a real organization, and no screen moves money or asks for real data. The regulatory references are real and carry a verification date: regulation changes, and the date is part of the data.</p>`
+  : `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;

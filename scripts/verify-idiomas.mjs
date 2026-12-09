@@ -138,7 +138,10 @@ export function estatico({ html, falla, BASE, SITE }) {
     // versión mide lo que abre su propio enlace (la portada en español mide el CV; la de inglés, el Resume).
     if (par && par !== '/cv/') {
       const sinTiempos = (x) => x.replace(/<span class="ruta-t">[^<]*<\/span>/g, '');
-      const secEs = secciones(sinTiempos(html.get(par) ?? ''));
+      // Un fragmento que ya está en inglés dentro de la página en español (el «English summary» del Caso 00) no es
+      // parte de lo que se traduce: sus cifras no se exigen en el par.
+      const sinIngles = (x) => x.replace(/<(section|div|p|span)\b[^>]*\slang="en[^"]*"[^>]*>[\s\S]*?<\/\1>/g, '');
+      const secEs = secciones(sinIngles(sinTiempos(html.get(par) ?? '')));
       const secEn = secciones(sinTiempos(h));
       for (const [id, cuerpo] of secEs) {
         if (!secEn.has(id)) continue;

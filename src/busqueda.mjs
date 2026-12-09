@@ -51,7 +51,7 @@ export const SINONIMOS = {
 
 /**
  * Búsquedas sugeridas del sitio en inglés. Las mismas reglas: verify falla si alguna no encuentra nada en /en/.
- * Mientras una página no tenga traducción, su tema no se sugiere aquí (CNBV vuelve con el Caso 00 en inglés).
+ * Mientras una página no tenga traducción, su tema no se sugiere aquí.
  */
 export const SUGERIDAS_EN = [
   { t: 'Banxico', destacada: true, alias: ['bank of mexico', 'banco de mexico', 'guidelines'] },
@@ -68,6 +68,7 @@ export const SUGERIDAS_EN = [
   { t: 'Google Wallet', alias: ['wallet', 'google pay', 'tokenization'] },
   { t: 'Checkout', alias: ['payment link', 'e commerce', 'ecommerce'] },
   { t: 'UX Research', alias: ['research', 'interviews', 'usability'] },
+  { t: 'CNBV', alias: ['national banking and securities commission', 'comision nacional bancaria'] },
 ];
 
 export const SINONIMOS_EN = {

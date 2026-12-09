@@ -314,7 +314,7 @@ path.sl-e.sl-dashed{stroke-dasharray:5 4}
 .flowstrip li{margin:0}
 .fs-step{display:block;width:100%;text-align:left;border:1px solid var(--control);background:var(--paper);border-radius:var(--r-s);padding:10px 12px;cursor:pointer}
 .fs-step b{display:block;font:600 14px/1.25 var(--font-sans)}
-.fs-step span{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-mute);margin-top:3px}
+.fs-step>span{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-mute);margin-top:3px}
 .fs-step[aria-current="step"]{border-color:var(--ink);background:var(--surface);box-shadow:inset 3px 0 0 var(--slate)}
 .fs-step:disabled{opacity:.45;cursor:not-allowed}
 .fs-sys{font-size:12px;line-height:1.35;color:var(--ink-mute);font-style:italic;margin:6px 0 6px 14px;padding-left:10px;border-left:1.5px dotted var(--line-strong)}

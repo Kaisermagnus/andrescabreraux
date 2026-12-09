@@ -140,6 +140,18 @@ const EN = new Map([
   ['En curso', 'In progress'], ['En preparación', 'Coming soon'],
   ['Inicio', 'Start'], ['Captura', 'Entry'], ['Revisión', 'Review'], ['Notificación', 'Notification'],
   ['Marca personal', 'Personal brand'],
+  // Partes del PRD: qué es cada una y quién la usa (roles de un equipo de producto)
+  ['Qué es, qué valor aporta y qué falta decidir.', 'What it is, what value it brings and what is still to be decided.'],
+  ['Quién actúa, qué decide y qué ve en cada etapa.', 'Who acts, what they decide and what they see at each stage.'],
+  ['Qué necesita cada persona y cuándo queda resuelto: cada historia con sus criterios de aceptación.', 'What each person needs and when it counts as solved: every story with its acceptance criteria.'],
+  ['La pantalla de cada paso, con lo que exige la norma y lo que decidí anotado encima.', 'The screen for each step, annotated with what the regulation requires and what I decided.'],
+  ['Cada forma en que puede terminar el recorrido y qué debe pasar en cada una: de ahí salen los casos de prueba.', 'Every way the journey can end and what must happen in each one: that is where the test cases come from.'],
+  ['Qué acepta, qué rechaza y qué dice cada campo.', 'What each field accepts, what it rejects and what it says.'],
+  ['Lo que el sistema decide y guarda, para que no dependa de la pantalla.', 'What the system decides and stores, so it doesn’t depend on the screen.'],
+  ['Los bocetos de cada etapa, exportados como punto de partida del diseño visual.', 'The wireframes for each stage, exported as the starting point for visual design.'],
+  ['Cada etapa como épica, con sus tareas listas para el equipo.', 'Each stage as an epic, with its tasks ready for the team.'],
+  ['Negocio', 'Business'], ['Product Owner', 'Product Owner'], ['UI Designer', 'UI Designer'], ['Tech Lead', 'Tech Lead'], ['QA', 'QA'],
+  ['Desarrollo', 'Development'],
 ]);
 const tr = (i, s) => {
   if (i !== 'en') return s;
@@ -147,6 +159,8 @@ const tr = (i, s) => {
   if (t === undefined) throw new Error(`Casos: falta la traducción de «${s}» en src/casos.mjs`);
   return t;
 };
+/** Término del vocabulario cerrado en el idioma de la página (partes del PRD, roles, etapas…). */
+export const trCasos = (i, s) => tr(i, s);
 /** Texto de un caso en el idioma: el español vive en el caso y el inglés en su campo `en`. */
 const texto = (id, campo, i) => (i === 'en' ? CASOS[id].en[campo] : CASOS[id][campo]);
 const L = {
@@ -172,17 +186,18 @@ export const encabezadoPagina = (id, i = 'es') => `<div class="caso-top caso-top
  * Sin JavaScript los dos funcionan como enlaces; con JavaScript marcan la sección que está en pantalla.
  * @param {Array<[string, string, Array<[string, string]>?]>} items [id de la sección, texto, subsecciones]
  */
-export function indiceCaso(items) {
+export function indiceCaso(items, i = 'es') {
+  const titulo = i === 'en' ? 'In this case study' : 'En este caso';
   const lista = items.map(([id, t, subs]) => `<li><a href="#${id}" data-indice="${id}">${t}</a>${subs ? `<ol>${subs.map(([s, st]) => `<li><a href="#${s}" data-indice="${s}">${st}</a></li>`).join('')}</ol>` : ''}</li>`).join('\n      ');
-  return `<nav aria-label="En este caso" class="indice indice-lateral">
-    <p class="indice-t">En este caso</p>
+  return `<nav aria-label="${titulo}" class="indice indice-lateral">
+    <p class="indice-t">${titulo}</p>
     <ol class="indice-l">
       ${lista}
     </ol>
   </nav>
-  <nav aria-label="En este caso" class="indice indice-movil">
+  <nav aria-label="${titulo}" class="indice indice-movil">
     <details>
-      <summary><span class="indice-t">En este caso</span><span class="indice-actual" data-indice-actual></span><span class="indice-flecha" aria-hidden="true"></span></summary>
+      <summary><span class="indice-t">${titulo}</span><span class="indice-actual" data-indice-actual></span><span class="indice-flecha" aria-hidden="true"></span></summary>
       <ol class="indice-l">
       ${lista}
       </ol>
@@ -268,27 +283,32 @@ export function filaCaso(id, i = 'es') {
 }
 
 /** Leyenda del portfolio: qué significa cada etiqueta. */
-export function leyendaAlcances() {
+export function leyendaAlcances(i = 'es') {
+  const mapa = enlace(i, '/#mapa', i === 'en' ? 'Ecosystem map' : 'Mapa del ecosistema');
+  const intro = i === 'en'
+    ? `Next to the number is the <b>topic</b>: the payment rail or the thread of the ${mapa} it covers, or the product, if the case is a complete product. Below the description, the <b>platform</b> says where it lives and the <b>scope</b> says how far it goes, from smallest to largest:`
+    : `Junto al número va el <b>tema</b>: el riel de pago o el hilo del ${mapa} que recorre, o el producto, si el caso es un producto completo. Debajo de la descripción, la <b>plataforma</b> dice dónde vive y el <b>alcance</b>, hasta dónde llega, de menor a mayor:`;
   return `<div class="leyenda" id="etiquetas">
-      <p class="lead-label">Cómo leer cada caso</p>
-      <p>Junto al número va el <b>tema</b>: el riel de pago o el hilo del <a href="/#mapa">Mapa del ecosistema</a> que recorre, o el producto, si el caso es un producto completo. Debajo de la descripción, la <b>plataforma</b> dice dónde vive y el <b>alcance</b>, hasta dónde llega, de menor a mayor:</p>
+      <p class="lead-label">${i === 'en' ? 'How to read each case' : 'Cómo leer cada caso'}</p>
+      <p>${intro}</p>
       <ol class="alcances">
-        ${ALCANCES.map(([a, d]) => `<li><b>${nombreAlcance(a)}</b><span>${d}</span></li>`).join('\n        ')}
+        ${ALCANCES.map(([a, d]) => `<li><b>${nombreAlcance(a, i)}</b><span>${tr(i, d)}</span></li>`).join('\n        ')}
       </ol>
     </div>`;
 }
 
 /** Quién usa una parte del PRD: el primer rol, destacado, es a quien más le sirve. */
-export function loUsa(parte) {
+export function loUsa(parte, i = 'es') {
   const fila = PARTES_PRD.find(([p]) => p === parte);
   if (!fila) throw new Error(`Parte del PRD desconocida: «${parte}»`);
-  const [principal, ...otros] = fila[2];
-  return `<span class="lo-usa"><span class="vh">Le sirve sobre todo a: </span><span class="chip principal">${principal}</span>${otros.length ? `<span class="vh">. También a: </span>${otros.map((q) => `<span class="chip">${q}</span>`).join(' ')}` : ''}</span>`;
+  const [principal, ...otros] = fila[2].map((q) => tr(i, q));
+  const [sobreTodo, tambien] = i === 'en' ? ['Most useful to: ', '. Also to: '] : ['Le sirve sobre todo a: ', '. También a: '];
+  return `<span class="lo-usa"><span class="vh">${sobreTodo}</span><span class="chip principal">${principal}</span>${otros.length ? `<span class="vh">${tambien}</span>${otros.map((q) => `<span class="chip">${q}</span>`).join(' ')}` : ''}</span>`;
 }
 
 /** Anatomía del PRD: cada parte, en orden de lectura, con quién la usa. */
-export function anatomiaPrd() {
+export function anatomiaPrd(i = 'es') {
   return `<ol class="anatomia">
-      ${PARTES_PRD.map(([p, d]) => `<li><b>${p}</b><span>${d}</span>${loUsa(p)}</li>`).join('\n      ')}
+      ${PARTES_PRD.map(([p, d]) => `<li><b>${tr(i, p)}</b><span>${tr(i, d)}</span>${loUsa(p, i)}</li>`).join('\n      ')}
     </ol>`;
 }

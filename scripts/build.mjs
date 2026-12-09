@@ -34,7 +34,7 @@ import preguntas from '../src/pages/preguntas.mjs';
 
 const PAGES = [inicio, portfolio, caso00, caso01, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 // Páginas en inglés (/en/): cada módulo con traducción se llama con 'en'. Su par se declara en src/i18n.mjs (PARES).
-const PAGES_EN = [inicio, resume];
+const PAGES_EN = [inicio, portfolio, caso00, caso01, resume];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
