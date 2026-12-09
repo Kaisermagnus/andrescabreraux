@@ -3,6 +3,7 @@
 import { site, fechaLarga } from './site.mjs';
 import { esc } from './components.mjs';
 import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
+import { dialogoPreguntas, enlacePreguntas } from './asistente.mjs';
 
 // Política de contenido también como <meta>: GitHub Pages no permite cabeceras propias.
 // frame-ancestors no vale en <meta> (el navegador la ignora y avisa); en un hosting con cabeceras va en public/_headers.
@@ -38,6 +39,7 @@ function pie() {
       <li><a href="/sobre-mi/">Sobre mí</a></li>
       <li><a href="/como-pienso/">Cómo pienso</a></li>
       <li><a href="/trabajemos/">Trabajemos</a></li>
+      <li>${enlacePreguntas()}</li>
       <li><a href="${site.linkedin}" rel="me">LinkedIn</a></li>
       <li><a href="/privacidad/">Aviso de privacidad</a></li>
       <li><a href="/accesibilidad/">Accesibilidad</a></li>
@@ -103,6 +105,7 @@ ${body}
 </main>
 ${pie()}
 ${dialogoBusqueda()}
+${dialogoPreguntas()}
 </body>
 </html>
 `;

@@ -11,6 +11,7 @@ import { layout } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
 import { marcarExternos } from '../src/enlaces.mjs';
 import { indiceDeBusqueda } from '../src/busqueda.mjs';
+import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
 import portfolio from '../src/pages/portfolio.mjs';
@@ -27,6 +28,7 @@ import trabajemos from '../src/pages/trabajemos.mjs';
 import comoPienso from '../src/pages/como-pienso.mjs';
 import sobreMi from '../src/pages/sobre-mi.mjs';
 import buscar from '../src/pages/buscar.mjs';
+import preguntas from '../src/pages/preguntas.mjs';
 
 const PAGES = [inicio, portfolio, caso00, caso01, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -71,10 +73,17 @@ css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site
 // Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
 // El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
 const paginas = PAGES.map((page) => page());
+// «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
+const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
+const banco = bancoPublicado(pendientes);
+paginas.push(preguntas(banco));
+const rutaPreguntas = await asset('preguntas', 'json', JSON.stringify(datosDelAsistente(banco)));
 const indice = indiceDeBusqueda(paginas);
 const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indice));
 paginas.push(buscar(indice));
-const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8')).replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop());
+const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
+  .replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop())
+  .replace('__PREGUNTAS__', rutaPreguntas.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
 // Mientras haya marcas de borrador, nadie debe indexar el sitio.
