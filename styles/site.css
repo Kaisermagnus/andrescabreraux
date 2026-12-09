@@ -298,9 +298,9 @@ main:focus{outline:none}
 @media (max-width:760px){.hus{grid-template-columns:1fr}}
 .traza tr:target td{background:var(--slate-soft)}
 
-/* Portada: titular con ícono, verbo destacado en su propio renglón y skills en chips.
-   Titular más compacto que .display, con aire entre bloques medido con los tokens de espaciado (s-*): titular, chips
-   y botones caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
+/* Portada: titular con ícono, verbo destacado en su propio renglón y casos estrella con sus habilidades.
+   Titular más compacto que .display, con aire entre bloques medido con los tokens de espaciado (s-*): titular,
+   tarjetas y botón caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
    celular (verify lo mide). El aire que sobraba abajo pasa arriba: el bloque baja sin que el hero crezca. */
 .hero{padding:clamp(var(--s-6),5vw,var(--s-9)) 0 clamp(var(--s-7),5vw,var(--s-8))}
 .hero-role{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);color:var(--ink-soft);margin-bottom:var(--s-5)}
@@ -314,8 +314,41 @@ main:focus{outline:none}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
 @media print{.verbo>span{animation:none!important}}
-.hero-skills{gap:var(--s-2);margin:0 0 var(--s-6);max-width:44rem}
-.hero-skills .chip{font-size:14px;padding:6px 11px}
+/* Casos estrella: cada habilidad dentro del caso que la demuestra. Toda la tarjeta es un enlace, sin enlaces dentro.
+   Misma anatomía que la tarjeta del portfolio (ícono, «Caso NN · Tema», título) en compacto, con relleno s-4.
+   Las habilidades caben en una fila: así titular, tarjetas y botón caben en el primer pliegue de una laptop de 1366×768. */
+.estrellas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none}
+.estrellas>li{margin:0;display:grid}
+.estrella{position:relative;display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
+.estrella:hover{border-color:var(--slate)}
+.estrella:focus-visible{border-radius:var(--r-l)}
+.estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.estrella .caso-top{margin:0;gap:var(--s-2)}
+.estrella .caso-ico{width:28px;height:28px;border-radius:var(--r-s)}
+.estrella .caso-ico svg{width:17px;height:17px}
+.estrella .caso-n{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2)}
+.estrella-estado{font:500 12px/1 var(--font-sans);color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-pill);padding:3px 6px}
+.estrella-ir{margin-left:auto;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--slate)}
+.estrella-ir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.estrella:hover .estrella-ir{background:var(--slate-soft)}
+.estrella-t{font-family:var(--font-serif);font-weight:500;font-size:18px;line-height:1.22;letter-spacing:-.005em;margin:0 0 var(--s-1);text-wrap:pretty}
+.estrella .chips{margin-top:auto;gap:var(--s-1) 6px}
+.estrella .chip{font-size:12.5px;padding:4px 8px}
+/* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
+   para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
+@media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.estrellas{margin-bottom:var(--s-5)}}
+/* Celular: las dos tarjetas en una fila que se desliza de lado, cada una cabe completa en 320 px (WCAG 1.4.10 lo
+   permite para carruseles) y la segunda asoma para que se note que hay más. Con teclado, el foco la trae a la vista. */
+@media (max-width:560px){
+  .hero-grid>div{min-width:0}
+  .estrellas{display:flex;gap:var(--s-3);margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter) var(--s-1);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
+  .estrellas::-webkit-scrollbar{display:none}
+  .estrellas>li{flex:0 0 min(316px,calc(100% - var(--s-6)));min-width:0;scroll-snap-align:start}
+  /* Sin la flecha, «Caso NN · Tema» y su estado caben en un renglón; en el tacto toda la tarjeta ya es el blanco */
+  .estrella-ir{display:none}
+  .estrella .chips{gap:var(--s-1)}
+  .estrella .chip{padding:4px 7px}
+}
 .hero .btn-row{gap:var(--s-3)}
 /* Tarjeta de la portada: el relleno que pide el sistema para el comprobante (s-5) y filas que respiran */
 .hero .receipt{padding:var(--s-5)}
@@ -326,7 +359,7 @@ main:focus{outline:none}
 .rc-dominio{margin:var(--s-4) 0 0;padding:0 0 0 1.1em;display:grid;gap:var(--s-1);font-size:14.5px;line-height:1.4}
 .rc-dominio li::marker{color:var(--ink-mute)}
 /* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
-@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-skills{margin-bottom:var(--s-5)}}
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.estrellas{margin-bottom:var(--s-5)}.estrellas{grid-template-columns:1fr;gap:var(--s-3)}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
@@ -448,8 +481,8 @@ main:focus{outline:none}
    Solo en navegadores que lo soportan y nunca con «reducir movimiento». El contenido ya está ahí sin esto. */
 @media (prefers-reduced-motion:no-preference){
   /* Tarjetas: se levantan un poco al pasar el cursor, como una pieza que se puede tomar */
-  .caso-feature,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),box-shadow var(--t-medio) ease,border-color var(--t-rapido) ease}
-  .caso-feature:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -22px rgba(0,0,0,.55)}
+  .caso-feature,.estrella,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),box-shadow var(--t-medio) ease,border-color var(--t-rapido) ease}
+  .caso-feature:hover,.estrella:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -22px rgba(0,0,0,.55)}
   /* Portada y encabezados: entran una sola vez, en cascada */
   .hero-grid>div>*,.page-head>*,.case-head>*{animation:entra 620ms var(--curva) both}
   .hero-grid>div>:nth-child(2),.page-head>:nth-child(2),.case-head>:nth-child(2){animation-delay:70ms}
