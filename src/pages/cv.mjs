@@ -142,6 +142,7 @@ ${barraCv('es')}
         <li><b>Technical Support Engineer</b>, Inteco Mi Gente de Sistemas, <span class="when">julio – diciembre de 2010</span></li>
       </ul>
       <ul class="bul">
+        <li><b>Crédito personal y micropréstamos:</b> en Kubik Interactive diseñé el diagrama de flujo del registro en el sitio web y la calculadora de pagos según la frecuencia elegida, como semanal o quincenal; hice los wireframes y prototipos, y optimicé los embudos de solicitud con SEO, SEM y pruebas A/B.</li>
         <li><b>Embudos de conversión:</b> en equipos Scrum optimicé embudos en canales digitales con Design Thinking y pruebas A/B, alineando el producto con los modelos mentales de las personas; la generación de prospectos creció 60 %.</li>
         <li><b>Research y arquitectura de información:</b> pruebas de usabilidad, card sorting y tree testing para guiar el desarrollo web; la conversión subió 35 % y mejoró la calidad de los prospectos.</li>
         <li><b>SEO y contenido:</b> estrategias de SEO y contenido para varios sitios, con videos que superaron 200,000 reproducciones.</li>
