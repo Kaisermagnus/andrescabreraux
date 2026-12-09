@@ -53,7 +53,7 @@ export function comprobante() {
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en diseño de experiencia de usuario</dd></div>
+    <div><dt>Experiencia</dt><dd>16 años en TI y software<span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span></dd></div>
     <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
   </dl>
   <a class="rc-cep" href="/cv/">Ver el CV completo</a>
