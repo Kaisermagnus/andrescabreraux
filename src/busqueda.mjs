@@ -23,6 +23,7 @@ export const SUGERIDAS = [
   { t: 'Google Wallet', alias: ['billetera', 'wallet', 'google pay', 'tokenizacion'] },
   { t: 'Checkout', alias: ['link de cobro', 'comercio electronico', 'e commerce'] },
   { t: 'Cooperativa de consumo', alias: ['cooperativa'] },
+  { t: 'Crédito personal', alias: ['credito', 'prestamo', 'microprestamos', 'cat', 'calculadora'] },
   { t: 'CNBV', alias: ['comision nacional bancaria'] },
   { t: 'CONDUSEF', alias: ['usuarios de servicios financieros'] },
   { t: 'Ciberseguridad', alias: ['seguridad', 'nist'] },

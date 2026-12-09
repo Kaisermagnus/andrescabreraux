@@ -3,8 +3,11 @@
 // Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
 //   «Caso NN · Tema» → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
 // Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
-// Los casos cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
+// Los casos de pagos (00 a 03) cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
 // sin pantallas, datos ni cifras de ningún empleador.
+// Los casos anteriores (desde el 04, decidido por Andrés el 9 de diciembre de 2026) son retrospectivas de proyectos reales:
+// proceso y aprendizaje sin pantallas, logos ni cifras de clientes, y cierran con «Si lo hiciera hoy» con datos simulados.
+// Su tema es la industria, porque el Mapa del ecosistema solo tiene rieles de pago; `retro` es el año del proyecto.
 import { HILOS, PLATAFORMAS } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 
@@ -20,6 +23,7 @@ const TEMAS = new Map([
   ...HILOS.map((h) => [h.id, h.nombre]),
   ...PLATAFORMAS.filter((p) => p.id === 'coop').map((p) => [p.id, p.nombre]),
   ['marca', 'Marca personal'],
+  ['credito', 'Crédito personal'],
 ]);
 
 /**
@@ -79,6 +83,12 @@ export const CASOS = {
     descripcion: 'Las personas socias entran por invitación, abren su cuenta con biométricos, ingresan dinero en efectivo o con tarjeta y gastan con su tarjeta o en el marketplace.',
     plataforma: 'App móvil', alcance: 'End-to-end',
   },
+  '04': {
+    href: '/portfolio/credito-personal/', tema: 'credito', icono: 'moneda', retro: 2018,
+    titulo: 'Crédito personal en línea: la solicitud empieza en la calculadora',
+    descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
+    plataforma: 'Sitio web', alcance: 'End-to-end',
+  },
 };
 
 // El vocabulario es cerrado: si un caso usa un tema, alcance, parte o ícono que no existe, el sitio no se genera.
@@ -91,6 +101,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
     ...(c.habilidades || []).filter((h) => !HABILIDADES.includes(h)).map((h) => `habilidad «${h}»`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
+    ...(c.retro !== undefined && !/^(19|20)\d\d$/.test(String(c.retro)) ? [`año de retrospectiva «${c.retro}»`] : []),
   ];
   if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no cumple el vocabulario de src/casos.mjs`);
 }
@@ -131,20 +142,22 @@ export function indiceCaso(items) {
   </nav>`;
 }
 
-/** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance y, si no está listo, estado. */
+/** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance, año si es retrospectiva y, si no está listo, estado. */
 export function etiquetas(id) {
-  const { plataforma, alcance, estado } = CASOS[id];
+  const { plataforma, alcance, estado, retro } = CASOS[id];
   return `<dl class="etiquetas">
         <div><dt>Plataforma</dt><dd>${plataforma}</dd></div>
         <div><dt>Alcance</dt><dd>${nombreAlcance(alcance)}</dd></div>
+        ${retro ? `<div><dt>Retrospectiva</dt><dd>${retro}</dd></div>` : ''}
         ${estado ? `<div class="estado-caso"><dt>Estado</dt><dd>${estado}</dd></div>` : ''}
       </dl>`;
 }
 
-/** Las mismas etiquetas como filas de la ficha (dl.facts) en la página de cada caso. */
+/** Las mismas etiquetas como filas de la ficha (dl.facts) en la página de cada caso. Un tema de retrospectiva no está en el Mapa: va sin enlace. */
 export function hechosEtiquetas(id) {
-  const { plataforma, alcance } = CASOS[id];
-  return `<div><dt>Tema</dt><dd><a href="/#mapa">${nombreTema(id)}</a></dd></div>
+  const { plataforma, alcance, retro } = CASOS[id];
+  const tema = retro ? nombreTema(id) : `<a href="/#mapa">${nombreTema(id)}</a>`;
+  return `<div><dt>Tema</dt><dd>${tema}</dd></div>
     <div><dt>Plataforma</dt><dd>${plataforma}</dd></div>
     <div><dt>Alcance</dt><dd><a href="/portfolio/#etiquetas">${nombreAlcance(alcance)}</a></dd></div>`;
 }

@@ -4,7 +4,7 @@ const body = `
 <div class="wrap">
 <header class="page-head">
   <h1 class="display">Portfolio</h1>
-  <p class="dek">Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Cada caso es una propuesta mía sobre un agregador ficticio con datos simulados: no muestro pantallas del producto de mi empleador.</p>
+  <p class="dek">Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Cada caso de pagos es una propuesta mía sobre un agregador ficticio con datos simulados: no muestro pantallas del producto de mi empleador. Los casos anteriores cuentan proyectos reales como retrospectiva.</p>
 </header>
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
@@ -18,6 +18,13 @@ const body = `
       ${filaCaso('03')}
     </div>
     ${leyendaAlcances()}
+  </div>
+</section>
+
+<section aria-labelledby="h-anteriores" class="sec" id="anteriores">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-anteriores">Casos anteriores</h2><p class="sec-bajada">Proyectos reales de otras etapas de mi carrera, contados como retrospectiva: proceso y aprendizaje, sin pantallas, logos ni cifras de los clientes.</p></hgroup>
+  <div class="casos-lista">
+    ${filaCaso('04')}
   </div>
 </section>
 
@@ -52,7 +59,7 @@ const body = `
       </tbody>
     </table>
   </div>
-  <p class="sim-note">Los casos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no.</p>
+  <p class="sim-note">Los casos de pagos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no. Los casos anteriores son retrospectivas de proyectos reales, sin pantallas, logos ni cifras de clientes.</p>
   </div>
 </section>
 </div>`;
@@ -60,6 +67,6 @@ const body = `
 export default () => ({
   path: '/portfolio/',
   title: 'Portfolio',
-  description: 'Casos de producto de punta a punta en pagos y servicios financieros en México, con datos simulados y trazabilidad de la norma a la prueba.',
+  description: 'Casos de producto de punta a punta en pagos y servicios financieros en México, con datos simulados y trazabilidad de la norma a la prueba, y retrospectivas de proyectos anteriores.',
   body,
 });
