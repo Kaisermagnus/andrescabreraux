@@ -6,6 +6,7 @@
 // Los casos cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
 // sin pantallas, datos ni cifras de ningún empleador.
 import { HILOS, PLATAFORMAS } from './partials/mapa.mjs';
+import { ICONOS } from './iconos.mjs';
 
 export const ALCANCES = [
   ['Módulo', 'Una función dentro de un producto.'],
@@ -45,14 +46,6 @@ const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', '
  * Caben en una fila de la tarjeta: tres cortas o dos largas, o el botón sale del primer pliegue en 1366×768.
  */
 export const HABILIDADES = ['UX Research', 'Estrategia de producto', 'PRD', 'Prototipado', 'Diseño de interacción', 'Accesibilidad', 'Pagos', 'Regulación mexicana'];
-
-/** Íconos de línea, 24 × 24, decorativos: el título ya dice de qué trata cada caso. */
-const ICONOS = {
-  sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
-  transferencia: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
-  terminal: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9 6.5h6v4H9zM9 14h.01M12 14h.01M15 14h.01M9 17.5h.01M12 17.5h.01M15 17.5h.01"/>',
-  cooperativa: '<circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M3.5 18.5c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6M11.5 18.5c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6"/>',
-};
 
 export const CASOS = {
   '00': {
