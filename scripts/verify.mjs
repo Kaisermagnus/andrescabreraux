@@ -113,6 +113,16 @@ for (const [ruta, h] of html) {
   for (const m of h.matchAll(/data-(pendiente|confirmar)="([^"]+)"/g)) marcas.push({ ruta, tipo: m[1], id: m[2] });
 }
 
+// Portada: cada perfil de «¿Qué te trae por aquí?» lleva su ícono, decorativo (el texto de al lado dice lo mismo).
+{
+  const rutas = [...(html.get('/') ?? '').matchAll(/<a class="ruta"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1]);
+  if (!rutas.length) falla('/', 'no se encontraron los perfiles de «¿Qué te trae por aquí?»');
+  for (const r of rutas) {
+    const quien = (r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '';
+    if (!/^<span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(quien)) falla('/', `el perfil «${textoPlano(quien).trim()}» no lleva su ícono decorativo (aria-hidden)`);
+  }
+}
+
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
 const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js|json)$/.test(f) || f.endsWith('_headers'));
 for (const f of publicables) {

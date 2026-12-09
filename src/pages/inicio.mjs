@@ -2,6 +2,7 @@ import { site } from '../site.mjs';
 import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
+import { svgIcono } from '../iconos.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
 // Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): cada palabra dura 0.9 s, el recorrido da una vuelta
@@ -46,11 +47,11 @@ const body = `
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?</h2><p class="sec-bajada">Cinco caminos, según lo que necesitas y el tiempo que tienes.</p></hgroup>
   <ul class="rutas">
-    <li><a class="ruta" href="/cv/"><span class="ruta-quien">Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
-    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
+    <li><a class="ruta" href="/cv/"><span class="ruta-quien">${svgIcono('reclutar', 'ruta-ico')}Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
+    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">${svgIcono('equipo', 'ruta-ico')}Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">${svgIcono('capas', 'ruta-ico')}Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">${svgIcono('revision', 'ruta-ico')}Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">${svgIcono('brujula', 'ruta-ico')}Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
   </ul>
 </section>
 

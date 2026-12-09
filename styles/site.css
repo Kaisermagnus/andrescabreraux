@@ -69,7 +69,7 @@ main:focus{outline:none}
 /* Rutas por rol: una fila por quien llega, con lo que encontrará y cuánto le toma */
 .rutas{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
 .rutas li{margin:0;border-bottom:1px solid var(--line)}
-.ruta{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:6px 28px;align-items:baseline;padding:18px 6px;color:var(--ink);text-decoration:none}
+.ruta{display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr) auto;gap:6px 28px;align-items:baseline;padding:18px 6px;color:var(--ink);text-decoration:none}
 .ruta:hover{background:var(--surface)}
 .ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
 .ruta-quien{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2}
@@ -77,6 +77,11 @@ main:focus{outline:none}
 .ruta-ir{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:flex-end;font-weight:600;color:var(--slate);white-space:nowrap}
 .ruta-t{font:500 13.5px/1.2 var(--font-sans);color:var(--ink-mute)}
 @media (max-width:860px){.ruta{grid-template-columns:1fr}.ruta-ir{justify-content:flex-start}}
+/* Ícono de cada perfil (Andrés, 9 de diciembre de 2026): decorativo, del mismo set y trazo que los de la tarjeta
+   «Trayectoria en resumen». Sangría colgante: si el perfil ocupa dos renglones, el segundo se alinea con el texto. */
+.ruta-quien{padding-left:34px;text-indent:-34px}
+.ruta-ico{display:inline-block;width:22px;height:22px;margin-right:12px;vertical-align:-3px;text-indent:0;color:var(--slate)}
+.ruta-ico svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* Una decisión vista desde cada disciplina, cada una con su evidencia */
 .decision{margin:0 0 22px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);max-width:78ch}
