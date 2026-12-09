@@ -35,6 +35,7 @@ function pie() {
   <div class="wrap">
     <p class="foot-contact">¿Tu producto cobra, paga o transfiere dinero? Hablemos.</p>
     <ul class="foot-links">
+      <li><a href="/sobre-mi/">Sobre mí</a></li>
       <li><a href="/como-pienso/">Cómo pienso</a></li>
       <li><a href="/trabajemos/">Trabajemos</a></li>
       <li><a href="${site.linkedin}" rel="me">LinkedIn</a></li>

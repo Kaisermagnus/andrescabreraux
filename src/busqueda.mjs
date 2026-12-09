@@ -30,6 +30,8 @@ export const SUGERIDAS = [
   { t: 'Mentoría', alias: ['mentor', 'laboratoria', 'adplist'] },
   { t: 'Resume', alias: ['english', 'ingles'] },
   { t: 'Cómo pienso', alias: ['marco', 'principios'] },
+  { t: 'Sobre mí', alias: ['about', 'quien soy', 'trayectoria', 'acerca de'] },
+  { t: 'Herramientas', alias: ['tools', 'figma', 'software'] },
   { t: 'Privacidad', alias: ['aviso de privacidad', 'datos personales', 'arco'] },
 ];
 
@@ -51,6 +53,7 @@ const GRUPOS = [
   ['/portfolio/', 'Portfolio'],
   ['/notas/', 'Notas'],
   ['/cv/', 'CV y Resume'],
+  ['/sobre-mi/', 'Sobre mí'],
   ['/como-pienso/', 'Cómo pienso'],
   ['/trabajemos/', 'Trabajemos'],
   ['/', 'Sitio'],
