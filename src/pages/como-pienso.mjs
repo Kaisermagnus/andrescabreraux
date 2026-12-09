@@ -94,7 +94,7 @@ const body = `
 </header>
 
 <section aria-labelledby="h-vista" class="sec" id="en-una-vista">
-  <h2 class="sec-label" id="h-vista">En una vista<small>Las preguntas que le hago a cada decisión, en orden.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-vista">En una vista</h2><p class="sec-bajada">Las preguntas que le hago a cada decisión, en orden.</p></hgroup>
   <div>
     <div class="tabla-wrap" role="region" aria-label="Preguntas, disciplinas y fundamentos, desplazable" tabindex="0">
       <table class="tabla">
@@ -109,7 +109,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-cumplimiento" class="sec" id="cumplimiento">
-  <h2 class="sec-label" id="h-cumplimiento">El pilar: cumplimiento<small>En un producto regulado, la norma no limita el diseño: es parte del diseño.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-cumplimiento">El pilar: cumplimiento</h2><p class="sec-bajada">En un producto regulado, la norma no limita el diseño: es parte del diseño.</p></hgroup>
   <div>
     <p class="marco-intro">Leo la fuente oficial, no la nota de prensa, y separo en cada pantalla lo que pide la norma de lo que decido yo. Lo que no he verificado queda marcado como pendiente, no como hecho.</p>
     <div class="resumen">
@@ -124,7 +124,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-disciplinas" class="sec" id="disciplinas">
-  <h2 class="sec-label" id="h-disciplinas">Cinco disciplinas<small>Dos explican por qué alguien decide. Tres, cómo entiende lo que ve.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-disciplinas">Cinco disciplinas</h2><p class="sec-bajada">Dos explican por qué alguien decide. Tres, cómo entiende lo que ve.</p></hgroup>
   <div>
     <p class="lead-label" id="g-porque">Por qué alguien decide</p>
     <ul class="marco" aria-labelledby="g-porque">
@@ -138,7 +138,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-ingenieria" class="sec" id="ingenieria">
-  <h2 class="sec-label" id="h-ingenieria">Ingeniería de software<small>Con la mentalidad de Robert C. Martin: lo que me llevo de tres de sus libros.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-ingenieria">Ingeniería de software</h2><p class="sec-bajada">Con la mentalidad de Robert C. Martin: lo que me llevo de tres de sus libros.</p></hgroup>
   <div>
     <ul class="marco tres">
       ${LIBROS.map((l) => item(l, `<cite lang="en">${l.t}</cite>`)).join('\n      ')}
@@ -147,7 +147,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-mejoro" class="sec" id="como-mejoro">
-  <h2 class="sec-label" id="h-mejoro">Cómo mejoro<small>Mejora continua, con evidencia.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-mejoro">Cómo mejoro</h2><p class="sec-bajada">Mejora continua, con evidencia.</p></hgroup>
   <div>
     <p class="marco-intro">Los ejemplos de qué no hacer los saco primero de mi propio trabajo, no del de otros: corregir lo propio enseña más que criticar lo ajeno. Por eso publico mis correcciones con fecha.</p>
     <div class="btn-row">
