@@ -40,6 +40,7 @@ export const PLATAFORMAS = [
       { t: 'Inicio de sesión y primer registro', h: ['id'] },
       { t: 'Cuentas y tarjetas', h: ['spei', 'emi'] },
       { t: 'Tarjeta virtual', h: ['emi'] },
+      { t: 'Agregar la tarjeta a <span class="nw">Google Wallet</span>', h: ['emi'] },
       { t: 'Transferencias SPEI', h: ['spei'] },
       { t: 'Transferir con QR', h: ['spei', 'qre'] },
       { t: 'Pago de servicios', h: ['spei'] },
@@ -105,7 +106,7 @@ const RECORRIDOS = {
   },
   emi: {
     estaciones: [
-      ['App', 'Cuentas, tarjetas y tarjeta virtual.'],
+      ['App', 'Cuentas, tarjetas y tarjeta virtual; la tarjeta se agrega a Google Wallet.'],
       ['Dashboard', 'Gestión de tarjetas.'],
       ['Cooperativa', 'Cada persona gasta con su tarjeta asignada.'],
     ],

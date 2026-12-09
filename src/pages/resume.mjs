@@ -74,7 +74,7 @@ ${barraCv('en')}
   <section class="cv-sec" aria-labelledby="r-skills">
     <h2 id="r-skills">Skills</h2>
     <dl class="skills">
-      <div><dt>Payments:</dt> <dd>acquiring, issuing, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
+      <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
       <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
       <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1, COGA.</dd></div>
@@ -90,7 +90,7 @@ ${barraCv('en')}
     </ul>
   </section>
 
-  <p class="cv-foot">Updated ${longDate(site.actualizado)} · ${site.urlTexto}/cv/resume/</p>
+  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/cv/resume/</p>
 </article>
 </div>
 </div>`;
