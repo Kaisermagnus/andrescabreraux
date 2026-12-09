@@ -604,6 +604,26 @@ if (BROWSER) {
       if ((await page.title()) !== titulo) falla(`PDF de ${ruta}`, 'después de imprimir no regresa el título de la página');
     }
     await ctx.close();
+    // Resumen del CV y del Resume: máximo 3 renglones impresos (Andrés, 9 de diciembre de 2026). Se mide con el ancho útil
+    // de la hoja: Carta 710 px y A4 688 px (márgenes de @page de 14 mm a los lados).
+    for (const [ancho, formato] of [[710, 'Carta'], [688, 'A4']]) {
+      const ctxRes = await browser.newContext({ viewport: { width: ancho, height: 1000 } });
+      const pRes = await ctxRes.newPage();
+      await pRes.emulateMedia({ media: 'print' });
+      for (const [ruta, sel] of [['/cv/', '#cv-perfil + p'], ['/cv/resume/', '#r-sum + p']]) {
+        await pRes.goto(base + ruta);
+        const renglones = await pRes.evaluate((s) => {
+          const el = document.querySelector(s);
+          if (!el) return 0;
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+        }, sel);
+        if (renglones === 0) falla(`Resumen de ${ruta}`, `no se encontró ${sel}`);
+        else if (renglones > 3) falla(`Resumen de ${ruta} (${formato})`, `${renglones} renglones impresos; el máximo es 3`);
+      }
+      await ctxRes.close();
+    }
     // Reducir movimiento (WCAG 2.3.3): el tema cambia al instante y nada se anima
     const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
     const quieto = await ctxQuieto.newPage();

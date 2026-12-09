@@ -32,7 +32,6 @@ ${barraCv('en')}
       </ul>
       <ul class="bul">
         <li><b>Dashboard (web, desktop and mobile):</b> took home, accounts, cards, terminals, investments and chargebacks, plus merchant onboarding and checkout APIs, from research to launch.</li>
-        <li><b>Dashboard AI assistant:</b> led and evaluated the module, which answers plain-language questions with tables and charts, for intent, accuracy, clarity and edge cases.</li>
         <li><b>iOS and Android app:</b> took tandas, SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
         <li><b>MPOS terminal:</b> took pre-authorizations, split, cash and QR payments, and table-service zones with server PINs from research to launch; improved decline messages and roles.</li>
         <li><b>E-commerce checkout and payment links:</b> defined the payment flow, visual design and developer documentation.</li>
@@ -74,10 +73,9 @@ ${barraCv('en')}
   <section class="cv-sec" aria-labelledby="r-skills">
     <h2 id="r-skills">Skills</h2>
     <dl class="skills">
-      <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, CoDi, DiMo, chargebacks, reconciliation, KYC.</dd></div>
+      <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
       <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
-      <div><dt>Regulation:</dt> <dd>Banco de México mobile transfer guidelines, LTOSF, LFPDPPP, LFPIORPI, PCI DSS, WCAG 2.1, COGA.</dd></div>
     </dl>
   </section>
 

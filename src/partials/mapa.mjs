@@ -14,7 +14,7 @@ export const HILOS = [
   { id: 'id', tipo: 'hilo', nombre: 'Identidad y acceso' },
   { id: 'rech', tipo: 'hilo', nombre: 'Rechazos y disputas' },
   { id: 'qre', tipo: 'hilo', nombre: 'Efectivo y QR' },
-  { id: 'datos', tipo: 'hilo', nombre: 'Datos e IA' },
+  { id: 'datos', tipo: 'hilo', nombre: 'Datos e integración' },
 ];
 
 const tap = { t: 'Tap to Pay: cobro sin contacto en el celular del comercio', h: [TAP_RIEL] };
@@ -31,7 +31,6 @@ export const PLATAFORMAS = [
       { t: 'Terminales', h: ['tp'] },
       { t: 'Tarjetas', h: ['emi'] },
       { t: 'API de checkout', h: ['cnp', 'datos'] },
-      { t: 'Asistente IA: preguntas en lenguaje natural, respuestas en tabla', h: ['datos', 'tp', 'cnp'], ia: true },
     ],
   },
   {
@@ -92,7 +91,6 @@ const RECORRIDOS = {
     estaciones: [
       [TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
       ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
-      ['Asistente IA', 'Se pregunta: «aprobados con Mastercard en los últimos 30 días».'],
     ],
     idea: 'Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.',
   },
@@ -150,9 +148,8 @@ const RECORRIDOS = {
       ['Terminal MPOS', 'Historial de transacciones.'],
       ['Checkout', 'Documentación para desarrolladores.'],
       ['Dashboard', 'API de checkout, terminales y tarjetas.'],
-      ['Asistente IA', 'Preguntas en lenguaje natural, respuestas en tabla.'],
     ],
-    idea: '«Aprobados con Mastercard en los últimos 30 días» solo se responde bien si cada módulo nombró igual sus datos. La arquitectura de información también es infraestructura para la IA.',
+    idea: 'Un mismo cobro aparece en el historial de la terminal, en la API y en el dashboard: si cada módulo lo nombra distinto, el comercio no lo reconoce como el mismo. La arquitectura de información también es infraestructura.',
   },
 };
 
@@ -190,7 +187,7 @@ function plataforma(p) {
         <h3 class="plataforma-t">${p.nombre}</h3>
         <p class="plataforma-donde">${p.donde}</p>
         <ul class="modulos">
-          ${p.modulos.map((m) => `<li data-hilos="${m.h.join(' ')}"${m.ia ? ' class="modulo-ia"' : ''}>${m.t}</li>`).join('\n          ')}
+          ${p.modulos.map((m) => `<li data-hilos="${m.h.join(' ')}">${m.t}</li>`).join('\n          ')}
         </ul>
       </li>`;
 }
