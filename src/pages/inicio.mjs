@@ -1,7 +1,7 @@
 import { site } from '../site.mjs';
 import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
-import { tarjetaCaso, filaCaso } from '../casos.mjs';
+import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
 // Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): cada palabra dura 0.9 s, el recorrido da una vuelta
@@ -13,7 +13,10 @@ const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
 const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
 const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
-const SKILLS = ['UX Research', 'Estrategia de producto', 'PRD', 'Prototipado', 'Diseño de interacción', 'Accesibilidad', 'Pagos', 'Regulación mexicana'];
+// Casos estrella del inicio (Andrés, 8 de diciembre de 2026): en vez de una fila de habilidades sueltas, los casos que
+// las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
+// sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
+const ESTRELLAS = ['00', '01'];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
@@ -28,12 +31,11 @@ const body = `
       <div class="titular">
         <h1 class="display" id="h-hero"><span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span></h1>
       </div>
-      <ul aria-label="Lo que hago" class="chips hero-skills">
-        ${SKILLS.map((k) => `<li class="chip">${k}</li>`).join('')}
+      <ul aria-label="Casos estrella" class="estrellas">
+        ${ESTRELLAS.map((id) => `<li>${tarjetaEstrella(id)}</li>`).join('\n        ')}
       </ul>
       <div class="btn-row">
-        <a class="btn" href="/portfolio/">Ver portfolio</a>
-        <a class="btn ghost" href="/cv/">Ver CV y Resume</a>
+        <a class="btn" href="/portfolio/">Ver todo el portfolio</a>
       </div>
     </div>
     ${comprobante()}
