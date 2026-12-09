@@ -9,6 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../src/site.mjs';
 import { esExterno } from '../src/enlaces.mjs';
+import { palabras, minutos, textoLectura, destino } from '../src/lectura.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -120,6 +121,21 @@ for (const [ruta, h] of html) {
   for (const r of rutas) {
     const quien = (r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '';
     if (!/^<span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(quien)) falla('/', `el perfil «${textoPlano(quien).trim()}» no lleva su ícono decorativo (aria-hidden)`);
+  }
+  // Andrés, 9 de diciembre de 2026: cada descripción corta tiene 17 palabras y el tiempo estimado va debajo del enlace.
+  // El tiempo es el de lectura de lo que abre el enlace (página o sección), medido igual que al compilar (src/lectura.mjs).
+  const mains = new Map([...html].map(([r, h]) => [r, (h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] ?? '']));
+  for (const m of (html.get('/') ?? '').matchAll(/<a class="ruta" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const [, href, r] = m;
+    const perfil = textoPlano((r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '').trim();
+    const que = textoPlano((r.match(/<span class="ruta-que">([\s\S]*?)<\/span>/) || [])[1] ?? '').trim();
+    const n = que.split(/\s+/).filter((t) => /[\p{L}\p{N}]/u.test(t)).length;
+    if (n !== 17) falla('/', `la descripción de «${perfil}» tiene ${n} palabras; deben ser 17`);
+    const ir = (r.match(/<span class="ruta-ir"><span class="ruta-dest">[^<]+<\/span><span class="ruta-t">([^<]*)<\/span><\/span>/) || [])[1];
+    if (ir == null) { falla('/', `en «${perfil}» el tiempo estimado no va debajo del enlace (ruta-dest y luego ruta-t)`); continue; }
+    let esperado;
+    try { esperado = textoLectura(minutos(palabras(destino(mains, href.replace(BASE, ''))))); } catch (e) { falla('/', e.message); continue; }
+    if (ir !== esperado) falla('/', `«${perfil}» dice «${ir}», pero lo que abre su enlace (${href.replace(BASE, '')}) se lee en «${esperado}»`);
   }
 }
 
@@ -564,6 +580,10 @@ if (BROWSER) {
           botones: document.querySelectorAll('.hero .btn-row a, .hero .btn-row button').length,
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
+            const d = caja(a.querySelector('.ruta-dest')), t = caja(a.querySelector('.ruta-t'));
+            return { dest: a.querySelector('.ruta-dest')?.textContent, debajo: t.top >= d.bottom - 1 };
+          }),
         };
       });
       const limite = height - 16;
@@ -586,6 +606,7 @@ if (BROWSER) {
       } else if (width >= 561 && hero.tarjetas.some((t) => t.bottom > limite)) falla('Portada', `en ${nombre} alguna tarjeta estrella queda abajo del primer pliegue`);
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
       if (!hero.cv) falla('Portada', 'la tarjeta «Trayectoria en resumen» ya no lleva al CV: es el único acceso al CV desde el inicio');
+      for (const r of hero.rutas) if (!r.debajo) falla('Portada', `en ${nombre} el tiempo estimado de «${r.dest}» no queda debajo del enlace`);
       await ctxP.close();
     }
 
