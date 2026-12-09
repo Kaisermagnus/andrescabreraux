@@ -173,6 +173,10 @@ else {
   if (indice.s.filter((sug) => sug.d).length < 4) falla('buscador', 'con el campo vacío deben ofrecerse al menos 4 búsquedas sugeridas');
 }
 
+// ---------- 4c. Preguntas rápidas: banco publicado, enlaces y página sin JavaScript (scripts/verify-preguntas.mjs) ----------
+const preguntasRapidas = await import('./verify-preguntas.mjs');
+await preguntasRapidas.estatico({ DIST, html, ids, falla });
+
 // ---------- 5. En el navegador: accesibilidad, consola, desbordes y apariencia ----------
 let revisadas = 0;
 if (BROWSER) {
@@ -578,6 +582,9 @@ if (BROWSER) {
     await pq.click('[data-buscar-abrir]');
     if ((await pq.evaluate(() => getComputedStyle(document.querySelector('[data-buscar-dialogo]')).animationName)) !== 'none') falla('Reducir movimiento', 'la ventana del buscador se anima');
     await ctxBQ.close();
+
+    // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
+    await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
   } finally {
     await browser.close();
     srv.close();

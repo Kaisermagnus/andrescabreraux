@@ -1,6 +1,7 @@
 import { site } from '../site.mjs';
 import { comprobante, pend } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
+import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
@@ -45,6 +46,7 @@ const body = `
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
   <h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?<small>Cinco caminos, según lo que necesitas y el tiempo que tienes.</small></h2>
+  <div>
   <ul class="rutas">
     <li><a class="ruta" href="/cv/"><span class="ruta-quien">Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
     <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
@@ -52,6 +54,8 @@ const body = `
     <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
     <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
   </ul>
+  <p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>
+  </div>
 </section>
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
