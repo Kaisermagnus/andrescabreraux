@@ -5,6 +5,7 @@
 // 4. Índice «En este caso»: marca la sección que está en pantalla y cierra el índice plegable al elegir una.
 // 5. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
 // 6. Preguntas rápidas: respuestas fijas por perfil, tomadas del sitio (pie, portada y /preguntas/). No es IA.
+// 7. Idioma: ofrece el otro idioma si el navegador lo prefiere y recuerda lo que la persona elige (antes de pintar).
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 (function () {
@@ -62,6 +63,73 @@
     });
   }
 
+  // 7. Idioma (antes de pintar). El español vive en las rutas de siempre y el inglés bajo /en/; cada página traducida
+  //    declara su par con <link rel="alternate" hreflang>, que está en el <head> antes de este script.
+  //    - Sin elección guardada: si el navegador prefiere el otro idioma, se marca <html data-ofrecer-idioma> y el CSS
+  //      muestra una línea que lo ofrece. No se redirige por suposición: Google lo desaconseja y Googlebot rastrea sin idioma.
+  //    - Con elección guardada (aviso o selector): al ENTRAR al sitio desde fuera, la página abre en ese idioma.
+  //      Dentro del sitio mandan los enlaces, así nadie queda encerrado en un idioma (el selector siempre funciona).
+  //    Sin JavaScript no hay aviso ni memoria; el selector es un enlace normal.
+  var KEY_IDIOMA = 'idioma';
+  var SITIO = root.getAttribute('data-sitio') === 'en' ? 'en' : 'es';
+  var EN = SITIO === 'en';
+  function idiomaGuardado() {
+    try {
+      var v = window.localStorage.getItem(KEY_IDIOMA);
+      return v === 'es' || v === 'en' ? v : null;
+    } catch (e) { return null; }
+  }
+  function guardarIdioma(v) {
+    try { window.localStorage.setItem(KEY_IDIOMA, v); } catch (e) { /* almacenamiento bloqueado: vale solo esta visita */ }
+  }
+  // El primer idioma de la lista del navegador que sea español o inglés; si no aparece ninguno, inglés (el puente).
+  function idiomaDelNavegador() {
+    var lista = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < lista.length; i++) {
+      var base = String(lista[i]).toLowerCase().split('-')[0];
+      if (base === 'es' || base === 'en') return base;
+    }
+    return 'en';
+  }
+  function vieneDeFuera() {
+    try { return !document.referrer || new URL(document.referrer).origin !== window.location.origin; } catch (e) { return true; }
+  }
+  (function () {
+    var guardado = idiomaGuardado();
+    var par = document.querySelector('link[rel="alternate"][hreflang="' + (EN ? 'es' : 'en') + '"]');
+    if (guardado && guardado !== SITIO && par && vieneDeFuera()) {
+      // Solo la ruta del par, en este mismo origen (sirve también en la vista previa y en pruebas locales).
+      // Conserva la búsqueda y el ancla: los ids de sección son los mismos en los dos idiomas.
+      var destino = new URL(new URL(par.getAttribute('href'), window.location.href).pathname, window.location.href);
+      destino.search = window.location.search;
+      destino.hash = window.location.hash;
+      window.location.replace(destino.href);
+      return;
+    }
+    if (!guardado && idiomaDelNavegador() !== SITIO) root.setAttribute('data-ofrecer-idioma', EN ? 'es' : 'en');
+  })();
+  function iniciarIdioma() {
+    // Elegir un idioma (aviso o selector) lo guarda antes de seguir el enlace; también con clic medio o Ctrl+clic.
+    function alElegir(e) {
+      var a = e.target.closest ? e.target.closest('[data-idioma-elegir]') : null;
+      if (a) guardarIdioma(a.getAttribute('data-idioma-elegir'));
+    }
+    document.addEventListener('click', alElegir);
+    document.addEventListener('auxclick', alElegir);
+    var aviso = document.querySelector('.idioma-aviso');
+    if (!aviso) return;
+    var quedar = aviso.querySelector('[data-idioma-quedar]');
+    if (quedar) {
+      quedar.addEventListener('click', function () {
+        guardarIdioma(quedar.getAttribute('data-idioma-quedar'));
+        root.removeAttribute('data-ofrecer-idioma');
+        // El botón desaparece: el foco pasa al contenido, no al inicio de la página.
+        var main = document.getElementById('contenido');
+        if (main) main.focus();
+      });
+    }
+  }
+
   function cada(lista, fn) { Array.prototype.forEach.call(lista, fn); }
 
   function iniciarMapa(mapa) {
@@ -99,8 +167,10 @@
       });
       if (anunciar && estado) {
         estado.textContent = todo
-          ? 'Se muestra todo el mapa.'
-          : nombre + ': pasa por ' + nPlataformas + ' plataformas y ' + nModulos + ' módulos, resaltados en el mapa.';
+          ? (EN ? 'Showing the whole map.' : 'Se muestra todo el mapa.')
+          : EN
+            ? nombre + ': runs through ' + nPlataformas + ' platforms and ' + nModulos + ' modules, highlighted on the map.'
+            : nombre + ': pasa por ' + nPlataformas + ' plataformas y ' + nModulos + ' módulos, resaltados en el mapa.';
       }
     }
 
@@ -121,7 +191,7 @@
   function iniciarConteos(cifras) {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
-      return n.toLocaleString('es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+      return n.toLocaleString(EN ? 'en-US' : 'es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
     };
     var obs = new IntersectionObserver(function (entradas) {
       cada(entradas, function (e) {
@@ -172,7 +242,7 @@
   // 5. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
   //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
   //    Patrón combobox de ARIA 1.2: el foco se queda en el campo y las flechas recorren las opciones.
-  var INDICE = '__INDICE_BUSQUEDA__';
+  var INDICE = EN ? '__INDICE_BUSQUEDA_EN__' : '__INDICE_BUSQUEDA__';
   var scriptPropio = document.currentScript;
   var KEY_ATAJO = 'atajo-buscar';
   var VACIAS = {};
@@ -501,12 +571,40 @@
     return url;
   }
   function urlBusqueda(q) {
-    var url = urlPagina('buscar/');
+    var url = urlPagina(EN ? 'en/search/' : 'buscar/');
     url.search = '?q=' + encodeURIComponent(q.trim());
     return url;
   }
 
-  function plural(n, uno, varios) { return n.toLocaleString('es-MX') + ' ' + (n === 1 ? uno : varios); }
+  function plural(n, uno, varios) { return n.toLocaleString(EN ? 'en-US' : 'es-MX') + ' ' + (n === 1 ? uno : varios); }
+  // Textos del buscador en el idioma de la página.
+  var TB = EN ? {
+    sugeridas: 'Suggested searches', prueba: 'Try', parciales: 'Partial matches', resultados: 'Results',
+    verLos: function (n) { return 'See all ' + n + ' results'; },
+    sug: ['suggested search', 'suggested searches'], res: ['result', 'results'],
+    flechas: 'Use the arrow keys to browse them.',
+    sinRes: function (c) { return 'No results for ' + c + '.'; },
+    correccion: function (c, k) { return 'No matches for ' + c + '. Showing results for “' + k + '”.'; },
+    correccionCorta: function (c, t, k) { return 'No matches for ' + c + '. ' + t + ' for “' + k + '”.'; },
+    parcialAviso: 'No result has every word. Showing the ones that have some.',
+    parcial: function (t, c) { return t + ' with some of the words in ' + c + '.'; },
+    para: function (t, c) { return t + ' for ' + c + '.'; },
+    cargando: 'Loading the site index…', fallo: 'Search could not load.', mapa: 'Open the site map',
+    pagina: 'Page', sitio: 'Site', abre: '“', cierra: '”'
+  } : {
+    sugeridas: 'Búsquedas sugeridas', prueba: 'Prueba con', parciales: 'Coincidencias parciales', resultados: 'Resultados',
+    verLos: function (n) { return 'Ver los ' + n + ' resultados'; },
+    sug: ['búsqueda sugerida', 'búsquedas sugeridas'], res: ['resultado', 'resultados'],
+    flechas: 'Usa las flechas para recorrerlas.',
+    sinRes: function (c) { return 'Sin resultados para ' + c + '.'; },
+    correccion: function (c, k) { return 'Sin coincidencias para ' + c + '. Te muestro resultados para «' + k + '».'; },
+    correccionCorta: function (c, t, k) { return 'Sin coincidencias para ' + c + '. ' + t + ' para «' + k + '».'; },
+    parcialAviso: 'Ningún resultado tiene todas las palabras. Te muestro los que tienen alguna.',
+    parcial: function (t, c) { return t + ' con alguna de las palabras de ' + c + '.'; },
+    para: function (t, c) { return t + ' para ' + c + '.'; },
+    cargando: 'Cargando el índice del sitio…', fallo: 'No pude cargar el buscador.', mapa: 'Abre el mapa del sitio',
+    pagina: 'Página', sitio: 'Sitio', abre: '«', cierra: '»'
+  };
 
   function iniciarBuscador(raiz, alCerrar) {
     var input = raiz.querySelector('input[role="combobox"]');
@@ -528,7 +626,7 @@
       nota.textContent = texto;
       if (enlace) {
         var a = document.createElement('a');
-        a.href = urlPagina('buscar/').href;
+        a.href = urlPagina(EN ? 'en/search/' : 'buscar/').href;
         a.textContent = enlace;
         nota.appendChild(document.createTextNode(' '));
         nota.appendChild(a);
@@ -600,7 +698,7 @@
       var ws = r.usadas.filter(Boolean).map(function (e) { return e.w; });
       var t = span('op-t');
       marcar(t, d.h, ws);
-      var donde = d.o ? (pag.g === d.h || pag.g === 'Sitio' ? 'Página' : pag.g) : pag.c === pag.g ? pag.t : pag.c + ' · ' + pag.t.replace(/^[^:]+:\s*/, '');
+      var donde = d.o ? (pag.g === d.h || pag.g === TB.sitio ? TB.pagina : pag.g) : pag.c === pag.g ? pag.t : pag.c + ' · ' + pag.t.replace(/^[^:]+:\s*/, '');
       el.appendChild(t);
       el.appendChild(span('op-c', donde));
       var frag = fragmento(d, ws);
@@ -645,10 +743,10 @@
       var r = buscar(motor, q);
       var sugs = sugerir(motor, q);
       var mensaje;
-      var tituloSug = 'Búsquedas sugeridas';
+      var tituloSug = TB.sugeridas;
       if (hay && !r.lista.length && !sugs.length) {
         sugs = destacadas(motor);
-        tituloSug = 'Prueba con';
+        tituloSug = TB.prueba;
       }
       if (sugs.length) {
         var gs = grupo(tituloSug);
@@ -656,34 +754,34 @@
       }
       if (r.lista.length) {
         var visibles = limite ? recortar(r.lista, limite) : r.lista;
-        var gr = grupo(r.parcial ? 'Coincidencias parciales' : 'Resultados');
+        var gr = grupo(r.parcial ? TB.parciales : TB.resultados);
         visibles.forEach(function (x) { resultado(gr, x); });
         if (visibles.length < r.lista.length) {
           var todos = opcion(gr, 'op-todos', function () { ir(urlBusqueda(input.value)); });
-          todos.textContent = 'Ver los ' + r.lista.length.toLocaleString('es-MX') + ' resultados';
+          todos.textContent = TB.verLos(r.lista.length.toLocaleString(EN ? 'en-US' : 'es-MX'));
         }
       }
       expandida(ops.length > 0);
-      var cita = '«' + q.trim() + '»';
+      var cita = TB.abre + q.trim() + TB.cierra;
       if (!hay) {
         avisar('');
-        mensaje = plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '. Usa las flechas para recorrerlas.';
+        mensaje = plural(sugs.length, TB.sug[0], TB.sug[1]) + '. ' + TB.flechas;
       } else if (!r.lista.length) {
-        avisar(q.trim().length < 2 ? '' : 'Sin resultados para ' + cita + '.');
-        mensaje = (q.trim().length < 2 ? '' : 'Sin resultados para ' + cita + '. ') + plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '.';
+        avisar(q.trim().length < 2 ? '' : TB.sinRes(cita));
+        mensaje = (q.trim().length < 2 ? '' : TB.sinRes(cita) + ' ') + plural(sugs.length, TB.sug[0], TB.sug[1]) + '.';
       } else {
-        var total = plural(r.lista.length, 'resultado', 'resultados');
+        var total = plural(r.lista.length, TB.res[0], TB.res[1]);
         if (r.correccion) {
-          avisar('Sin coincidencias para ' + cita + '. Te muestro resultados para «' + r.correccion + '».');
-          mensaje = 'Sin coincidencias para ' + cita + '. ' + total + ' para «' + r.correccion + '».';
+          avisar(TB.correccion(cita, r.correccion));
+          mensaje = TB.correccionCorta(cita, total, r.correccion);
         } else if (r.parcial) {
-          avisar('Ningún resultado tiene todas las palabras. Te muestro los que tienen alguna.');
-          mensaje = total + ' con alguna de las palabras de ' + cita + '.';
+          avisar(TB.parcialAviso);
+          mensaje = TB.parcial(total, cita);
         } else {
           avisar('');
-          mensaje = total + ' para ' + cita + '.';
+          mensaje = TB.para(total, cita);
         }
-        if (sugs.length) mensaje += ' ' + plural(sugs.length, 'búsqueda sugerida', 'búsquedas sugeridas') + '.';
+        if (sugs.length) mensaje += ' ' + plural(sugs.length, TB.sug[0], TB.sug[1]) + '.';
       }
       anunciar(mensaje);
       if (enPagina) {
@@ -694,15 +792,15 @@
 
     function preparar() {
       if (motor) { pintar(); return; }
-      avisar('Cargando el índice del sitio…');
+      avisar(TB.cargando);
       cargarIndice().then(function () {
         avisar('');
         pintar();
         raiz.setAttribute('data-listo', '');
       }, function () {
         expandida(false);
-        avisar('No pude cargar el buscador.', enPagina ? '' : 'Abre el mapa del sitio');
-        anunciar('No pude cargar el buscador.');
+        avisar(TB.fallo, enPagina ? '' : TB.mapa);
+        anunciar(TB.fallo);
       });
     }
 
@@ -1256,6 +1354,7 @@
       window.addEventListener('beforeprint', function () { document.title = hoja.getAttribute('data-titulo-pdf'); });
       window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
     }
+    iniciarIdioma();
     iniciarBusqueda();
     iniciarAsistente();
     var imprimir = document.querySelector('[data-imprimir]');

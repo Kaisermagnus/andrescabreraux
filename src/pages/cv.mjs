@@ -1,16 +1,28 @@
 import { site, fechaLarga } from '../site.mjs';
 
-export function barraCv(actual) {
+const BARRA = {
+  es: { lang: 'es', nav: 'Versión del documento', hint: 'Una columna, lista para sistemas de seguimiento de candidatos (ATS).', imprimir: 'Imprimir o guardar PDF', resume: '/cv/resume/' },
+  en: { lang: 'en-US', nav: 'Document version', hint: 'One column, ready for applicant tracking systems (ATS).', imprimir: 'Print or save as PDF', resume: '/en/resume/' },
+};
+
+/**
+ * Barra del CV y el Resume.
+ * @param {'es'|'en'} actual documento que se muestra
+ * @param {'es'|'en'} [i] idioma del sitio: en /en/resume/ la barra habla inglés y el Resume vive en /en/resume/
+ */
+export function barraCv(actual, i = 'es') {
+  const b = BARRA[i];
   const es = actual === 'es' ? ' aria-current="page"' : '';
   const en = actual === 'en' ? ' aria-current="page"' : '';
-  return `<div class="cv-bar" lang="es">
-  <nav class="lang" aria-label="Versión del documento">
-    <a href="/cv/"${es} lang="es">CV · español</a>
-    <a href="/cv/resume/"${en} lang="en">Resume · English</a>
+  const hl = (l) => (l.slice(0, 2) !== b.lang.slice(0, 2) ? ` hreflang="${l}"` : '');
+  return `<div class="cv-bar" lang="${b.lang}">
+  <nav class="lang" aria-label="${b.nav}">
+    <a href="/cv/"${es} lang="es"${hl('es')}>CV · español</a>
+    <a href="${b.resume}"${en} lang="en"${hl('en')}>Resume · English</a>
   </nav>
   <span class="grow"></span>
-  <p class="hint">Una columna, lista para sistemas de seguimiento de candidatos (ATS).</p>
-  <button class="btn ghost" type="button" data-imprimir hidden><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Imprimir o guardar PDF</button>
+  <p class="hint">${b.hint}</p>
+  <button class="btn ghost" type="button" data-imprimir hidden><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${b.imprimir}</button>
 </div>`;
 }
 

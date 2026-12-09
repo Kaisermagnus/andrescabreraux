@@ -1,6 +1,7 @@
 // Piezas reutilizables del sistema «Comprobante» y marcas de borrador.
 import { site } from './site.mjs';
 import { svgIcono } from './iconos.mjs';
+import { destino } from './i18n.mjs';
 
 /** Escapa texto para HTML. */
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -27,13 +28,18 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
  */
 export const DOMINIO = [
-  ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>'],
-  ['carrito', 'Tarjeta no presente: checkout y link de cobro'],
-  ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito'],
-  ['transferencia', 'Frontend SPEI: cuentas digitales y transferencias'],
-  ['moneda', 'Crédito personal y micropréstamos'],
-  ['cooperativa', 'Cooperativas de consumo'],
+  ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>', 'Card present: MPOS and <span class="nw">Tap to Pay</span>'],
+  ['carrito', 'Tarjeta no presente: checkout y link de cobro', 'Card not present: checkout and payment links'],
+  ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito', 'BIN sponsor issuing: credit cards'],
+  ['transferencia', 'Frontend SPEI: cuentas digitales y transferencias', 'SPEI front end: digital accounts and transfers'],
+  ['moneda', 'Crédito personal y micropréstamos', 'Personal credit and microloans'],
+  ['cooperativa', 'Cooperativas de consumo', 'Consumer cooperatives'],
 ];
+
+const RC = {
+  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software<span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span>', ment: 'Mentoría', mentD: '150+ personas desde 2018', cv: 'Ver el CV completo' },
+  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software<span class="rc-dd-sub">6 in UX · 10 in growth marketing, overlapping</span>', ment: 'Mentoring', mentD: '150+ people since 2018', cv: 'See the full resume' },
+};
 
 /**
  * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
@@ -41,30 +47,37 @@ export const DOMINIO = [
  * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
  * con clientes financieros en consultoras y agencias. Sin nota explicativa al pie: la forma se explica sola.
  */
-export function comprobante() {
+export function comprobante(i = 'es') {
+  const t = RC[i];
+  const cv = destino(i, '/cv/');
   return `<aside aria-labelledby="rc-t" class="receipt">
   <div class="rc-head">
-    <p class="rc-title" id="rc-t">Trayectoria en resumen</p>
+    <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
   <p class="rc-amount num">4+</p>
-  <p class="rc-amount-sub">años en servicios financieros</p>
-  <ul aria-label="Dominio en servicios financieros" class="rc-dominio">
-    ${DOMINIO.map(([ico, t]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${t}</span></li>`).join('\n    ')}
+  <p class="rc-amount-sub">${t.anios}</p>
+  <ul aria-label="${t.dominio}" class="rc-dominio">
+    ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Experiencia</dt><dd>16 años en TI y software<span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span></dd></div>
-    <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
+    <div><dt>${t.exp}</dt><dd>${t.expD}</dd></div>
+    <div><dt>${t.ment}</dt><dd>${t.mentD}</dd></div>
   </dl>
-  <a class="rc-cep" href="/cv/">Ver el CV completo</a>
+  <a class="rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
 </aside>`;
 }
 
 /** Nota de datos simulados, la misma en todo el sitio. */
-export const notaSimulado = `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
+const AB = '<span lang="es-MX">Agregador Bancario</span>';
+export const notaSimulado = (i = 'es') => i === 'en'
+  ? `<p class="sim-note"><span class="tag sim">Simulated data</span> Every figure comes from the engine of the ${AB}, a fictional aggregator with 19 months of reproducible operation. Read them as direction, not proof.</p>`
+  : `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
 
 /** Aviso de alcance: simulación de portafolio, no un servicio financiero. */
-export const avisoSimulacion = `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
+export const avisoSimulacion = (i = 'es') => i === 'en'
+  ? `<p class="aviso">The ${AB} is a fictional aggregator created for portfolio purposes, and the screens are my own proposals: they don’t show my employer’s product or any other company’s. I don’t offer or operate financial services: no institution, partner, client or data corresponds to a real organization, and no screen moves money or asks for real data. The regulatory references are real and carry a verification date: regulation changes, and the date is part of the data.</p>`
+  : `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
 
 /**
  * Cierre de bloque (Andrés, 9 de diciembre de 2026): un solo estándar para la línea que va debajo de cada bloque y lleva
