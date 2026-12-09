@@ -20,7 +20,7 @@ ${barraCv('en')}
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum">Summary</h2>
-    <p>16 years in IT and software (6 in UX design, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
+    <p>16 years in IT and software (6 in UX, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">

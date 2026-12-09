@@ -32,7 +32,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en TI y software: 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
+    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en TI y software: 6 en UX y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
