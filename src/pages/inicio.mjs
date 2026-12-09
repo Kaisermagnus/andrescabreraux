@@ -1,5 +1,5 @@
 import { site } from '../site.mjs';
-import { comprobante } from '../components.mjs';
+import { comprobante, cierre } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
@@ -112,7 +112,7 @@ const cuerpo = (i) => {
   <ul class="rutas">
     ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
   </ul>
-  ${t(`<p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>`, '')}
+  ${cierre(t('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', 'Have a specific question? Fixed answers by profile, taken from this site.'), enlacePreguntas(undefined, i))}
   </div>
 </section>
 
@@ -136,13 +136,13 @@ const cuerpo = (i) => {
     </article>
     <article>
       <h3 class="h3">${t('Experiencias con IA', 'AI experiences')}</h3>
-      <p>${t('Llevé y evalué el asistente IA de un dashboard de pagos, que responde preguntas con tablas: intención, exactitud, claridad y casos límite. En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.', 'I led and evaluated the AI assistant of a payments dashboard, which answers questions with tables: intent, accuracy, clarity and edge cases. At a previous company I led prompt iteration for OpenAI-based apps: half the development time and 94% satisfaction. And I use AI to build: this site is made with AI as a copilot, and I review and approve every change before it ships.')}</p>
+      <p>${t('En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.', 'At a previous company I led prompt iteration for OpenAI-based apps: half the development time and 94% satisfaction. And I use AI to build: this site is made with AI as a copilot, and I review and approve every change before it ships.')}</p>
       <ul aria-label="${t('IA', 'AI')}" class="chips">
-        <li class="chip">${t('IA conversacional', 'Conversational AI')}</li><li class="chip">${t('Asistentes de datos', 'Data assistants')}</li><li class="chip">${t('Evaluación de LLM', 'LLM evaluation')}</li><li class="chip">${t('Diseño de prompts', 'Prompt design')}</li>
+        <li class="chip">${t('Diseño de prompts', 'Prompt design')}</li><li class="chip">${t('Apps con OpenAI', 'OpenAI apps')}</li><li class="chip">${t('IA como copiloto', 'AI as a copilot')}</li>
       </ul>
     </article>
   </div>
-  <p class="ver-todos hago-mas">${enlace(i, '/sobre-mi/', t('Sobre mí: cómo llegué aquí, mi proceso y mis herramientas', 'About me: how I got here, my process and my tools'))}</p>
+  ${cierre(t('Cómo llegué aquí, mi proceso y mis herramientas.', 'How I got here, my process and my tools.'), enlace(i, '/sobre-mi/', t('Sobre mí', 'About me')))}
   </div>
 </section>
 
@@ -166,22 +166,24 @@ ${mapa(i)}
       <li><h3>${t('Marketing y confianza', 'Marketing and trust')}</h3><div><p>${t('Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.', 'A warning that alarms on every transfer teaches people the app overreacts. One that appears when it matters builds trust in the brand.')}</p></div></li>
     </ol>
     <p><span class="tag mia">${t('Decisión mía', 'My decision')}</span> ${t('Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.', 'The full warning the first time, and a discreet marker after that. Eight lenses, one screen.')}</p>
-    <p>${enlace(i, '/como-pienso/', t('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software', 'The framework behind these lenses: compliance, five disciplines and software engineering'))}</p>
+    ${cierre(t('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software.', 'The framework behind these lenses: compliance, five disciplines and software engineering.'), enlace(i, '/como-pienso/', t('Cómo pienso y cómo construyo', 'How I think and how I build')))}
   </div>
 </section>
 
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">${t('Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.', 'What I can do, told as my own proposals with simulated data: no screens or data from any employer.')}</p></hgroup>
-  <div class="casos">
-    ${tarjetaCaso('00', i)}
-    <div class="proximos">
-      <p class="lead-label">${t('También en el portfolio', 'Also in the portfolio')}</p>
-      ${filaCaso('01', i)}
-      ${filaCaso('02', i)}
-      ${filaCaso('03', i)}
-      <p class="ver-todos">${enlace(i, '/portfolio/', t('Ver todos los casos', 'See all case studies'))}</p>
+  <div>
+    <div class="casos">
+      ${tarjetaCaso('00', i)}
+      <div class="proximos">
+        <p class="lead-label">${t('También en el portfolio', 'Also in the portfolio')}</p>
+        ${filaCaso('01', i)}
+        ${filaCaso('02', i)}
+        ${filaCaso('03', i)}
+      </div>
     </div>
+    ${cierre(t('Cada caso con su alcance, qué incluye mi PRD y qué entrego de punta a punta.', 'Each case study with its scope, what my PRD includes and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todos los casos', 'All case studies')))}
   </div>
 </section>
 ${t(`
@@ -193,7 +195,7 @@ ${t(`
       <h3>«Podrá» no es «deberá»</h3>
       <p>A 28 días de que las Guías de Banxico sean obligatorias, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
     </a>
-    <p><a href="/notas/">Todas las notas</a></p>
+    ${cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])}
   </div>
 </section>
 `, '')}

@@ -15,7 +15,7 @@ export const HILOS = [
   { id: 'id', tipo: 'hilo', nombre: 'Identidad y acceso' },
   { id: 'rech', tipo: 'hilo', nombre: 'Rechazos y disputas' },
   { id: 'qre', tipo: 'hilo', nombre: 'Efectivo y QR' },
-  { id: 'datos', tipo: 'hilo', nombre: 'Datos e IA' },
+  { id: 'datos', tipo: 'hilo', nombre: 'Datos e integración' },
 ];
 
 const tap = { t: 'Tap to Pay: cobro sin contacto en el celular del comercio', h: [TAP_RIEL] };
@@ -32,7 +32,6 @@ export const PLATAFORMAS = [
       { t: 'Terminales', h: ['tp'] },
       { t: 'Tarjetas', h: ['emi'] },
       { t: 'API de checkout', h: ['cnp', 'datos'] },
-      { t: 'Asistente IA: preguntas en lenguaje natural, respuestas en tabla', h: ['datos', 'tp', 'cnp'], ia: true },
     ],
   },
   {
@@ -93,7 +92,6 @@ const RECORRIDOS = {
     estaciones: [
       [TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
       ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
-      ['Asistente IA', 'Se pregunta: «aprobados con Mastercard en los últimos 30 días».'],
     ],
     idea: 'Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.',
   },
@@ -151,9 +149,8 @@ const RECORRIDOS = {
       ['Terminal MPOS', 'Historial de transacciones.'],
       ['Checkout', 'Documentación para desarrolladores.'],
       ['Dashboard', 'API de checkout, terminales y tarjetas.'],
-      ['Asistente IA', 'Preguntas en lenguaje natural, respuestas en tabla.'],
     ],
-    idea: '«Aprobados con Mastercard en los últimos 30 días» solo se responde bien si cada módulo nombró igual sus datos. La arquitectura de información también es infraestructura para la IA.',
+    idea: 'Un mismo cobro aparece en el historial de la terminal, en la API y en el dashboard: si cada módulo lo nombra distinto, el comercio no lo reconoce como el mismo. La arquitectura de información también es infraestructura.',
   },
 };
 
@@ -169,7 +166,7 @@ const EN = new Map([
   ['Identidad y acceso', 'Identity and access'],
   ['Rechazos y disputas', 'Declines and disputes'],
   ['Efectivo y QR', 'Cash and QR'],
-  ['Datos e IA', 'Data and AI'],
+  ['Datos e integración', 'Data and integration'],
   // Plataformas
   ['Dashboard', 'Dashboard'],
   ['Web, en escritorio y celular. El centro de la operación del comercio.', 'Web, on desktop and mobile. The hub of the merchant’s operation.'],
@@ -191,7 +188,6 @@ const EN = new Map([
   ['Terminales', 'Terminals'],
   ['Tarjetas', 'Cards'],
   ['API de checkout', 'Checkout API'],
-  ['Asistente IA: preguntas en lenguaje natural, respuestas en tabla', 'AI assistant: plain-language questions, answers in tables'],
   ['Inicio de sesión y primer registro', 'Sign-in and first-time sign-up'],
   ['Cuentas y tarjetas', 'Accounts and cards'],
   ['Tarjeta virtual', 'Virtual card'],
@@ -223,13 +219,11 @@ const EN = new Map([
   ['Gasto con tarjeta asignada', 'Spending with an assigned card'],
   ['Marketplace', 'Marketplace'],
   // Estaciones de cada recorrido
-  ['Asistente IA', 'AI assistant'],
   ['Cooperativa', 'Cooperative'],
   ['App', 'App'],
   ['Checkout', 'Checkout'],
   ['Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.', 'Payments in full, pre-authorized or split, and the day closes with the Z report.'],
   ['Se ven las terminales y se atienden los contracargos.', 'Terminals are monitored and chargebacks are handled.'],
-  ['Se pregunta: «aprobados con Mastercard en los últimos 30 días».', 'Someone asks: “approved Mastercard payments in the last 30 days.”'],
   ['Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.', 'A split payment that the terminal explains poorly comes back as a customer claim in the dashboard.'],
   ['Se cobra a distancia: en la tienda en línea o con un enlace.', 'Remote payments: in the online store or through a link.'],
   ['Se integra con la API de checkout y se atienden los contracargos.', 'Integration through the checkout API, and chargebacks are handled.'],
@@ -260,7 +254,7 @@ const EN = new Map([
   ['Documentación para desarrolladores.', 'Developer documentation.'],
   ['API de checkout, terminales y tarjetas.', 'Checkout API, terminals and cards.'],
   ['Preguntas en lenguaje natural, respuestas en tabla.', 'Plain-language questions, answers in tables.'],
-  ['«Aprobados con Mastercard en los últimos 30 días» solo se responde bien si cada módulo nombró igual sus datos. La arquitectura de información también es infraestructura para la IA.', '“Approved Mastercard payments in the last 30 days” only gets a good answer if every module named its data the same way. Information architecture is also infrastructure for AI.'],
+  ['Un mismo cobro aparece en el historial de la terminal, en la API y en el dashboard: si cada módulo lo nombra distinto, el comercio no lo reconoce como el mismo. La arquitectura de información también es infraestructura.', 'The same payment shows up in the terminal history, in the API and in the dashboard: if each module names it differently, the merchant doesn’t recognize it as the same one. Information architecture is infrastructure too.'],
 ]);
 
 /** El texto en el idioma pedido. En inglés, un texto sin traducción detiene el build. */
@@ -331,7 +325,7 @@ function plataforma(p, i) {
         <h3 class="plataforma-t">${tr(i, p.nombre)}</h3>
         <p class="plataforma-donde">${tr(i, p.donde)}</p>
         <ul class="modulos">
-          ${p.modulos.map((m) => `<li data-hilos="${m.h.join(' ')}"${m.ia ? ' class="modulo-ia"' : ''}>${tr(i, m.t)}</li>`).join('\n          ')}
+          ${p.modulos.map((m) => `<li data-hilos="${m.h.join(' ')}">${tr(i, m.t)}</li>`).join('\n          ')}
         </ul>
       </li>`;
 }

@@ -80,7 +80,9 @@ export async function estatico({ DIST, html, ids, falla }) {
     else if (!textoDe(h).includes(AVISO)) falla(ruta, `la ventana de Preguntas rápidas no dice «${AVISO}»`);
     if (!/<footer[\s\S]*data-preguntas-abrir[\s\S]*<\/footer>/.test(h)) falla(ruta, 'el pie no lleva a Preguntas rápidas');
   }
-  if (!/class="rutas-preguntas"[\s\S]*?data-preguntas-abrir/.test(html.get('/') ?? '')) falla('Portada', '«¿Qué te trae por aquí?» no lleva a Preguntas rápidas');
+  // El acceso bajo los perfiles es el cierre de bloque de «¿Qué te trae por aquí?» (src/components.mjs, cierre()).
+  const rutasSec = ((html.get('/') ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  if (!/<p class="cierre">(?:(?!<\/p>)[\s\S])*data-preguntas-abrir/.test(rutasSec)) falla('Portada', '«¿Qué te trae por aquí?» no lleva a Preguntas rápidas en su cierre de bloque');
 
   // /preguntas/ sin JavaScript tiene exactamente las mismas preguntas y respuestas que el panel
   const pagina = html.get('/preguntas/');
@@ -255,7 +257,7 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
 
     // Un enlace de la respuesta lleva a su sección y cierra la ventana
     await p.goto(base + '/');
-    await p.click('.rutas-preguntas [data-preguntas-abrir]');
+    await p.click('#rutas .cierre [data-preguntas-abrir]');
     if (!(await abierto())) falla('Portada', '«Preguntas rápidas» bajo los perfiles no abre la ventana');
     await p.waitForSelector(D + ' .pr-panel[data-listo]');
     await preguntar('¿qué estudió?');

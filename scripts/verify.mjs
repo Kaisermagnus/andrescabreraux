@@ -215,6 +215,39 @@ idiomas.estatico({ html, falla, BASE, SITE: site.url });
 const preguntasRapidas = await import('./verify-preguntas.mjs');
 await preguntasRapidas.estatico({ DIST, html, ids, falla });
 
+// ---------- 4d. Cierres de bloque: un solo estándar (src/components.mjs, cierre()) ----------
+// Andrés, 9 de diciembre de 2026: la línea que va debajo de cada bloque y lleva a otra página tiene una sola forma.
+// Contexto en una frase y un solo enlace interno que dice a dónde vas (WCAG 2.4.4, sin «ver más» ni «aquí»).
+// En la portada, cada sección termina en su cierre salvo el Mapa (su tabla es otra vista del mismo contenido, no un
+// destino) y Contacto (cierra la página con botones: es la acción principal).
+const SIN_CIERRE = new Set(['mapa', 'contacto']);
+for (const [ruta, h] of html) {
+  for (const m of h.matchAll(/<p class="cierre">([\s\S]*?)<\/p>/g)) {
+    const ctx = textoPlano((m[1].match(/^<span class="cierre-ctx">([\s\S]*?)<\/span> /) || [])[1] ?? '').trim();
+    const enlaces = [...m[1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+    const texto = textoPlano(enlaces[0]?.[2] ?? '').trim();
+    if (!ctx) falla(ruta, `el cierre «${texto}» no lleva su frase de contexto (span.cierre-ctx) antes del enlace`);
+    if (enlaces.length !== 1) falla(ruta, `un cierre de bloque lleva ${enlaces.length} enlaces; debe llevar uno`);
+    else {
+      const href = (enlaces[0][1].match(/\shref="([^"]+)"/) || [])[1] ?? '';
+      if (esExterno(href, site.url)) falla(ruta, `el cierre «${texto}» sale del sitio; los cierres llevan a una página de aquí`);
+      if (/^(ver|leer)?\s*(m[aá]s|aqu[ií]|clic.*)$/i.test(texto)) falla(ruta, `el cierre dice «${texto}»: el enlace debe decir a dónde vas`);
+    }
+  }
+}
+// La portada en inglés (/en/) sigue el mismo estándar.
+for (const portada of ['/', '/en/']) {
+  const inicio = html.get(portada) ?? '';
+  for (const m of inicio.matchAll(/<section\b[^>]*class="sec"[^>]*id="([^"]+)"[\s\S]*?<\/section>/g)) {
+    const [sec, id] = m;
+    const cierres = (sec.match(/<p class="cierre">/g) || []).length;
+    if (SIN_CIERRE.has(id)) { if (cierres) falla(portada, `#${id} no lleva cierre de bloque`); continue; }
+    if (cierres !== 1) falla(portada, `#${id} debe terminar en un cierre de bloque y tiene ${cierres}`);
+    else if (!/<p class="cierre">(?:(?!<\/p>)[\s\S])*<\/p>\s*<\/div>\s*<\/section>$/.test(sec)) falla(portada, `el cierre de #${id} no es lo último del bloque`);
+  }
+  for (const viejo of ['ver-todos', 'rutas-preguntas', 'hago-mas']) if (inicio.includes(`class="${viejo}`) || inicio.includes(` ${viejo}"`)) falla(portada, `la portada todavía usa .${viejo}: los cierres usan cierre()`);
+}
+
 // ---------- 5. En el navegador: accesibilidad, consola, desbordes y apariencia ----------
 let revisadas = 0;
 if (BROWSER) {
@@ -541,6 +574,48 @@ if (BROWSER) {
       }
       await ctxR.close();
     }
+    // Cierres de bloque en la portada: todos se ven igual. Misma letra y color en el contexto y en el enlace, la flecha,
+    // la misma distancia entre la línea de arriba y el texto, el enlace alineado al borde izquierdo de su contexto y de
+    // al menos 24 px de alto (WCAG 2.5.8). En claro y oscuro, escritorio y celular.
+    for (const combo of COMBOS) {
+      const ctxC = await browser.newContext({ colorScheme: combo.colorScheme, viewport: combo.viewport, reducedMotion: 'reduce' });
+      const pc = await ctxC.newPage();
+      await pc.goto(base + '/');
+      const cierres = await pc.evaluate(() => [...document.querySelectorAll('.cierre')].map((c) => {
+        const ctx = c.querySelector('.cierre-ctx'), a = c.querySelector('a');
+        const cs = getComputedStyle(c), cc = getComputedStyle(ctx), ca = getComputedStyle(a), flecha = getComputedStyle(a, '::after').content;
+        const rc = c.getBoundingClientRect(), rx = ctx.getBoundingClientRect(), ra = a.getBoundingClientRect();
+        // La línea de arriba es la del cierre o, si no tiene, el borde de abajo de lo que va antes (la lista de rutas).
+        // Se mide desde el borde de arriba de la línea en los dos casos.
+        let linea = parseFloat(cs.borderTopWidth) >= 1 ? rc.top : null;
+        if (linea == null) {
+          const prev = c.previousElementSibling, ultimo = prev?.lastElementChild ?? prev;
+          for (const el of [prev, ultimo]) { const b = el && parseFloat(getComputedStyle(el).borderBottomWidth); if (b >= 1) linea = el.getBoundingClientRect().bottom - b; }
+        }
+        return {
+          texto: a.textContent.trim(),
+          estilo: [cc.fontSize, cc.color, cc.fontWeight, ca.fontSize, ca.fontWeight, ca.color, ca.textDecorationLine].join(' | '),
+          flecha: flecha.includes('→'),
+          aire: linea == null ? null : Math.round(rx.top - linea),
+          izq: Math.round(ra.left - rx.left),
+          alto: ra.height,
+          enLinea: ra.top >= rx.bottom - 1,
+        };
+      }));
+      const donde = `Cierres de la portada (${combo.nombre})`;
+      if (cierres.length < 5) falla(donde, `se esperaban 5 cierres de bloque y hay ${cierres.length}`);
+      const estilos = new Set(cierres.map((c) => c.estilo));
+      if (estilos.size > 1) falla(donde, `no todos se ven igual: ${[...estilos].join(' ≠ ')}`);
+      const aires = new Set(cierres.map((c) => c.aire));
+      if (aires.size > 1 || aires.has(null)) falla(donde, `la distancia entre la línea y el texto cambia (${cierres.map((c) => `${c.texto}: ${c.aire ?? 'sin línea'}`).join(', ')})`);
+      for (const c of cierres) {
+        if (!c.flecha) falla(donde, `«${c.texto}» no lleva su flecha`);
+        if (c.izq !== 0) falla(donde, `«${c.texto}» no arranca en el borde izquierdo de su contexto (${c.izq} px)`);
+        if (!c.enLinea) falla(donde, `«${c.texto}» no va debajo de su contexto`);
+        if (c.alto < 24) falla(donde, `«${c.texto}» mide ${c.alto} px de alto; el mínimo es 24 (WCAG 2.5.8)`);
+      }
+      await ctxC.close();
+    }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await page.getByRole('button', { name: 'Claro' }).click();
     await page.waitForTimeout(400);
@@ -558,6 +633,26 @@ if (BROWSER) {
       if ((await page.title()) !== titulo) falla(`PDF de ${ruta}`, 'después de imprimir no regresa el título de la página');
     }
     await ctx.close();
+    // Resumen del CV y del Resume: máximo 3 renglones impresos (Andrés, 9 de diciembre de 2026). Se mide con el ancho útil
+    // de la hoja: Carta 710 px y A4 688 px (márgenes de @page de 14 mm a los lados).
+    for (const [ancho, formato] of [[710, 'Carta'], [688, 'A4']]) {
+      const ctxRes = await browser.newContext({ viewport: { width: ancho, height: 1000 } });
+      const pRes = await ctxRes.newPage();
+      await pRes.emulateMedia({ media: 'print' });
+      for (const [ruta, sel] of [['/cv/', '#cv-perfil + p'], ['/cv/resume/', '#r-sum + p']]) {
+        await pRes.goto(base + ruta);
+        const renglones = await pRes.evaluate((s) => {
+          const el = document.querySelector(s);
+          if (!el) return 0;
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+        }, sel);
+        if (renglones === 0) falla(`Resumen de ${ruta}`, `no se encontró ${sel}`);
+        else if (renglones > 3) falla(`Resumen de ${ruta} (${formato})`, `${renglones} renglones impresos; el máximo es 3`);
+      }
+      await ctxRes.close();
+    }
     // Reducir movimiento (WCAG 2.3.3): el tema cambia al instante y nada se anima
     const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
     const quieto = await ctxQuieto.newPage();

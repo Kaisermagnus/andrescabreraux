@@ -143,8 +143,6 @@ main:focus{outline:none}
 .modulos{list-style:none;padding:0;margin:0;font-size:14.5px;line-height:1.4;color:var(--ink-soft)}
 .modulos li{position:relative;padding:6px 0 6px 15px;border-top:1px solid var(--line);break-inside:avoid}
 .modulos li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
-.modulos li.modulo-ia{color:var(--ink);font-weight:600}
-.modulos li.modulo-ia::before{border-radius:2px;background:var(--copper)}
 .mapa[data-activo] .modulos li{color:var(--ink-mute);font-weight:400}
 .mapa[data-activo] .modulos li.en-hilo{color:var(--ink);font-weight:600}
 .mapa[data-activo] .modulos li.en-hilo::before{background:var(--slate);box-shadow:0 0 0 3px var(--slate-soft)}
@@ -642,12 +640,9 @@ main:focus{outline:none}
 .rol-aprendi{margin:0;color:var(--ink)}
 .rol-aprendi b{font-weight:600}
 .sm-fases{margin:var(--s-6) 0 var(--s-3)}
-.hago-mas{margin-top:var(--s-7)}
 .rol-co{text-wrap:balance}
 
 /* Preguntas rápidas: respuestas fijas por perfil (src/asistente.mjs). Ventana, panel y /preguntas/ */
-.rutas-preguntas{margin:var(--s-5) 0 0;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
-.rutas-preguntas a{font-weight:600}
 .pr-dialogo{width:min(620px,calc(100vw - 32px));max-width:none;max-height:min(86vh,760px);margin:7vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -30px rgba(16,26,30,.55);overflow:hidden}
 .pr-dialogo::backdrop{background:rgba(12,18,21,.5)}
 .pr-caja{display:flex;flex-direction:column;max-height:inherit}
