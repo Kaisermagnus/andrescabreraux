@@ -319,7 +319,7 @@ main:focus{outline:none}
    Las habilidades caben en una fila: así titular, tarjetas y botón caben en el primer pliegue de una laptop de 1366×768. */
 .estrellas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none}
 .estrellas>li{margin:0;display:grid}
-.estrella{display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
+.estrella{position:relative;display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
 .estrella:hover{border-color:var(--slate)}
 .estrella:focus-visible{border-radius:var(--r-l)}
 .estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
