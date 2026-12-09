@@ -68,7 +68,8 @@ for (const [ruta, h] of html) {
   if (/<style\b/i.test(h)) falla(ruta, 'bloque <style> en línea');
   if (/<[^>]+\son[a-z]+\s*=/i.test(h)) falla(ruta, 'manejador de evento en línea (on…=)');
   if (/javascript:/i.test(h)) falla(ruta, 'enlace javascript:');
-  if (/<(link|script|img|iframe)\b[^>]+(src|href)="(https?:)?\/\//i.test(h.replace(/<link rel="canonical"[^>]*>/g, ''))) {
+  // canonical y las versiones en otro idioma (hreflang) son direcciones absolutas por norma: no cargan nada.
+  if (/<(link|script|img|iframe)\b[^>]+(src|href)="(https?:)?\/\//i.test(h.replace(/<link rel="(canonical|alternate)"[^>]*>/g, ''))) {
     falla(ruta, 'recurso cargado de otro origen');
   }
   if (!h.includes(`<meta http-equiv="Content-Security-Policy" content="${CSP_META}">`)) falla(ruta, 'falta la política de contenido en <meta>');
@@ -157,31 +158,39 @@ for (const m of sitemap.matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)) {
 }
 
 // ---------- 4b. Buscador: el índice apunta a páginas y secciones reales, y ninguna sugerencia lleva a la nada ----------
-const indices = (await readdir(join(DIST, 'assets'))).filter((f) => /^busqueda\.[0-9a-f]{12}\.json$/.test(f));
-if (indices.length !== 1) falla('buscador', `debe haber un índice en assets/ y hay ${indices.length}`);
+// Un índice por idioma: el de español solo con páginas en español y el de inglés solo con páginas bajo /en/.
+for (const [idioma, patron, nombre] of [['es', /^busqueda\.[0-9a-f]{12}\.json$/, 'buscador'], ['en', /^busqueda-en\.[0-9a-f]{12}\.json$/, 'buscador en inglés']]) {
+const indices = (await readdir(join(DIST, 'assets'))).filter((f) => patron.test(f));
+if (indices.length !== 1) falla(nombre, `debe haber un índice en assets/ y hay ${indices.length}`);
 else {
   const indice = JSON.parse(await readFile(join(DIST, 'assets', indices[0]), 'utf8'));
   const scripts = (await readdir(join(DIST, 'assets'))).filter((f) => /^sitio\.[0-9a-f]{12}\.js$/.test(f));
   for (const f of scripts) {
-    if (!(await readFile(join(DIST, 'assets', f), 'utf8')).includes(`'${indices[0]}'`)) falla('buscador', `${f} no apunta al índice de esta publicación`);
+    if (!(await readFile(join(DIST, 'assets', f), 'utf8')).includes(`'${indices[0]}'`)) falla(nombre, `${f} no apunta al índice de esta publicación`);
   }
   for (const pag of indice.p) {
     const ruta = '/' + pag.u;
-    if (!html.has(ruta)) falla('buscador', `el índice apunta a una página que no existe: ${ruta}`);
-    if (/noindex/.test(html.get(ruta) ?? '') && !/<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '')) falla('buscador', `el índice incluye una página que no se indexa: ${ruta}`);
+    if (!html.has(ruta)) falla(nombre, `el índice apunta a una página que no existe: ${ruta}`);
+    if ((ruta === '/en/' || ruta.startsWith('/en/')) !== (idioma === 'en')) falla(nombre, `el índice incluye una página del otro idioma: ${ruta}`);
+    if (/noindex/.test(html.get(ruta) ?? '') && !/<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '')) falla(nombre, `el índice incluye una página que no se indexa: ${ruta}`);
   }
-  if (indice.p.some((pag) => ['buscar/', '404.html'].includes(pag.u))) falla('buscador', 'el índice incluye la página de búsqueda o la de error');
+  if (indice.p.some((pag) => ['buscar/', 'en/search/', '404.html'].includes(pag.u))) falla(nombre, 'el índice incluye la página de búsqueda o la de error');
   for (const d of indice.d) {
     const ruta = '/' + indice.p[d.p].u;
-    if (d.a && html.has(ruta) && !ids.get(ruta).has(d.a)) falla('buscador', `sección con ancla rota: ${ruta}#${d.a}`);
+    if (d.a && html.has(ruta) && !ids.get(ruta).has(d.a)) falla(nombre, `sección con ancla rota: ${ruta}#${d.a}`);
   }
   const norm = (t) => ' ' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const corpus = indice.d.map((d) => norm([indice.p[d.p].t, d.h, d.s ?? '', d.x].join(' ')));
   for (const sug of indice.s) {
-    if (!corpus.some((c) => c.includes(norm(sug.t)))) falla('buscador', `la búsqueda sugerida «${sug.t}» no encuentra nada en el sitio`);
+    if (!corpus.some((c) => c.includes(norm(sug.t)))) falla(nombre, `la búsqueda sugerida «${sug.t}» no encuentra nada en el sitio`);
   }
-  if (indice.s.filter((sug) => sug.d).length < 4) falla('buscador', 'con el campo vacío deben ofrecerse al menos 4 búsquedas sugeridas');
+  if (indice.s.filter((sug) => sug.d).length < 4) falla(nombre, 'con el campo vacío deben ofrecerse al menos 4 búsquedas sugeridas');
 }
+}
+
+// ---------- 4d. Idiomas: lang de cada página, pares hreflang, selector, enlaces a páginas sin traducción ----------
+const idiomas = await import('./verify-idiomas.mjs');
+idiomas.estatico({ html, falla, BASE, SITE: site.url });
 
 // ---------- 4c. Preguntas rápidas: banco publicado, enlaces y página sin JavaScript (scripts/verify-preguntas.mjs) ----------
 const preguntasRapidas = await import('./verify-preguntas.mjs');
@@ -197,6 +206,22 @@ if (BROWSER) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const base = `http://localhost:${srv.address().port}${BASE}`;
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  // Idioma del navegador en cada prueba: el de la página que abre. Así el aviso «This page is also in English» no
+  // aparece donde no toca y las medidas (pliegue, rótulos, foco) son las de quien lee en su idioma.
+  // El aviso se prueba aparte, con { idiomaReal: true } y el idioma que se pide en `locale`.
+  const nuevoContexto = browser.newContext.bind(browser);
+  browser.newContext = async (opciones = {}) => {
+    const { idiomaReal, ...resto } = opciones;
+    const ctx = await nuevoContexto(resto);
+    if (!idiomaReal) {
+      await ctx.addInitScript(() => {
+        const l = /\/en\//.test(location.pathname) ? ['en-US', 'en'] : ['es-MX', 'es'];
+        Object.defineProperty(Navigator.prototype, 'languages', { get: () => l, configurable: true });
+        Object.defineProperty(Navigator.prototype, 'language', { get: () => l[0], configurable: true });
+      });
+    }
+    return ctx;
+  };
   const RUTAS = [...html.keys()].sort();
   const COMBOS = [
     { nombre: 'escritorio claro', colorScheme: 'light', viewport: { width: 1280, height: 900 } },
@@ -550,10 +575,13 @@ if (BROWSER) {
     // Primer pliegue de la portada: titular, casos estrella y botón se ven sin bajar, también en una laptop con la barra
     // del navegador y en celular. Cada tarjeta es un solo enlace a la página de su caso, sin enlaces ni botones dentro.
     // En celular se deslizan de lado: la primera se ve completa, la segunda asoma y ninguna pasa de 320 px (WCAG 1.4.10).
-    for (const [nombre, width, height] of [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]]) {
+    // La misma regla para la portada en inglés (/en/): su tarjeta lateral lleva al Resume.
+    for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]].map((v) => [r, ...v]))) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const pp = await ctxP.newPage();
-      await pp.goto(base + '/');
+      await pp.goto(base + inicio);
+      const PORTADA = inicio === '/' ? 'Portada' : 'Portada en inglés';
+      const falla = (donde, que) => errores.push(`${donde === 'Portada' ? PORTADA : donde}: ${que}`);
       const hero = await pp.evaluate(() => {
         const caja = (el) => el?.getBoundingClientRect() ?? { top: Infinity, bottom: Infinity, left: Infinity, right: Infinity, width: Infinity };
         const tarjetas = [...document.querySelectorAll('.hero .estrellas > li > a.estrella')];
@@ -562,7 +590,7 @@ if (BROWSER) {
           titular: caja(document.querySelector('.hero .titular')).bottom,
           tarjetas: tarjetas.map((a) => { const b = caja(a); return { href: a.getAttribute('href'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, ancho: b.width, dentro: a.querySelectorAll('a, button, input, select, textarea, [tabindex]').length }; }),
           botones: document.querySelectorAll('.hero .btn-row a, .hero .btn-row button').length,
-          cv: !!document.querySelector('.hero .receipt a[href$="/cv/"]'),
+          cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
         };
       });
@@ -591,9 +619,12 @@ if (BROWSER) {
 
     // Verbo de la portada (WCAG 2.2.2): lo que se mueve solo y no tiene botón de pausa da una sola vuelta, termina
     // antes de 5 segundos, abre y se queda en «Diseño» (Andrés, 9 de diciembre de 2026).
+    // En inglés, la misma vuelta con «I» fijo: design, test, simplify, research, define, design.
+    for (const [inicio, PORTADA, esperada] of [['/', 'Portada', ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino', 'Diseño']], ['/en/', 'Portada en inglés', ['design', 'test', 'simplify', 'research', 'define', 'design']]]) {
+    const falla = (donde, que) => errores.push(`${donde === 'Portada' ? PORTADA : donde}: ${que}`);
     const ctxV = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     const pv = await ctxV.newPage();
-    await pv.goto(base + '/');
+    await pv.goto(base + inicio);
     const animVerbo = await pv.$$eval('.verbo > span', (vs) => vs.map((v) => {
       const cs = getComputedStyle(v);
       return { nombre: cs.animationName, vueltas: cs.animationIterationCount, ms: (parseFloat(cs.animationDelay) + parseFloat(cs.animationDuration)) * 1000 };
@@ -606,7 +637,7 @@ if (BROWSER) {
       if (await pv.locator('.verbo-pausa, [data-verbo-pausa]').count()) falla('Portada', 'quedó un botón de pausa que ya no hace falta');
       await pv.waitForTimeout(Math.min(dura, 5000) + 250);
       const final = await pv.$$eval('.verbo > span', (vs) => vs.filter((v) => getComputedStyle(v).opacity === '1').map((v) => v.textContent).join());
-      if (final !== 'Diseño') falla('Portada', `al terminar, el verbo muestra «${final}» en vez de «Diseño»`);
+      if (final !== esperada[0]) falla('Portada', `al terminar, el verbo muestra «${final}» en vez de «${esperada[0]}»`);
       // Ya quieto, repasa la vuelta cuadro por cuadro (cada 50 ms) y anota la palabra que se ve completa, sin repetir seguidas
       const vuelta = await pv.evaluate((total) => {
         const spans = [...document.querySelectorAll('.verbo > span')];
@@ -620,10 +651,10 @@ if (BROWSER) {
         }
         return vistas;
       }, dura);
-      const esperada = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino', 'Diseño'];
       if (vuelta.join() !== esperada.join()) falla('Portada', `la vuelta del verbo es «${vuelta.join(', ')}» y debe ser «${esperada.join(', ')}»`);
     }
     await ctxV.close();
+    }
 
     // Buscador: «/» lo abre, sugiere con el campo vacío, tolera acentos y errores, se maneja con teclado,
     // anuncia los resultados y es accesible con una opción activa en claro y oscuro.
@@ -731,6 +762,7 @@ if (BROWSER) {
 
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
+    await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
   } finally {
     await browser.close();
     srv.close();

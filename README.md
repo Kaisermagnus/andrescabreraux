@@ -14,6 +14,8 @@ Es también el **Caso 00** del portfolio: la evidencia técnica de cómo constru
 - **Buscador con sugerencias**: `src/busqueda.mjs` arma al compilar un índice JSON (con huella, en `assets/`) a partir de las secciones de cada página. El navegador lo pide la primera vez que alguien abre el buscador (botón «Buscar» o tecla `/`, que se puede apagar). No le importan acentos ni mayúsculas, tolera un error de dedo y sigue el patrón combobox de WAI-ARIA. Las búsquedas sugeridas viven en `SUGERIDAS`; la verificación falla si alguna no encuentra nada. Sin JavaScript, «Buscar» lleva a `/buscar/`, un mapa con todas las páginas y sus secciones.
 - **Preguntas rápidas**: respuestas fijas sobre el perfil de Andrés, por perfil de visitante. No es IA: el banco vive en `src/asistente.mjs` (preguntas, claves y la sección que respalda cada respuesta) y el navegador lo recorre con una cascada de reglas (fuera de alcance → sobre el asistente → no publicado → perfil elegido → otros perfiles → secciones del buscador → LinkedIn). Lo que se escribe no se envía ni se guarda. Un perfil o una respuesta con `requiere` no se publica mientras su marca `data-pendiente` exista. Se abre desde el pie y desde «¿Qué te trae por aquí?»; sin JavaScript, `/preguntas/` tiene todas las respuestas. `scripts/verify-preguntas.mjs` revisa que cada cifra aparezca en la sección que la respalda (fuera de lo pendiente), los enlaces, el teclado y la accesibilidad de la conversación.
 
+- **Dos idiomas**: el español vive en las rutas de siempre y el inglés bajo `/en/`. Los pares están en `PARES` (`src/i18n.mjs`); cada página traducida declara su par con `hreflang` y el selector del encabezado («English» / «Español») lleva a él. El sitio lee el idioma del navegador y **ofrece** el otro en una línea, sin redirigir por suposición (Google lo desaconseja y Googlebot rastrea sin idioma). Cuando la persona elige, el navegador lo guarda y cada entrada desde fuera abre en ese idioma; dentro del sitio mandan los enlaces. Desde una página en inglés, `enlace()` y `destino()` llevan a la traducción si existe y, si no, al español con el aviso «(in Spanish)». Los textos van lado a lado en el mismo archivo, `t('español', 'English')`, y los vocabularios cerrados (mapa, casos) tienen su diccionario: un texto sin traducción detiene el build. Cada idioma tiene su índice de búsqueda y su página (`/buscar/`, `/en/search/`). `scripts/verify-idiomas.mjs` revisa `lang`, pares de ida y vuelta, el selector, los avisos «(in Spanish)», que no quede español suelto en inglés, que las cifras de cada par coincidan y el comportamiento del aviso.
+
 ## Comandos
 
 ```sh
@@ -47,7 +49,8 @@ La verificación hace cumplir las que se pueden revisar con código:
 - Ningún correo ni teléfono personal: el contacto es por LinkedIn (decisión de Andrés, 4 de diciembre de 2026).
 - Nada interno de un empleador. Los casos usan un agregador ficticio y datos simulados, y lo dicen.
 - Lo que lleva la etiqueta **Norma** cita documento, página y fecha de verificación. Lo que lleva **Decisión mía** es interpretación de diseño.
-- Cifras con coma de miles y punto decimal; fechas largas en español.
+- Cifras con coma de miles y punto decimal; fechas largas en español («9 de diciembre de 2026») o en inglés («December 9, 2026»).
+- En inglés, los nombres oficiales (Banco de México, CNBV, SPEI, LTOSF…) se quedan en español con `lang="es-MX"`; «deberá» es *must* y «podrá» es *may*; los montos llevan su moneda (`$1,234.56 MXN`).
 
 ### Marcas de borrador
 

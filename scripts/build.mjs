@@ -11,6 +11,7 @@ import { layout } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
 import { marcarExternos } from '../src/enlaces.mjs';
 import { indiceDeBusqueda } from '../src/busqueda.mjs';
+import { IDIOMAS, PARES, idiomaDeRuta } from '../src/i18n.mjs';
 import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
 
 import inicio from '../src/pages/inicio.mjs';
@@ -31,6 +32,8 @@ import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
 const PAGES = [inicio, portfolio, caso00, caso01, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
+// Páginas en inglés (/en/): cada módulo con traducción se llama con 'en'. Su par se declara en src/i18n.mjs (PARES).
+const PAGES_EN = [inicio, resume];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
@@ -72,17 +75,31 @@ let css = (await Promise.all(CSS.map((f) => readFile(join(ROOT, f), 'utf8')))).j
 css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site.base}/fonts/`);
 // Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
 // El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
-const paginas = PAGES.map((page) => page());
+const paginas = [...PAGES.map((page) => page()), ...PAGES_EN.map((page) => page('en'))];
+// Cada par de idiomas existe de los dos lados y cada página en inglés tiene su par: el selector nunca lleva a un 404.
+{
+  const rutas = new Set(paginas.map((p) => p.path));
+  for (const [es, en] of PARES) {
+    if (!rutas.has(es) || !rutas.has(en)) throw new Error(`Par de idiomas incompleto: ${es} ↔ ${en}`);
+    if (idiomaDeRuta(es) !== 'es' || idiomaDeRuta(en) !== 'en') throw new Error(`Par de idiomas al revés: ${es} ↔ ${en}`);
+  }
+  const conPar = new Set(PARES.map(([, en]) => en));
+  for (const p of paginas) if (idiomaDeRuta(p.path) === 'en' && !conPar.has(p.path) && !p.noindex) throw new Error(`Página en inglés sin par en PARES: ${p.path}`);
+}
 // «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
 const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
 const banco = bancoPublicado(pendientes);
 paginas.push(preguntas(banco));
 const rutaPreguntas = await asset('preguntas', 'json', JSON.stringify(datosDelAsistente(banco)));
-const indice = indiceDeBusqueda(paginas);
-const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indice));
-paginas.push(buscar(indice));
+// Un índice por idioma: el buscador de una página en inglés solo encuentra páginas en inglés, y al revés.
+const indiceEs = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) === 'es'), 'es');
+const indiceEn = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) === 'en'), 'en');
+const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indiceEs));
+const rutaIndiceEn = await asset('busqueda-en', 'json', JSON.stringify(indiceEn));
+paginas.push(buscar(indiceEs, 'es'), buscar(indiceEn, 'en'));
 const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop())
+  .replace('__INDICE_BUSQUEDA_EN__', rutaIndiceEn.split('/').pop())
   .replace('__PREGUNTAS__', rutaPreguntas.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
@@ -95,12 +112,12 @@ if (borrador) {
 const urls = [];
 for (const p of paginas) {
   let html = layout({ ...p, assets, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
-  html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? 'es-MX' });
+  html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html);
-  if (!p.noindex) urls.push(p.path);
+  if (!p.noindex && !p.canonical) urls.push(p.path);
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
