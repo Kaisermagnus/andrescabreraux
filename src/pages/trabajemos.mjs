@@ -9,7 +9,7 @@ const body = `
 </header>
 
 <section aria-labelledby="h-proyectos" class="sec" id="proyectos">
-  <h2 class="sec-label" id="h-proyectos">Proyectos<small>Para equipos o fundadores que necesitan llevar una idea a producción.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">Proyectos</h2><p class="sec-bajada">Para equipos o fundadores que necesitan llevar una idea a producción.</p></hgroup>
   <div class="oferta">
     <div><h3>Para quién</h3><p>Productos de pagos, banca digital o servicios financieros en México que necesitan research, producto y construcción en una sola persona, con la regulación a la vista desde el primer día.</p></div>
     <div><h3>Qué entrego</h3><ul><li>Research con personas usuarias y lectura de la norma aplicable</li><li>PRD con historias de usuario, criterios de aceptación y casos de prueba</li><li>Flujo, prototipo y diseño accesible (WCAG 2.1 AA)</li><li>Código con pruebas automáticas, despliegue y seguridad</li></ul></div>
@@ -19,7 +19,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-consultoria" class="sec" id="consultoria">
-  <h2 class="sec-label" id="h-consultoria">Consultoría<small>Una revisión con fuentes, en semanas y no en meses.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-consultoria">Consultoría</h2><p class="sec-bajada">Una revisión con fuentes, en semanas y no en meses.</p></hgroup>
   <div>
     <div class="oferta">
       <div><h3>Qué reviso</h3><p>Un flujo concreto, como una transferencia, un cobro o el alta de comercios, contra la norma que le aplica, WCAG 2.1 y COGA, y la seguridad que percibe quien lo usa.</p></div>
@@ -30,7 +30,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-mentoria" class="sec" id="mentoria">
-  <h2 class="sec-label" id="h-mentoria">Mentoría<small>Para quien empieza en research o en producto, o llega a pagos desde otra industria.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-mentoria">Mentoría</h2><p class="sec-bajada">Para quien empieza en research o en producto, o llega a pagos desde otra industria.</p></hgroup>
   <div>
     <p>Mentoreo desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 ya consiguieron su primer trabajo en UX.</p>
     <ul class="chips" aria-label="Temas de mentoría">
@@ -41,7 +41,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-empezar" class="sec" id="empezar">
-  <h2 class="sec-label" id="h-empezar">Cómo empezamos</h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-empezar">Cómo empezamos</h2></hgroup>
   <div>
     <ol class="pasos">
       <li><b>Escríbeme por LinkedIn</b> con qué necesitas y para cuándo.</li>
@@ -63,7 +63,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-abierto" class="sec" id="abierto">
-  <h2 class="sec-label" id="h-abierto">Lo que comparto abierto<small>Sin costo y sin registro.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-abierto">Lo que comparto abierto</h2><p class="sec-bajada">Sin costo y sin registro.</p></hgroup>
   <div class="oferta">
     <div><h3>Notas</h3><p>Regulación, usabilidad, ciberseguridad y accesibilidad en pagos, cada quince días y con fuente primaria. <a href="/notas/">Leer las notas</a></p></div>
     <div><h3>El código de este sitio</h3><p>Público, con sus pruebas de accesibilidad y seguridad, para que lo revises o lo uses de referencia. <a href="${site.repo}">Ver el repositorio</a></p></div>

@@ -8,7 +8,7 @@ const body = `
 </header>
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
-  <h2 class="sec-label" id="h-casos">Casos<small>Uno a fondo, uno sobre este mismo sitio y dos en preparación: terminal MPOS y cooperativa de consumo.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Casos</h2><p class="sec-bajada">Uno a fondo, uno sobre este mismo sitio y dos en preparación: terminal MPOS y cooperativa de consumo.</p></hgroup>
   <div class="casos-lista">
     ${tarjetaCaso('00')}
     ${tarjetaCaso('01')}
@@ -22,7 +22,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-prd" class="sec" id="prd">
-  <h2 class="sec-label" id="h-prd">Qué incluye mi PRD<small>Un documento, seis lectores: cada parte dice a quién le sirve más.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-prd">Qué incluye mi PRD</h2><p class="sec-bajada">Un documento, seis lectores: cada parte dice a quién le sirve más.</p></hgroup>
   <div>
     <p class="marco-intro">En los casos de pagos, el entregable es un PRD. Empieza en una página para Negocio y termina en tareas que el equipo puede tomar: en medio están el flujo, las historias de usuario, los bocetos, los casos de uso y todas las reglas que Desarrollo necesita para no adivinar.</p>
     ${anatomiaPrd()}
@@ -30,7 +30,8 @@ const body = `
 </section>
 
 <section aria-labelledby="h-punta" class="sec" id="punta-a-punta">
-  <h2 class="sec-label" id="h-punta">De punta a punta<small>Qué entrego en cada caso y en qué estado está el Caso 00.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-punta">De punta a punta</h2><p class="sec-bajada">Qué entrego en cada caso y en qué estado está el Caso 00.</p></hgroup>
+  <div>
   <div class="tabla-wrap" role="region" aria-label="Entregables por caso, desplazable" tabindex="0">
     <table class="tabla">
       <thead><tr><th scope="col">Entregable</th><th scope="col">Qué demuestra</th><th scope="col">Caso 00</th></tr></thead>
@@ -52,6 +53,7 @@ const body = `
     </table>
   </div>
   <p class="sim-note">Los casos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no.</p>
+  </div>
 </section>
 </div>`;
 

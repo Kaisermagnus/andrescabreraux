@@ -1,6 +1,7 @@
 // Íconos de línea del sitio: 24 × 24, trazo redondeado, sin relleno. Siempre decorativos (aria-hidden):
 // el texto de al lado dice lo mismo. Sin logos de marcas (Visa, Google, bancos): solo objetos genéricos.
-// Los usan las tarjetas de los casos (src/casos.mjs) y el dominio de la tarjeta «Trayectoria en resumen» (src/components.mjs).
+// Los usan las tarjetas de los casos (src/casos.mjs), el dominio de la tarjeta «Trayectoria en resumen» (src/components.mjs)
+// y los cinco perfiles de «¿Qué te trae por aquí?» en la portada (src/pages/inicio.mjs).
 
 export const ICONOS = {
   sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
@@ -13,6 +14,17 @@ export const ICONOS = {
   tarjeta: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
   // Crédito: una moneda
   moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.6.4 2.7 1 2.7 2.3s-1.2 2.1-2.7 2.1c-1.2 0-2.3-.5-2.8-1.5M12 6.4V8M12 16.5v1.6"/>',
+  // Perfiles de «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026)
+  // Reclutas talento: una persona bajo la lupa
+  reclutar: '<circle cx="9" cy="7.5" r="3.2"/><path d="M3.5 19c.7-3.4 2.9-5.4 5.5-5.4 1.1 0 2.1.3 2.9.9"/><circle cx="16.5" cy="15.5" r="3"/><path d="M18.7 17.7 21 20"/>',
+  // Contratas para tu equipo: sumar a una persona
+  equipo: '<circle cx="10" cy="7.5" r="3.2"/><path d="M4 19c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4M19 8v6M16 11h6"/>',
+  // Necesitas construir un producto: capas que se apilan
+  capas: '<path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>',
+  // Buscas una consultoría: una revisión con su lista
+  revision: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9zM9 13.5l2 2 4-4.5"/>',
+  // Quieres una mentoría: la brújula que orienta
+  brujula: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8z"/>',
 };
 
 /** Ícono decorativo listo para insertar. `clase` es la caja que lo envuelve. */

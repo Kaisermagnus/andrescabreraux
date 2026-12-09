@@ -1,8 +1,9 @@
 import { site } from '../site.mjs';
-import { comprobante, pend } from '../components.mjs';
+import { comprobante } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
+import { svgIcono } from '../iconos.mjs';
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
 // Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): cada palabra dura 0.9 s, el recorrido da una vuelta
@@ -45,21 +46,21 @@ const body = `
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?<small>Cinco caminos, según lo que necesitas y el tiempo que tienes.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?</h2><p class="sec-bajada">Cinco caminos, según lo que necesitas y el tiempo que tienes.</p></hgroup>
   <div>
   <ul class="rutas">
-    <li><a class="ruta" href="/cv/"><span class="ruta-quien">Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
-    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
-    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
+    <li><a class="ruta" href="/cv/"><span class="ruta-quien">${svgIcono('reclutar', 'ruta-ico')}Reclutas talento</span><span class="ruta-que">Cargo, cifras y trayectoria en una hoja, en español o en inglés, legible por ATS.</span><span class="ruta-ir"><span class="ruta-t">30 segundos</span><span class="ruta-dest">CV y Resume</span></span></a></li>
+    <li><a class="ruta" href="/portfolio/"><span class="ruta-quien">${svgIcono('equipo', 'ruta-ico')}Contratas para tu equipo</span><span class="ruta-que">Cómo pienso y cómo construyo: un caso regulado a fondo y el código público de este sitio.</span><span class="ruta-ir"><span class="ruta-t">10 minutos</span><span class="ruta-dest">Portfolio</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#proyectos"><span class="ruta-quien">${svgIcono('capas', 'ruta-ico')}Necesitas construir un producto</span><span class="ruta-que">De la investigación al despliegue: research, PRD, diseño, código, pruebas y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Proyectos</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#consultoria"><span class="ruta-quien">${svgIcono('revision', 'ruta-ico')}Buscas una consultoría</span><span class="ruta-que">Una revisión con fuentes de un flujo de pagos: norma, usabilidad, accesibilidad y seguridad.</span><span class="ruta-ir"><span class="ruta-t">5 minutos</span><span class="ruta-dest">Consultoría</span></span></a></li>
+    <li><a class="ruta" href="/trabajemos/#mentoria"><span class="ruta-quien">${svgIcono('brujula', 'ruta-ico')}Quieres una mentoría</span><span class="ruta-que">Research, producto y carrera en pagos. 150+ personas mentoradas desde 2018, y 15+ ya consiguieron su primer trabajo en UX.</span><span class="ruta-ir"><span class="ruta-t">3 minutos</span><span class="ruta-dest">Mentoría</span></span></a></li>
   </ul>
   <p class="rutas-preguntas">¿Tienes una pregunta concreta? ${enlacePreguntas()}: respuestas fijas por perfil, tomadas de este sitio.</p>
   </div>
 </section>
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
-  <h2 class="sec-label" id="h-hago">Lo que hago<small>Un titular y tres maneras de llegar a la evidencia.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">Lo que hago</h2><p class="sec-bajada">Un titular y tres maneras de llegar a la evidencia.</p></hgroup>
   <div>
   <div class="hago">
     <article>
@@ -91,7 +92,7 @@ const body = `
 ${mapa()}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <h2 class="sec-label" id="h-sistema">Cómo pienso<small>No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">Cómo pienso</h2><p class="sec-bajada">No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.</p></hgroup>
   <div>
     <div class="decision">
       <p class="hu-k">La decisión</p>
@@ -114,7 +115,7 @@ ${mapa()}
 
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
-  <h2 class="sec-label" id="h-casos">Portfolio<small>Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</p></hgroup>
   <div class="casos">
     ${tarjetaCaso('00')}
     <div class="proximos">
@@ -127,19 +128,8 @@ ${mapa()}
   </div>
 </section>
 
-<section aria-labelledby="h-bitacora" class="sec" id="bitacora">
-  <h2 class="sec-label" id="h-bitacora">Bitácora<small>Lo que estoy aprendiendo, con fecha. Si no tiene fecha, no pasó.</small></h2>
-  <div>
-    <ol class="bitacora" reversed>
-      <li><time datetime="2026-12-04">4 de diciembre de 2026</time><p>Construí este sitio de punta a punta con IA como copiloto: política de seguridad de contenido sin código en línea, y pruebas de accesibilidad automáticas en modo claro y oscuro, en celular y escritorio. <a href="/portfolio/este-sitio/">Caso 01</a></p></li>
-      <li><time datetime="2026-11-16">16 de noviembre de 2026</time><p>Separé «podrá» de «deberá» en las Guías de Banxico, y corregí una decisión que había tratado como obligatoria. <a href="/notas/podra-no-es-debera/">La nota</a></p></li>
-    </ol>
-    ${pend('bitacora-mes', 'Lo que estás estudiando o leyendo este mes, con fecha y una línea de lo que aprendiste. Una entrada al mes basta para que se note el ritmo.')}
-  </div>
-</section>
-
 <section aria-labelledby="h-notas" class="sec" id="notas">
-  <h2 class="sec-label" id="h-notas">Notas<small>Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
     <a class="nota-card" href="/notas/podra-no-es-debera/">
       <p class="nota-meta"><span class="tag norma">Regulación</span><time datetime="2026-11-16">16 de noviembre de 2026</time></p>
@@ -151,7 +141,7 @@ ${mapa()}
 </section>
 
 <section aria-labelledby="h-contacto" class="sec" id="contacto">
-  <h2 class="sec-label" id="h-contacto">Contacto</h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-contacto">Contacto</h2></hgroup>
   <div>
     <p class="contacto-q">¿Tu producto cobra, paga o transfiere dinero? Hablemos.</p>
     <div class="btn-row">

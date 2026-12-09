@@ -198,7 +198,7 @@ function plataforma(p) {
 export function mapa() {
   return `
 <section aria-labelledby="h-mapa" class="sec" id="mapa">
-  <h2 class="sec-label" id="h-mapa">Mapa del ecosistema<small>Lo que he llevado en research y producto. Sin pantallas ni datos de mi empleador.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-mapa">Mapa del ecosistema</h2><p class="sec-bajada">Lo que he llevado en research y producto. Sin pantallas ni datos de mi empleador.</p></hgroup>
   <div class="mapa" data-mapa>
     <p class="mapa-resumen"><b>${PLATAFORMAS.length} plataformas y ${totalModulos} módulos</b>, cruzados por ${rieles.length} rieles de pago y ${hilos.length} hilos que ningún riel resuelve solo.</p>
     <div class="mapa-filtros" data-mapa-filtros hidden>
