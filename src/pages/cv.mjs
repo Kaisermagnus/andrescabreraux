@@ -22,7 +22,7 @@ ${barraCv('es')}
 <article class="sheet" aria-label="CV en español" data-titulo-pdf="${site.archivoPdf}-CV">
   <header class="cv-head">
     <p class="cv-name">${site.nombre}</p>
-    <p class="cv-role">${site.titular} · ${site.cargo} en pagos y servicios financieros</p>
+    <p class="cv-role">${site.titular} en pagos y servicios financieros</p>
     <ul class="cv-contact">
       <li>${site.ciudad}</li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
@@ -32,7 +32,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.cargo} con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. Desde noviembre de 2024 hago el research de un agregador de pagos mexicano, y lo lidero desde enero de 2025, en sus cuatro verticales: tarjeta presente (terminales MPOS y Tap to Pay), tarjeta no presente (checkout y links de cobro), emisión de tarjetas bajo esquema BIN sponsor y frontend SPEI. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
+    <p>${site.titular} guiado por research, con más de 10 años de investigación cualitativa y cuantitativa en pagos, IA y comercio electrónico, y más de 600 entrevistas y pruebas de usabilidad. En servicios financieros, mi experiencia abarca agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Diseño con evidencia y con la regulación a la vista, prototipo en código sobre datos simulados y evalúo experiencias con IA. Llevo un producto de punta a punta: research, PRD, historias con criterios de aceptación, casos de prueba, código, despliegue y seguridad. Busco roles de Product Designer y UX Research en pagos, banca digital y fintech, híbridos o remotos.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
@@ -187,6 +187,6 @@ ${barraCv('es')}
 export default () => ({
   path: '/cv/',
   title: 'CV',
-  description: 'CV en español de Andrés Cabrera, Product Designer y Lead UX Researcher en pagos y servicios financieros. Una columna, legible por ATS.',
+  description: 'CV en español de Andrés Cabrera, Product Designer en pagos y servicios financieros. Una columna, legible por ATS.',
   body,
 });

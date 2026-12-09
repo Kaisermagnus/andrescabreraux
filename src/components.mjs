@@ -18,6 +18,21 @@ export function pend(id, html, { lang = 'es' } = {}) {
 export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</span>`;
 
 /**
+ * Dominio en servicios financieros (Andrés, 8 de diciembre de 2026): una sola lista bajo la cifra, sin cargo actual ni empresa.
+ * Junta Especialidad, Productos y sus cuatro áreas sin repetir: las dos primeras áreas (agregación y aceptación de pagos;
+ * cuentas digitales, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente.
+ * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
+ */
+export const DOMINIO = [
+  'Tarjeta presente: terminales MPOS y <span class="nw">Tap to Pay</span>',
+  'Tarjeta no presente: checkout y links de cobro',
+  'Emisión BIN sponsor: tarjetas de crédito',
+  'Frontend SPEI: cuentas digitales y transferencias',
+  'Crédito personal y micropréstamos',
+  'Cooperativas de consumo',
+];
+
+/**
  * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
  * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
@@ -30,12 +45,11 @@ export function comprobante() {
   </div>
   <p class="rc-amount num">4+</p>
   <p class="rc-amount-sub">años en servicios financieros</p>
+  <ul aria-label="Dominio en servicios financieros" class="rc-dominio">
+    ${DOMINIO.map((d) => `<li>${d}</li>`).join('\n    ')}
+  </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Cargo actual</dt><dd>${site.cargo}</dd></div>
-    <div><dt>Empresa</dt><dd>Agregador de pagos en México</dd></div>
-    <div><dt>Especialidad</dt><dd>UX Research en pagos</dd></div>
-    <div><dt>Productos</dt><dd>Terminal MPOS, app, checkout, web y dashboard</dd></div>
     <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en research</dd></div>
     <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
   </dl>
