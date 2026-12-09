@@ -641,3 +641,62 @@ main:focus{outline:none}
 .sm-fases{margin:var(--s-6) 0 var(--s-3)}
 .hago-mas{margin-top:var(--s-7)}
 .rol-co{text-wrap:balance}
+
+/* Preguntas rápidas: respuestas fijas por perfil (src/asistente.mjs). Ventana, panel y /preguntas/ */
+.rutas-preguntas{margin:var(--s-5) 0 0;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
+.rutas-preguntas a{font-weight:600}
+.pr-dialogo{width:min(620px,calc(100vw - 32px));max-width:none;max-height:min(86vh,760px);margin:7vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -30px rgba(16,26,30,.55);overflow:hidden}
+.pr-dialogo::backdrop{background:rgba(12,18,21,.5)}
+.pr-caja{display:flex;flex-direction:column;max-height:inherit}
+.pr-cab{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.pr-t{margin:0;font:600 18px/1.3 var(--font-sans);color:var(--ink)}
+.pr-aviso{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-mute)}
+.pr-panel[hidden]{display:none}
+.pr-caja .pr-panel{display:flex;flex-direction:column;flex:1;min-height:0}
+.pr-log{flex:1;min-height:120px;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pr-log:focus-visible{outline-offset:-3px}
+.pr-msg{margin:0;max-width:88%;padding:10px 14px;border-radius:var(--r-m);font-size:15.5px;line-height:1.5}
+.pr-msg p{margin:0}
+.pr-msg p+p,.pr-msg ul+p{margin-top:6px}
+.pr-yo{align-self:flex-end;background:var(--slate-soft);color:var(--ink);border-bottom-right-radius:var(--r-xs)}
+.pr-resp{align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:var(--r-xs)}
+.pr-fuente,.pr-salida{font-size:14px;color:var(--ink-soft)}
+.pr-secciones{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.pr-secciones li{margin:2px 0}
+.pr-opciones{padding:10px 16px 4px;border-top:1px solid var(--line)}
+.pr-op-l{margin:0 0 8px;font:600 13.5px/1.35 var(--font-sans);color:var(--ink-mute)}
+.pr-ops{display:flex;flex-wrap:wrap;gap:8px}
+.pr-op{font:500 14.5px/1.3 var(--font-sans);text-align:left;padding:8px 12px;border:1px solid var(--control);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);cursor:pointer}
+.pr-op:hover{background:var(--slate-soft);border-color:var(--slate)}
+.pr-op-2{border-color:var(--line-strong);color:var(--ink-soft)}
+.pr-form{padding:10px 16px 14px}
+.pr-l{display:block;font:600 13.5px/1.35 var(--font-sans);color:var(--ink-mute);margin:0 0 6px}
+.pr-campo{display:flex;gap:8px}
+.pr-campo input{box-sizing:border-box;flex:1;min-width:0;font:400 16px/1.3 var(--font-sans);padding:10px 12px;border:1.5px solid var(--control);border-radius:var(--r-m);background:var(--paper);color:var(--ink)}
+.pr-campo input::placeholder{color:var(--ink-mute);opacity:1}
+.pr-enviar{font:600 15px/1 var(--font-sans);padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r-m);background:var(--ink);color:var(--paper);cursor:pointer}
+.pr-enviar:hover{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
+.pr-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:14px}
+@media (max-width:560px){
+  .pr-dialogo{width:100%;max-height:100dvh;margin:0 auto auto;border-width:0 0 1px;border-radius:0 0 var(--r-l) var(--r-l)}
+  .pr-msg{max-width:94%}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pr-dialogo[open]{animation:bd-entra .18s ease-out}
+  .pr-dialogo[open]::backdrop{animation:bd-fondo .18s ease-out}
+}
+.preguntas-pagina{padding:40px 0 72px;max-width:760px}
+.preguntas-pagina h1{margin:0 0 16px}
+.preguntas-pagina .dek{max-width:62ch;margin:0 0 32px}
+.pr-preguntar,.pr-seccion{margin:0 0 48px}
+.pr-seccion-t{margin:0 0 14px;font-family:var(--font-serif);font-weight:500;font-size:24px;line-height:1.2;color:var(--ink)}
+.pr-panel.en-pagina{border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);overflow:hidden}
+.pr-panel.en-pagina .pr-log{max-height:420px}
+.pr-faq{border-top:1.5px solid var(--ink)}
+.pr-faq details{border-bottom:1px solid var(--line)}
+.pr-faq summary{cursor:pointer;padding:14px 4px;font:500 17px/1.4 var(--font-sans);color:var(--ink)}
+.pr-faq-r{padding:0 4px 16px}
+.pr-faq-r p{margin:0;max-width:62ch}
+.pr-faq-r p+p{margin-top:6px}
+.pr-privado{margin-top:16px;font-size:14.5px;color:var(--ink-soft)}
+@media print{.pr-dialogo{display:none!important}}

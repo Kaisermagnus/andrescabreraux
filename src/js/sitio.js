@@ -4,8 +4,9 @@
 // 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
 // 4. Índice «En este caso»: marca la sección que está en pantalla y cierra el índice plegable al elegir una.
 // 5. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
+// 6. Preguntas rápidas: respuestas fijas por perfil, tomadas del sitio (pie, portada y /preguntas/). No es IA.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
-// y «Buscar» lleva al mapa del sitio en /buscar/.
+// y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 (function () {
   'use strict';
   var KEY = 'apariencia';
@@ -843,6 +844,309 @@
     });
   }
 
+  // 6. Preguntas rápidas: respuestas fijas sobre el perfil de Andrés, tomadas del sitio. No es IA: una cascada de
+  //    reglas que corre aquí, en el navegador; lo que se escribe no se envía ni se guarda. El banco (un JSON con
+  //    huella, ver src/asistente.mjs) se pide la primera vez que alguien abre el panel.
+  //    Cascada: fuera de alcance → sobre el asistente → no publicado → perfil elegido → otros perfiles → cortesía
+  //    → secciones del buscador → LinkedIn. La primera que coincide responde.
+  var ARCHIVO_PREGUNTAS = '__PREGUNTAS__';
+  var banco = null;
+  var cargaBanco = null;
+  function cargarBanco() {
+    if (!cargaBanco) {
+      cargaBanco = window.fetch(new URL(ARCHIVO_PREGUNTAS, scriptPropio && scriptPropio.src ? scriptPropio.src : window.location.href).href)
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (d) { banco = d; return d; });
+      cargaBanco.catch(function () { cargaBanco = null; });
+    }
+    return cargaBanco;
+  }
+  var ICO_EXT = '<svg class="ico-ext" aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path d="M5 2.5H2.5v7h7V7M7 2h3v3M10 2 5.5 6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function limpio(s) { return normalizar(s).replace(/ +/g, ' ').trim(); }
+  // Una palabra coincide igual, o con un error de dedo si es larga (en palabras cortas, «busco» y «busca» confunden).
+  function hay(ws, w) {
+    for (var i = 0; i < ws.length; i++) {
+      if (ws[i] === w) return true;
+      if (w.length >= 6 && ws[i].length >= 5 && distancia(ws[i], w, 1) <= 1) return true;
+    }
+    return false;
+  }
+  // Clave de una palabra: 2 puntos; frase: 1 + sus palabras (gana la más específica). Apoyo: 1 punto. Responde desde 2.
+  function puntaje(q, ws, o) {
+    var p = 0;
+    (o.c || []).forEach(function (c) {
+      if (c.indexOf(' ') >= 0) { if (q.indexOf(' ' + c + ' ') >= 0) p += 1 + c.split(' ').length; }
+      else if (hay(ws, c)) p += 2;
+    });
+    (o.a || []).forEach(function (a) { if (hay(ws, a)) p += 1; });
+    return p;
+  }
+  function responder(texto, perfil) {
+    var q = ' ' + limpio(texto) + ' ';
+    var ws = palabras(q.trim());
+    ws.slice().forEach(function (w) { if (banco.w && banco.w[w]) ws = ws.concat(palabras(banco.w[w])); });
+    function mejor(lista, filtro) {
+      var m = null;
+      var mp = 1;
+      lista.forEach(function (o) {
+        if (!filtro(o)) return;
+        var p = puntaje(q, ws, o);
+        if (p > mp) { m = o; mp = p; }
+      });
+      return m;
+    }
+    function regla(tipo) { return mejor(banco.reglas, function (g) { return g.t === tipo; }); }
+    var g = regla('fuera') || regla('sobre') || regla('nopub');
+    if (g) return g;
+    var o = (perfil && mejor(banco.preguntas, function (x) { return x.f === perfil; })) || mejor(banco.preguntas, function () { return true; });
+    return o || regla('cortesia');
+  }
+
+  function iniciarPreguntas(raiz) {
+    var log = raiz.querySelector('[data-pr-log]');
+    var etiqueta = raiz.querySelector('[data-pr-op-l]');
+    var ops = raiz.querySelector('[data-pr-ops]');
+    var form = raiz.querySelector('[data-pr-form]');
+    var input = raiz.querySelector('[data-pr-q]');
+    var perfil = null;
+    var vistas = {};
+    var todas = false;
+    var fallos = 0;
+    var listo = false;
+
+    function el(tag, clase, texto) {
+      var e = document.createElement(tag);
+      if (clase) e.className = clase;
+      if (texto) e.textContent = texto;
+      return e;
+    }
+    function enlace(v) {
+      var a = document.createElement('a');
+      a.textContent = v.t;
+      if (v.x) {
+        a.href = v.x;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.insertAdjacentHTML('beforeend', ICO_EXT + '<span class="vh aviso-ext"> (abre en una pestaña nueva)</span>');
+      } else {
+        var partes = v.u.split('#');
+        var url = urlPagina(partes[0]);
+        if (partes[1]) url.hash = partes[1];
+        a.href = url.href;
+      }
+      return a;
+    }
+    function bajar() { log.scrollTop = log.scrollHeight; }
+    function yo(texto) {
+      var p = el('p', 'pr-msg pr-yo');
+      p.appendChild(el('span', 'vh', 'Tu pregunta: '));
+      p.appendChild(document.createTextNode(texto));
+      log.appendChild(p);
+    }
+    // Respuesta: el texto, las secciones que la respaldan y, si sale del sitio, el enlace aparte.
+    function respuesta(texto, ver, extra) {
+      var d = el('div', 'pr-msg pr-resp');
+      var p = el('p');
+      p.appendChild(el('span', 'vh', 'Respuesta: '));
+      p.appendChild(document.createTextNode(texto));
+      d.appendChild(p);
+      var internas = (ver || []).filter(function (v) { return !v.x; });
+      var externas = (ver || []).filter(function (v) { return !!v.x; });
+      if (internas.length) {
+        var f = el('p', 'pr-fuente', 'Lo respalda: ');
+        internas.forEach(function (v, i) {
+          if (i) f.appendChild(document.createTextNode(' y '));
+          f.appendChild(enlace(v));
+        });
+        d.appendChild(f);
+      }
+      if (extra) d.appendChild(extra);
+      externas.forEach(function (v) {
+        var s = el('p', 'pr-salida');
+        s.appendChild(enlace(v));
+        d.appendChild(s);
+      });
+      log.appendChild(d);
+      bajar();
+    }
+    function aLinkedin() {
+      respuesta(banco.textos.aLinkedin, [{ t: 'Escribir en LinkedIn', x: banco.linkedin }]);
+    }
+    function nombreDe(id) {
+      for (var i = 0; i < banco.perfiles.length; i++) if (banco.perfiles[i].id === id) return banco.perfiles[i].n;
+      return '';
+    }
+    function boton(texto, clase, accion) {
+      var b = el('button', 'pr-op' + (clase ? ' ' + clase : ''), texto);
+      b.type = 'button';
+      b.addEventListener('click', accion);
+      ops.appendChild(b);
+      return b;
+    }
+    function opciones(enfocar) {
+      ops.textContent = '';
+      if (!perfil) {
+        etiqueta.textContent = '¿Qué te trae por aquí?';
+        banco.perfiles.forEach(function (p) {
+          boton(p.n, '', function () {
+            perfil = p.id;
+            todas = false;
+            opciones(true);
+          });
+        });
+      } else {
+        var pendientes = banco.preguntas.filter(function (q) { return q.f === perfil && !vistas[q.id]; });
+        var muestra = todas ? pendientes : pendientes.slice(0, 3);
+        etiqueta.textContent = pendientes.length ? nombreDe(perfil) + ': preguntas frecuentes' : 'Ya viste todas las preguntas de «' + nombreDe(perfil) + '».';
+        muestra.forEach(function (q) { boton(q.p, '', function () { elegir(q); }); });
+        if (muestra.length < pendientes.length) boton('Más preguntas', 'pr-op-2', function () { todas = true; opciones(true); });
+        boton('Cambiar de perfil', 'pr-op-2', function () { perfil = null; opciones(true); });
+      }
+      if (enfocar && ops.firstChild) ops.firstChild.focus();
+    }
+    function contestar(o) {
+      vistas[o.id] = true;
+      fallos = 0;
+      respuesta(o.r, o.ver);
+    }
+    function elegir(q) {
+      yo(q.p);
+      contestar(q);
+      opciones(true);
+    }
+    function preguntar(texto) {
+      yo(texto);
+      var o = responder(texto, perfil);
+      if (o) {
+        if (o.f) {
+          if (!perfil) perfil = o.f; // la pregunta dice el perfil: se ofrecen las de al lado
+          contestar(o);
+        } else {
+          fallos = 0;
+          respuesta(o.r, o.ver);
+        }
+        opciones(false);
+        return;
+      }
+      fallos++;
+      if (fallos >= 2) { aLinkedin(); return; }
+      // Primera vez sin respuesta fija: hasta tres secciones del sitio que hablan de eso.
+      cargarIndice().then(function (M) {
+        var vistos = {};
+        var secciones = buscar(M, texto + ' ').lista.filter(function (r) {
+          var k = r.d.pag.u + '#' + r.d.a;
+          if (r.d.pag.u === 'preguntas/' || vistos[k]) return false;
+          vistos[k] = true;
+          return true;
+        }).slice(0, 3);
+        if (!secciones.length) { aLinkedin(); return; }
+        var lista = el('ul', 'pr-secciones');
+        secciones.forEach(function (r) {
+          var li = el('li');
+          li.appendChild(enlace({ t: r.d.o ? r.d.pag.t : r.d.h + ', en ' + r.d.pag.t, u: r.d.pag.u + (r.d.a ? '#' + r.d.a : '') }));
+          lista.appendChild(li);
+        });
+        respuesta(banco.textos.noEntendi, null, lista);
+      }, aLinkedin);
+    }
+
+    // Un enlace de la conversación lleva a otra parte: la ventana se cierra para que se vea a dónde llegó.
+    log.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a') : null;
+      var dlg = raiz.closest('dialog');
+      if (a && dlg && dlg.open && a.target !== '_blank') dlg.close();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var texto = input.value.trim().slice(0, 160);
+      if (!texto || !listo) return;
+      input.value = '';
+      preguntar(texto);
+    });
+
+    function preparar() {
+      return cargarBanco().then(function () {
+        if (!listo) {
+          listo = true;
+          respuesta(banco.textos.bienvenida, null);
+          opciones(false);
+          raiz.setAttribute('data-listo', '');
+        }
+      });
+    }
+    return { preparar: preparar, primero: function () { return ops.firstChild; } };
+  }
+
+  function iniciarAsistente() {
+    var abridores = document.querySelectorAll('[data-preguntas-abrir]');
+    var dialogo = document.querySelector('[data-preguntas-dialogo]');
+    var seccionPagina = document.querySelector('[data-preguntas-seccion]');
+    var enPagina = null;
+    var enDialogo = null;
+    var abridor = null;
+    var devolver = true;
+    if (seccionPagina) {
+      var rp = seccionPagina.querySelector('[data-preguntas]');
+      enPagina = iniciarPreguntas(rp);
+      rp.hidden = false;
+      seccionPagina.hidden = false;
+      enPagina.preparar().catch(function () { seccionPagina.hidden = true; });
+    }
+    if (dialogo && dialogo.showModal) {
+      var rd = dialogo.querySelector('[data-preguntas]');
+      enDialogo = iniciarPreguntas(rd);
+      rd.hidden = false;
+      dialogo.addEventListener('close', function () {
+        if (devolver && abridor && abridor.focus) abridor.focus();
+        devolver = true;
+      });
+      dialogo.addEventListener('click', function (e) { if (e.target === dialogo) dialogo.close(); });
+      dialogo.querySelector('[data-pr-cerrar]').addEventListener('click', function () { dialogo.close(); });
+      // Un enlace de la ventana lleva a otra parte: el foco no regresa al botón que la abrió.
+      dialogo.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a') : null;
+        if (a && a.target !== '_blank') devolver = false;
+      }, true);
+    }
+    function abrir(desde) {
+      if (enPagina) {
+        var b = enPagina.primero();
+        seccionPagina.scrollIntoView();
+        if (b) b.focus();
+        return;
+      }
+      abridor = desde;
+      dialogo.showModal();
+      enDialogo.preparar().then(function () {
+        var b = enDialogo.primero();
+        if (b && dialogo.open) b.focus();
+      }, function () {
+        dialogo.close();
+        window.location.assign(desde.href); // sin banco, la página /preguntas/ tiene todas las respuestas
+      });
+    }
+    cada(abridores, function (a) {
+      if (!enPagina && !enDialogo) return; // navegador sin <dialog>: el enlace lleva a /preguntas/
+      if (!enPagina) {
+        a.setAttribute('role', 'button');
+        a.setAttribute('aria-haspopup', 'dialog');
+        a.addEventListener('keydown', function (e) {
+          if (e.key === ' ') { e.preventDefault(); abrir(a); }
+        });
+      }
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        abrir(a);
+      });
+      a.addEventListener('pointerenter', function () { cargarBanco().catch(function () {}); });
+      a.addEventListener('focus', function () { cargarBanco().catch(function () {}); });
+    });
+  }
+
   // Índice de cada caso. La sección activa es la última cuyo inicio ya pasó la línea de lectura.
   // Cambia al instante, sin movimiento, y no se anuncia: el lector de pantalla la oye al llegar al índice.
   function iniciarIndice() {
@@ -953,6 +1257,7 @@
       window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
     }
     iniciarBusqueda();
+    iniciarAsistente();
     var imprimir = document.querySelector('[data-imprimir]');
     if (imprimir) {
       imprimir.addEventListener('click', function () { window.print(); });

@@ -57,6 +57,7 @@ const GRUPOS = [
   ['/sobre-mi/', 'Sobre mí'],
   ['/como-pienso/', 'Cómo pienso'],
   ['/trabajemos/', 'Trabajemos'],
+  ['/preguntas/', 'Preguntas rápidas'],
   ['/', 'Sitio'],
 ];
 const grupoDe = (path) => (path === '/' ? 'Inicio' : GRUPOS.find(([pre]) => path.startsWith(pre))[1]);
@@ -113,7 +114,7 @@ export function secciones(html) {
         if (!saltando && !EN_LINEA.has(tag)) (titulo ? titulo.texto : actual.x).push(' ');
         continue;
       }
-      const salta = SALTAR.has(tag) || /\saria-hidden="true"/.test(attrs) || /\sclass="[^"]*\b(aviso-ext|ico-ext|back)\b/.test(attrs);
+      const salta = SALTAR.has(tag) || /\saria-hidden="true"/.test(attrs) || /\sclass="[^"]*\b(aviso-ext|ico-ext|back|pr-preguntar)\b/.test(attrs);
       const oculta = /\s(hidden|data-recorrido)\b/.test(attrs);
       pila.push({ tag, salta, oculta });
       if (salta) saltando++;
