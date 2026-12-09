@@ -25,6 +25,19 @@ npm run verify:release # además falla si queda alguna marca de borrador
 
 La verificación abre cada página en Chromium en cuatro combinaciones (escritorio y celular, claro y oscuro) y corre axe-core contra WCAG 2.1 A y AA. Para usar un Chromium ya instalado: `CHROMIUM_PATH=/ruta/al/chrome npm run verify`.
 
+### Secciones con rótulo al margen
+
+El título de cada sección `.sec` acompaña mientras la recorres: en celular se queda fijo bajo el encabezado (solo el título) y en escritorio en su columna al margen; el de la siguiente lo reemplaza. Bajo 480 px de alto nada se fija. Para que funcione, cada sección tiene dos partes:
+
+```html
+<section aria-labelledby="h-x" class="sec" id="x">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-x">Título</h2><p class="sec-bajada">Bajada opcional.</p></hgroup>
+  <div>…todo el contenido en un solo bloque…</div>
+</section>
+```
+
+`npm run verify` revisa esa forma, que el título se quede a la vista y ceda su lugar, que ocupe un renglón en celular y que nada fijo tape el elemento con foco al recorrer la página con Tab y Mayús+Tab (WCAG 2.4.11).
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

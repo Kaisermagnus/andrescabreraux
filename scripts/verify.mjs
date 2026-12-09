@@ -362,6 +362,127 @@ if (BROWSER) {
       }
       await ctxIndice.close();
     }
+    // Rótulos que te acompañan (9 de diciembre de 2026): el título de cada sección (.sec) se queda a la vista mientras la
+    // recorres y el de la siguiente lo reemplaza. En celular, solo el título, en un renglón bajo el encabezado; en
+    // escritorio, título y bajada en su columna al margen. Bajo 480 px de alto nada se fija (WCAG 1.4.10). Con el teclado,
+    // ningún elemento enfocado queda tapado, ni a medias, por el encabezado o por la franja del rótulo (WCAG 2.4.11).
+    const conRotulos = RUTAS.filter((r) => /class="sec"/.test(html.get(r)));
+    if (!conRotulos.length) falla('Rótulos', 'ninguna página tiene secciones con rótulo al margen');
+    const ALTO_ROTULO = 47;
+    const VISTAS_ROTULO = [
+      { nombre: 'escritorio', width: 1280, height: 900, fija: 'margen' },
+      { nombre: 'celular', width: 390, height: 844, fija: 'franja' },
+      { nombre: 'celular chico', width: 360, height: 640, fija: 'franja' },
+      { nombre: 'celular de 320 px', width: 320, height: 568, fija: 'franja' },
+      { nombre: 'celular acostado', width: 844, height: 390, fija: null },
+      { nombre: 'zoom al 400 %', width: 320, height: 256, fija: null },
+    ];
+    for (const v of VISTAS_ROTULO) {
+      const ctxR = await browser.newContext({ viewport: { width: v.width, height: v.height }, reducedMotion: 'reduce' });
+      const pr = await ctxR.newPage();
+      for (const ruta of conRotulos) {
+        await pr.goto(base + ruta);
+        const donde = `Rótulos de ${ruta} (${v.nombre}, ${v.width}×${v.height})`;
+        const secs = await pr.evaluate(() => [...document.querySelectorAll('.sec')].map((s) => ({
+          id: s.id,
+          forma: s.children.length === 2 && s.children[0].matches('hgroup.sec-cab') && s.children[0].firstElementChild?.matches('h2.sec-label[id]') && !s.querySelector('.sec-label small'),
+          posicion: getComputedStyle(s.querySelector('.sec-label') ?? s).position,
+          posicionCab: getComputedStyle(s.querySelector('.sec-cab') ?? s).position,
+        })));
+        if (v === VISTAS_ROTULO[0]) {
+          for (const s of secs.filter((s) => !s.forma)) falla(donde, `#${s.id} debe tener dos partes: <hgroup class="sec-cab"> con su h2.sec-label (y la bajada en <p class="sec-bajada">), y el contenido en un solo bloque`);
+        }
+        if (await pr.locator('.indice').count()) falla(donde, 'una página de caso no usa rótulos fijos: ya tiene su índice «En este caso»');
+        if (!v.fija) {
+          if (secs.some((s) => s.posicion === 'sticky' || s.posicionCab === 'sticky')) falla(donde, 'con tan poco alto, ningún rótulo debe quedarse fijo (WCAG 1.4.10)');
+          continue;
+        }
+        // A media sección, su rótulo sigue a la vista; cuando llega la siguiente, el anterior ya no está.
+        for (const [i, s] of secs.entries()) {
+          const m = await pr.evaluate(({ id, sig }) => {
+            const sec = document.getElementById(id);
+            const cab = document.querySelector('.site-head').getBoundingClientRect().bottom;
+            // En celular se fija el título (la cabecera se disuelve con display: contents); en escritorio, la cabecera entera.
+            const fijo = getComputedStyle(sec.querySelector('.sec-cab')).display === 'contents' ? sec.querySelector('.sec-label') : sec.querySelector('.sec-cab');
+            const alto = sec.getBoundingClientRect().height;
+            const recorrido = alto - fijo.getBoundingClientRect().height - 240;
+            if (recorrido < 120) return null; // sección corta: no hay nada que recorrer
+            scrollTo(0, sec.getBoundingClientRect().top + scrollY - cab + 160);
+            const f = fijo.getBoundingClientRect();
+            const bajada = sec.querySelector('.sec-bajada');
+            // Cerca del final de la página no siempre se puede bajar hasta que la siguiente toque el encabezado: ahí no se mide.
+            const fuera = sig ? (() => {
+              scrollTo(0, document.getElementById(sig).getBoundingClientRect().top + scrollY - cab);
+              if (document.getElementById(sig).getBoundingClientRect().top > cab + 1) return null;
+              return fijo.getBoundingClientRect().bottom - cab;
+            })() : null;
+            return { cab, top: f.top, alto: f.height, bajadaFija: bajada ? getComputedStyle(bajada).position === 'sticky' : false, fuera, alto100: innerHeight };
+          }, { id: s.id, sig: secs[i + 1]?.id });
+          if (!m) continue;
+          const esperado = v.fija === 'margen' ? m.cab + 22 : m.cab;
+          if (Math.abs(m.top - esperado) > 1.5) falla(donde, `a media sección #${s.id}, su rótulo no se queda a la vista (top ${Math.round(m.top)} px, esperado ${Math.round(esperado)} px)`);
+          if (v.fija === 'franja') {
+            if (m.alto > ALTO_ROTULO + 1) falla(donde, `el rótulo de #${s.id} ocupa más de un renglón (${Math.round(m.alto)} px): acórtalo o ajusta --alto-rotulo y el tamaño en celular`);
+            if (m.bajadaFija) falla(donde, `en celular la bajada de #${s.id} se queda fija: solo el título debe acompañar`);
+            if ((m.cab + m.alto) / m.alto100 > 0.3) falla(donde, `el encabezado y el rótulo fijos ocupan ${Math.round(((m.cab + m.alto) / m.alto100) * 100)} % del alto; el máximo es 30 %`);
+          }
+          if (m.fuera !== null && m.fuera > 1) falla(donde, `cuando llega la sección siguiente, el rótulo de #${s.id} todavía asoma ${Math.round(m.fuera)} px bajo el encabezado`);
+        }
+        // Al saltar a una sección (o a su título) desde un enlace o el buscador, su rótulo se ve completo y no asoma el anterior.
+        for (const [i, s] of secs.entries()) {
+          if (!i) continue;
+          for (const ancla of [s.id, await pr.evaluate((id) => document.getElementById(id).querySelector('.sec-label').id, s.id)]) {
+            const llegada = await pr.evaluate(async ({ ancla, previa, id }) => {
+              location.hash = ancla;
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const cab = document.querySelector('.site-head').getBoundingClientRect().bottom;
+              const sel = (sid) => { const sec = document.getElementById(sid); return getComputedStyle(sec.querySelector('.sec-cab')).display === 'contents' ? sec.querySelector('.sec-label') : sec.querySelector('.sec-cab'); };
+              // Si la página ya no puede bajar más (las últimas secciones), la anterior sigue en pantalla con razón.
+              const alFondo = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+              return { cab, alFondo, titulo: document.getElementById(id).querySelector('.sec-label').getBoundingClientRect().top, previo: sel(previa).getBoundingClientRect().bottom };
+            }, { ancla, previa: secs[i - 1].id, id: s.id });
+            if (llegada.titulo < llegada.cab - 1) falla(donde, `al saltar a #${ancla}, el título de la sección queda bajo el encabezado`);
+            if (!llegada.alFondo && llegada.previo > llegada.cab + 1) falla(donde, `al saltar a #${ancla}, asoma el rótulo de la sección anterior (#${secs[i - 1].id})`);
+          }
+        }
+        // Foco: recorre la página con Tab de arriba abajo y con Mayús+Tab de abajo arriba.
+        if (v.nombre === 'celular de 320 px') continue; // mismo comportamiento que «celular chico»; ahorra tiempo
+        for (const [tecla, desde] of [['Tab', 'inicio'], ['Shift+Tab', 'final']]) {
+          const total = await pr.evaluate((desde) => {
+            const enfocables = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden], dialog:not([open]), [inert]'));
+            document.activeElement?.blur();
+            if (desde === 'final') { scrollTo(0, document.documentElement.scrollHeight); enfocables.at(-1).focus(); } else scrollTo(0, 0);
+            return enfocables.length;
+          }, desde);
+          const tapados = [];
+          for (let n = 0; n < total + 2; n++) {
+            await pr.keyboard.press(tecla);
+            const t = await pr.evaluate(() => {
+              const el = document.activeElement;
+              if (!el || el === document.body || el.closest('.site-head, .skip')) return null;
+              // Lo que tapa la parte de arriba: el encabezado y, si está pegada debajo de él, la franja de un rótulo.
+              let tapa = document.querySelector('.site-head').getBoundingClientRect().bottom;
+              for (const rot of document.querySelectorAll('.sec-label')) {
+                if (getComputedStyle(rot).position !== 'sticky') continue;
+                const rr = rot.getBoundingClientRect();
+                if (rr.top <= tapa + 1 && rr.bottom > tapa) tapa = rr.bottom;
+              }
+              const r = el.getBoundingClientRect();
+              if (!r.height || r.top >= tapa - 1) return null;
+              // Tapado por completo nunca (2.4.11). A medias, solo si no cabe en lo que queda libre: una tabla o una tarjeta
+              // más alta que la pantalla no puede verse entera, y basta con que se vea una parte con su contorno de foco.
+              const cabe = r.height <= innerHeight - tapa - 8;
+              if (r.bottom > tapa && !cabe) return null;
+              const nombre = (el.getAttribute('aria-label') || el.textContent || el.tagName).replace(/\s+/g, ' ').trim().slice(0, 50);
+              return `«${nombre}» (${r.bottom <= tapa ? 'tapado por completo' : `tapado ${Math.round(tapa - r.top)} px`})`;
+            });
+            if (t && !tapados.includes(t)) tapados.push(t);
+          }
+          for (const t of tapados.slice(0, 4)) falla(`${donde}, foco con ${tecla}`, `${t}: lo fijo de arriba tapa el elemento enfocado (WCAG 2.4.11)`);
+        }
+      }
+      await ctxR.close();
+    }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await page.getByRole('button', { name: 'Claro' }).click();
     await page.waitForTimeout(400);

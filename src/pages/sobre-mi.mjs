@@ -94,14 +94,14 @@ const body = `
 </header>
 
 <section aria-labelledby="h-para-que" class="sec" id="para-que">
-  <h2 class="sec-label" id="h-para-que">Para qué sirve mi research<small>Cuatro resultados que busco en cada proyecto.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-para-que">Para qué sirve mi research</h2><p class="sec-bajada">Cuatro resultados que busco en cada proyecto.</p></hgroup>
   <div class="resumen">
     ${PARA_QUE.map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('\n    ')}
   </div>
 </section>
 
 <section aria-labelledby="h-trayectoria" class="sec" id="trayectoria">
-  <h2 class="sec-label" id="h-trayectoria">Cómo llegué aquí<small>De medir embudos a diseñar con la norma a la vista. Cargos, fechas y cifras, en el CV.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-trayectoria">Cómo llegué aquí</h2><p class="sec-bajada">De medir embudos a diseñar con la norma a la vista. Cargos, fechas y cifras, en el CV.</p></hgroup>
   <div>
     ${TRAYECTORIA.map((r) => `<div class="rol">
       <p class="rol-when">${r.cuando}</p>
@@ -117,7 +117,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-proceso" class="sec" id="proceso">
-  <h2 class="sec-label" id="h-proceso">Mi proceso<small>El plan y la realidad.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proceso">Mi proceso</h2><p class="sec-bajada">El plan y la realidad.</p></hgroup>
   <div>
     <div class="oferta">
       <div><h3>En el plan</h3><p>Adapto el proceso de research de Nielsen Norman Group a Scrum o a Shape Up: descubrir, explorar, probar y escuchar. El research va un ciclo adelante, y así desarrollo construye lo que ya se validó mientras investigo lo siguiente.</p></div>
@@ -137,7 +137,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-distinto" class="sec" id="lo-que-hago-distinto">
-  <h2 class="sec-label" id="h-distinto">Lo que hago distinto<small>Lecciones de proyectos reales, incluida una que me salió mal.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-distinto">Lo que hago distinto</h2><p class="sec-bajada">Lecciones de proyectos reales, incluida una que me salió mal.</p></hgroup>
   <div>
     <ul class="marco">
       ${LECCIONES.map(([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`).join('\n      ')}
@@ -146,7 +146,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-herramientas" class="sec" id="herramientas">
-  <h2 class="sec-label" id="h-herramientas">Herramientas<small>Las que uso, por lo que resuelven. La herramienta cambia; la pregunta, no.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-herramientas">Herramientas</h2><p class="sec-bajada">Las que uso, por lo que resuelven. La herramienta cambia; la pregunta, no.</p></hgroup>
   <div>
     <div class="tools">
       ${HERRAMIENTAS.map(grupo).join('\n      ')}
@@ -158,7 +158,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-fuera" class="sec" id="fuera-del-trabajo">
-  <h2 class="sec-label" id="h-fuera">Fuera del trabajo<small>El mismo hábito: ajustar con datos hasta que funcione mejor.</small></h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-fuera">Fuera del trabajo</h2><p class="sec-bajada">El mismo hábito: ajustar con datos hasta que funcione mejor.</p></hgroup>
   <div>
     <ul class="marco tres">
       ${FUERA.map(([t, p, ev]) => `<li><h3>${t}</h3><p>${p}</p>${ev ? `<a class="ev" href="${ev[0]}">${ev[1]}</a>` : ''}</li>`).join('\n      ')}
@@ -167,7 +167,7 @@ const body = `
 </section>
 
 <section aria-labelledby="h-siguiente" class="sec" id="siguiente">
-  <h2 class="sec-label" id="h-siguiente">Siguiente paso</h2>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-siguiente">Siguiente paso</h2></hgroup>
   <div>
     <p class="contacto-q">¿Tu producto cobra, paga o transfiere dinero? Hablemos.</p>
     <div class="btn-row">

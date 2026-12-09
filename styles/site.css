@@ -411,6 +411,37 @@ main:focus{outline:none}
   html:has(.indice-movil){scroll-padding-top:calc(var(--alto-cabecera) + 74px)}
 }
 
+/* Rótulos que te acompañan (Andrés, 9 de diciembre de 2026): en una pantalla chica uno olvida en qué sección está.
+   El título de cada sección con rótulo al margen (.sec) se queda a la vista mientras la recorres, y el de la siguiente
+   lo empuja cuando llega: cada rótulo es sticky dentro de su propia sección. Solo CSS, sin JS.
+   - Escritorio: título y bajada se quedan en su columna al margen, que no tapa nada.
+   - Celular y tableta (hasta 860 px): solo el título, en una franja de un renglón justo debajo del encabezado; la bajada
+     se va con el contenido. La franja mide --alto-rotulo (10 + 29 + 8 px) y su borde de abajo se desvanece; donde el
+     navegador sabe si está pegada (scroll-state, Chrome y Edge), el borde se vuelve una línea como la del encabezado.
+   - Pantallas bajas (menos de 480 px de alto: celular acostado, zoom al 400 %): nada se fija. Así el encabezado y la
+     franja nunca pasan de 30 % del alto (WCAG 1.4.10).
+   Foco (WCAG 2.4.11): dentro de una sección, el desplazamiento deja libre la franja (scroll-margin). Al saltar a una
+   sección no asoma el rótulo de la anterior: cada rótulo se suelta donde termina el contenido de su sección, antes del
+   relleno de abajo. verify revisa ambos.
+   Las páginas de caso no usan .sec: su barra «En este caso» ya cumple esta función. */
+:root{--alto-rotulo:47px}
+@media screen and (width > 860px) and (min-height:480px){
+  .sec-cab{position:sticky;top:calc(var(--alto-cabecera) + 22px);align-self:start}
+}
+@media screen and (width <= 860px) and (min-height:480px){
+  .sec{display:flex;flex-direction:column;gap:0}
+  .sec-cab{display:contents}
+  .sec-label{position:sticky;top:var(--alto-cabecera);z-index:20;margin:-10px calc(-1 * var(--gutter)) 0;padding:10px var(--gutter) 8px;background:linear-gradient(var(--paper) calc(100% - 8px),transparent);container-type:scroll-state}
+  .sec-bajada{margin:0 0 8px}
+  .sec-cab+*{margin-top:12px}
+  @container scroll-state(stuck: top){
+    .sec-label::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:var(--paper);border-bottom:1px solid var(--line)}
+  }
+  html:has(.sec){scroll-padding-top:calc(var(--alto-cabecera) + 20px)}
+  .sec *{scroll-margin-top:var(--alto-rotulo)}
+  .sec .sec-label{scroll-margin-top:0}
+}
+
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
    Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */
