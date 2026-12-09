@@ -1,5 +1,5 @@
 import { site } from '../site.mjs';
-import { comprobante, pend } from '../components.mjs';
+import { comprobante } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
@@ -121,17 +121,6 @@ ${mapa()}
       ${filaCaso('03')}
       <p class="ver-todos"><a href="/portfolio/">Ver todos los casos</a></p>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="h-bitacora" class="sec" id="bitacora">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-bitacora">Bitácora</h2><p class="sec-bajada">Lo que estoy aprendiendo, con fecha. Si no tiene fecha, no pasó.</p></hgroup>
-  <div>
-    <ol class="bitacora" reversed>
-      <li><time datetime="2026-12-04">4 de diciembre de 2026</time><p>Construí este sitio de punta a punta con IA como copiloto: política de seguridad de contenido sin código en línea, y pruebas de accesibilidad automáticas en modo claro y oscuro, en celular y escritorio. <a href="/portfolio/este-sitio/">Caso 01</a></p></li>
-      <li><time datetime="2026-11-16">16 de noviembre de 2026</time><p>Separé «podrá» de «deberá» en las Guías de Banxico, y corregí una decisión que había tratado como obligatoria. <a href="/notas/podra-no-es-debera/">La nota</a></p></li>
-    </ol>
-    ${pend('bitacora-mes', 'Lo que estás estudiando o leyendo este mes, con fecha y una línea de lo que aprendiste. Una entrada al mes basta para que se note el ritmo.')}
   </div>
 </section>
 
