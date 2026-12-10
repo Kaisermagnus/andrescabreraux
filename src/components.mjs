@@ -37,8 +37,8 @@ export const DOMINIO = [
 ];
 
 const RC = {
-  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software<span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
-  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software<span class="rc-dd-sub">6 in UX · 10 in growth marketing, overlapping</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
+  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software <span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
+  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software <span class="rc-dd-sub">6 in UX · 10 in growth marketing, overlapping</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
 };
 
 /**
