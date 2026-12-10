@@ -22,7 +22,8 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
 /**
  * Dominio en servicios financieros (Andrés, 8 de diciembre de 2026): una sola lista bajo la cifra, sin cargo actual ni empresa.
  * Junta Especialidad, Productos y sus cuatro áreas sin repetir: las dos primeras áreas (agregación y aceptación de pagos;
- * cuentas digitales, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente.
+ * cuentas, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente. SPEI dice «cuentas CLABE
+ * para comercios» (Andrés, 9 de diciembre de 2026): «cuentas digitales» sonaba a cuenta bancaria de depósito.
  * Cada área lleva un ícono de línea en vez de viñeta (Andrés, 8 de diciembre de 2026): decorativo, sin logos de marcas.
  * Cada área cabe en un renglón en 1366×768 salvo SPEI: si un texto se alarga, la tarjeta crece y «Ver el CV completo» sale del pliegue.
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
@@ -31,14 +32,14 @@ export const DOMINIO = [
   ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>', 'Card present: MPOS and <span class="nw">Tap to Pay</span>'],
   ['carrito', 'Tarjeta no presente: checkout y link de cobro', 'Card not present: checkout and payment links'],
   ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito', 'BIN sponsor issuing: credit cards'],
-  ['transferencia', 'Frontend SPEI: cuentas digitales y transferencias', 'SPEI front end: digital accounts and transfers'],
+  ['transferencia', 'Frontend SPEI: cuentas CLABE para comercios', 'SPEI front end: CLABE accounts for merchants'],
   ['moneda', 'Crédito personal y micropréstamos', 'Personal credit and microloans'],
   ['cooperativa', 'Cooperativas de consumo', 'Consumer cooperatives'],
 ];
 
 const RC = {
-  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software <span class="rc-dd-sub">6 en UX · 10 en Growth Marketing, en paralelo</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
-  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software <span class="rc-dd-sub">6 in UX · 10 in growth marketing, overlapping</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
+  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en TI y software <span class="rc-dd-sub">6 en UX · 10 en Growth</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
+  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in IT and software <span class="rc-dd-sub">6 in UX · 10 in Growth</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
 };
 
 /**
