@@ -60,7 +60,7 @@ export const CASOS = {
     cta: 'Leer el caso',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
-      descripcion: 'They become mandatory on December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
+      descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
       cta: 'Read the case study',
     },

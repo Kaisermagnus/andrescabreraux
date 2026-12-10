@@ -158,6 +158,11 @@ for (const f of publicables) {
   if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital|16 años en TI y software|16 years in IT and software/i.test(t)) {
     falla(donde, 'años de experiencia anteriores: son 16 en software y web, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
   }
+  // Fechas de la norma (Andrés, 10 de diciembre de 2026): nada de cuenta regresiva ni futuro, que caduca solo. Se ancla a la
+  // fecha («obligatorias el 14 de diciembre de 2026»). La etiqueta «A 28 días de la obligatoriedad» junto a la fecha de
+  // publicación de una nota sí vale: dice cuándo se escribió.
+  const caduca = t.match(/A \d+ días de que|faltan \d+ días|(?:become|becomes|will be) mandatory/i);
+  if (caduca) falla(donde, `texto que caduca con el tiempo («${caduca[0]}»): ancla la fecha, por ejemplo «obligatorias el 14 de diciembre de 2026»`);
 }
 
 // Habilidades del CV y Skills del Resume (Andrés, 9 de diciembre de 2026): sin regulación ni trazabilidad normativa, para no

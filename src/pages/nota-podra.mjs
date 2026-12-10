@@ -6,7 +6,7 @@ const body = `
   <a class="back" href="/notas/">Volver a notas</a>
   <p class="n-meta"><span class="tag norma">Regulación</span><time datetime="2026-11-16">16 de noviembre de 2026</time><span class="n-count">A 28 días de la obligatoriedad</span></p>
   <h1 class="display">«Podrá» no es «deberá»</h1>
-  <p class="dek">A 28 días de que las Guías de Banxico sean obligatorias, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
+  <p class="dek">En las Guías de Banxico, obligatorias el 14 de diciembre de 2026, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
 
   <section class="n-sec" aria-labelledby="n-dice">
     <h2 id="n-dice">Lo que dice la norma</h2>
@@ -34,7 +34,7 @@ const body = `
     ${pend('nota-podra-fuentes', 'Fuentes de la nota con enlace oficial y fecha de verificación.')}
   </section>
 
-  <p class="tldr" lang="en"><b>In English.</b> Banco de México's mobile transfer guidelines become mandatory on December 14, 2026. On the review screen they say a user-entered payee name “may” be flagged as not validated: permission, not obligation. Flag it on every review and it turns into noise; I show it in full only for new payees.</p>
+  <p class="tldr" lang="en"><b>In English.</b> Banco de México's mobile transfer guidelines are mandatory as of December 14, 2026. On the review screen they say a user-entered payee name “may” be flagged as not validated: permission, not obligation. Flag it on every review and it turns into noise; I show it in full only for new payees.</p>
   <div class="siguiente">
     <a class="btn ghost" href="/portfolio/guias-banxico/">Leer el Caso 00</a>
     <a class="btn ghost" href="/notas/">Todas las notas</a>
