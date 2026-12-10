@@ -10,7 +10,7 @@ const body = `
     <!-- NUEVA NOTA: copia este <li>, ponlo hasta arriba y cambia enlace, fecha, etiqueta, título y bajada. -->
     <li><a href="/notas/podra-no-es-debera/">
       <div class="f"><time datetime="2026-11-16">16 de noviembre de 2026</time><br><span class="tag norma">Regulación</span></div>
-      <div><h2>«Podrá» no es «deberá»</h2><p>A 28 días de que las Guías de Banxico sean obligatorias, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p></div>
+      <div><h2>«Podrá» no es «deberá»</h2><p>En las Guías de Banxico, obligatorias el 14 de diciembre de 2026, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p></div>
     </a></li>
   </ol>
   <p class="en" lang="en">Notes are written in Spanish. Each one ends with a short summary in English.</p>
