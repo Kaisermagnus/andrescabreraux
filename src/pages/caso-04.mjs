@@ -181,15 +181,15 @@ const cuerpo = (i) => {
   <h2 class="h2" id="h-apr">${t('Una solicitud fácil no siempre es una buena solicitud', 'An easy application isn’t always a good application')}</h2>
   <div class="prose">
     <ul>
-      <li>${conf('caso04-aprendizaje-friccion', t(
+      <li>${t(
         '<b>En crédito, la fricción correcta protege a las dos partes.</b> Una solicitud que no se puede aprobar le cuesta tiempo a la persona y dinero a la financiera. Facilitar y filtrar son parte del mismo diseño.',
-        '<b>In lending, the right friction protects both sides.</b> An application that can’t be approved costs the person time and the lender money. Making it easy and screening are part of the same design.'))}</li>
-      <li>${conf('caso04-aprendizaje-riesgo', t(
+        '<b>In lending, the right friction protects both sides.</b> An application that can’t be approved costs the person time and the lender money. Making it easy and screening are part of the same design.')}</li>
+      <li>${t(
         '<b>El conocimiento de riesgo llegó tarde.</b> Hoy invitaría a riesgo y cobranza al Scope Canvas desde el primer día, no después de la primera versión.',
-        '<b>Risk knowledge arrived late.</b> Today I’d bring risk and collections into the Scope Canvas from day one, not after the first version.'))}</li>
-      <li>${conf('caso04-aprendizaje-2018', t(
-        '<b>Lo que ya pensaba en 2018 sigue en pie.</b> En aquel portafolio escribí dos principios: dar a las personas la sensación de control y proteger su avance pase lo que pase. Hoy son la base de cómo diseño flujos de pago.',
-        '<b>What I already believed in 2018 still holds.</b> In that portfolio I wrote two principles: give people a sense of control and protect their progress no matter what. Today they’re the foundation of how I design payment flows.'))}</li>
+        '<b>Risk knowledge arrived late.</b> Today I’d bring risk and collections into the Scope Canvas from day one, not after the first version.')}</li>
+      <li>${t(
+        '<b>Lo que ya pensaba entonces sigue en pie.</b> En mi portafolio de esa etapa escribí dos principios: dar a las personas la sensación de control y proteger su avance pase lo que pase. Hoy son la base de cómo diseño flujos de pago.',
+        '<b>What I believed back then still holds.</b> In my portfolio from that time I wrote two principles: give people a sense of control and protect their progress no matter what. Today they’re the foundation of how I design payment flows.')}</li>
     </ul>
   </div>
 </section>
