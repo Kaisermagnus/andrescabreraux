@@ -24,15 +24,18 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
  * Junta Especialidad, Productos y sus cuatro áreas sin repetir: las dos primeras áreas (agregación y aceptación de pagos;
  * cuentas, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente. SPEI dice «cuentas CLABE»
  * (Andrés, 9 de diciembre de 2026): «cuentas digitales» sonaba a cuenta bancaria de depósito.
+ * Desde el 10 de diciembre de 2026, con las palabras de Andrés: lenguaje para todo público («Cobros presenciales», «Cobros
+ * en línea»…), lo técnico (tarjeta presente, BIN sponsor, frontend SPEI) se queda en el Portfolio y en el CV.
  * Cada área lleva un ícono de línea en vez de viñeta (Andrés, 8 de diciembre de 2026): decorativo, sin logos de marcas.
- * Cada área cabe en un renglón en 1366×768 salvo SPEI: si un texto se alarga, la tarjeta crece y «Ver el CV completo» sale del pliegue.
+ * Cada área cabe en un renglón en 1366×768 salvo la de cuentas CLABE (en ambos idiomas): si otro texto se alarga, la tarjeta
+ * pasa de 640 px y «Ver el CV completo» sale del pliegue. Por eso en inglés «checkout, payment links» lleva coma y no «and».
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
  */
 export const DOMINIO = [
-  ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>', 'Card present: MPOS and <span class="nw">Tap to Pay</span>'],
-  ['carrito', 'Tarjeta no presente: checkout y link de cobro', 'Card not present: checkout and payment links'],
-  ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito', 'BIN sponsor issuing: credit cards'],
-  ['transferencia', 'Frontend SPEI: cuentas CLABE', 'SPEI front end: CLABE accounts'],
+  ['terminal', 'Cobros presenciales · mPOS y <span class="nw">Tap to Pay</span>', 'In-person payments · mPOS and <span class="nw">Tap to Pay</span>'],
+  ['carrito', 'Cobros en línea · checkout y links de cobro', 'Online payments · checkout, payment links'],
+  ['tarjeta', 'Tarjetas de crédito · gestión y control', 'Credit cards · management and control'],
+  ['transferencia', 'Cuentas CLABE · consulta y <span class="nw">transferencias SPEI</span>', 'CLABE accounts · balances and <span class="nw">SPEI transfers</span>'],
   ['moneda', 'Crédito personal y micropréstamos', 'Personal credit and microloans'],
   ['cooperativa', 'Cooperativas de consumo', 'Consumer cooperatives'],
 ];

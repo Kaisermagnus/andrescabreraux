@@ -28,42 +28,48 @@ const PHRASE = 'how money is collected, paid and transferred in Mexico.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
 const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Casos estrella del inicio (Andrés, 8 de diciembre de 2026): en vez de una fila de habilidades sueltas, los casos que
-// las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
-// sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
+// las demuestran, cada uno con su participación al pie (desde el 10 de diciembre de 2026; antes, chips de habilidades).
+// Dos, porque son los que tienen página y porque con tres el botón sale del primer pliegue en una laptop de 1366×768
+// (verify lo mide). Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla
+// no había acceso a una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo
+// ni teléfono, como el resto del sitio.
 const ESTRELLAS = ['00', '01'];
-// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras, dice lo que de
-// verdad le importa a ese perfil y le habla en su idioma (a quien quiere construir un producto, sin siglas como PRD).
-// Consultoría: auditar y guiar en usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// «¿Qué te trae por aquí?»: cada descripción dice lo que de verdad le importa a ese perfil y le habla en su idioma (a
+// quien quiere construir un producto, sin siglas como PRD). Consultoría: auditar y decir qué arreglar primero en
+// usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// Andrés, 10 de diciembre de 2026: todas con la fórmula de Proyectos, un mensaje de impacto en DOS renglones en
+// escritorio «para que no se sienta pesado» (reemplaza la regla de 17 palabras del 9 de diciembre). verify lo mide en
+// 1366 y 1440, en español y en inglés.
 // El tiempo estimado va debajo del enlace y no se escribe a mano: la compilación lo mide con las palabras de la página o
-// sección destino (src/lectura.mjs). verify revisa las 17 palabras y el tiempo.
-// En inglés valen las mismas reglas: 17 palabras y el tiempo de lo que abre el enlace en esa versión (el Resume, no el CV;
-// una sección en español mientras no tenga traducción, marcada «(in Spanish)»).
+// sección destino (src/lectura.mjs). En inglés, el tiempo de lo que abre el enlace en esa versión (el Resume, no el CV;
+// una sección en español mientras no tenga traducción, marcada «(in Spanish)» en su propio renglón, bajo el destino,
+// para que no le robe ancho a la descripción).
 const RUTAS = [
   { icono: 'reclutar', href: '/cv/',
     es: { quien: 'Reclutas talento', dest: 'CV y Resume',
-      que: 'Cargos, empresas, logros con cifras, habilidades, nivel de inglés y modalidad: lo que revisas antes de llamar.' },
+      que: 'Lo que filtras antes de llamar: cargos, logros con cifras, nivel de inglés y modalidad.' },
     en: { quien: 'You’re recruiting', dest: 'Resume',
-      que: 'Roles, companies, achievements with numbers, skills, English level and work arrangement: what you check before you call.' } },
+      que: 'What you screen for before you call: roles, results with numbers, English level and work model.' } },
   { icono: 'equipo', href: '/portfolio/',
     es: { quien: 'Contratas para tu equipo', dest: 'Portfolio',
-      que: 'Cómo pienso y cómo construyo: el proceso, las decisiones y su porqué, de la investigación al producto.' },
+      que: 'Cómo pienso y cómo construyo: cada decisión, su porqué y la evidencia que la sostiene.' },
     en: { quien: 'You’re hiring for your team', dest: 'Portfolio',
-      que: 'How I think and how I build: the process, each decision and why, from research to product.' } },
+      que: 'How I think and how I build: every decision, why I made it and the evidence behind it.' } },
   { icono: 'capas', href: '/trabajemos/#proyectos',
     es: { quien: 'Necesitas construir un producto', dest: 'Proyectos',
       que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
     en: { quien: 'You need to build a product', dest: 'Projects',
-      que: 'From first idea to launch: I talk to your customers, design the solution and handle the rest.' } },
+      que: 'From idea to launch: I talk to your customers, design the solution and handle the rest.' } },
   { icono: 'revision', href: '/trabajemos/#consultoria',
     es: { quien: 'Buscas una consultoría', dest: 'Consultoría',
-      que: 'Audito tu producto y te guío en usabilidad, accesibilidad y seguridad, con mi experiencia en productos financieros.' },
+      que: 'Audito tu producto y te digo qué arreglar primero: usabilidad, accesibilidad y seguridad.' },
     en: { quien: 'You’re looking for consulting', dest: 'Consulting',
-      que: 'I audit your product and guide you on usability, accessibility and security, with experience in financial products.' } },
+      que: 'I audit your product and tell you what to fix first: usability, accessibility and security.' } },
   { icono: 'brujula', href: '/trabajemos/#mentoria',
     es: { quien: 'Quieres una mentoría', dest: 'Mentoría',
-      que: 'Te acompaño en diseño de experiencia de usuario y Growth Marketing: productos financieros, retail, educación y videojuegos.' },
+      que: 'Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.' },
     en: { quien: 'You want mentoring', dest: 'Mentoring',
-      que: 'I mentor you in user experience design and Growth Marketing: financial products, retail, education and video games.' } },
+      que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' } },
 ];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
@@ -72,7 +78,7 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 function ruta(i, r) {
   const d = destino(i, r.href);
   const { quien, que, dest } = r[i];
-  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-dest">${dest}${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</span>${lectura(d.href)}</span></a></li>`;
+  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-dest">${dest}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}${lectura(d.href)}</span></a></li>`;
 }
 
 const cuerpo = (i) => {
@@ -99,6 +105,7 @@ const cuerpo = (i) => {
       </ul>
       <div class="btn-row">
         <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver todo el portfolio', 'See the full portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+        <a class="hero-hablemos" href="#contacto">${t('Hablemos', 'Let’s talk')}</a>
       </div>
     </div>
     ${comprobante(i)}

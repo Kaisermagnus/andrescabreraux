@@ -126,16 +126,14 @@ for (const portada of ['/', '/en/']) {
     const quien = (r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '';
     if (!/^<span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(quien)) falla(portada, `el perfil «${textoPlano(quien).trim()}» no lleva su ícono decorativo (aria-hidden)`);
   }
-  // Andrés, 9 de diciembre de 2026: cada descripción corta tiene 17 palabras y el tiempo estimado va debajo del enlace.
+  // Andrés, 9 de diciembre de 2026: el tiempo estimado va debajo del enlace. Desde el 10 de diciembre de 2026 cada
+  // descripción cabe en dos renglones en escritorio (se mide abajo, con el navegador) en lugar de tener 17 palabras.
   // El tiempo es el de lectura de lo que abre el enlace (página o sección), medido igual que al compilar (src/lectura.mjs).
   const mains = new Map([...html].map(([r, h]) => [r, (h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] ?? '']));
   for (const m of (html.get(portada) ?? '').matchAll(/<a class="ruta" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
     const [, href, r] = m;
     const perfil = textoPlano((r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '').trim();
-    const que = textoPlano((r.match(/<span class="ruta-que">([\s\S]*?)<\/span>/) || [])[1] ?? '').trim();
-    const n = que.split(/\s+/).filter((t) => /[\p{L}\p{N}]/u.test(t)).length;
-    if (n !== 17) falla(portada, `la descripción de «${perfil}» tiene ${n} palabras; deben ser 17`);
-    const ir = (r.match(/<span class="ruta-ir"><span class="ruta-dest">(?:[^<]|<span class="en-es">[^<]*<\/span>)+<\/span><span class="ruta-t">([^<]*)<\/span><\/span>/) || [])[1];
+    const ir = (r.match(/<span class="ruta-ir"><span class="ruta-dest">[^<]+<\/span>(?: <span class="en-es">[^<]*<\/span>)?<span class="ruta-t">([^<]*)<\/span><\/span>/) || [])[1];
     if (ir == null) { falla(portada, `en «${perfil}» el tiempo estimado no va debajo del enlace (ruta-dest y luego ruta-t)`); continue; }
     let esperado;
     try { esperado = textoLectura(minutos(palabras(destino(mains, href.replace(BASE, '')))), i); } catch (e) { falla(portada, e.message); continue; }
@@ -716,12 +714,17 @@ if (BROWSER) {
           boton: caja(document.querySelector('.hero .btn-row')).bottom,
           titular: caja(document.querySelector('.hero .titular')).bottom,
           tarjetas: tarjetas.map((a) => { const b = caja(a); return { href: a.getAttribute('href'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, ancho: b.width, dentro: a.querySelectorAll('a, button, input, select, textarea, [tabindex]').length }; }),
-          botones: document.querySelectorAll('.hero .btn-row a, .hero .btn-row button').length,
+          botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
+          hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
+          contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
             const d = caja(a.querySelector('.ruta-dest')), t = caja(a.querySelector('.ruta-t'));
-            return { dest: a.querySelector('.ruta-dest')?.textContent, debajo: t.top >= d.bottom - 1 };
+            const que = a.querySelector('.ruta-que'), rango = document.createRange();
+            rango.selectNodeContents(que);
+            const renglones = new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size;
+            return { dest: a.querySelector('.ruta-dest')?.textContent, quien: a.querySelector('.ruta-quien')?.textContent.trim(), debajo: t.top >= d.bottom - 1, renglones };
           }),
         };
       });
@@ -744,8 +747,17 @@ if (BROWSER) {
         if (hero.tarjetas.some((t) => t.ancho > 320)) falla('Portada', 'en celular una tarjeta estrella mide más de 320 px (WCAG 1.4.10)');
       } else if (width >= 561 && hero.tarjetas.some((t) => t.bottom > limite)) falla('Portada', `en ${nombre} alguna tarjeta estrella queda abajo del primer pliegue`);
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
+      // Andrés, 10 de diciembre de 2026: una vía de contacto en la primera pantalla, «Hablemos», que lleva a Contacto.
+      if (!hero.hablemos) falla('Portada', 'el inicio no tiene el enlace «Hablemos» junto al botón del portfolio');
+      else {
+        if (hero.hablemos.href !== '#contacto' || !hero.contacto) falla('Portada', `«Hablemos» debe llevar a la sección Contacto de la misma página (lleva a ${hero.hablemos.href})`);
+        if (hero.hablemos.bottom > limite) falla('Portada', `en ${nombre} «Hablemos» queda abajo del primer pliegue`);
+      }
       if (!hero.cv) falla('Portada', 'la tarjeta «Trayectoria en resumen» ya no lleva al CV: es el único acceso al CV desde el inicio');
       for (const r of hero.rutas) if (!r.debajo) falla('Portada', `en ${nombre} el tiempo estimado de «${r.dest}» no queda debajo del enlace`);
+      // Andrés, 10 de diciembre de 2026: cada descripción de «¿Qué te trae por aquí?» cabe en dos renglones en escritorio,
+      // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
+      if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
       await ctxP.close();
     }
 
