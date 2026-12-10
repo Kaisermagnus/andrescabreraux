@@ -42,11 +42,11 @@ export const PARTES_PRD = [
 const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
 
 /**
- * Habilidades de la portada. Ya no van sueltas en una fila: cada caso estrella muestra las que demuestra
- * (Andrés, 8 de diciembre de 2026). Vocabulario cerrado: una habilidad que no esté aquí no genera el sitio.
- * Caben en una fila de la tarjeta: tres cortas o dos largas, o el botón sale del primer pliegue en 1366×768.
+ * Participación en cada caso estrella de la portada (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades,
+ * que se leían ambiguos, un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance.
+ * Cabe en un renglón de la tarjeta (máximo 45 caracteres), o el botón sale del primer pliegue en 1366×768.
  */
-export const HABILIDADES = ['UX Research', 'Estrategia de producto', 'PRD', 'Prototipado', 'Diseño de interacción', 'Accesibilidad', 'Pagos', 'Regulación mexicana'];
+const MAX_PARTICIPACION = 45;
 
 export const CASOS = {
   '00': {
@@ -56,11 +56,12 @@ export const CASOS = {
     plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
-    habilidades: ['UX Research', 'PRD', 'Regulación mexicana'],
+    participacion: 'Investigación UX y definición de requisitos',
     cta: 'Leer el caso',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
       descripcion: 'They become mandatory on December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
+      participacion: 'UX research and requirements definition',
       cta: 'Read the case study',
     },
   },
@@ -70,11 +71,12 @@ export const CASOS = {
     descripcion: 'Lo llevé del research al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
-    habilidades: ['Diseño de interacción', 'Accesibilidad'],
+    participacion: 'Diseño accesible y desarrollo asistido por IA',
     cta: 'Ver cómo se construye',
     en: {
       titulo: 'This site, designed and coded end to end with AI',
       descripcion: 'I took it from research to deployment with AI as a copilot: design, code, testing and security, each phase with its public proof in the repository.',
+      participacion: 'Accessible design and AI-assisted development',
       cta: 'See how it’s built',
     },
   },
@@ -108,7 +110,8 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
-    ...(c.habilidades || []).filter((h) => !HABILIDADES.includes(h)).map((h) => `habilidad «${h}»`),
+    ...(c.participacion && !c.en?.participacion ? ['sin participación en inglés'] : []),
+    ...[c.participacion, c.en?.participacion].filter((t) => t && t.length > MAX_PARTICIPACION).map((t) => `participación «${t}» de más de ${MAX_PARTICIPACION} caracteres`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
     ...(c.en ? [] : ['sin textos en inglés (en)']),
     ...(c.en && c.en.descripcion.split(/\s+/).length > 30 ? ['descripción en inglés de más de 30 palabras'] : []),
@@ -126,9 +129,6 @@ const EN = new Map([
   ['Un recorrido completo que cruza varias pantallas o módulos.', 'A complete journey across several screens or modules.'],
   ['Un producto completo, de la investigación al diseño, sin llegar a producción.', 'A complete product, from research to design, without reaching production.'],
   ['Un producto completo, de la investigación al lanzamiento en producción.', 'A complete product, from research to launch in production.'],
-  // Habilidades
-  ['UX Research', 'UX Research'], ['Estrategia de producto', 'Product strategy'], ['PRD', 'PRD'], ['Prototipado', 'Prototyping'],
-  ['Diseño de interacción', 'Interaction design'], ['Accesibilidad', 'Accessibility'], ['Pagos', 'Payments'], ['Regulación mexicana', 'Mexican regulation'],
   // Partes del PRD y del sitio
   ['Resumen ejecutivo', 'Executive summary'], ['Diagramas de flujo', 'Flow diagrams'], ['Historias de usuario', 'User stories'],
   ['Bocetos', 'Wireframes'], ['Casos de uso', 'Use cases'], ['Reglas de cada campo', 'Field rules'], ['Reglas del sistema', 'System rules'],
@@ -164,8 +164,8 @@ export const trCasos = (i, s) => tr(i, s);
 /** Texto de un caso en el idioma: el español vive en el caso y el inglés en su campo `en`. */
 const texto = (id, campo, i) => (i === 'en' ? CASOS[id].en[campo] : CASOS[id][campo]);
 const L = {
-  es: { caso: 'Caso', plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', demuestra: 'Lo que demuestra' },
-  en: { caso: 'Case', plataforma: 'Platform', alcance: 'Scope', estado: 'Status', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', demuestra: 'What it shows' },
+  es: { caso: 'Caso', plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación' },
+  en: { caso: 'Case', plataforma: 'Platform', alcance: 'Scope', estado: 'Status', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role' },
 };
 
 /** «End-to-end» se marca en inglés para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2). */
@@ -254,18 +254,20 @@ const FLECHA = '<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 
 
 /**
  * Tarjeta estrella del inicio de la portada: toda la tarjeta es un solo enlace a la página del caso, sin enlaces dentro.
- * Lleva el mismo ícono, la misma línea «Caso NN · Tema» y el mismo título que la tarjeta del portfolio, y en vez de la
- * descripción, las habilidades que ese caso demuestra. Solo un caso con página puede ser estrella.
+ * Lleva el mismo ícono, el tema y el mismo título que la tarjeta del portfolio, sin «Caso NN» (Andrés, 10 de diciembre
+ * de 2026: «no aportan, solo distraen»; el número sigue en el Portfolio y en la página del caso), y en vez de la
+ * descripción, su participación en ese caso (el lector de pantalla oye «Mi participación:» antes). Solo un caso con
+ * página puede ser estrella.
  */
 export function tarjetaEstrella(id, i = 'es') {
   const c = CASOS[id];
   const l = L[i];
-  if (!c.href || !c.habilidades?.length) throw new Error(`Caso ${id}: una tarjeta estrella necesita página propia y habilidades`);
+  if (!c.href || !c.participacion) throw new Error(`Caso ${id}: una tarjeta estrella necesita página propia y participación`);
   const d = destino(i, c.href);
   return `<a class="estrella" href="${d.href}"${hreflang(d)}>
-          <div class="caso-top">${icono(id)}<p class="caso-n">${l.caso} ${id} · ${nombreTema(id, i)}${c.estado ? `<span class="vh">. ${l.estado}: </span><span class="estrella-estado">${tr(i, c.estado)}</span>` : ''}${enEspanol(d)}</p><span class="estrella-ir" aria-hidden="true">${FLECHA}</span></div>
+          <div class="caso-top">${icono(id)}<p class="caso-n">${nombreTema(id, i)}${c.estado ? `<span class="vh">. ${l.estado}: </span><span class="estrella-estado">${tr(i, c.estado)}</span>` : ''}${enEspanol(d)}</p><span class="estrella-ir" aria-hidden="true">${FLECHA}</span></div>
           <h2 class="estrella-t">${texto(id, 'titulo', i)}</h2>
-          <ul class="chips" aria-label="${l.demuestra}">${c.habilidades.map((h) => `<li class="chip">${tr(i, h)}</li>`).join('')}</ul>
+          <p class="estrella-rol"><span class="vh">${l.participacion}: </span>${texto(id, 'participacion', i)}</p>
         </a>`;
 }
 
