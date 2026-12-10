@@ -202,7 +202,8 @@ ${body}
 </main>
 ${pie(i)}
 ${dialogoBusqueda(i)}
-${i === 'es' ? dialogoPreguntas() + '\n' : ''}</body>
+${dialogoPreguntas(i)}
+</body>
 </html>
 `;
 }

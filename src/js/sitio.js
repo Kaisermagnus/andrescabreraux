@@ -947,7 +947,36 @@
   //    huella, ver src/asistente.mjs) se pide la primera vez que alguien abre el panel.
   //    Cascada: fuera de alcance → sobre el asistente → no publicado → perfil elegido → otros perfiles → cortesía
   //    → secciones del buscador → LinkedIn. La primera que coincide responde.
-  var ARCHIVO_PREGUNTAS = '__PREGUNTAS__';
+  //    En inglés el banco es otro archivo (mismas preguntas, traducidas) y la interfaz habla inglés.
+  var ARCHIVO_PREGUNTAS = EN ? '__PREGUNTAS_EN__' : '__PREGUNTAS__';
+  var TP = EN ? {
+    tu: 'Your question: ',
+    resp: 'Answer: ',
+    respalda: 'Backed by: ',
+    y: ' and ',
+    linkedin: 'Message Andrés on LinkedIn',
+    perfiles: 'What brings you here?',
+    frecuentes: function (n) { return n + ': common questions'; },
+    vistas: function (n) { return 'You’ve seen all the questions for “' + n + '.”'; },
+    mas: 'More questions',
+    cambiar: 'Change profile',
+    nueva: ' (opens in a new tab)',
+    en: ', in '
+  } : {
+    tu: 'Tu pregunta: ',
+    resp: 'Respuesta: ',
+    respalda: 'Lo respalda: ',
+    y: ' y ',
+    linkedin: 'Escribir en LinkedIn',
+    perfiles: '¿Qué te trae por aquí?',
+    frecuentes: function (n) { return n + ': preguntas frecuentes'; },
+    vistas: function (n) { return 'Ya viste todas las preguntas de «' + n + '».'; },
+    mas: 'Más preguntas',
+    cambiar: 'Cambiar de perfil',
+    nueva: ' (abre en una pestaña nueva)',
+    en: ', en '
+  };
+  var PAGINA_PREGUNTAS = EN ? 'en/questions/' : 'preguntas/';
   var banco = null;
   var cargaBanco = null;
   function cargarBanco() {
@@ -1029,19 +1058,26 @@
         a.href = v.x;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.insertAdjacentHTML('beforeend', ICO_EXT + '<span class="vh aviso-ext"> (abre en una pestaña nueva)</span>');
+        a.insertAdjacentHTML('beforeend', ICO_EXT);
+        a.appendChild(el('span', 'vh aviso-ext', TP.nueva));
       } else {
         var partes = v.u.split('#');
         var url = urlPagina(partes[0]);
         if (partes[1]) url.hash = partes[1];
         a.href = url.href;
+        // Desde inglés, una sección que aún no tiene traducción: lo dice antes de llevar al español.
+        if (v.e) {
+          a.hreflang = 'es';
+          a.appendChild(document.createTextNode(' '));
+          a.appendChild(el('span', 'en-es', '(in Spanish)'));
+        }
       }
       return a;
     }
     function bajar() { log.scrollTop = log.scrollHeight; }
     function yo(texto) {
       var p = el('p', 'pr-msg pr-yo');
-      p.appendChild(el('span', 'vh', 'Tu pregunta: '));
+      p.appendChild(el('span', 'vh', TP.tu));
       p.appendChild(document.createTextNode(texto));
       log.appendChild(p);
     }
@@ -1049,15 +1085,15 @@
     function respuesta(texto, ver, extra) {
       var d = el('div', 'pr-msg pr-resp');
       var p = el('p');
-      p.appendChild(el('span', 'vh', 'Respuesta: '));
+      p.appendChild(el('span', 'vh', TP.resp));
       p.appendChild(document.createTextNode(texto));
       d.appendChild(p);
       var internas = (ver || []).filter(function (v) { return !v.x; });
       var externas = (ver || []).filter(function (v) { return !!v.x; });
       if (internas.length) {
-        var f = el('p', 'pr-fuente', 'Lo respalda: ');
+        var f = el('p', 'pr-fuente', TP.respalda);
         internas.forEach(function (v, i) {
-          if (i) f.appendChild(document.createTextNode(' y '));
+          if (i) f.appendChild(document.createTextNode(TP.y));
           f.appendChild(enlace(v));
         });
         d.appendChild(f);
@@ -1072,7 +1108,7 @@
       bajar();
     }
     function aLinkedin() {
-      respuesta(banco.textos.aLinkedin, [{ t: 'Escribir en LinkedIn', x: banco.linkedin }]);
+      respuesta(banco.textos.aLinkedin, [{ t: TP.linkedin, x: banco.linkedin }]);
     }
     function nombreDe(id) {
       for (var i = 0; i < banco.perfiles.length; i++) if (banco.perfiles[i].id === id) return banco.perfiles[i].n;
@@ -1088,7 +1124,7 @@
     function opciones(enfocar) {
       ops.textContent = '';
       if (!perfil) {
-        etiqueta.textContent = '¿Qué te trae por aquí?';
+        etiqueta.textContent = TP.perfiles;
         banco.perfiles.forEach(function (p) {
           boton(p.n, '', function () {
             perfil = p.id;
@@ -1099,10 +1135,10 @@
       } else {
         var pendientes = banco.preguntas.filter(function (q) { return q.f === perfil && !vistas[q.id]; });
         var muestra = todas ? pendientes : pendientes.slice(0, 3);
-        etiqueta.textContent = pendientes.length ? nombreDe(perfil) + ': preguntas frecuentes' : 'Ya viste todas las preguntas de «' + nombreDe(perfil) + '».';
+        etiqueta.textContent = pendientes.length ? TP.frecuentes(nombreDe(perfil)) : TP.vistas(nombreDe(perfil));
         muestra.forEach(function (q) { boton(q.p, '', function () { elegir(q); }); });
-        if (muestra.length < pendientes.length) boton('Más preguntas', 'pr-op-2', function () { todas = true; opciones(true); });
-        boton('Cambiar de perfil', 'pr-op-2', function () { perfil = null; opciones(true); });
+        if (muestra.length < pendientes.length) boton(TP.mas, 'pr-op-2', function () { todas = true; opciones(true); });
+        boton(TP.cambiar, 'pr-op-2', function () { perfil = null; opciones(true); });
       }
       if (enfocar && ops.firstChild) ops.firstChild.focus();
     }
@@ -1137,7 +1173,7 @@
         var vistos = {};
         var secciones = buscar(M, texto + ' ').lista.filter(function (r) {
           var k = r.d.pag.u + '#' + r.d.a;
-          if (r.d.pag.u === 'preguntas/' || vistos[k]) return false;
+          if (r.d.pag.u === PAGINA_PREGUNTAS || vistos[k]) return false;
           vistos[k] = true;
           return true;
         }).slice(0, 3);
@@ -1145,7 +1181,7 @@
         var lista = el('ul', 'pr-secciones');
         secciones.forEach(function (r) {
           var li = el('li');
-          li.appendChild(enlace({ t: r.d.o ? r.d.pag.t : r.d.h + ', en ' + r.d.pag.t, u: r.d.pag.u + (r.d.a ? '#' + r.d.a : '') }));
+          li.appendChild(enlace({ t: r.d.o ? r.d.pag.t : r.d.h + TP.en + r.d.pag.t, u: r.d.pag.u + (r.d.a ? '#' + r.d.a : '') }));
           lista.appendChild(li);
         });
         respuesta(banco.textos.noEntendi, null, lista);

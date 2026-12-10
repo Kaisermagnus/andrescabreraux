@@ -101,6 +101,7 @@ const GRUPOS = {
     ['/en/about/', 'About me'],
     ['/en/how-i-think/', 'How I think'],
     ['/en/work-with-me/', 'Work with me'],
+    ['/en/questions/', 'Quick questions'],
     ['/en/', 'Site'],
   ],
 };

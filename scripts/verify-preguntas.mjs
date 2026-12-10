@@ -2,99 +2,128 @@
 // La llama scripts/verify.mjs: una parte sin navegador y otra con él. Lo que cuida:
 //   · que ninguna respuesta diga algo que el sitio no diga (cada cifra aparece en la sección que la respalda),
 //   · que ninguna respuesta se apoye en algo pendiente o por confirmar, ni salga de un perfil bloqueado,
-//   · que la conversación se maneje con teclado, sea accesible y no envíe nada a ningún lado.
+//   · que la conversación se maneje con teclado, sea accesible y no envíe nada a ningún lado,
+//   · que la versión en inglés (/en/questions/) sea el mismo banco, con sus propias secciones de respaldo.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { site } from '../src/site.mjs';
-import { BANCO, PERFILES, AVISO, NOMBRE } from '../src/asistente.mjs';
+import { idiomaDeRuta } from '../src/i18n.mjs';
+import { BANCO, PERFILES, AVISO, NOMBRE, AVISO_EN, NOMBRE_EN, RUTA_PREGUNTAS } from '../src/asistente.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const DONDE = 'Preguntas rápidas';
+const AVISOS = { es: AVISO, en: AVISO_EN };
+/** El banco publicado de cada idioma: { es, en }. */
 let datos = null;
+let todos = null;
 
 const textoDe = (h) => h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
 /** Sin navegador: el banco publicado, sus enlaces y la página /preguntas/. */
 export async function estatico({ DIST, html, ids, falla }) {
   const assets = await readdir(join(DIST, 'assets'));
-  const bancos = assets.filter((f) => /^preguntas\.[0-9a-f]{12}\.json$/.test(f));
-  if (bancos.length !== 1) return falla(DONDE, `debe haber un banco en assets/ y hay ${bancos.length}`);
-  for (const f of assets.filter((a) => /^sitio\.[0-9a-f]{12}\.js$/.test(a))) {
-    if (!(await readFile(join(DIST, 'assets', f), 'utf8')).includes(`'${bancos[0]}'`)) falla(DONDE, `${f} no apunta al banco de esta publicación`);
+  const js = await Promise.all(assets.filter((a) => /^sitio\.[0-9a-f]{12}\.js$/.test(a)).map((f) => readFile(join(DIST, 'assets', f), 'utf8')));
+  const cargados = {};
+  for (const [i, nombre] of [['es', 'preguntas'], ['en', 'preguntas-en']]) {
+    const bancos = assets.filter((f) => new RegExp(`^${nombre}\\.[0-9a-f]{12}\\.json$`).test(f));
+    if (bancos.length !== 1) return falla(DONDE, `debe haber un banco ${nombre} en assets/ y hay ${bancos.length}`);
+    if (!js.length || js.some((t) => !t.includes(`'${bancos[0]}'`))) falla(DONDE, `el script no apunta al banco ${nombre} de esta publicación`);
+    cargados[i] = JSON.parse(await readFile(join(DIST, 'assets', bancos[0]), 'utf8'));
+    if (cargados[i].i !== i) falla(DONDE, `el banco ${nombre} no dice que está en ${i}`);
   }
-  datos = JSON.parse(await readFile(join(DIST, 'assets', bancos[0]), 'utf8'));
+  todos = cargados;
+  for (const i of ['es', 'en']) {
+    datos = todos[i];
+    revisarBanco({ html, ids, falla, i });
+  }
+  datos = todos.es;
+
+  // El banco en inglés es el mismo: mismos perfiles, mismas preguntas en el mismo orden.
+  const idsDe = (d) => [...d.perfiles.map((p) => p.id), '|', ...d.preguntas.map((q) => q.id), '|', ...d.reglas.map((g) => g.id)].join(' ');
+  if (idsDe(todos.es) !== idsDe(todos.en)) falla(DONDE, `el banco en inglés no es el mismo que en español: ${idsDe(todos.en)} ≠ ${idsDe(todos.es)}`);
+  if (/\bAI\b/.test(NOMBRE_EN)) falla(DONDE, 'el nombre en inglés no puede decir «AI» mientras sean reglas fijas');
+
+  // Cada página trae la ventana de su idioma con su aviso, y el acceso del pie lleva a la página de su idioma.
+  for (const [ruta, h] of html) {
+    if (ruta === '/404.html') continue;
+    const i = idiomaDeRuta(ruta);
+    if (!h.includes('data-preguntas-dialogo')) falla(ruta, 'falta la ventana de Preguntas rápidas');
+    else if (!textoDe(h).includes(AVISOS[i])) falla(ruta, `la ventana de Preguntas rápidas no dice «${AVISOS[i]}»`);
+    else if (!new RegExp(`<dialog class="pr-dialogo"[^>]*lang="${i === 'en' ? 'en-US' : 'es'}"`).test(h)) falla(ruta, 'la ventana de Preguntas rápidas no está en el idioma de la página');
+    if (!new RegExp(`<footer[\\s\\S]*<a href="[^"]*${RUTA_PREGUNTAS[i]}" data-preguntas-abrir>[\\s\\S]*</footer>`).test(h)) falla(ruta, `el pie no lleva a Preguntas rápidas (${RUTA_PREGUNTAS[i]})`);
+  }
+  // El acceso bajo los perfiles es el cierre de bloque de «¿Qué te trae por aquí?» (src/components.mjs, cierre()), en los dos idiomas.
+  for (const portada of ['/', '/en/']) {
+    const rutasSec = ((html.get(portada) ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
+    if (!/<p class="cierre">(?:(?!<\/p>)[\s\S])*data-preguntas-abrir/.test(rutasSec)) falla(`Portada ${portada}`, '«¿Qué te trae por aquí?» no lleva a Preguntas rápidas en su cierre de bloque');
+  }
+}
+
+/** Un banco publicado (el de `datos`) contra su definición, sus enlaces y su página sin JavaScript. */
+function revisarBanco({ html, ids, falla, i }) {
+  const D = `${DONDE} (${i})`;
+  const pagina = RUTA_PREGUNTAS[i];
 
   // Perfiles y respuestas bloqueados mientras su página tenga pendientes (contrato, SAT, formato de mentoría…)
   const pendientes = new Set([...html.values()].flatMap((h) => [...h.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
   const bloqueado = (requiere = []) => requiere.find((id) => pendientes.has(id));
   for (const p of datos.perfiles) {
     const def = PERFILES.find((x) => x.id === p.id);
-    if (!def) falla(DONDE, `perfil desconocido «${p.id}»`);
-    else if (bloqueado(def.requiere)) falla(DONDE, `el perfil «${p.n}» se publicó con «${bloqueado(def.requiere)}» pendiente`);
+    if (!def) falla(D, `perfil desconocido «${p.id}»`);
+    else if (bloqueado(def.requiere)) falla(D, `el perfil «${p.n}» se publicó con «${bloqueado(def.requiere)}» pendiente`);
+    else if (p.n !== (i === 'en' ? def.en : def.nombre)) falla(D, `el perfil «${p.n}» no se llama como en la portada`);
   }
   for (const q of datos.preguntas) {
     const def = BANCO.find((x) => x.id === q.id);
-    if (!def) { falla(DONDE, `pregunta desconocida ${q.id}`); continue; }
-    if (bloqueado(def.requiere)) falla(DONDE, `${q.id} se publicó con «${bloqueado(def.requiere)}» pendiente`);
-    if (!datos.perfiles.some((p) => p.id === q.f)) falla(DONDE, `${q.id} pertenece a un perfil que no se publica`);
-    if (!q.ver.some((v) => v.u !== undefined)) falla(DONDE, `${q.id} no enlaza a ninguna sección del sitio que la respalde`);
+    if (!def) { falla(D, `pregunta desconocida ${q.id}`); continue; }
+    if (bloqueado(def.requiere)) falla(D, `${q.id} se publicó con «${bloqueado(def.requiere)}» pendiente`);
+    if (!datos.perfiles.some((p) => p.id === q.f)) falla(D, `${q.id} pertenece a un perfil que no se publica`);
+    if (!q.ver.some((v) => v.u !== undefined)) falla(D, `${q.id} no enlaza a ninguna sección del sitio que la respalde`);
   }
   for (const def of BANCO) {
-    if (!bloqueado(def.requiere) && !bloqueado(PERFILES.find((p) => p.id === def.perfil)?.requiere) && !datos.preguntas.some((q) => q.id === def.id)) falla(DONDE, `${def.id} no tiene nada pendiente y no se publicó`);
+    if (!bloqueado(def.requiere) && !bloqueado(PERFILES.find((p) => p.id === def.perfil)?.requiere) && !datos.preguntas.some((q) => q.id === def.id)) falla(D, `${def.id} no tiene nada pendiente y no se publicó`);
   }
 
-  // Enlaces: internos a páginas y anclas que existen; el único externo es LinkedIn
+  // Enlaces: internos a páginas y anclas que existen; el único externo es LinkedIn.
+  // Desde inglés, un enlace a una página en español lo marca (e: 1, que se vuelve «(in Spanish)»), y solo ese.
   for (const o of [...datos.preguntas, ...datos.reglas]) {
     for (const v of o.ver) {
       if (v.x !== undefined) {
-        if (v.x !== site.linkedin) falla(DONDE, `${o.id} enlaza fuera del sitio a algo que no es LinkedIn: ${v.x}`);
+        if (v.x !== site.linkedin) falla(D, `${o.id} enlaza fuera del sitio a algo que no es LinkedIn: ${v.x}`);
         continue;
       }
       const [pag, ancla] = v.u.split('#');
       const ruta = '/' + pag;
-      if (!html.has(ruta)) falla(DONDE, `${o.id} enlaza a una página que no existe: ${ruta}`);
-      else if (ancla && !ids.get(ruta).has(ancla)) falla(DONDE, `${o.id} enlaza a un ancla que no existe: ${ruta}#${ancla}`);
+      if (!html.has(ruta)) falla(D, `${o.id} enlaza a una página que no existe: ${ruta}`);
+      else if (ancla && !ids.get(ruta).has(ancla)) falla(D, `${o.id} enlaza a un ancla que no existe: ${ruta}#${ancla}`);
+      const enEspanol = idiomaDeRuta(ruta) === 'es';
+      if (i === 'es' && (!enEspanol || v.e)) falla(D, `${o.id} enlaza a ${ruta}, que no es una página en español`);
+      if (i === 'en' && enEspanol !== !!v.e) falla(D, `${o.id} enlaza a ${ruta} ${enEspanol ? 'sin avisar «(in Spanish)»' : 'con el aviso «(in Spanish)», y está en inglés'}`);
     }
   }
-  if (datos.linkedin !== site.linkedin) falla(DONDE, 'el enlace de LinkedIn del banco no es el del sitio');
+  if (datos.linkedin !== site.linkedin) falla(D, 'el enlace de LinkedIn del banco no es el del sitio');
 
   // Lo que dice: sin nombre del empleador, sin datos de contacto y sin llamarse IA
   for (const o of [...datos.preguntas, ...datos.reglas, ...Object.values(datos.textos).map((r) => ({ id: 'textos', r }))]) {
     const t = o.r + ' ' + (o.p ?? '');
-    if (/espiral/i.test(t)) falla(DONDE, `${o.id} nombra al empleador; en el asistente es «un agregador de pagos»`);
-    if (/@|\b\d{2}[\s-]?\d{4}[\s-]?\d{4}\b/.test(t)) falla(DONDE, `${o.id} trae algo que parece correo o teléfono`);
-    if (/\b(chatbot|asistente (de|con) ia|inteligencia artificial que)\b/i.test(t)) falla(DONDE, `${o.id} se presenta como IA; son respuestas fijas`);
+    if (/espiral/i.test(t)) falla(D, `${o.id} nombra al empleador; en el asistente es «un agregador de pagos»`);
+    if (/@|\b\d{2}[\s-]?\d{4}[\s-]?\d{4}\b/.test(t)) falla(D, `${o.id} trae algo que parece correo o teléfono`);
+    if (/\b(chatbot|asistente (de|con) ia|inteligencia artificial que|ai assistant|ai-powered|powered by ai)\b/i.test(t)) falla(D, `${o.id} se presenta como IA; son respuestas fijas`);
+    if (i === 'en' && /fintech|engineer\b/i.test(t)) falla(D, `${o.id} dice «fintech» o «Engineer»`);
   }
-  if (/\bIA\b/.test(NOMBRE)) falla(DONDE, 'el nombre no puede decir «IA» mientras sean reglas fijas');
+  if (/\bIA\b/.test(NOMBRE)) falla(D, 'el nombre no puede decir «IA» mientras sean reglas fijas');
 
-  // Cada página trae la ventana con su aviso y el acceso del pie
-  // En inglés aún no hay ventana (el banco está en español): el pie lleva a /preguntas/ y lo avisa con «(in Spanish)».
-  for (const [ruta, h] of html) {
-    if (ruta === '/404.html') continue;
-    if (ruta.startsWith('/en/')) {
-      if (h.includes('data-preguntas-dialogo')) falla(ruta, 'la ventana de Preguntas rápidas en español no va en una página en inglés');
-      if (!/<footer[\s\S]*<a href="[^"]*\/preguntas\/" hreflang="es">Quick questions <span class="en-es">\(in Spanish\)<\/span><\/a>[\s\S]*<\/footer>/.test(h)) falla(ruta, 'el pie no lleva a Preguntas rápidas con el aviso «(in Spanish)»');
-      continue;
-    }
-    if (!h.includes('data-preguntas-dialogo')) falla(ruta, 'falta la ventana de Preguntas rápidas');
-    else if (!textoDe(h).includes(AVISO)) falla(ruta, `la ventana de Preguntas rápidas no dice «${AVISO}»`);
-    if (!/<footer[\s\S]*data-preguntas-abrir[\s\S]*<\/footer>/.test(h)) falla(ruta, 'el pie no lleva a Preguntas rápidas');
-  }
-  // El acceso bajo los perfiles es el cierre de bloque de «¿Qué te trae por aquí?» (src/components.mjs, cierre()).
-  const rutasSec = ((html.get('/') ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
-  if (!/<p class="cierre">(?:(?!<\/p>)[\s\S])*data-preguntas-abrir/.test(rutasSec)) falla('Portada', '«¿Qué te trae por aquí?» no lleva a Preguntas rápidas en su cierre de bloque');
-
-  // /preguntas/ sin JavaScript tiene exactamente las mismas preguntas y respuestas que el panel
-  const pagina = html.get('/preguntas/');
-  if (!pagina) return falla(DONDE, 'no existe la página /preguntas/');
-  const enPagina = [...pagina.matchAll(/<details><summary>([\s\S]*?)<\/summary><div class="pr-faq-r"><p>([\s\S]*?)<\/p>/g)].map((m) => [textoDe(m[1]), textoDe(m[2])]);
-  if (enPagina.length !== datos.preguntas.length) falla('/preguntas/', `muestra ${enPagina.length} preguntas y el panel tiene ${datos.preguntas.length}`);
+  // La página sin JavaScript tiene exactamente las mismas preguntas y respuestas que el panel
+  const h = html.get(pagina);
+  if (!h) return falla(D, `no existe la página ${pagina}`);
+  const enPagina = [...h.matchAll(/<details><summary>([\s\S]*?)<\/summary><div class="pr-faq-r"><p>([\s\S]*?)<\/p>/g)].map((m) => [textoDe(m[1]), textoDe(m[2])]);
+  if (enPagina.length !== datos.preguntas.length) falla(pagina, `muestra ${enPagina.length} preguntas y el panel tiene ${datos.preguntas.length}`);
   for (const q of datos.preguntas) {
     const par = enPagina.find(([p]) => p === q.p);
-    if (!par) falla('/preguntas/', `falta «${q.p}» (${q.id})`);
-    else if (par[1] !== q.r) falla('/preguntas/', `la respuesta de «${q.p}» no es la misma que en el panel`);
+    if (!par) falla(pagina, `falta «${q.p}» (${q.id})`);
+    else if (par[1] !== q.r) falla(pagina, `la respuesta de «${q.p}» no es la misma que en el panel`);
   }
-  if (!/data-preguntas-seccion hidden/.test(pagina)) falla('/preguntas/', 'sin JavaScript, el panel debe estar oculto (no funcionaría)');
+  if (!/data-preguntas-seccion hidden/.test(h)) falla(pagina, 'sin JavaScript, el panel debe estar oculto (no funcionaría)');
 }
 
 /** Con navegador: respaldo de cada respuesta, la conversación completa y su accesibilidad. */
@@ -142,17 +171,20 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     return s;
   };
   try {
-    for (const q of datos.preguntas) {
-      const internas = q.ver.filter((v) => v.u !== undefined);
-      let texto = '';
-      for (const v of internas) {
-        const s = await seccion(v.u);
-        if (!s) { falla(DONDE, `${q.id}: no se encontró la sección ${v.u}`); continue; }
-        if (s.pendiente) falla(DONDE, `${q.id} se apoya en una sección pendiente (/${v.u}); bloquéala con «requiere» hasta resolverla`);
-        texto += ' ' + s.texto;
-      }
-      for (const n of new Set(q.r.match(/\d+(?:[.,]\d+)*/g) ?? [])) {
-        if (!new RegExp(`(^|[^\\d.,])${n.replace(/[.]/g, '\\.')}($|[^\\d])`).test(texto)) falla(DONDE, `${q.id} dice «${n}» y eso no aparece en la sección que la respalda, fuera de lo pendiente (${internas.map((v) => '/' + v.u).join(', ')})`);
+    // En los dos idiomas: la respuesta en inglés se apoya en la sección en inglés (o en la de español, si aún no hay).
+    for (const [i, d] of Object.entries(todos)) {
+      for (const q of d.preguntas) {
+        const internas = q.ver.filter((v) => v.u !== undefined);
+        let texto = '';
+        for (const v of internas) {
+          const s = await seccion(v.u);
+          if (!s) { falla(DONDE, `${q.id} (${i}): no se encontró la sección ${v.u}`); continue; }
+          if (s.pendiente) falla(DONDE, `${q.id} (${i}) se apoya en una sección pendiente (/${v.u}); bloquéala con «requiere» hasta resolverla`);
+          texto += ' ' + s.texto;
+        }
+        for (const n of new Set(q.r.match(/\d+(?:[.,]\d+)*/g) ?? [])) {
+          if (!new RegExp(`(^|[^\\d.,])${n.replace(/[.]/g, '\\.')}($|[^\\d])`).test(texto)) falla(DONDE, `${q.id} (${i}) dice «${n}» y eso no aparece en la sección que la respalda, fuera de lo pendiente (${internas.map((v) => '/' + v.u).join(', ')})`);
+        }
       }
     }
   } catch (e) {
@@ -175,7 +207,7 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
   const abierto = () => p.evaluate((s) => !!document.querySelector(s)?.open, D);
   const ultima = () => p.evaluate((s) => {
     const r = [...document.querySelectorAll(s + ' .pr-resp')].pop();
-    return r ? { texto: r.querySelector('p').textContent.replace(/^Respuesta: /, ''), enlaces: [...r.querySelectorAll('a')].map((a) => ({ href: a.href, target: a.target, rel: a.rel, aviso: !!a.querySelector('.aviso-ext'), texto: a.textContent })), secciones: r.querySelectorAll('.pr-secciones li').length } : null;
+    return r ? { texto: r.querySelector('p').textContent.replace(/^(Respuesta|Answer): /, ''), enlaces: [...r.querySelectorAll('a')].map((a) => ({ href: a.href, target: a.target, rel: a.rel, hreflang: a.hreflang, aviso: !!a.querySelector('.aviso-ext'), texto: a.textContent })), secciones: r.querySelectorAll('.pr-secciones li').length } : null;
   }, D);
   const preguntar = async (texto) => {
     const antes = await p.locator(D + ' .pr-resp').count();
@@ -279,15 +311,97 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
   } catch (e) {
     falla(DONDE, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
   }
+
+  // 2b. La misma conversación en inglés: su banco, su interfaz, sus secciones y el aviso «(in Spanish)» donde toca.
+  const DE = `${DONDE} (en)`;
+  const RE = (id) => [...todos.en.preguntas, ...todos.en.reglas].find((o) => o.id === id).r;
+  const deEn = (id) => todos.en.preguntas.find((q) => q.id === id);
+  try {
+    await p.goto(base + '/en/portfolio/');
+    await p.click('footer [data-preguntas-abrir]');
+    await p.waitForSelector(D + ' .pr-panel[data-listo]');
+    if (!(await p.textContent(D + ' .pr-resp')).includes(todos.en.textos.bienvenida)) falla(DE, 'falta la bienvenida en inglés');
+    if ((await p.evaluate(() => document.activeElement?.textContent)) !== todos.en.perfiles[0].n) falla(DE, 'al abrir, el foco no queda en el primer perfil');
+    await p.keyboard.press('Enter');
+    const ops = await p.$$eval(D + ' [data-pr-ops] button', (bs) => bs.map((b) => b.textContent));
+    if (!ops.includes('Change profile')) falla(DE, 'falta «Change profile»');
+    if (!(await p.textContent(D + ' [data-pr-op-l]')).endsWith(': common questions')) falla(DE, 'la etiqueta de las preguntas del perfil no está en inglés');
+    await p.click(`${D} [data-pr-ops] button:text-is("${deEn('R3').p}")`);
+    const ingles = await ultima();
+    if (ingles?.texto !== RE('R3')) falla(DE, `«${deEn('R3').p}» no da su respuesta`);
+    else if (!ingles.enlaces.some((a) => a.href === `${base}/en/resume/#r-edu`)) falla(DE, `«${deEn('R3').p}» no enlaza al Resume`);
+    if (await p.locator(D + ' .pr-resp .vh').filter({ hasText: 'Respuesta' }).count()) falla(DE, 'la conversación en inglés anuncia «Respuesta:» en español');
+
+    for (const [texto, id] of [
+      ['What are his salary expectations?', 'no-publicado'],
+      ['my transfer didn’t arrive', 'dinero'],
+      ['does he have experience with AI?', 'M5'],
+      ['a11y', 'M6'],
+      ['accesibility', 'M6'],
+      ['are you a bot?', 'asistente'],
+      ['does he speak english', 'R3'],
+      ['how many interviews has he done', 'R6'],
+      ['Does he use AI to build?', 'P7'],
+    ]) {
+      const r = await preguntar(texto);
+      if (r?.texto !== RE(id)) falla(DE, `«${texto}» debía responder ${id} y respondió «${(r?.texto ?? 'nada').slice(0, 70)}…»`);
+    }
+    // Sección aún en español: el enlace lo dice antes de llevar ahí
+    const equipo = await preguntar('how does he work with a team?');
+    const es = equipo?.enlaces.find((a) => a.href.includes('/sobre-mi/'));
+    if (equipo?.texto !== RE('M1')) falla(DE, '«how does he work with a team?» no responde M1');
+    else if (!es || !/\(in Spanish\)$/.test(es.texto) || es.hreflang !== 'es') falla(DE, 'el enlace a una sección en español no avisa «(in Spanish)» con hreflang="es"');
+    const contacto = await preguntar('can I get his email?');
+    const li = contacto?.enlaces.find((a) => a.href.startsWith(site.linkedin));
+    if (!li) falla(DE, 'pedir el correo no lleva a LinkedIn');
+    else if (!/opens in a new tab/.test(li.texto)) falla(DE, 'el enlace a LinkedIn no avisa en inglés que abre otra pestaña');
+    const fallo1 = await preguntar('ecosystem map');
+    if (fallo1?.texto !== todos.en.textos.noEntendi || !fallo1.secciones) falla(DE, `sin respuesta fija, la primera vez debe sugerir secciones del sitio (respondió «${(fallo1?.texto ?? 'nada').slice(0, 60)}»)`);
+    else if (fallo1.enlaces.some((a) => !a.href.startsWith(base + '/en/') || a.href.includes('/en/questions/'))) falla(DE, 'las secciones sugeridas deben ser del sitio en inglés y no de la propia página de preguntas');
+    const fallo2 = await preguntar('zxqv wplk');
+    if (fallo2?.texto !== todos.en.textos.aLinkedin) falla(DE, 'el segundo intento sin respuesta debe llevar a LinkedIn');
+    for (const tema of ['light', 'dark']) {
+      await p.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+      await p.waitForTimeout(100);
+      const axe = await new AxeBuilder({ page: p }).include(D).withTags(TAGS).analyze();
+      for (const v of axe.violations) falla(`${DE} abierto (${tema})`, `accesibilidad ${v.id}: ${v.help} · ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    }
+    await p.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+    await p.keyboard.press('Escape');
+
+    // Desde «What brings you here?» se abre la ventana, y un enlace de respaldo lleva a su sección en inglés
+    await p.goto(base + '/en/');
+    await p.click('#rutas .cierre [data-preguntas-abrir]');
+    if (!(await abierto())) falla('Portada /en/', '«Quick questions» bajo los perfiles no abre la ventana');
+    await p.waitForSelector(D + ' .pr-panel[data-listo]');
+    await preguntar(deEn('R6').p);
+    await Promise.all([
+      p.waitForURL(/\/en\/resume\/#r-sum$/).catch(() => falla(DE, 'el enlace «Backed by» no lleva a su sección del Resume')),
+      p.click(`${D} .pr-resp:last-child .pr-fuente a`),
+    ]);
+
+    // /en/questions/: el panel va en la página
+    await p.goto(base + '/en/questions/');
+    await p.waitForSelector('[data-preguntas-seccion] .pr-panel[data-listo]').catch(() => falla('/en/questions/', 'con JavaScript, el panel de la página no aparece'));
+    await p.fill('#pp-q', 'does he code?');
+    await p.press('#pp-q', 'Enter');
+    await p.waitForFunction(() => document.querySelectorAll('#pp-log .pr-resp').length > 1).catch(() => {});
+    if (!(await p.textContent('#pp-log')).includes(RE('M7'))) falla('/en/questions/', 'el panel de la página no responde');
+  } catch (e) {
+    falla(DE, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+  }
   for (const e of errores) falla(DONDE, `error en consola: ${e.slice(0, 200)}`);
   await ctx.close();
 
   // 3. Sin JavaScript: la página muestra todas las respuestas y esconde el panel, que no funcionaría
   const ctxSin = await browser.newContext({ javaScriptEnabled: false });
   const ps = await ctxSin.newPage();
-  await ps.goto(base + '/preguntas/');
-  if (await ps.isVisible('[data-preguntas-seccion]')) falla('/preguntas/', 'sin JavaScript se ve el panel para preguntar, que no funcionaría');
-  if ((await ps.locator('.pr-faq details').count()) !== datos.preguntas.length) falla('/preguntas/', 'sin JavaScript no están todas las preguntas');
+  for (const i of ['es', 'en']) {
+    const ruta = RUTA_PREGUNTAS[i];
+    await ps.goto(base + ruta);
+    if (await ps.isVisible('[data-preguntas-seccion]')) falla(ruta, 'sin JavaScript se ve el panel para preguntar, que no funcionaría');
+    if ((await ps.locator('.pr-faq details').count()) !== todos[i].preguntas.length) falla(ruta, 'sin JavaScript no están todas las preguntas');
+  }
   await ctxSin.close();
 
   // 4. Celular: la ventana cabe a lo ancho y el campo se ve. Reducir movimiento: aparece sin animación.

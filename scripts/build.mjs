@@ -35,7 +35,7 @@ import preguntas from '../src/pages/preguntas.mjs';
 
 const PAGES = [inicio, portfolio, caso00, caso01, caso04, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
 // Páginas en inglés (/en/): cada módulo con traducción se llama con 'en'. Su par se declara en src/i18n.mjs (PARES).
-const PAGES_EN = [inicio, portfolio, caso00, caso01, caso04, resume];
+const PAGES_EN = [inicio, portfolio, caso00, caso01, caso04, trabajemos, resume];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
@@ -78,7 +78,16 @@ css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site
 // Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
 // El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
 const paginas = [...PAGES.map((page) => page()), ...PAGES_EN.map((page) => page('en'))];
-// Cada par de idiomas existe de los dos lados y cada página en inglés tiene su par: el selector nunca lleva a un 404.
+// Tiempos de lectura («¿Qué te trae por aquí?»): se miden sobre el contenido ya generado de cada página destino,
+// en el idioma de la página que enlaza (la portada en inglés mide el Resume, no el CV).
+rellenarLecturas(paginas);
+// «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
+const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
+const banco = bancoPublicado(pendientes);
+const bancoEn = bancoPublicado(pendientes, 'en');
+paginas.push(preguntas(banco), preguntas(bancoEn));
+// Con todas las páginas ya armadas (también /preguntas/ y /en/questions/): cada par de idiomas existe de los dos lados
+// y cada página en inglés tiene su par: el selector nunca lleva a un 404.
 {
   const rutas = new Set(paginas.map((p) => p.path));
   for (const [es, en] of PARES) {
@@ -88,14 +97,8 @@ const paginas = [...PAGES.map((page) => page()), ...PAGES_EN.map((page) => page(
   const conPar = new Set(PARES.map(([, en]) => en));
   for (const p of paginas) if (idiomaDeRuta(p.path) === 'en' && !conPar.has(p.path) && !p.noindex) throw new Error(`Página en inglés sin par en PARES: ${p.path}`);
 }
-// Tiempos de lectura («¿Qué te trae por aquí?»): se miden sobre el contenido ya generado de cada página destino,
-// en el idioma de la página que enlaza (la portada en inglés mide el Resume, no el CV).
-rellenarLecturas(paginas);
-// «Preguntas rápidas»: un perfil o una respuesta que espera una marca de pendiente no se publica mientras la marca siga.
-const pendientes = new Set(paginas.flatMap((p) => [...p.body.matchAll(/data-pendiente="([^"]+)"/g)].map((m) => m[1])));
-const banco = bancoPublicado(pendientes);
-paginas.push(preguntas(banco));
 const rutaPreguntas = await asset('preguntas', 'json', JSON.stringify(datosDelAsistente(banco)));
+const rutaPreguntasEn = await asset('preguntas-en', 'json', JSON.stringify(datosDelAsistente(bancoEn)));
 // Un índice por idioma: el buscador de una página en inglés solo encuentra páginas en inglés, y al revés.
 const indiceEs = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) === 'es'), 'es');
 const indiceEn = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) === 'en'), 'en');
@@ -105,7 +108,8 @@ paginas.push(buscar(indiceEs, 'es'), buscar(indiceEn, 'en'));
 const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop())
   .replace('__INDICE_BUSQUEDA_EN__', rutaIndiceEn.split('/').pop())
-  .replace('__PREGUNTAS__', rutaPreguntas.split('/').pop());
+  .replace('__PREGUNTAS__', rutaPreguntas.split('/').pop())
+  .replace('__PREGUNTAS_EN__', rutaPreguntasEn.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
 // Mientras haya marcas de borrador, nadie debe indexar el sitio.
