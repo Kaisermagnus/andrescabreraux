@@ -8,20 +8,29 @@
 //   - Un perfil o una respuesta con `requiere` no se publica mientras exista alguna de esas marcas de pendiente.
 //     Consultoría y Mentoría esperan a que se resuelva el contrato y el alta en el SAT (/trabajemos/).
 //   - Nada de lo que se escribe sale del navegador: la búsqueda de la regla corre en src/js/sitio.js (bloque 6).
+//   - En inglés (/en/questions/, desde el 10 de diciembre de 2026) es el mismo banco: mismo id, perfil y `requiere`.
+//     BANCO_EN, REGLAS_EN y V_EN traen solo el texto; el build falla si a una pregunta o regla le falta su traducción.
 import { esc } from './components.mjs';
-import { SINONIMOS } from './busqueda.mjs';
+import { SINONIMOS, SINONIMOS_EN } from './busqueda.mjs';
 import { site } from './site.mjs';
+import { destino } from './i18n.mjs';
 
 export const NOMBRE = 'Preguntas rápidas';
 export const AVISO = 'Respuestas fijas, tomadas de este sitio. No es IA ni es Andrés en vivo.';
+export const NOMBRE_EN = 'Quick questions';
+export const AVISO_EN = 'Fixed answers, taken from this site. Not AI, and not Andrés live.';
+const NOMBRES = { es: NOMBRE, en: NOMBRE_EN };
+const AVISOS = { es: AVISO, en: AVISO_EN };
+/** Ruta de la página con todas las respuestas, en cada idioma. */
+export const RUTA_PREGUNTAS = { es: '/preguntas/', en: '/en/questions/' };
 
 /** Los perfiles de «¿Qué te trae por aquí?», con el mismo nombre que en la portada. */
 export const PERFILES = [
-  { id: 'reclutador', nombre: 'Reclutas talento' },
-  { id: 'manager', nombre: 'Contratas para tu equipo' },
-  { id: 'proyectos', nombre: 'Necesitas construir un producto' },
-  { id: 'consultoria', nombre: 'Buscas una consultoría', requiere: ['trabajemos-legal'] },
-  { id: 'mentoria', nombre: 'Quieres una mentoría', requiere: ['trabajemos-legal', 'mentoria-formato'] },
+  { id: 'reclutador', nombre: 'Reclutas talento', en: 'You’re recruiting' },
+  { id: 'manager', nombre: 'Contratas para tu equipo', en: 'You’re hiring for your team' },
+  { id: 'proyectos', nombre: 'Necesitas construir un producto', en: 'You need to build a product' },
+  { id: 'consultoria', nombre: 'Buscas una consultoría', en: 'You’re looking for consulting', requiere: ['trabajemos-legal'] },
+  { id: 'mentoria', nombre: 'Quieres una mentoría', en: 'You want mentoring', requiere: ['trabajemos-legal', 'mentoria-formato'] },
 ];
 
 // Secciones que respaldan las respuestas: [texto del enlace, ruta]. El texto dice la sección y dónde vive.
@@ -173,85 +182,270 @@ export const TEXTOS = {
   aLinkedin: 'Esa pregunta merece una respuesta de Andrés. Escríbele por LinkedIn.',
 };
 
+// ---------- En inglés ----------
+// Misma regla que en español: cada respuesta dice solo lo que dice la sección que enlaza. Si la sección aún no tiene
+// versión en inglés, el enlace lleva a la de español y lo dice («(in Spanish)»). El Resume no es traducción del CV:
+// sus anclas son otras, y lo que solo está en el CV (SMAC, React) se respalda con el CV en español.
+// Tercera persona, como en español («Andrés», «he»: el banco en español ya dice «él»).
+
+/** Secciones que respaldan las respuestas en inglés: [texto, ruta en español o en /en/, 'es' para quedarse en español]. */
+const V_EN = {
+  cvPerfil: ['Summary, in the Resume', '/en/resume/#r-sum'],
+  cvHab: ['Skills, in the Resume', '/en/resume/#r-skills'],
+  cvHabEs: ['Skills, in the CV', '/cv/#cv-hab', 'es'],
+  cvExp: ['Experience, in the Resume', '/en/resume/#r-exp'],
+  cvEdu: ['Education, languages and mentoring, in the Resume', '/en/resume/#r-edu'],
+  cvEduEs: ['Education and certifications, in the CV', '/cv/#cv-edu', 'es'],
+  cvIdiomas: ['Education, languages and mentoring, in the Resume', '/en/resume/#r-edu'],
+  cv: ['Resume', '/en/resume/'],
+  resume: ['Resume', '/en/resume/'],
+  trayectoria: ['Career at a glance, on the home page', '/#rc-t'],
+  queHago: ['What I do, on the home page', '/#que-hago'],
+  proceso: ['My process, in About me', '/sobre-mi/#proceso'],
+  distinto: ['What I do differently, in About me', '/sobre-mi/#lo-que-hago-distinto'],
+  caso00: ['Case 00: mobile transfers and Banxico’s Guidelines', '/portfolio/guias-banxico/'],
+  casoIa: ['How I use AI, in Case 01', '/portfolio/este-sitio/#ia'],
+  casoSeg: ['What security protects, in Case 01', '/portfolio/este-sitio/#seguridad'],
+  portfolio: ['Portfolio', '/portfolio/'],
+  prd: ['What my PRD includes, in Portfolio', '/portfolio/#prd'],
+  vista: ['At a glance, in How I think', '/como-pienso/#en-una-vista'],
+  cumplimiento: ['The pillar: compliance, in How I think', '/como-pienso/#cumplimiento'],
+  accesibilidad: ['Accessibility', '/accesibilidad/'],
+  proyectos: ['Projects, in Work with me', '/trabajemos/#proyectos'],
+  empezar: ['How we start, in Work with me', '/trabajemos/#empezar'],
+  consultoria: ['Consulting, in Work with me', '/trabajemos/#consultoria'],
+  mentoria: ['Mentoring, in Work with me', '/trabajemos/#mentoria'],
+  abierto: ['What I share openly, in Work with me', '/trabajemos/#abierto'],
+  nota: ['“May” is not “must”, in Notes', '/notas/podra-no-es-debera/'],
+  privacidad: ['Privacy notice', '/privacidad/'],
+  linkedin: ['Message Andrés on LinkedIn', site.linkedin],
+};
+
+/** El banco en inglés, por id. `ver` solo cuando cambia respecto del español (claves de V_EN). */
+const BANCO_EN = {
+  // You’re recruiting
+  R1: { p: 'What role is he looking for?', r: 'Product Designer and UX Research roles in payments and financial services, remote or hybrid.',
+    claves: ['looking for', 'opening', 'openings', 'available', 'remote', 'hybrid', 'work arrangement', 'on site', 'onsite', 'type of role', 'open to'], apoyo: ['role', 'roles', 'job', 'position', 'opportunity'] },
+  R2: { p: 'How many years of experience does he have?', r: '16 years in software and web: 6 in user experience design and 10 in Growth Marketing, overlapping, and more than 4 in financial services.',
+    claves: ['years', 'years of experience', 'how many years', 'seniority', 'senior', 'track record'], apoyo: ['experience', 'time', 'career'] },
+  R3: { p: 'Does he speak English?', r: 'Native Spanish and B2 English. His Resume, in English, fits on one page.', ver: ['cvIdiomas'],
+    claves: ['english', 'language', 'languages', 'bilingual', 'spanish'], apoyo: ['level', 'speak', 'fluent'] },
+  R4: { p: 'What’s his current role?', r: 'Lead UX Researcher at a payment aggregator in Zapopan, Jalisco, since January 2025. He leads research and usability strategy across its four verticals.',
+    claves: ['current role', 'current position', 'current job', 'current company', 'where does he work', 'where he works', 'which company', 'what company', 'job title', 'works at'], apoyo: ['current', 'currently', 'company', 'works', 'now'] },
+  R5: { p: 'Does he have an ATS-ready or PDF resume?', r: 'Yes. The CV in Spanish and the Resume in English are single-column and ATS-readable, and they save as PDF with “Print or save as PDF.”',
+    claves: ['resume', 'cv', 'pdf', 'ats', 'download', 'curriculum', 'print', 'applicant tracking'], apoyo: ['document', 'file'] },
+  R6: { p: 'How much research has he done?', r: 'More than 600 interviews and usability tests. In payments: 70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.',
+    claves: ['interviews', 'usability tests', 'volume', 'how many tests', 'how many interviews', 'card sorting', 'card sorts', 'tree testing', 'tree tests', 'how much research'], apoyo: ['tests', 'research', 'studies'] },
+  R7: { p: 'Which payment products has he worked on?', r: 'Card present (MPOS and Tap to Pay), card not present (checkout and payment links), BIN sponsor issuing, SPEI front end, personal credit and microloans, and consumer cooperatives.',
+    claves: ['payment products', 'payments experience', 'experience in payments', 'mpos', 'tap to pay', 'checkout', 'spei', 'payment link', 'payment links', 'bin sponsor', 'card present', 'card not present', 'microloans', 'cooperatives', 'issuing', 'acquiring'], apoyo: ['payments', 'products', 'cards', 'verticals'] },
+  R8: { p: 'What did he study?', r: 'Computer Engineering at Universidad de Guadalajara, a Scrum Master certification (SMAC) and Python for data analysis (DataCamp and freeCodeCamp, 2024).', ver: ['cvEduEs'],
+    claves: ['study', 'studied', 'studies', 'university', 'degree', 'certification', 'certifications', 'education', 'college'], apoyo: ['scrum', 'python', 'engineering'] },
+
+  // You’re hiring for your team
+  M1: { p: 'How does he work with a team?', r: 'He adapts Nielsen Norman Group’s research process (discover, explore, test and listen) to Scrum or Shape Up. Research runs one cycle ahead of development.',
+    claves: ['work with a team', 'how does he work', 'team', 'process', 'scrum', 'shape up', 'agile', 'methodology'], apoyo: ['collaborate', 'development', 'teams'] },
+  M2: { p: 'Is there a case I can review in depth?', r: 'Case 00: mobile transfers adapted to Banxico’s Guidelines, mandatory on December 14, 2026. Every requirement traces to its test case, over 670 simulated transfers.',
+    claves: ['case', 'cases', 'case study', 'case studies', 'portfolio', 'banxico', 'in depth'], apoyo: ['example', 'review', 'evidence', 'work samples'] },
+  M3: { p: 'How does he make design decisions?', r: 'First he asks whether the regulation allows it. Then he runs the decision through five disciplines: persuasive design, ethical influence, usability, risk communication and cognitive accessibility.',
+    claves: ['decisions', 'design decisions', 'make decisions', 'criteria', 'framework', 'how does he think', 'principles'], apoyo: ['decide', 'design'] },
+  M4: { p: 'What does he deliver in a PRD?', r: 'Nine parts, each for the role it serves best: executive summary, flow diagrams, user stories, wireframes, use cases, field and system rules, screens to Figma, and epics and tasks to Jira.',
+    claves: ['prd', 'requirements document', 'requirements', 'user stories', 'acceptance criteria', 'documentation', 'specs', 'specifications'], apoyo: ['deliver', 'document'] },
+  M5: { p: 'Does he have AI experience?', r: 'At a previous job he led prompt iteration for OpenAI-based apps: half the development time and 94% satisfaction. He also builds with AI as a copilot: this site is the example.',
+    claves: ['ai', 'ai experience', 'experience with ai', 'artificial intelligence', 'llm', 'llms', 'chatbot', 'prompts', 'prompt', 'openai', 'gpt', 'machine learning'], apoyo: ['assistant', 'experience'] },
+  M6: { p: 'Does he know accessibility?', r: 'He designs to WCAG 2.1 AA and the W3C’s COGA guidance, and was Sr Usability & Accessibility Analyst at Coppel. This site is checked with axe-core on every change.',
+    claves: ['accessibility', 'wcag', 'coga', 'screen reader', 'accessible', 'disability', 'disabilities', 'inclusive design'], apoyo: ['inclusive', 'contrast'] },
+  M7: { p: 'Does he code?', r: 'He prototypes in code: HTML, CSS, JavaScript, React and Python. He took this site from research to deployment with AI as a copilot, and he reviews and approves every change.', ver: ['cvHabEs', 'casoIa'],
+    claves: ['code', 'coding', 'program', 'programming', 'html', 'css', 'javascript', 'react', 'python', 'front end', 'frontend', 'developer'], apoyo: ['development', 'git'] },
+  M8: { p: 'What does he do differently?', r: 'He brings Development and QA in from the first session, pilots every session with the internal team, delivers a report for the whole company and negotiates time before cutting a method.',
+    claves: ['differently', 'different', 'difference', 'stand out', 'why hire him', 'what makes him'], apoyo: ['special', 'unique'] },
+
+  // You need to build a product
+  P1: { p: 'What does a project include?', r: 'Research with users and a reading of the regulation; a PRD with user stories, acceptance criteria and test cases; flow, prototype and accessible design; and code with tests, deployment and security.',
+    claves: ['project', 'projects', 'build', 'mvp', 'whole product', 'deliverables'], apoyo: ['include', 'includes', 'develop', 'app', 'application'] },
+  P2: { p: 'How do we start?', r: 'Message him on LinkedIn with what you need and by when. You talk for 30 minutes, and he sends you a proposal with scope, deliverables and dates, or recommends someone better suited.',
+    claves: ['how do we start', 'how to start', 'get started', 'hire him', 'hire', 'proposal', 'quote', 'estimate', 'work together'], apoyo: ['start', 'begin', 'kick off'] },
+  P3: { p: 'What does a finished project look like?', r: 'Like Case 00 and this very site, Case 01: every phase with its proof.',
+    claves: ['finished project', 'look like', 'end result', 'final result', 'project examples', 'examples of projects'], apoyo: ['finished', 'result', 'example'] },
+  P4: { p: 'What products is it for?', r: 'Payments, digital banking or financial services products in Mexico that need research, product and building in one person, with regulation in view from day one.',
+    claves: ['what products', 'what kind of products', 'type of product', 'startup', 'startups', 'digital banking', 'founders'], apoyo: ['type', 'industry', 'sector'] },
+  P5: { p: 'What isn’t included?', r: 'He doesn’t handle third parties’ money or replace your regulated partners or your compliance team. He also doesn’t give legal advice or take projects that compete with his employer.',
+    claves: ['not included', 'isn t included', 'what isn t', 'limits', 'handle money', 'does not do', 'doesn t do'], apoyo: ['excluded', 'exclude'] },
+  P6: { p: 'How does he handle security?', r: 'He says what each measure protects and how far, never “100% secure.” On this site it protects against code injected by third parties and against changes published without review, and there are no forms or cookies.',
+    claves: ['security', 'cybersecurity', 'secure', 'protection', 'csp'], apoyo: ['protect', 'risk'] },
+  P7: { p: 'Does he use AI to build?', r: 'Yes, as a copilot: AI writes first drafts of code and copy and suggests tests; he defines what gets built and approves every change. Nothing is published without passing verification.',
+    claves: ['use ai to build', 'build with ai', 'builds with ai', 'copilot', 'with ai', 'ai to code', 'vibe coding'], apoyo: ['ai', 'build', 'tools'] },
+
+  // You’re looking for consulting (en espera: ver PERFILES)
+  C1: { p: 'What does he review?', r: 'One specific flow, such as a transfer, a payment or merchant onboarding, against the regulation that applies to it, WCAG 2.1 and COGA, and the security its users perceive.',
+    claves: ['consulting', 'consultant', 'audit', 'what does he review', 'review my flow'], apoyo: ['review', 'evaluate', 'assessment'] },
+  C2: { p: 'What does he deliver?', r: 'A traceability matrix (regulation, requirement, acceptance criterion and test case), findings prioritized with MoSCoW, and regulatory risks flagged with their source.',
+    claves: ['what does he deliver', 'traceability matrix', 'report', 'findings'], apoyo: ['deliver', 'matrix'] },
+  C3: { p: 'Is it legal advice?', r: 'No. He separates what the regulation says from what he proposes as design, and cites the document and page. The final legal interpretation belongs to your compliance team.',
+    claves: ['legal advice', 'legal', 'lawyer', 'attorney', 'legal opinion'], apoyo: ['law'] },
+  C4: { p: 'How long does it take?', r: 'Weeks, not months. Scope and dates go in the proposal, after a 30-minute call.',
+    claves: ['how long does it take', 'duration', 'how long', 'weeks', 'timeline', 'timeframe'], apoyo: ['time', 'take', 'when'] },
+  C5: { p: 'Which regulations does he review?', r: 'For a payment flow in Mexico: Banxico (SPEI and the mobile transfer Guidelines), LTOSF, the 2025 LFPDPPP, LFPIORPI, PCI DSS, CONDUSEF, and WCAG 2.1 with COGA.',
+    claves: ['which regulations', 'regulations', 'regulation', 'regulatory', 'ltosf', 'pci', 'lfpdppp', 'lfpiorpi', 'condusef'], apoyo: ['law', 'laws', 'rules', 'compliance'] },
+  C6: { p: 'Is there an example of his method?', r: 'The note “May” is not “must”: a single word in Banxico’s Guidelines decides whether the review screen warns or just adds noise.',
+    claves: ['his method', 'example of a review', 'may is not must', 'note'], apoyo: ['example', 'method'] },
+
+  // You want mentoring (en espera: ver PERFILES)
+  X1: { p: 'Does he mentor?', r: 'Yes, since 2018 at Laboratoria and ADPList: more than 150 people in more than 20 countries, and more than 15 landed their first UX job.',
+    claves: ['mentoring', 'mentorship', 'mentor', 'mentors', 'laboratoria', 'adplist'], apoyo: ['teach', 'guide', 'learn'] },
+  X2: { p: 'What topics?', r: 'Research in regulated industries, a portfolio that can be audited, AI in the design process, from research to product, and a career in payments.',
+    claves: ['topics', 'what topics', 'what does he teach'], apoyo: ['portfolio', 'career', 'learn'] },
+  X3: { p: 'Who is it for?', r: 'For people starting out in research or product, or coming to payments from another industry.',
+    claves: ['who is it for', 'junior', 'starting out', 'career change', 'career switch', 'transition', 'beginner'], apoyo: ['start', 'new'] },
+  X4: { p: 'How do I ask for one?', r: 'Message him on LinkedIn with what you want to work on.',
+    claves: ['how do i ask', 'how to ask', 'book', 'schedule', 'session', 'appointment'], apoyo: ['ask', 'request'] },
+  X5: { p: 'How much does it cost and how long is it?', r: 'It isn’t published yet. Message him on LinkedIn and he’ll tell you.',
+    claves: ['how long is it', 'format'], apoyo: ['cost', 'long'] },
+  X6: { p: 'What does he share for free?', r: 'Notes on regulation, usability, cybersecurity and accessibility in payments, and this site’s code with its tests. Free, with no sign-up.',
+    claves: ['free', 'for free', 'no cost', 'resources', 'what does he share', 'open source'], apoyo: ['share', 'learn'] },
+};
+
+/** Las reglas en inglés, por id. */
+const REGLAS_EN = {
+  dinero: { r: 'This is Andrés’s personal site, not a bank or a financial service: it doesn’t open accounts or move money. For a dispute, contact your bank or institution; if they don’t resolve it, contact CONDUSEF, Mexico’s financial consumer protection agency.',
+    claves: ['my transfer', 'didn t arrive', 'did not arrive', 'never arrived', 'open an account', 'opening an account', 'i was charged', 'charged me', 'unrecognized charge', 'my card', 'my money', 'my account', 'my payment', 'refund', 'make a transfer', 'send money', 'deposit'] },
+  empleador: { r: 'The cases use a fictional aggregator and simulated data: he doesn’t share his employer’s screens, clients or figures. What he can show is in the portfolio.',
+    claves: ['aggregator s clients', 'employer s clients', 'revenue', 'how much does the company', 'company revenue', 'how many merchants', 'transaction volume', 'real screens', 'real data', 'company data', 'nda', 'confidential', 'internal information'] },
+  legal: { r: 'He doesn’t give legal advice. He separates what the regulation says from what he proposes as design, and cites the document and page. The final legal interpretation belongs to your compliance team.',
+    claves: ['legal advice', 'legal advisor', 'lawyer', 'attorney', 'legal opinion'] },
+  asistente: { r: 'It’s not AI, and it’s not Andrés live: these are fixed answers he approved, taken from this site. To talk to him, message him on LinkedIn.',
+    claves: ['are you ai', 'are you an ai', 'are you a bot', 'are you bot', 'are you a robot', 'are you human', 'are you a person', 'are you andres', 'are you real', 'is this ai', 'is this an ai', 'is this a bot', 'am i talking to', 'talking to andres', 'is this chatgpt', 'are you chatgpt'] },
+  privacidad: { r: 'What you type stays in your browser: it isn’t sent or stored.',
+    claves: ['do you store', 'do you save', 'do you keep', 'privacy', 'my data', 'tracking', 'track me', 'cookies', 'do you record', 'recorded'] },
+  contacto: { r: 'The only channel is LinkedIn: the site doesn’t publish an email address or phone number.',
+    claves: ['email', 'e mail', 'mail', 'phone', 'phone number', 'whatsapp', 'contact', 'contact him', 'linkedin', 'reach him', 'get in touch', 'how do i contact'] },
+  'no-publicado': { r: 'That isn’t published on the site. Message him on LinkedIn and he’ll answer himself.',
+    claves: ['salary', 'salary expectations', 'expected salary', 'compensation', 'wage', 'how much does he charge', 'rate', 'rates', 'hourly rate', 'price', 'prices', 'pricing', 'cost', 'costs', 'how much does it cost', 'availability', 'when can he start', 'start date', 'notice period', 'relocation', 'relocate', 'work visa', 'visa sponsorship', 'sponsorship', 'references', 'age', 'how old'] },
+  gracias: { r: 'You’re welcome. If you still have a question, message him on LinkedIn.',
+    claves: ['thanks', 'thank you', 'thx', 'gracias'] },
+  saludo: { r: 'Hi. Choose your profile or type your question.',
+    claves: ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'hola'] },
+};
+
+const TEXTOS_EN = {
+  bienvenida: 'Fixed answers about Andrés’s experience and how to work with him, taken from this site. Choose your profile or type your question.',
+  noEntendi: 'There’s no fixed answer for that. These sections may cover it:',
+  aLinkedin: 'That question deserves an answer from Andrés. Message him on LinkedIn.',
+};
+
+// Cada pregunta y cada regla tiene su traducción, y cada sección de V tiene su versión en inglés.
+{
+  const falta = [
+    ...BANCO.filter((q) => !BANCO_EN[q.id]).map((q) => q.id),
+    ...REGLAS.filter((g) => !REGLAS_EN[g.id]).map((g) => g.id),
+    ...Object.keys(V).filter((k) => !V_EN[k]),
+    ...Object.values(BANCO_EN).flatMap((q) => (q.ver ?? []).filter((k) => !V_EN[k])),
+  ];
+  const sobra = Object.keys(BANCO_EN).filter((id) => !BANCO.some((q) => q.id === id));
+  if (falta.length || sobra.length) throw new Error(`Preguntas rápidas en inglés: falta ${falta.join(', ') || 'nada'}; sobra ${sobra.join(', ') || 'nada'}`);
+}
+
 /** Igual que normalizar() de src/js/sitio.js: sin acentos ni mayúsculas, todo lo que no es letra o número es espacio. */
 export const normalizar = (s) =>
   [...s].map((c) => { const n = c.normalize('NFD').charAt(0).toLowerCase(); return /[a-z0-9]/.test(n) ? n : ' '; }).join('').replace(/ +/g, ' ').trim();
 
 const esInterno = (href) => href.startsWith('/');
 
-/** Perfiles y preguntas que se publican: sin los que esperan una marca de pendiente que sigue en el sitio. */
-export function bancoPublicado(pendientes) {
+// Sección de respaldo en inglés: { t, href, es } con la ruta de la versión en inglés, o la de español si aún no hay.
+function verEn(clave) {
+  const [texto, ruta, forzar] = V_EN[clave];
+  if (!ruta.startsWith('/')) return [texto, ruta];
+  if (forzar === 'es') return [texto, ruta, true];
+  if (ruta.startsWith('/en/')) return [texto, ruta];
+  const d = destino('en', ruta);
+  return [texto, d.href, d.es];
+}
+const CLAVE_DE_V = new Map(Object.entries(V).map(([k, v]) => [v, k]));
+/** Las secciones de respaldo de una pregunta o regla en el idioma pedido: [texto, ruta, en español desde inglés]. */
+function verDe(o, i, propio) {
+  if (i === 'es') return o.ver ?? [];
+  return (propio ?? (o.ver ?? []).map((v) => CLAVE_DE_V.get(v))).map(verEn);
+}
+
+/**
+ * Perfiles y preguntas que se publican, en el idioma pedido: sin los que esperan una marca de pendiente que sigue
+ * en el sitio. El bloqueo es el mismo en los dos idiomas (mismo id y mismo `requiere`).
+ */
+export function bancoPublicado(pendientes, i = 'es') {
   const espera = (o) => (o.requiere ?? []).some((id) => pendientes.has(id));
-  const perfiles = PERFILES.filter((p) => !espera(p));
+  const perfiles = PERFILES.filter((p) => !espera(p)).map((p) => ({ ...p, nombre: i === 'en' ? p.en : p.nombre }));
   const visibles = new Set(perfiles.map((p) => p.id));
-  const preguntas = BANCO.filter((q) => visibles.has(q.perfil) && !espera(q));
-  return { perfiles, preguntas };
+  const preguntas = BANCO.filter((q) => visibles.has(q.perfil) && !espera(q)).map((q) =>
+    i === 'en' ? { ...q, ...BANCO_EN[q.id], ver: verDe(q, i, BANCO_EN[q.id].ver) } : q,
+  );
+  const reglas = REGLAS.map((g) => (i === 'en' ? { ...g, ...REGLAS_EN[g.id], ver: verDe(g, i) } : g));
+  return { perfiles, preguntas, reglas, i };
 }
 
 /** JSON que lee el navegador. Las rutas internas van sin «/» inicial: se resuelven contra la raíz del sitio. */
-export function datosDelAsistente({ perfiles, preguntas }) {
-  const ver = (vs = []) => vs.map(([t, href]) => (esInterno(href) ? { t, u: href.slice(1) } : { t, x: href }));
+export function datosDelAsistente({ perfiles, preguntas, reglas, i = 'es' }) {
+  const ver = (vs = []) => vs.map(([t, href, es]) => (esInterno(href) ? { t, u: href.slice(1), ...(es ? { e: 1 } : {}) } : { t, x: href }));
   const claves = (o) => [...new Set([...(o.p ? [o.p] : []), ...o.claves].map(normalizar))];
   return {
     v: 1,
+    i,
     perfiles: perfiles.map((p) => ({ id: p.id, n: p.nombre })),
     preguntas: preguntas.map((q) => ({ id: q.id, f: q.perfil, p: q.p, r: q.r, ver: ver(q.ver), c: claves(q), a: q.apoyo.map(normalizar) })),
-    reglas: REGLAS.map((g) => ({ id: g.id, t: g.tipo, r: g.r, ver: ver(g.ver), c: claves(g) })),
-    textos: TEXTOS,
+    reglas: reglas.map((g) => ({ id: g.id, t: g.tipo, r: g.r, ver: ver(g.ver), c: claves(g) })),
+    textos: i === 'en' ? TEXTOS_EN : TEXTOS,
     linkedin: site.linkedin,
-    w: SINONIMOS,
+    w: i === 'en' ? SINONIMOS_EN : SINONIMOS,
   };
 }
 
 // ---------- Marcado ----------
+
+const TP = {
+  es: { log: 'Conversación', perfiles: '¿Qué te trae por aquí?', escribe: 'Escribe tu pregunta', ejemplo: 'Por ejemplo: ¿habla inglés?', preguntar: 'Preguntar', todas: 'Ver todas las preguntas', cerrar: 'Cerrar' },
+  en: { log: 'Conversation', perfiles: 'What brings you here?', escribe: 'Type your question', ejemplo: 'For example: does he speak English?', preguntar: 'Ask', todas: 'See all questions', cerrar: 'Close' },
+};
 
 /**
  * El panel: conversación, opciones y campo. El mismo en la ventana y en /preguntas/.
  * Sin JavaScript no se ve: /preguntas/ muestra todas las respuestas en una lista.
  * @param {string} pre prefijo de ids, distinto en cada panel de la misma página
  */
-export function panelPreguntas(pre, { enPagina = false } = {}) {
+export function panelPreguntas(pre, { enPagina = false, i = 'es' } = {}) {
+  const x = TP[i];
   return `<div class="pr-panel${enPagina ? ' en-pagina' : ''}" data-preguntas hidden>
-  <div class="pr-log" id="${pre}-log" role="log" aria-label="Conversación" tabindex="0" data-pr-log></div>
+  <div class="pr-log" id="${pre}-log" role="log" aria-label="${x.log}" tabindex="0" data-pr-log></div>
   <div class="pr-opciones" role="group" aria-labelledby="${pre}-op-l" data-pr-opciones>
-    <p class="pr-op-l" id="${pre}-op-l" data-pr-op-l>¿Qué te trae por aquí?</p>
+    <p class="pr-op-l" id="${pre}-op-l" data-pr-op-l>${x.perfiles}</p>
     <div class="pr-ops" data-pr-ops></div>
   </div>
   <form class="pr-form" data-pr-form>
-    <label class="pr-l" for="${pre}-q">Escribe tu pregunta</label>
+    <label class="pr-l" for="${pre}-q">${x.escribe}</label>
     <div class="pr-campo">
-      <input id="${pre}-q" type="text" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Por ejemplo: ¿habla inglés?" data-pr-q>
-      <button type="submit" class="pr-enviar">Preguntar</button>
+      <input id="${pre}-q" type="text" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="${x.ejemplo}" data-pr-q>
+      <button type="submit" class="pr-enviar">${x.preguntar}</button>
     </div>
   </form>
 </div>`;
 }
 
-/** Ventana de «Preguntas rápidas», la misma en todas las páginas. La abren los enlaces con data-preguntas-abrir. */
-export const dialogoPreguntas = () => `<dialog class="pr-dialogo" aria-labelledby="pd-t" aria-describedby="pd-aviso" data-preguntas-dialogo lang="es">
+/** Ventana de «Preguntas rápidas», la misma en todas las páginas de un idioma. La abren los enlaces con data-preguntas-abrir. */
+export const dialogoPreguntas = (i = 'es') => `<dialog class="pr-dialogo" aria-labelledby="pd-t" aria-describedby="pd-aviso" data-preguntas-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
 <div class="pr-caja">
   <div class="pr-cab">
-    <h2 class="pr-t" id="pd-t">${NOMBRE}</h2>
-    <p class="pr-aviso" id="pd-aviso">${esc(AVISO)}</p>
+    <h2 class="pr-t" id="pd-t">${NOMBRES[i]}</h2>
+    <p class="pr-aviso" id="pd-aviso">${esc(AVISOS[i])}</p>
   </div>
-  ${panelPreguntas('pd')}
+  ${panelPreguntas('pd', { i })}
   <div class="pr-pie">
-    <a href="/preguntas/">Ver todas las preguntas</a>
-    <button type="button" class="bd-cerrar" data-pr-cerrar>Cerrar</button>
+    <a href="${RUTA_PREGUNTAS[i]}">${TP[i].todas}</a>
+    <button type="button" class="bd-cerrar" data-pr-cerrar>${TP[i].cerrar}</button>
   </div>
 </div>
 </dialog>`;
 
-/**
- * Enlace que abre la ventana. Sin JavaScript lleva a /preguntas/.
- * En las páginas en inglés aún no hay ventana (el banco está en español): lleva a /preguntas/ y lo avisa.
- */
-export const enlacePreguntas = (texto = NOMBRE, i = 'es') =>
-  i === 'en'
-    ? `<a href="/preguntas/" hreflang="es">Quick questions <span class="en-es">(in Spanish)</span></a>`
-    : `<a href="/preguntas/" data-preguntas-abrir>${texto}</a>`;
+/** Enlace que abre la ventana. Sin JavaScript lleva a la página con todas las respuestas, en el idioma de la página. */
+export const enlacePreguntas = (texto, i = 'es') => `<a href="${RUTA_PREGUNTAS[i]}" data-preguntas-abrir>${texto ?? NOMBRES[i]}</a>`;
 
-/** Lista de respuestas para /preguntas/ (la versión sin JavaScript). */
-export function enlacesDe(ver) {
-  return ver.map(([t, href]) => `<a href="${esc(href)}">${esc(t)}</a>`).join(' · ');
+/** Fuentes de una respuesta, como enlaces. Desde inglés, la que cae en español lo dice. */
+export function enlacesDe(ver, sep = ' · ') {
+  return ver.map(([t, href, es]) => `<a href="${esc(href)}"${es ? ' hreflang="es"' : ''}>${esc(t)}${es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`).join(sep);
 }

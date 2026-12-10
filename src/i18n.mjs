@@ -24,6 +24,8 @@ export const PARES = [
   ['/portfolio/', '/en/portfolio/'],
   ['/portfolio/guias-banxico/', '/en/portfolio/banxico-guidelines/'],
   ['/portfolio/este-sitio/', '/en/portfolio/this-site/'],
+  ['/trabajemos/', '/en/work-with-me/'],
+  ['/preguntas/', '/en/questions/'],
   ['/cv/', '/en/resume/'],
 ];
 
