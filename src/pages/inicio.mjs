@@ -4,7 +4,11 @@ import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
+import { destino, enlace } from '../i18n.mjs';
 import { lectura } from '../lectura.mjs';
+
+// La portada existe en español (/) y en inglés (/en/). Cada texto va con su traducción al lado, t(español, inglés):
+// quien cambie uno ve en el mismo lugar el otro. Las dos versiones comparten marcado, ids y cifras.
 
 // Titular de la portada. El verbo recorre el proceso de un Product Designer, todos leen bien con el resto de la frase.
 // Sin botón de pausa (decisión de Andrés, 6 de diciembre de 2026): el recorrido da una sola vuelta y se detiene antes
@@ -17,136 +21,179 @@ import { lectura } from '../lectura.mjs';
 const VERBOS = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino'];
 const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
 const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';
+// En inglés el verbo no puede ir solo al inicio: «I» queda fijo y el verbo gira a su lado, en el mismo orden y tiempos.
+const VERBS = ['design', 'test', 'simplify', 'research', 'define'];
+const VERBS_READER = 'I research, define, design, test and simplify';
+const PHRASE = 'how money is collected, paid and transferred in Mexico.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
 const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Casos estrella del inicio (Andrés, 8 de diciembre de 2026): en vez de una fila de habilidades sueltas, los casos que
-// las demuestran, cada uno con sus habilidades dentro. Dos, porque son los que tienen página y porque con tres el botón
-// sale del primer pliegue en una laptop de 1366×768 (verify lo mide).
+// las demuestran, cada uno con su participación al pie (desde el 10 de diciembre de 2026; antes, chips de habilidades).
+// Dos, porque son los que tienen página y porque con tres el botón sale del primer pliegue en una laptop de 1366×768
+// (verify lo mide). Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla
+// no había acceso a una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo
+// ni teléfono, como el resto del sitio.
 const ESTRELLAS = ['00', '01'];
-// «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026): cada descripción corta tiene 17 palabras, dice lo que de
-// verdad le importa a ese perfil y le habla en su idioma (a quien quiere construir un producto, sin siglas como PRD).
-// Consultoría: auditar y guiar en usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// «¿Qué te trae por aquí?»: cada descripción dice lo que de verdad le importa a ese perfil y le habla en su idioma (a
+// quien quiere construir un producto, sin siglas como PRD). Consultoría: auditar y decir qué arreglar primero en
+// usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// Andrés, 10 de diciembre de 2026: todas con la fórmula de Proyectos, un mensaje de impacto en DOS renglones en
+// escritorio «para que no se sienta pesado» (reemplaza la regla de 17 palabras del 9 de diciembre). verify lo mide en
+// 1366 y 1440, en español y en inglés.
 // El tiempo estimado va debajo del enlace y no se escribe a mano: la compilación lo mide con las palabras de la página o
-// sección destino (src/lectura.mjs). verify revisa las 17 palabras y el tiempo.
+// sección destino (src/lectura.mjs). En inglés, el tiempo de lo que abre el enlace en esa versión (el Resume, no el CV;
+// una sección en español mientras no tenga traducción, marcada «(in Spanish)» en su propio renglón, bajo el destino,
+// para que no le robe ancho a la descripción).
 const RUTAS = [
-  { icono: 'reclutar', quien: 'Reclutas talento', href: '/cv/', dest: 'CV y Resume',
-    que: 'Cargos, empresas, logros con cifras, habilidades, nivel de inglés y modalidad: lo que revisas antes de llamar.' },
-  { icono: 'equipo', quien: 'Contratas para tu equipo', href: '/portfolio/', dest: 'Portfolio',
-    que: 'Cómo pienso y cómo construyo: el proceso, las decisiones y su porqué, de la investigación al producto.' },
-  { icono: 'capas', quien: 'Necesitas construir un producto', href: '/trabajemos/#proyectos', dest: 'Proyectos',
-    que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
-  { icono: 'revision', quien: 'Buscas una consultoría', href: '/trabajemos/#consultoria', dest: 'Consultoría',
-    que: 'Audito tu producto y te guío en usabilidad, accesibilidad y seguridad, con mi experiencia en productos financieros.' },
-  { icono: 'brujula', quien: 'Quieres una mentoría', href: '/trabajemos/#mentoria', dest: 'Mentoría',
-    que: 'Te acompaño en diseño de experiencia de usuario y Growth Marketing: productos financieros, retail, educación y videojuegos.' },
+  { icono: 'reclutar', href: '/cv/',
+    es: { quien: 'Reclutas talento', dest: 'CV y Resume',
+      que: 'Lo que filtras antes de llamar: cargos, logros con cifras, nivel de inglés y modalidad.' },
+    en: { quien: 'You’re recruiting', dest: 'Resume',
+      que: 'What you screen for before you call: roles, results with numbers, English level and work model.' } },
+  { icono: 'equipo', href: '/portfolio/',
+    es: { quien: 'Contratas para tu equipo', dest: 'Portfolio',
+      que: 'Cómo pienso y cómo construyo: cada decisión, su porqué y la evidencia que la sostiene.' },
+    en: { quien: 'You’re hiring for your team', dest: 'Portfolio',
+      que: 'How I think and how I build: every decision, why I made it and the evidence behind it.' } },
+  { icono: 'capas', href: '/trabajemos/#proyectos',
+    es: { quien: 'Necesitas construir un producto', dest: 'Proyectos',
+      que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
+    en: { quien: 'You need to build a product', dest: 'Projects',
+      que: 'From idea to launch: I talk to your customers, design the solution and handle the rest.' } },
+  { icono: 'revision', href: '/trabajemos/#consultoria',
+    es: { quien: 'Buscas una consultoría', dest: 'Consultoría',
+      que: 'Audito tu producto y te digo qué arreglar primero: usabilidad, accesibilidad y seguridad.' },
+    en: { quien: 'You’re looking for consulting', dest: 'Consulting',
+      que: 'I audit your product and tell you what to fix first: usability, accessibility and security.' } },
+  { icono: 'brujula', href: '/trabajemos/#mentoria',
+    es: { quien: 'Quieres una mentoría', dest: 'Mentoría',
+      que: 'Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.' },
+    en: { quien: 'You want mentoring', dest: 'Mentoring',
+      que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' } },
 ];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
-const body = `
+/** Tarjeta de un perfil de «¿Qué te trae por aquí?»: toda la tarjeta es un enlace; el tiempo va debajo del destino. */
+function ruta(i, r) {
+  const d = destino(i, r.href);
+  const { quien, que, dest } = r[i];
+  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-dest">${dest}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}${lectura(d.href)}</span></a></li>`;
+}
+
+const cuerpo = (i) => {
+  const t = (es, en) => (i === 'en' ? en : es);
+  const verbos = t(VERBOS, VERBS);
+  const titular = t(
+    `<span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span>`,
+    `<span class="vh">${VERBS_READER} ${PHRASE}</span><span aria-hidden="true"><span class="verbo-fila"><span>I</span> <span class="verbo">${verbos.map((v) => `<span>${v}</span>`).join('')}</span></span> <span class="frase">${PHRASE}</span></span>`,
+  );
+  const portfolio = destino(i, '/portfolio/');
+  return `
 <section class="hero" aria-labelledby="h-hero">
   <div class="wrap hero-grid">
     <div>
       <p class="hero-role">
-        <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> en pagos y servicios financieros</span></span>
-        <span class="hero-dato">${ICO_LUGAR}<span>${site.ciudad}</span></span>
+        <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> ${t('en pagos y servicios financieros', 'in payments and financial services')}</span></span>
+        <span class="hero-dato">${ICO_LUGAR}<span>${t(site.ciudad, 'Guadalajara, Jalisco, Mexico')}</span></span>
       </p>
       <div class="titular">
-        <h1 class="display" id="h-hero"><span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span></h1>
+        <h1 class="display" id="h-hero">${titular}</h1>
       </div>
-      <ul aria-label="Casos estrella" class="estrellas">
-        ${ESTRELLAS.map((id) => `<li>${tarjetaEstrella(id)}</li>`).join('\n        ')}
+      <ul aria-label="${t('Casos estrella', 'Featured case studies')}" class="estrellas">
+        ${ESTRELLAS.map((id) => `<li>${tarjetaEstrella(id, i)}</li>`).join('\n        ')}
       </ul>
       <div class="btn-row">
-        <a class="btn" href="/portfolio/">Ver todo el portfolio</a>
+        <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver todo el portfolio', 'See the full portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+        <a class="hero-hablemos" href="#contacto">${t('Hablemos', 'Let’s talk')}</a>
       </div>
     </div>
-    ${comprobante()}
+    ${comprobante(i)}
   </div>
 </section>
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">¿Qué te trae por aquí?</h2><p class="sec-bajada">Cinco caminos, según lo que necesitas y el tiempo que tienes.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Cinco caminos, según lo que necesitas y el tiempo que tienes.', 'Five paths, depending on what you need and how much time you have.')}</p></hgroup>
   <div>
   <ul class="rutas">
-    ${RUTAS.map((r) => `<li><a class="ruta" href="${r.href}"><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${r.quien}</span><span class="ruta-que">${r.que}</span><span class="ruta-ir"><span class="ruta-dest">${r.dest}</span>${lectura(r.href)}</span></a></li>`).join('\n    ')}
+    ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
   </ul>
-  ${cierre('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', enlacePreguntas())}
+  ${cierre(t('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', 'Have a specific question? Fixed answers by profile, taken from this site.'), enlacePreguntas(undefined, i))}
   </div>
 </section>
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">Lo que hago</h2><p class="sec-bajada">Un titular y tres maneras de llegar a la evidencia.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('Un titular y tres maneras de llegar a la evidencia.', 'One headline and three ways to reach the evidence.')}</p></hgroup>
   <div>
   <div class="hago">
     <article>
-      <h3 class="h3">Research que decide</h3>
-      <p>Entrevistas, pruebas de usabilidad, card sorting, tree testing, evaluación heurística, encuestas y A/B testing. En pagos: 70+ entrevistas y 100+ pruebas de usabilidad con comercios, usuarios finales y equipos de operación, priorizadas con MoSCoW.</p>
-      <ul aria-label="Métodos" class="chips">
-        <li class="chip">Usabilidad</li><li class="chip">Entrevistas</li><li class="chip">Card sorting</li><li class="chip">Tree testing</li><li class="chip">Atomic Research</li><li class="chip">Research Ops</li>
+      <h3 class="h3">${t('Research que decide', 'Research that drives decisions')}</h3>
+      <p>${t('Entrevistas, pruebas de usabilidad, card sorting, tree testing, evaluación heurística, encuestas y A/B testing. En pagos: 70+ entrevistas y 100+ pruebas de usabilidad con comercios, usuarios finales y equipos de operación, priorizadas con MoSCoW.', 'Interviews, usability tests, card sorting, tree testing, heuristic evaluation, surveys and A/B testing. In payments: 70+ interviews and 100+ usability tests with merchants, end users and operations teams, prioritized with MoSCoW.')}</p>
+      <ul aria-label="${t('Métodos', 'Methods')}" class="chips">
+        <li class="chip">${t('Usabilidad', 'Usability')}</li><li class="chip">${t('Entrevistas', 'Interviews')}</li><li class="chip">Card sorting</li><li class="chip">Tree testing</li><li class="chip">Atomic Research</li><li class="chip">Research Ops</li>
       </ul>
     </article>
     <article>
-      <h3 class="h3">Producto de punta a punta</h3>
-      <p>De la norma al código: PRD, historias de usuario con criterios de aceptación, casos de prueba, prototipo con datos simulados en pesos mexicanos, despliegue y seguridad. Cada requisito se puede rastrear hasta su fuente oficial y hasta la prueba que lo verifica.</p>
-      <ul aria-label="Entregables de producto" class="chips">
-        <li class="chip">PRD</li><li class="chip">Historias y criterios</li><li class="chip">Casos de prueba</li><li class="chip">HTML, CSS, JS</li><li class="chip">Pruebas automáticas</li><li class="chip">Trazabilidad normativa</li>
+      <h3 class="h3">${t('Producto de punta a punta', 'End-to-end product')}</h3>
+      <p>${t('De la norma al código: PRD, historias de usuario con criterios de aceptación, casos de prueba, prototipo con datos simulados en pesos mexicanos, despliegue y seguridad. Cada requisito se puede rastrear hasta su fuente oficial y hasta la prueba que lo verifica.', 'From regulation to code: PRD, user stories with acceptance criteria, test cases, a prototype with simulated data in Mexican pesos, deployment and security. Every requirement traces back to its official source and forward to the test that verifies it.')}</p>
+      <ul aria-label="${t('Entregables de producto', 'Product deliverables')}" class="chips">
+        <li class="chip">PRD</li><li class="chip">${t('Historias y criterios', 'Stories and criteria')}</li><li class="chip">${t('Casos de prueba', 'Test cases')}</li><li class="chip">HTML, CSS, JS</li><li class="chip">${t('Pruebas automáticas', 'Automated tests')}</li><li class="chip">${t('Trazabilidad normativa', 'Regulatory traceability')}</li>
       </ul>
     </article>
     <article>
-      <h3 class="h3">Experiencias con IA</h3>
-      <p>En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.</p>
-      <ul aria-label="IA" class="chips">
-        <li class="chip">Diseño de prompts</li><li class="chip">Apps con OpenAI</li><li class="chip">IA como copiloto</li>
+      <h3 class="h3">${t('Experiencias con IA', 'AI experiences')}</h3>
+      <p>${t('En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.', 'At a previous company I led prompt iteration for OpenAI-based apps: half the development time and 94% satisfaction. And I use AI to build: this site is made with AI as a copilot, and I review and approve every change before it ships.')}</p>
+      <ul aria-label="${t('IA', 'AI')}" class="chips">
+        <li class="chip">${t('Diseño de prompts', 'Prompt design')}</li><li class="chip">${t('Apps con OpenAI', 'OpenAI apps')}</li><li class="chip">${t('IA como copiloto', 'AI as a copilot')}</li>
       </ul>
     </article>
   </div>
-  ${cierre('Cómo llegué aquí, mi proceso y mis herramientas.', ['Sobre mí', '/sobre-mi/'])}
+  ${cierre(t('Cómo llegué aquí, mi proceso y mis herramientas.', 'How I got here, my process and my tools.'), enlace(i, '/sobre-mi/', t('Sobre mí', 'About me')))}
   </div>
 </section>
 
-${mapa()}
+${mapa(i)}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">Cómo pienso</h2><p class="sec-bajada">No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from Case 00, seen through everything I know.')}</p></hgroup>
   <div>
     <div class="decision">
-      <p class="hu-k">La decisión</p>
-      <p class="decision-t">Mostrar el aviso de «nombre no validado» completo solo la primera vez que alguien transfiere a un beneficiario.</p>
+      <p class="hu-k">${t('La decisión', 'The decision')}</p>
+      <p class="decision-t">${t('Mostrar el aviso de «nombre no validado» completo solo la primera vez que alguien transfiere a un beneficiario.', 'Show the full “name not validated” warning only the first time someone transfers to a recipient.')}</p>
     </div>
-    <ol class="miradas" aria-label="Qué aportó cada disciplina">
-      <li><h3>Regulación<span class="tag norma">Norma</span></h3><div><p>Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.</p><a class="ev" href="/notas/podra-no-es-debera/">Leer la nota</a></div></li>
-      <li><h3>Research<span class="tag sim">Dato simulado</span></h3><div><p>Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.</p><a class="ev" href="/portfolio/guias-banxico/#datos">Ver los datos</a></div></li>
-      <li><h3>Psicología cognitiva</h3><div><p>Una advertencia que aparece siempre se deja de leer. La habituación convierte la alerta en ruido justo cuando hace falta.</p></div></li>
-      <li><h3>Usabilidad</h3><div><p>La revisión se lee en segundos. Cada elemento de más compite con los siete datos que sí evitan mandar dinero a la cuenta equivocada.</p><a class="ev" href="/portfolio/guias-banxico/#norma-decision">Ver la pantalla de revisión</a></div></li>
-      <li><h3>Accesibilidad</h3><div><p>Un lector de pantalla anunciaría el aviso en cada envío. Interrumpir menos también es un patrón de accesibilidad cognitiva (COGA) del W3C.</p><a class="ev" href="/accesibilidad/">Cómo verifico la accesibilidad</a></div></li>
-      <li><h3>Ciberseguridad<span class="tag riesgo">Riesgo</span></h3><div><p>El primer envío a una cuenta nueva es el momento que aprovecha la suplantación de identidad. Ahí el aviso completo sí trabaja.</p></div></li>
-      <li><h3>Ingeniería de software</h3><div><p>«Beneficiario nuevo» tiene que ser un dato del sistema, no una suposición de la pantalla: el modelo guarda la primera transferencia a cada cuenta.</p><a class="ev" href="/portfolio/guias-banxico/#trazabilidad">Ver la regla y su prueba</a></div></li>
-      <li><h3>Marketing y confianza</h3><div><p>Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.</p></div></li>
+    <ol class="miradas" aria-label="${t('Qué aportó cada disciplina', 'What each discipline contributed')}">
+      <li><h3>${t('Regulación', 'Regulation')}<span class="tag norma">${t('Norma', 'Rule')}</span></h3><div><p>${t('Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.', 'Guidelines v1.1 say “<span lang="es-MX">podrá señalarse</span>” (may be indicated): it’s a permission, not an obligation. The decision belongs to product, not legal.')}</p>${enlace(i, '/notas/podra-no-es-debera/', t('Leer la nota', 'Read the note'), ' class="ev"')}</div></li>
+      <li><h3>Research<span class="tag sim">${t('Dato simulado', 'Simulated data')}</span></h3><div><p>${t('Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.', 'If it were always shown, the warning would appear in 91.9% of reviews: almost all of them.')}</p>${enlace(i, '/portfolio/guias-banxico/#datos', t('Ver los datos', 'See the data'), ' class="ev"')}</div></li>
+      <li><h3>${t('Psicología cognitiva', 'Cognitive psychology')}</h3><div><p>${t('Una advertencia que aparece siempre se deja de leer. La habituación convierte la alerta en ruido justo cuando hace falta.', 'A warning that always appears stops being read. Habituation turns the alert into noise right when it’s needed.')}</p></div></li>
+      <li><h3>${t('Usabilidad', 'Usability')}</h3><div><p>${t('La revisión se lee en segundos. Cada elemento de más compite con los siete datos que sí evitan mandar dinero a la cuenta equivocada.', 'The review screen is read in seconds. Every extra element competes with the seven details that actually prevent sending money to the wrong account.')}</p>${enlace(i, '/portfolio/guias-banxico/#norma-decision', t('Ver la pantalla de revisión', 'See the review screen'), ' class="ev"')}</div></li>
+      <li><h3>${t('Accesibilidad', 'Accessibility')}</h3><div><p>${t('Un lector de pantalla anunciaría el aviso en cada envío. Interrumpir menos también es un patrón de accesibilidad cognitiva (COGA) del W3C.', 'A screen reader would announce the warning on every transfer. Interrupting less is also a W3C cognitive accessibility (COGA) pattern.')}</p>${enlace(i, '/accesibilidad/', t('Cómo verifico la accesibilidad', 'How I verify accessibility'), ' class="ev"')}</div></li>
+      <li><h3>${t('Ciberseguridad', 'Cybersecurity')}<span class="tag riesgo">${t('Riesgo', 'Risk')}</span></h3><div><p>${t('El primer envío a una cuenta nueva es el momento que aprovecha la suplantación de identidad. Ahí el aviso completo sí trabaja.', 'The first transfer to a new account is the moment impersonation fraud exploits. That’s where the full warning earns its place.')}</p></div></li>
+      <li><h3>${t('Ingeniería de software', 'Software engineering')}</h3><div><p>${t('«Beneficiario nuevo» tiene que ser un dato del sistema, no una suposición de la pantalla: el modelo guarda la primera transferencia a cada cuenta.', '“New recipient” has to be system data, not a guess made by the screen: the model stores the first transfer to each account.')}</p>${enlace(i, '/portfolio/guias-banxico/#trazabilidad', t('Ver la regla y su prueba', 'See the rule and its test'), ' class="ev"')}</div></li>
+      <li><h3>${t('Marketing y confianza', 'Marketing and trust')}</h3><div><p>${t('Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.', 'A warning that alarms on every transfer teaches people the app overreacts. One that appears when it matters builds trust in the brand.')}</p></div></li>
     </ol>
-    <p><span class="tag mia">Decisión mía</span> Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.</p>
-    ${cierre('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software.', ['Cómo pienso y cómo construyo', '/como-pienso/'])}
+    <p><span class="tag mia">${t('Decisión mía', 'My decision')}</span> ${t('Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.', 'The full warning the first time, and a discreet marker after that. Eight lenses, one screen.')}</p>
+    ${cierre(t('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software.', 'The framework behind these lenses: compliance, five disciplines and software engineering.'), enlace(i, '/como-pienso/', t('Cómo pienso y cómo construyo', 'How I think and how I build')))}
   </div>
 </section>
 
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">${t('Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.', 'What I can do, told as my own proposals with simulated data: no screens or data from any employer.')}</p></hgroup>
   <div>
     <div class="casos">
-      ${tarjetaCaso('00')}
+      ${tarjetaCaso('00', i)}
       <div class="proximos">
-        <p class="lead-label">También en el portfolio</p>
-        ${filaCaso('01')}
-        ${filaCaso('02')}
-        ${filaCaso('03')}
+        <p class="lead-label">${t('También en el portfolio', 'Also in the portfolio')}</p>
+        ${filaCaso('01', i)}
+        ${filaCaso('02', i)}
+        ${filaCaso('03', i)}
       </div>
     </div>
-    ${cierre('Cada caso con su alcance, qué incluye mi PRD y qué entrego de punta a punta.', ['Todos los casos', '/portfolio/'])}
+    ${cierre(t('Cada caso con su alcance, qué incluye mi PRD y qué entrego de punta a punta.', 'Each case study with its scope, what my PRD includes and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todos los casos', 'All case studies')))}
   </div>
 </section>
-
+${t(`
 <section aria-labelledby="h-notas" class="sec" id="notas">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
@@ -158,34 +205,42 @@ ${mapa()}
     ${cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])}
   </div>
 </section>
-
+`, '')}
 <section aria-labelledby="h-contacto" class="sec" id="contacto">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-contacto">Contacto</h2></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-contacto">${t('Contacto', 'Contact')}</h2></hgroup>
   <div>
-    <p class="contacto-q">¿Tu producto cobra, paga o transfiere dinero? Hablemos.</p>
+    <p class="contacto-q">${t('¿Tu producto cobra, paga o transfiere dinero? Hablemos.', 'Does your product collect, pay or move money? Let’s talk.')}</p>
     <div class="btn-row">
-      <a class="btn" href="${site.linkedin}" rel="me">Escríbeme en LinkedIn</a>
-      <a class="btn ghost" href="/trabajemos/">Formas de trabajar juntos</a>
+      <a class="btn" href="${site.linkedin}" rel="me">${t('Escríbeme en LinkedIn', 'Message me on LinkedIn')}</a>
+      ${enlace(i, '/trabajemos/', t('Formas de trabajar juntos', 'Ways to work together'), ' class="btn ghost"')}
     </div>
   </div>
 </section>
 </div>`;
+};
 
-export default () => ({
-  path: '/',
-  title: 'Inicio',
-  description: 'Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.',
-  body,
-  jsonld: {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: site.nombre,
-    jobTitle: site.cargo,
-    description: `${site.titular} · pagos y servicios financieros`,
-    url: site.url + '/',
-    sameAs: [site.linkedin, site.repo],
-    address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
-    knowsAbout: ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
-    knowsLanguage: ['es-MX', 'en'],
-  },
-});
+// Las Notas no tienen versión en inglés (juegan con verbos de la norma en español): la portada en inglés no las lista.
+export default (i = 'es') => {
+  const t = (es, en) => (i === 'en' ? en : es);
+  return {
+    path: t('/', '/en/'),
+    title: t('Inicio', 'Home'),
+    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, PRDs, prototyping, interaction design and accessibility, with regulation in view.'),
+    body: cuerpo(i),
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: site.nombre,
+      jobTitle: site.cargo,
+      description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
+      url: site.url + t('/', '/en/'),
+      sameAs: [site.linkedin, site.repo],
+      address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
+      knowsAbout: t(
+        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
+        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Digital banking', 'Web accessibility', 'AI experiences'],
+      ),
+      knowsLanguage: ['es-MX', 'en'],
+    },
+  };
+};

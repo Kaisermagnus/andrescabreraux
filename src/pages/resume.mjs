@@ -2,10 +2,10 @@ import { site, longDate } from '../site.mjs';
 import { barraCv } from './cv.mjs';
 
 
-const body = `
+const cuerpo = (i) => `
 <div class="wrap">
 <h1 class="vh">Resume of ${site.nombre}</h1>
-${barraCv('en')}
+${barraCv('en', i)}
 <div class="sheet-wrap">
 <article class="sheet" aria-label="Resume in English" data-titulo-pdf="${site.archivoPdf}-Resume">
   <header class="cv-head">
@@ -14,13 +14,13 @@ ${barraCv('en')}
     <ul class="cv-contact">
       <li>Guadalajara, Mexico · remote or hybrid</li>
       <li><a href="${site.linkedin}">${site.linkedinTexto}</a></li>
-      <li><a href="${site.url}/">${site.urlTexto}</a></li>
+      <li><a href="${site.url}/en/">${site.urlTexto}</a></li>
     </ul>
   </header>
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum">Summary</h2>
-    <p>10+ years of UX design and 600+ interviews and usability tests across payments, AI and e-commerce. In financial services: payment aggregation and acceptance; digital accounts, transfers and card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
+    <p>16 years in software and web (6 in UX, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; CLABE accounts; card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
@@ -75,7 +75,7 @@ ${barraCv('en')}
     <dl class="skills">
       <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
-      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, regulatory traceability, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
+      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, design that follows applicable regulations, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
     </dl>
   </section>
 
@@ -88,15 +88,18 @@ ${barraCv('en')}
     </ul>
   </section>
 
-  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/cv/resume/</p>
+  <p class="cv-foot">Updated ${longDate(site.cvActualizado)} · ${site.urlTexto}/en/resume/</p>
 </article>
 </div>
 </div>`;
 
-export default () => ({
-  path: '/cv/resume/',
+// El Resume vive en /en/resume/ (sitio en inglés). /cv/resume/ sigue funcionando para los enlaces ya compartidos,
+// con el marco en español, y declara /en/resume/ como su dirección principal para que Google no vea dos Resumes.
+export default (i = 'es') => ({
+  path: i === 'en' ? '/en/resume/' : '/cv/resume/',
   title: 'Resume',
-  lang: 'en',
+  lang: 'en-US',
   description: 'One-page resume of Andrés Cabrera, research-led Product Designer in payments and financial services in Mexico.',
-  body,
+  body: cuerpo(i),
+  ...(i === 'en' ? {} : { canonical: '/en/resume/' }),
 });

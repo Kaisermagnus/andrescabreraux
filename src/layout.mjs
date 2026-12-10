@@ -1,7 +1,8 @@
 // Estructura común de todas las páginas: <head>, encabezado y pie.
 // Sin aviso de borrador desde el 5 de diciembre de 2026 (decidido por Andrés): mientras queden marcas, el sitio sigue con noindex.
-import { site, fechaLarga } from './site.mjs';
+import { site } from './site.mjs';
 import { esc } from './components.mjs';
+import { IDIOMAS, idiomaDeRuta, otroIdioma, parDe, enlace, destino, fecha } from './i18n.mjs';
 import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
 import { dialogoPreguntas, enlacePreguntas } from './asistente.mjs';
 
@@ -9,51 +10,126 @@ import { dialogoPreguntas, enlacePreguntas } from './asistente.mjs';
 // frame-ancestors no vale en <meta> (el navegador la ignora y avisa); en un hosting con cabeceras va en public/_headers.
 export const CSP_META = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests";
 
-const NAV = [
-  { href: '/portfolio/', texto: 'Portfolio' },
-  { href: '/notas/', texto: 'Notas' },
-  { href: '/cv/', texto: 'CV y Resume' },
-];
+// Lo que el encabezado y el pie dicen en cada idioma. Las páginas sin traducción se enlazan con enlace(), que avisa
+// «(in Spanish)» desde las páginas en inglés.
+const NAV = {
+  es: [
+    { href: '/portfolio/', texto: 'Portfolio' },
+    { href: '/notas/', texto: 'Notas' },
+    { href: '/cv/', texto: 'CV y Resume' },
+  ],
+  // Notas no entra al menú en inglés mientras no tenga traducción (va al pie). El par del CV es el Resume.
+  // Cada enlace se escribe con su ruta en español y destino() da la de inglés; sin traducción, avisa «(in Spanish)».
+  en: [
+    { href: '/portfolio/', texto: 'Portfolio' },
+    { href: '/cv/', texto: 'Resume' },
+  ],
+};
 
-function encabezado(path) {
-  const links = NAV.map(({ href, texto }) => {
+const T = {
+  es: {
+    saltar: 'Ir al contenido',
+    secciones: 'Secciones',
+    cambiar: 'Idioma',
+    pieFrase: '¿Tu producto cobra, paga o transfiere dinero? Hablemos.',
+    pie: [['/sobre-mi/', 'Sobre mí'], ['/como-pienso/', 'Cómo pienso'], ['/trabajemos/', 'Trabajemos']],
+    linkedin: 'LinkedIn',
+    privacidad: 'Aviso de privacidad',
+    accesibilidad: 'Accesibilidad',
+    codigo: 'Código del sitio',
+    ficticio: 'Los casos usan un agregador bancario ficticio y datos simulados: ninguna institución, socio o dato corresponde a una organización real. Las referencias regulatorias son reales y llevan fecha de verificación.',
+    opiniones: 'Opiniones personales. No representan a mi empleador ni a sus socios.',
+    actualizado: (f) => `Actualizado el ${f}.`,
+    apariencia: 'Apariencia',
+    temas: ['Sistema', 'Claro', 'Oscuro'],
+  },
+  en: {
+    saltar: 'Skip to content',
+    secciones: 'Sections',
+    cambiar: 'Language',
+    pieFrase: 'Does your product collect, pay or move money? Let’s talk.',
+    pie: [['/sobre-mi/', 'About me'], ['/como-pienso/', 'How I think'], ['/trabajemos/', 'Work with me'], ['/notas/', 'Notes']],
+    linkedin: 'LinkedIn',
+    privacidad: 'Privacy notice',
+    accesibilidad: 'Accessibility',
+    codigo: 'Site source code',
+    ficticio: 'Case studies use a fictional bank aggregator and simulated data: no institution, partner or data point belongs to a real organization. Regulatory references are real and carry the date they were verified.',
+    opiniones: 'Personal views. They do not represent my employer or its partners.',
+    actualizado: (f) => `Updated ${f}.`,
+    apariencia: 'Appearance',
+    temas: ['System', 'Light', 'Dark'],
+  },
+};
+
+const ICO_IDIOMA = '<svg aria-hidden="true" class="idioma-ico" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg>';
+
+/**
+ * Selector de idioma: un enlace al par de la página, con el nombre del otro idioma escrito en ese idioma
+ * (sin banderas: una bandera es un país, no un idioma). Sin par, lleva a la portada del otro idioma.
+ */
+function selector(i, href) {
+  const o = IDIOMAS[otroIdioma(i)];
+  return `<a class="idioma-cambio" href="${href}" hreflang="${o.hreflang}" lang="${o.lang}" data-idioma-elegir="${otroIdioma(i)}">${ICO_IDIOMA}<span>${o.nombre}</span></a>`;
+}
+
+/**
+ * Aviso de una línea cuando el navegador prefiere el otro idioma. Está en el HTML de cada página y el CSS lo muestra
+ * solo si el script marcó <html data-ofrecer-idioma> antes de pintar: sin salto de contenido y nada sin JavaScript.
+ * Se escribe en el idioma que ofrece, para quien no lee el de la página.
+ */
+function avisoIdioma(i, par) {
+  if (i === 'es') {
+    const cuerpo = par
+      ? `<p>This page is also in English.</p><a class="idioma-si" href="${par}" hreflang="en" data-idioma-elegir="en">Read in English</a><button type="button" class="idioma-no" data-idioma-quedar="es">Stay in Spanish</button>`
+      : `<p>This page is only in Spanish.</p><a class="idioma-si" href="/en/" hreflang="en" data-idioma-elegir="en">Go to the English site</a><button type="button" class="idioma-no" data-idioma-quedar="es">Read it in Spanish</button>`;
+    return `<aside class="idioma-aviso" lang="en" aria-label="Language"><div class="wrap">${cuerpo}</div></aside>`;
+  }
+  const cuerpo = `<p>Esta página también está en español.</p><a class="idioma-si" href="${par ?? '/'}" hreflang="es" data-idioma-elegir="es">Leer en español</a><button type="button" class="idioma-no" data-idioma-quedar="en">Seguir en inglés</button>`;
+  return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap">${cuerpo}</div></aside>`;
+}
+
+function encabezado(path, i, cambio) {
+  const links = NAV[i].map(({ href: rutaEs, texto }) => {
+    const d = destino(i, rutaEs);
+    const href = d.href;
     const actual = path === href ? ' aria-current="page"' : path.startsWith(href) ? ' aria-current="true"' : '';
-    return `<a href="${href}"${actual}>${texto}</a>`;
+    return `<a href="${href}"${actual}${d.es ? ' hreflang="es"' : ''}>${texto}${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
   }).join('\n      ');
-  return `<header class="site-head" lang="es">
+  return `<header class="site-head" lang="${IDIOMAS[i].lang}">
   <div class="wrap">
-    <a class="brand" href="/">${site.nombre}</a>
-    <nav aria-label="Secciones" class="nav">
+    <a class="brand" href="${i === 'en' ? '/en/' : '/'}">${site.nombre}</a>
+    <nav aria-label="${T[i].secciones}" class="nav">
       ${links}
     </nav>
-    ${botonBuscar(path)}
+    ${botonBuscar(path, i)}
+    ${selector(i, cambio)}
   </div>
 </header>`;
 }
 
-function pie() {
-  return `<footer class="site-foot" lang="es">
+function pie(i) {
+  const t = T[i];
+  const links = t.pie.map(([ruta, texto]) => `<li>${enlace(i, ruta, texto)}</li>`).join('\n      ');
+  return `<footer class="site-foot" lang="${IDIOMAS[i].lang}">
   <div class="wrap">
-    <p class="foot-contact">¿Tu producto cobra, paga o transfiere dinero? Hablemos.</p>
+    <p class="foot-contact">${t.pieFrase}</p>
     <ul class="foot-links">
-      <li><a href="/sobre-mi/">Sobre mí</a></li>
-      <li><a href="/como-pienso/">Cómo pienso</a></li>
-      <li><a href="/trabajemos/">Trabajemos</a></li>
-      <li>${enlacePreguntas()}</li>
-      <li><a href="${site.linkedin}" rel="me">LinkedIn</a></li>
-      <li><a href="/privacidad/">Aviso de privacidad</a></li>
-      <li><a href="/accesibilidad/">Accesibilidad</a></li>
-      <li><a href="${site.repo}">Código del sitio</a></li>
+      ${links}
+      <li>${enlacePreguntas(undefined, i)}</li>
+      <li><a href="${site.linkedin}" rel="me">${t.linkedin}</a></li>
+      <li>${enlace(i, '/privacidad/', t.privacidad)}</li>
+      <li>${enlace(i, '/accesibilidad/', t.accesibilidad)}</li>
+      <li><a href="${site.repo}">${t.codigo}</a></li>
     </ul>
-    <p>Los casos usan un agregador bancario ficticio y datos simulados: ninguna institución, socio o dato corresponde a una organización real. Las referencias regulatorias son reales y llevan fecha de verificación.</p>
-    <p>Opiniones personales. No representan a mi empleador ni a sus socios.</p>
-    <p>© 2026 ${site.nombre}. Actualizado el ${fechaLarga(site.actualizado)}.</p>
+    <p>${t.ficticio}</p>
+    <p>${t.opiniones}</p>
+    <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, site.actualizado))}</p>
     <div class="apariencia" data-apariencia hidden>
-      <span class="apariencia-l" id="apariencia-l">Apariencia</span>
+      <span class="apariencia-l" id="apariencia-l">${t.apariencia}</span>
       <div class="toggle" role="group" aria-labelledby="apariencia-l">
-        <button type="button" data-valor="sistema" aria-pressed="true">Sistema</button>
-        <button type="button" data-valor="claro" aria-pressed="false">Claro</button>
-        <button type="button" data-valor="oscuro" aria-pressed="false">Oscuro</button>
+        <button type="button" data-valor="sistema" aria-pressed="true">${t.temas[0]}</button>
+        <button type="button" data-valor="claro" aria-pressed="false">${t.temas[1]}</button>
+        <button type="button" data-valor="oscuro" aria-pressed="false">${t.temas[2]}</button>
       </div>
     </div>
   </div>
@@ -62,20 +138,41 @@ function pie() {
 
 /**
  * @param {object} p
- * @param {string} p.path ruta pública con diagonal final, por ejemplo «/cv/»
+ * @param {string} p.path ruta pública con diagonal final, por ejemplo «/cv/». Las que empiezan con /en/ son del sitio en inglés.
  * @param {string} p.title título de la pestaña, sin el nombre del sitio
  * @param {string} p.description descripción para buscadores y vistas previas
  * @param {string} p.body contenido de <main>
- * @param {string} [p.lang] «es-MX» por defecto
+ * @param {string} [p.lang] idioma del contenido; por defecto, el del sitio según la ruta (es-MX o en-US)
+ * @param {string} [p.canonical] ruta principal si esta página repite otra (por ejemplo, /cv/resume/ → /en/resume/)
+ * @param {boolean} [p.bilingue] la página ya habla los dos idiomas (404): sin aviso de idioma
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} p.assets rutas con huella de CSS y JS
  */
-export function layout({ path, title, description, body, lang = 'es-MX', jsonld, assets, noindex = false, csp = true, lectura = false }) {
-  const full = path === '/' ? `${site.nombre} · ${site.titular}` : `${title} · ${site.nombre}`;
-  const canonical = site.url + path;
-  const skip = lang.startsWith('en') ? 'Skip to content' : 'Ir al contenido';
+export function layout({ path, title, description, body, lang, jsonld, assets, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+  const i = idiomaDeRuta(path);
+  const idioma = IDIOMAS[i];
+  lang ??= idioma.lang;
+  const inicio = path === '/' || path === '/en/';
+  const full = inicio ? `${site.nombre} · ${site.titular}` : `${title} · ${site.nombre}`;
+  const canonical = site.url + (principal ?? path);
+  const par = principal ? null : parDe(path);
+  // Selector: al par de la página; si no hay, a la portada del otro idioma (o a la principal, si esta repite otra).
+  const cambio = par ?? (principal && idiomaDeRuta(principal) !== i ? principal : otroIdioma(i) === 'en' ? '/en/' : '/');
+  // hreflang: cada página traducida se declara a sí misma, a su par y la versión para quien no habla ninguno (inglés).
+  const alternas = par
+    ? (() => {
+        const es = i === 'es' ? path : par;
+        const en = i === 'en' ? path : par;
+        return [
+          `<link rel="alternate" hreflang="es" href="${site.url}${es}">`,
+          `<link rel="alternate" hreflang="en" href="${site.url}${en}">`,
+          `<link rel="alternate" hreflang="x-default" href="${site.url}${en}">`,
+        ].join('\n') + '\n';
+      })()
+    : '';
+  const ogAlterna = par ? `<meta property="og:locale:alternate" content="${IDIOMAS[otroIdioma(i)].og}">\n` : '';
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}" data-sitio="${i}">
 <head>
 <meta charset="utf-8">
 ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,27 +183,26 @@ ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : 
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 ${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${canonical}">
-<meta property="og:type" content="${path === '/' ? 'profile' : 'article'}">
+${alternas}<meta property="og:type" content="${inicio ? 'profile' : 'article'}">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:locale" content="${lang.replace('-', '_')}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="${lang.startsWith('en') ? 'en_US' : 'es_MX'}">
+${ogAlterna}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.css}">
 <script src="${assets.js}"></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body>
-${lectura ? '<div class="progreso" aria-hidden="true"></div>\n' : ''}<a class="skip" href="#contenido">${skip}</a>
-${encabezado(path)}
+${lectura ? '<div class="progreso" aria-hidden="true"></div>\n' : ''}<a class="skip" href="#contenido" lang="${idioma.lang}">${T[i].saltar}</a>
+${bilingue ? '' : avisoIdioma(i, par) + '\n'}${encabezado(path, i, cambio)}
 <main id="contenido" tabindex="-1">
 ${body}
 </main>
-${pie()}
-${dialogoBusqueda()}
-${dialogoPreguntas()}
-</body>
+${pie(i)}
+${dialogoBusqueda(i)}
+${i === 'es' ? dialogoPreguntas() + '\n' : ''}</body>
 </html>
 `;
 }

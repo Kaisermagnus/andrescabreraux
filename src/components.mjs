@@ -1,6 +1,7 @@
 // Piezas reutilizables del sistema «Comprobante» y marcas de borrador.
 import { site } from './site.mjs';
 import { svgIcono } from './iconos.mjs';
+import { destino } from './i18n.mjs';
 
 /** Escapa texto para HTML. */
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,50 +22,68 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
 /**
  * Dominio en servicios financieros (Andrés, 8 de diciembre de 2026): una sola lista bajo la cifra, sin cargo actual ni empresa.
  * Junta Especialidad, Productos y sus cuatro áreas sin repetir: las dos primeras áreas (agregación y aceptación de pagos;
- * cuentas digitales, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente.
+ * cuentas, transferencias y emisión) se abren en sus verticales. Tap to Pay va en tarjeta presente. SPEI dice «cuentas CLABE»
+ * (Andrés, 9 de diciembre de 2026): «cuentas digitales» sonaba a cuenta bancaria de depósito.
+ * Desde el 10 de diciembre de 2026, con las palabras de Andrés: lenguaje para todo público («Cobros presenciales», «Cobros
+ * en línea»…), lo técnico (tarjeta presente, BIN sponsor, frontend SPEI) se queda en el Portfolio y en el CV.
  * Cada área lleva un ícono de línea en vez de viñeta (Andrés, 8 de diciembre de 2026): decorativo, sin logos de marcas.
- * Cada área cabe en un renglón en 1366×768 salvo SPEI: si un texto se alarga, la tarjeta crece y «Ver el CV completo» sale del pliegue.
+ * Cada área cabe en un renglón en 1366×768 salvo la de cuentas CLABE (en ambos idiomas): si otro texto se alarga, la tarjeta
+ * pasa de 640 px y «Ver el CV completo» sale del pliegue. Por eso en inglés «checkout, payment links» lleva coma y no «and».
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
  */
 export const DOMINIO = [
-  ['terminal', 'Tarjeta presente: MPOS y <span class="nw">Tap to Pay</span>'],
-  ['carrito', 'Tarjeta no presente: checkout y link de cobro'],
-  ['tarjeta', 'Emisión BIN sponsor: tarjetas de crédito'],
-  ['transferencia', 'Frontend SPEI: cuentas digitales y transferencias'],
-  ['moneda', 'Crédito personal y micropréstamos'],
-  ['cooperativa', 'Cooperativas de consumo'],
+  ['terminal', 'Cobros presenciales · mPOS y <span class="nw">Tap to Pay</span>', 'In-person payments · mPOS and <span class="nw">Tap to Pay</span>'],
+  ['carrito', 'Cobros en línea · checkout y links de cobro', 'Online payments · checkout, payment links'],
+  ['tarjeta', 'Tarjetas de crédito · gestión y control', 'Credit cards · management and control'],
+  ['transferencia', 'Cuentas CLABE · consulta y <span class="nw">transferencias SPEI</span>', 'CLABE accounts · balances and <span class="nw">SPEI transfers</span>'],
+  ['moneda', 'Crédito personal y micropréstamos', 'Personal credit and microloans'],
+  ['cooperativa', 'Cooperativas de consumo', 'Consumer cooperatives'],
 ];
+
+const RC = {
+  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en software y web <span class="rc-dd-sub">6 en UX · 10 en Growth</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
+  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in software and web <span class="rc-dd-sub">6 in UX · 10 in Growth</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
+};
 
 /**
  * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
  * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
  * con clientes financieros en consultoras y agencias. Sin nota explicativa al pie: la forma se explica sola.
+ * Filas (Andrés, 9 de diciembre de 2026): Experiencia con su desglose y Formación; la mentoría salió de la tarjeta (sigue en
+ * Trabajemos y en el CV). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
-export function comprobante() {
+export function comprobante(i = 'es') {
+  const t = RC[i];
+  const cv = destino(i, '/cv/');
   return `<aside aria-labelledby="rc-t" class="receipt">
   <div class="rc-head">
-    <p class="rc-title" id="rc-t">Trayectoria en resumen</p>
+    <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
   <p class="rc-amount num">4+</p>
-  <p class="rc-amount-sub">años en servicios financieros</p>
-  <ul aria-label="Dominio en servicios financieros" class="rc-dominio">
-    ${DOMINIO.map(([ico, t]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${t}</span></li>`).join('\n    ')}
+  <p class="rc-amount-sub">${t.anios}</p>
+  <ul aria-label="${t.dominio}" class="rc-dominio">
+    ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>Experiencia</dt><dd>16 años en digital, 10+ en diseño de experiencia de usuario</dd></div>
-    <div><dt>Mentoría</dt><dd>150+ personas desde 2018</dd></div>
+    <div><dt>${t.exp}</dt><dd>${t.expD}</dd></div>
+    <div><dt>${t.form}</dt><dd>${t.formD}</dd></div>
   </dl>
-  <a class="rc-cep" href="/cv/">Ver el CV completo</a>
+  <a class="rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
 </aside>`;
 }
 
 /** Nota de datos simulados, la misma en todo el sitio. */
-export const notaSimulado = `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
+const AB = '<span lang="es-MX">Agregador Bancario</span>';
+export const notaSimulado = (i = 'es') => i === 'en'
+  ? `<p class="sim-note"><span class="tag sim">Simulated data</span> Every figure comes from the engine of the ${AB}, a fictional aggregator with 19 months of reproducible operation. Read them as direction, not proof.</p>`
+  : `<p class="sim-note"><span class="tag sim">Dato simulado</span> Todas las cifras salen del motor del Agregador Bancario, un agregador ficticio con 19 meses de operación reproducible. Se leen como dirección, no como prueba.</p>`;
 
 /** Aviso de alcance: simulación de portafolio, no un servicio financiero. */
-export const avisoSimulacion = `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
+export const avisoSimulacion = (i = 'es') => i === 'en'
+  ? `<p class="aviso">The ${AB} is a fictional aggregator created for portfolio purposes, and the screens are my own proposals: they don’t show my employer’s product or any other company’s. I don’t offer or operate financial services: no institution, partner, client or data corresponds to a real organization, and no screen moves money or asks for real data. The regulatory references are real and carry a verification date: regulation changes, and the date is part of the data.</p>`
+  : `<p class="aviso">El Agregador Bancario es un agregador ficticio creado con fines de portafolio, y las pantallas son propuestas mías: no muestran el producto de mi empleador ni de ninguna empresa. No ofrezco ni opero servicios financieros: ninguna institución, socio, cliente ni dato corresponde a una organización real, y ninguna pantalla mueve dinero ni pide datos reales. Las referencias normativas sí son reales y llevan fecha de verificación: la regulación cambia, y la fecha es parte del dato.</p>`;
 
 /**
  * Cierre de bloque (Andrés, 9 de diciembre de 2026): un solo estándar para la línea que va debajo de cada bloque y lleva

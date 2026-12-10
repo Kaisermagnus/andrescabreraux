@@ -68,8 +68,14 @@ export async function estatico({ DIST, html, ids, falla }) {
   if (/\bIA\b/.test(NOMBRE)) falla(DONDE, 'el nombre no puede decir «IA» mientras sean reglas fijas');
 
   // Cada página trae la ventana con su aviso y el acceso del pie
+  // En inglés aún no hay ventana (el banco está en español): el pie lleva a /preguntas/ y lo avisa con «(in Spanish)».
   for (const [ruta, h] of html) {
     if (ruta === '/404.html') continue;
+    if (ruta.startsWith('/en/')) {
+      if (h.includes('data-preguntas-dialogo')) falla(ruta, 'la ventana de Preguntas rápidas en español no va en una página en inglés');
+      if (!/<footer[\s\S]*<a href="[^"]*\/preguntas\/" hreflang="es">Quick questions <span class="en-es">\(in Spanish\)<\/span><\/a>[\s\S]*<\/footer>/.test(h)) falla(ruta, 'el pie no lleva a Preguntas rápidas con el aviso «(in Spanish)»');
+      continue;
+    }
     if (!h.includes('data-preguntas-dialogo')) falla(ruta, 'falta la ventana de Preguntas rápidas');
     else if (!textoDe(h).includes(AVISO)) falla(ruta, `la ventana de Preguntas rápidas no dice «${AVISO}»`);
     if (!/<footer[\s\S]*data-preguntas-abrir[\s\S]*<\/footer>/.test(h)) falla(ruta, 'el pie no lleva a Preguntas rápidas');

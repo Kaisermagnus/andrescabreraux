@@ -1,16 +1,28 @@
 import { site, fechaLarga } from '../site.mjs';
 
-export function barraCv(actual) {
+const BARRA = {
+  es: { lang: 'es', nav: 'Versión del documento', hint: 'Una columna, lista para sistemas de seguimiento de candidatos (ATS).', imprimir: 'Imprimir o guardar PDF', resume: '/cv/resume/' },
+  en: { lang: 'en-US', nav: 'Document version', hint: 'One column, ready for applicant tracking systems (ATS).', imprimir: 'Print or save as PDF', resume: '/en/resume/' },
+};
+
+/**
+ * Barra del CV y el Resume.
+ * @param {'es'|'en'} actual documento que se muestra
+ * @param {'es'|'en'} [i] idioma del sitio: en /en/resume/ la barra habla inglés y el Resume vive en /en/resume/
+ */
+export function barraCv(actual, i = 'es') {
+  const b = BARRA[i];
   const es = actual === 'es' ? ' aria-current="page"' : '';
   const en = actual === 'en' ? ' aria-current="page"' : '';
-  return `<div class="cv-bar" lang="es">
-  <nav class="lang" aria-label="Versión del documento">
-    <a href="/cv/"${es} lang="es">CV · español</a>
-    <a href="/cv/resume/"${en} lang="en">Resume · English</a>
+  const hl = (l) => (l.slice(0, 2) !== b.lang.slice(0, 2) ? ` hreflang="${l}"` : '');
+  return `<div class="cv-bar" lang="${b.lang}">
+  <nav class="lang" aria-label="${b.nav}">
+    <a href="/cv/"${es} lang="es"${hl('es')}>CV · español</a>
+    <a href="${b.resume}"${en} lang="en"${hl('en')}>Resume · English</a>
   </nav>
   <span class="grow"></span>
-  <p class="hint">Una columna, lista para sistemas de seguimiento de candidatos (ATS).</p>
-  <button class="btn ghost" type="button" data-imprimir hidden><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Imprimir o guardar PDF</button>
+  <p class="hint">${b.hint}</p>
+  <button class="btn ghost" type="button" data-imprimir hidden><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${b.imprimir}</button>
 </div>`;
 }
 
@@ -32,7 +44,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.titular} guiado por research: más de 10 años en diseño de experiencia de usuario y 600+ entrevistas y pruebas de usabilidad. En servicios financieros: agregación y aceptación de pagos; cuentas digitales, transferencias y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo. Busco roles de Product Designer y UX Research.</p>
+    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en software y web: 6 en UX y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
@@ -40,7 +52,7 @@ ${barraCv('es')}
     <dl class="skills">
       <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización de tarjetas en billeteras móviles como Google Wallet, roles y permisos.</dd></div>
       <div><dt>Research:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
-      <div><dt>Producto:</dt> <dd>PRD, historias de usuario con criterios de aceptación, casos de prueba, matrices de trazabilidad normativa y especificación funcional.</dd></div>
+      <div><dt>Producto:</dt> <dd>PRD, historias de usuario con criterios de aceptación, casos de prueba, especificación funcional y diseño apegado a la normativa aplicable.</dd></div>
       <div><dt>Prototipado y datos:</dt> <dd>Figma, Miro, Adobe XD, HTML, CSS y JavaScript, React, Python con pandas, NumPy, Matplotlib y bibliotecas de OpenAI en Google Colab, diccionarios de eventos, Looker Studio, Google Analytics, Hotjar, UXCam, Maze y Optimal Workshop.</dd></div>
       <div><dt>Métodos y marcos:</dt> <dd>Design Thinking, Design Sprint, Lean UX, Dual Track Agile, Scrum, Kanban y Shape Up.</dd></div>
       <div><dt>Construcción y entrega:</dt> <dd>Git y GitHub, integración continua, pruebas automáticas de accesibilidad, cabeceras de seguridad y despliegue de sitios estáticos.</dd></div>

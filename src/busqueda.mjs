@@ -50,25 +50,69 @@ export const SINONIMOS = {
   qa: 'pruebas',
 };
 
-/** Grupo de cada página en el mapa de /buscar/ y en el contexto de cada resultado. */
-const GRUPOS = [
-  ['/portfolio/', 'Portfolio'],
-  ['/notas/', 'Notas'],
-  ['/cv/', 'CV y Resume'],
-  ['/sobre-mi/', 'Sobre mí'],
-  ['/como-pienso/', 'Cómo pienso'],
-  ['/trabajemos/', 'Trabajemos'],
-  ['/preguntas/', 'Preguntas rápidas'],
-  ['/', 'Sitio'],
+/**
+ * Búsquedas sugeridas del sitio en inglés. Las mismas reglas: verify falla si alguna no encuentra nada en /en/.
+ * Mientras una página no tenga traducción, su tema no se sugiere aquí.
+ */
+export const SUGERIDAS_EN = [
+  { t: 'Banxico', destacada: true, alias: ['bank of mexico', 'banco de mexico', 'guidelines'] },
+  { t: 'PRD', destacada: true, alias: ['requirements', 'product requirements'] },
+  { t: 'MPOS', destacada: true, alias: ['terminal', 'point of sale', 'pos'] },
+  { t: 'Accessibility', destacada: true, alias: ['a11y', 'wcag', 'coga', 'accesibilidad'] },
+  { t: 'User stories', destacada: true, alias: ['stories', 'historias de usuario'] },
+  { t: 'Resume', destacada: true, alias: ['cv', 'curriculum', 'experience'] },
+  { t: 'Acceptance criteria', alias: ['criteria'] },
+  { t: 'Test cases', alias: ['tests', 'qa', 'testing'] },
+  { t: 'Traceability', alias: ['regulation to requirement'] },
+  { t: 'Transfers', alias: ['spei', 'send money', 'transferencias'] },
+  { t: 'Tap to Pay', alias: ['contactless'] },
+  { t: 'Google Wallet', alias: ['wallet', 'google pay', 'tokenization'] },
+  { t: 'Checkout', alias: ['payment link', 'e commerce', 'ecommerce'] },
+  { t: 'UX Research', alias: ['research', 'interviews', 'usability'] },
+  { t: 'CNBV', alias: ['national banking and securities commission', 'comision nacional bancaria'] },
+  { t: 'Personal credit', alias: ['loan', 'loans', 'microloans', 'apr', 'cat', 'calculator', 'credito'] },
 ];
-const grupoDe = (path) => (path === '/' ? 'Inicio' : GRUPOS.find(([pre]) => path.startsWith(pre))[1]);
 
-/** «Caso 00: Transferencias…» → contexto «Caso 00». Notas → «Nota». El resto, su grupo. */
-function contextoDe(path, titulo) {
-  const caso = titulo.match(/^(Caso \d+):/);
+export const SINONIMOS_EN = {
+  a11y: 'accessibility',
+  accesibilidad: 'accessibility',
+  curriculum: 'resume',
+  cv: 'resume',
+  hu: 'stories',
+  qa: 'testing',
+  tests: 'testing',
+};
+
+/** Grupo de cada página en el mapa de /buscar/ y en el contexto de cada resultado. */
+const GRUPOS = {
+  es: [
+    ['/portfolio/', 'Portfolio'],
+    ['/notas/', 'Notas'],
+    ['/cv/', 'CV y Resume'],
+    ['/sobre-mi/', 'Sobre mí'],
+    ['/como-pienso/', 'Cómo pienso'],
+    ['/trabajemos/', 'Trabajemos'],
+    ['/preguntas/', 'Preguntas rápidas'],
+    ['/', 'Sitio'],
+  ],
+  en: [
+    ['/en/portfolio/', 'Portfolio'],
+    ['/en/resume/', 'Resume'],
+    ['/en/about/', 'About me'],
+    ['/en/how-i-think/', 'How I think'],
+    ['/en/work-with-me/', 'Work with me'],
+    ['/en/', 'Site'],
+  ],
+};
+const INICIO = { es: 'Inicio', en: 'Home' };
+const grupoDe = (path, i = 'es') => (path === '/' || path === '/en/' ? INICIO[i] : GRUPOS[i].find(([pre]) => path.startsWith(pre))[1]);
+
+/** «Caso 00: Transferencias…» → contexto «Caso 00» (en inglés, «Case 00»). Notas → «Nota». El resto, su grupo. */
+function contextoDe(path, titulo, i = 'es') {
+  const caso = titulo.match(/^((?:Caso|Case) \d+):/);
   if (caso) return caso[1];
   if (path.startsWith('/notas/') && path !== '/notas/') return 'Nota';
-  return grupoDe(path);
+  return grupoDe(path, i);
 }
 
 // ---------- Del HTML de una página a sus secciones ----------
@@ -165,13 +209,13 @@ export function secciones(html) {
  * Índice de búsqueda a partir de las páginas ya armadas (antes del layout). Se omiten las que no se indexan.
  * Las rutas van sin «/» inicial: el navegador las resuelve contra la raíz del sitio (sirve con subruta y en vista previa).
  */
-export function indiceDeBusqueda(paginas) {
+export function indiceDeBusqueda(paginas, idioma = 'es') {
   const p = [];
   const d = [];
   for (const pag of paginas) {
     if (pag.noindex) continue;
     const i = p.length;
-    p.push({ u: pag.path.slice(1), t: pag.title, e: pag.description, c: contextoDe(pag.path, pag.title), g: grupoDe(pag.path), l: pag.lang ?? 'es-MX' });
+    p.push({ u: pag.path.slice(1), t: pag.title, e: pag.description, c: contextoDe(pag.path, pag.title, idioma), g: grupoDe(pag.path, idioma), l: pag.lang ?? (idioma === 'en' ? 'en-US' : 'es-MX') });
     secciones(pag.body).forEach((s, n) => {
       const doc = { p: i, h: n === 0 ? pag.title : s.h, x: s.x };
       if (s.id) doc.a = s.id;
@@ -180,12 +224,13 @@ export function indiceDeBusqueda(paginas) {
       d.push(doc);
     });
   }
+  const sugeridas = idioma === 'en' ? SUGERIDAS_EN : SUGERIDAS;
   return {
     v: 1,
     p,
     d,
-    s: SUGERIDAS.map(({ t, destacada, alias }) => (destacada ? { t, a: alias, d: 1 } : { t, a: alias })),
-    w: SINONIMOS,
+    s: sugeridas.map(({ t, destacada, alias }) => (destacada ? { t, a: alias, d: 1 } : { t, a: alias })),
+    w: idioma === 'en' ? SINONIMOS_EN : SINONIMOS,
   };
 }
 
@@ -193,9 +238,31 @@ export function indiceDeBusqueda(paginas) {
 
 const lupa = '<svg aria-hidden="true" class="lupa" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>';
 
-/** Botón del encabezado. Sin JavaScript es un enlace a /buscar/; con JavaScript abre el buscador. */
-export const botonBuscar = (path) =>
-  `<a class="buscar-abrir" href="/buscar/" data-buscar-abrir${path === '/buscar/' ? ' aria-current="page"' : ''}>${lupa}<span class="buscar-txt">Buscar</span><kbd class="atajo" aria-hidden="true" data-atajo-pista hidden>/</kbd></a>`;
+const TB = {
+  es: {
+    buscar: 'Buscar',
+    ruta: '/buscar/',
+    ejemplo: 'Banxico, PRD, MPOS…',
+    ayuda: (cierra) => `Escribe y elige con las flechas. Enter abre; Esc ${cierra ? 'cierra' : 'borra'}.`,
+    etiqueta: 'Buscar en el sitio',
+    atajo: 'Abrir el buscador con la tecla',
+    cerrar: 'Cerrar',
+  },
+  en: {
+    buscar: 'Search',
+    ruta: '/en/search/',
+    ejemplo: 'Banxico, PRD, MPOS…',
+    ayuda: (cierra) => `Type and pick with the arrow keys. Enter opens; Esc ${cierra ? 'closes' : 'clears'}.`,
+    etiqueta: 'Search the site',
+    atajo: 'Open search with the',
+    cerrar: 'Close',
+  },
+};
+export const rutaBuscar = (i = 'es') => TB[i].ruta;
+
+/** Botón del encabezado. Sin JavaScript es un enlace a la página de búsqueda; con JavaScript abre el buscador. */
+export const botonBuscar = (path, i = 'es') =>
+  `<a class="buscar-abrir" href="${TB[i].ruta}" data-buscar-abrir${path === TB[i].ruta ? ' aria-current="page"' : ''}>${lupa}<span class="buscar-txt">${TB[i].buscar}</span><kbd class="atajo" aria-hidden="true" data-atajo-pista hidden>/</kbd></a>`;
 
 /**
  * Campo con sugerencias (patrón combobox de ARIA 1.2 con lista y autocompletado «list»).
@@ -203,28 +270,29 @@ export const botonBuscar = (path) =>
  * @param {object} o
  * @param {number} [o.limite] resultados visibles; 0 = todos (página de búsqueda)
  * @param {string} o.etiqueta texto de la etiqueta visible
+ * @param {'es'|'en'} [o.i] idioma
  */
-export function buscador(pre, { limite = 0, etiqueta, clase = '' }) {
+export function buscador(pre, { limite = 0, etiqueta, clase = '', i = 'es' }) {
   return `<div class="buscador${clase ? ' ' + clase : ''}" role="search" data-buscador data-limite="${limite}" hidden>
   <label class="buscador-l" id="${pre}-l" for="${pre}-q">${esc(etiqueta)}</label>
   <div class="buscador-campo">
     ${lupa}
-    <input id="${pre}-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${pre}-lista" aria-describedby="${pre}-ayuda" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Banxico, PRD, MPOS…">
+    <input id="${pre}-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${pre}-lista" aria-describedby="${pre}-ayuda" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="${TB[i].ejemplo}">
   </div>
-  <p class="buscador-ayuda" id="${pre}-ayuda">Escribe y elige con las flechas. Enter abre; Esc ${limite ? 'cierra' : 'borra'}.</p>
+  <p class="buscador-ayuda" id="${pre}-ayuda">${TB[i].ayuda(limite)}</p>
   <p class="buscador-nota" data-buscador-nota hidden></p>
   <div class="buscador-lista" id="${pre}-lista" role="listbox" aria-labelledby="${pre}-l" data-buscador-lista hidden></div>
   <p class="vh" role="status" data-buscador-estado></p>
 </div>`;
 }
 
-/** Ventana del buscador, la misma en todas las páginas. Se abre con el botón del encabezado o con «/». */
-export const dialogoBusqueda = () => `<dialog class="buscar-dialogo" aria-labelledby="bd-l" data-buscar-dialogo lang="es">
+/** Ventana del buscador, la misma en todas las páginas de un idioma. Se abre con el botón del encabezado o con «/». */
+export const dialogoBusqueda = (i = 'es') => `<dialog class="buscar-dialogo" aria-labelledby="bd-l" data-buscar-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
 <div class="bd-caja">
-  ${buscador('bd', { limite: 7, etiqueta: 'Buscar en el sitio' })}
+  ${buscador('bd', { limite: 7, etiqueta: TB[i].etiqueta, i })}
   <div class="bd-pie">
-    <label class="bd-atajo"><input type="checkbox" data-atajo checked> Abrir el buscador con la tecla <kbd>/</kbd></label>
-    <button type="button" class="bd-cerrar" data-buscar-cerrar>Cerrar</button>
+    <label class="bd-atajo"><input type="checkbox" data-atajo checked> ${TB[i].atajo} <kbd>/</kbd>${i === 'en' ? ' key' : ''}</label>
+    <button type="button" class="bd-cerrar" data-buscar-cerrar>${TB[i].cerrar}</button>
   </div>
 </div>
 </dialog>`;
