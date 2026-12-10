@@ -156,9 +156,9 @@ for (const f of publicables) {
     if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);
   }
   if (/(Especificación|Homologación) de Transferencias/i.test(t)) falla(donde, 'nombre de un documento interno de un empleador');
-  // Años de experiencia (Andrés, 9 de diciembre de 2026): 16 en TI y software, 6 en UX y 10 en Growth Marketing, en paralelo.
-  if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital/i.test(t)) {
-    falla(donde, 'años de experiencia anteriores: son 16 en TI y software, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
+  // Años de experiencia (Andrés, 9 de diciembre de 2026): 16 en software y web, 6 en UX y 10 en Growth Marketing, en paralelo.
+  if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital|16 años en TI y software|16 years in IT and software/i.test(t)) {
+    falla(donde, 'años de experiencia anteriores: son 16 en software y web, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
   }
 }
 
