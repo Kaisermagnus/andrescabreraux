@@ -53,6 +53,14 @@ function secciones(html) {
   return out;
 }
 
+// Espejo (Andrés, 10 de diciembre de 2026: «cada cambio tienes que verificar que esté en su contraparte en inglés»):
+// cada par tiene las mismas secciones y, en cada una, los mismos bloques (títulos, párrafos, elementos de lista,
+// preguntas, filas, imágenes). Un párrafo o una viñeta que se agrega en un idioma y no en el otro detiene la verificación.
+// Secciones que a propósito solo existen en español:
+const SOLO_ES = { '/': ['notas'] }; // Notas no se traduce (Won't, 9 de diciembre de 2026)
+const BLOQUES = ['h2', 'h3', 'h4', 'p', 'li', 'details', 'tr', 'img', 'figure'];
+const forma = (html) => BLOQUES.map((t) => `${t} ${(html.match(new RegExp(`<${t}\\b`, 'g')) || []).length}`).join(' · ');
+
 // Palabras que solo existen en español. Fuera de un fragmento marcado con lang="es", en una página en inglés, son un olvido.
 const ESPANOL = /\b(que|para|los|las|una|cómo|también|está|más|pero|desde|cada|del|con|sus|según|aquí|ningún|ninguna)\b/i;
 
@@ -143,8 +151,12 @@ export function estatico({ html, falla, BASE, SITE }) {
       const sinIngles = (x) => x.replace(/<(section|div|p|span)\b[^>]*\slang="en[^"]*"[^>]*>[\s\S]*?<\/\1>/g, '');
       const secEs = secciones(sinIngles(sinTiempos(html.get(par) ?? '')));
       const secEn = secciones(sinTiempos(h));
+      const soloEs = SOLO_ES[par] ?? [];
+      for (const id of secEs.keys()) if (!secEn.has(id) && !soloEs.includes(id)) falla(ruta, `falta la sección #${id}, que sí está en español (${par})`);
+      for (const id of secEn.keys()) if (!secEs.has(id)) falla(ruta, `la sección #${id} no existe en español (${par})`);
       for (const [id, cuerpo] of secEs) {
         if (!secEn.has(id)) continue;
+        if (forma(cuerpo) !== forma(secEn.get(id))) falla(ruta, `la sección #${id} no tiene los mismos bloques que en español: ${forma(secEn.get(id))} ≠ ${forma(cuerpo)}`);
         const faltan = [...cifras(textoSinEspanol(cuerpo))].filter((n) => !cifras(textoSinEspanol(secEn.get(id))).has(n));
         if (faltan.length) falla(ruta, `la sección #${id} no tiene las mismas cifras que en español: faltan ${faltan.join(', ')}`);
       }
