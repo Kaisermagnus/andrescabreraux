@@ -3,8 +3,11 @@
 // Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
 //   «Caso NN · Tema» → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
 // Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
-// Los casos cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
+// Los casos de pagos (00 a 03) cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
 // sin pantallas, datos ni cifras de ningún empleador.
+// Los casos anteriores (desde el 04, decidido por Andrés el 9 de diciembre de 2026) son retrospectivas de proyectos reales:
+// proceso y aprendizaje sin pantallas, logos ni cifras de clientes, y cierran con «Si lo hiciera hoy», una propuesta propia.
+// Su tema es la industria, porque el Mapa del ecosistema solo tiene rieles de pago; `retro` es el año del proyecto.
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
@@ -21,6 +24,7 @@ const TEMAS = new Map([
   ...HILOS.map((h) => [h.id, h.nombre]),
   ...PLATAFORMAS.filter((p) => p.id === 'coop').map((p) => [p.id, p.nombre]),
   ['marca', 'Marca personal'],
+  ['credito', 'Crédito personal'],
 ]);
 
 /**
@@ -60,7 +64,7 @@ export const CASOS = {
     cta: 'Leer el caso',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
-      descripcion: 'They become mandatory on December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
+      descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
       cta: 'Read the case study',
     },
@@ -100,6 +104,16 @@ export const CASOS = {
       descripcion: 'Members join by invitation, open their account with biometrics, add money in cash or by card, and spend with their card or in the marketplace.',
     },
   },
+  '04': {
+    href: '/portfolio/credito-personal/', tema: 'credito', icono: 'moneda', retro: 2018,
+    titulo: 'Crédito personal en línea: la solicitud empieza en la calculadora',
+    descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
+    plataforma: 'Sitio web', alcance: 'End-to-end',
+    en: {
+      titulo: 'Online personal loans: the application starts at the calculator',
+      descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
+    },
+  },
 };
 
 // El vocabulario es cerrado: si un caso usa un tema, alcance, parte o ícono que no existe, el sitio no se genera.
@@ -116,6 +130,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(c.en ? [] : ['sin textos en inglés (en)']),
     ...(c.en && c.en.descripcion.split(/\s+/).length > 30 ? ['descripción en inglés de más de 30 palabras'] : []),
     ...(c.cta && !c.en?.cta ? ['sin cta en inglés'] : []),
+    ...(c.retro !== undefined && !/^(19|20)\d\d$/.test(String(c.retro)) ? [`año de retrospectiva «${c.retro}»`] : []),
   ];
   if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no cumple el vocabulario de src/casos.mjs`);
 }
@@ -139,7 +154,7 @@ const EN = new Map([
   ['App móvil', 'Mobile app'], ['Sitio web', 'Website'], ['Terminal MPOS', 'MPOS terminal'],
   ['En curso', 'In progress'], ['En preparación', 'Coming soon'],
   ['Inicio', 'Start'], ['Captura', 'Entry'], ['Revisión', 'Review'], ['Notificación', 'Notification'],
-  ['Marca personal', 'Personal brand'],
+  ['Marca personal', 'Personal brand'], ['Crédito personal', 'Personal credit'],
   // Partes del PRD: qué es cada una y quién la usa (roles de un equipo de producto)
   ['Qué es, qué valor aporta y qué falta decidir.', 'What it is, what value it brings and what is still to be decided.'],
   ['Quién actúa, qué decide y qué ve en cada etapa.', 'Who acts, what they decide and what they see at each stage.'],
@@ -164,8 +179,8 @@ export const trCasos = (i, s) => tr(i, s);
 /** Texto de un caso en el idioma: el español vive en el caso y el inglés en su campo `en`. */
 const texto = (id, campo, i) => (i === 'en' ? CASOS[id].en[campo] : CASOS[id][campo]);
 const L = {
-  es: { caso: 'Caso', plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación' },
-  en: { caso: 'Case', plataforma: 'Platform', alcance: 'Scope', estado: 'Status', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role' },
+  es: { caso: 'Caso', plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', retro: 'Retrospectiva', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación' },
+  en: { caso: 'Case', plataforma: 'Platform', alcance: 'Scope', estado: 'Status', retro: 'Retrospective', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role' },
 };
 
 /** «End-to-end» se marca en inglés para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2). */
@@ -205,22 +220,24 @@ export function indiceCaso(items, i = 'es') {
   </nav>`;
 }
 
-/** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance y, si no está listo, estado. */
+/** Etiquetas después de la descripción, siempre en el mismo orden: plataforma, alcance, año si es retrospectiva y, si no está listo, estado. */
 export function etiquetas(id, i = 'es') {
-  const { plataforma, alcance, estado } = CASOS[id];
+  const { plataforma, alcance, estado, retro } = CASOS[id];
   const l = L[i];
   return `<dl class="etiquetas">
         <div><dt>${l.plataforma}</dt><dd>${tr(i, plataforma)}</dd></div>
         <div><dt>${l.alcance}</dt><dd>${nombreAlcance(alcance, i)}</dd></div>
+        ${retro ? `<div><dt>${l.retro}</dt><dd>${retro}</dd></div>` : ''}
         ${estado ? `<div class="estado-caso"><dt>${l.estado}</dt><dd>${tr(i, estado)}</dd></div>` : ''}
       </dl>`;
 }
 
-/** Las mismas etiquetas como filas de la ficha (dl.facts) en la página de cada caso. */
+/** Las mismas etiquetas como filas de la ficha (dl.facts) en la página de cada caso. Un tema de retrospectiva no está en el Mapa: va sin enlace. */
 export function hechosEtiquetas(id, i = 'es') {
-  const { plataforma, alcance } = CASOS[id];
+  const { plataforma, alcance, retro } = CASOS[id];
   const l = L[i];
-  return `<div><dt>${l.tema}</dt><dd>${enlace(i, '/#mapa', nombreTema(id, i))}</dd></div>
+  const tema = retro ? nombreTema(id, i) : enlace(i, '/#mapa', nombreTema(id, i));
+  return `<div><dt>${l.tema}</dt><dd>${tema}</dd></div>
     <div><dt>${l.plataforma}</dt><dd>${tr(i, plataforma)}</dd></div>
     <div><dt>${l.alcance}</dt><dd>${enlace(i, '/portfolio/#etiquetas', nombreAlcance(alcance, i))}</dd></div>`;
 }

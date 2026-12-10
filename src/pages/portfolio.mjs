@@ -18,8 +18,8 @@ const cuerpo = (i) => {
 <header class="page-head">
   <h1 class="display">Portfolio</h1>
   <p class="dek">${t(
-    'Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Cada caso es una propuesta mía sobre un agregador ficticio con datos simulados: no muestro pantallas del producto de mi empleador.',
-    'End-to-end product case studies in payments: from regulation and research to requirement, from requirement to test, and from test to code. Each case is my own proposal for a fictional aggregator with simulated data: I don’t show screens from my employer’s product.')}</p>
+    'Casos de producto de punta a punta en pagos: de la norma y la investigación al requisito, del requisito a la prueba y de la prueba al código. Cada caso de pagos es una propuesta mía sobre un agregador ficticio con datos simulados: no muestro pantallas del producto de mi empleador. Los casos anteriores cuentan proyectos reales como retrospectiva.',
+    'End-to-end product case studies in payments: from regulation and research to requirement, from requirement to test, and from test to code. Each payments case is my own proposal for a fictional aggregator with simulated data: I don’t show screens from my employer’s product. The past case studies tell real projects as retrospectives.')}</p>
 </header>
 
 <section aria-labelledby="h-casos" class="sec" id="casos">
@@ -35,6 +35,15 @@ const cuerpo = (i) => {
       ${filaCaso('03', i)}
     </div>
     ${leyendaAlcances(i)}
+  </div>
+</section>
+
+<section aria-labelledby="h-anteriores" class="sec" id="anteriores">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-anteriores">${t('Casos anteriores', 'Past case studies')}</h2><p class="sec-bajada">${t(
+    'Proyectos reales de otras etapas de mi carrera, contados como retrospectiva: proceso y aprendizaje, sin pantallas, logos ni cifras de los clientes.',
+    'Real projects from earlier stages of my career, told as retrospectives: process and lessons, with no screens, logos or client figures.')}</p></hgroup>
+  <div class="casos-lista">
+    ${filaCaso('04', i)}
   </div>
 </section>
 
@@ -76,8 +85,8 @@ const cuerpo = (i) => {
     </table>
   </div>
   <p class="sim-note">${t(
-    'Los casos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no.',
-    'These case studies are author proposals: none shows views of a real product, offers or operates financial services, or uses an employer’s information. The regulatory references are real; the institutions, clients and figures are not.')}</p>
+    'Los casos de pagos son propuestas de autor: ninguno muestra vistas de un producto real, ofrece u opera servicios financieros o usa información de un empleador. Las referencias regulatorias son reales; las instituciones, los clientes y las cifras no. Los casos anteriores son retrospectivas de proyectos reales, sin pantallas, logos ni cifras de clientes.',
+    'The payments case studies are author proposals: none shows views of a real product, offers or operates financial services, or uses an employer’s information. The regulatory references are real; the institutions, clients and figures are not. The past case studies are retrospectives of real projects, with no screens, logos or client figures.')}</p>
   </div>
 </section>
 </div>`;
@@ -87,7 +96,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/' : '/portfolio/',
   title: 'Portfolio',
   description: i === 'en'
-    ? 'End-to-end product case studies in payments and financial services in Mexico, with simulated data and traceability from regulation to test.'
-    : 'Casos de producto de punta a punta en pagos y servicios financieros en México, con datos simulados y trazabilidad de la norma a la prueba.',
+    ? 'End-to-end product case studies in payments and financial services in Mexico, with simulated data and traceability from regulation to test, plus retrospectives of past projects.'
+    : 'Casos de producto de punta a punta en pagos y servicios financieros en México, con datos simulados y trazabilidad de la norma a la prueba, y retrospectivas de proyectos anteriores.',
   body: cuerpo(i),
 });
