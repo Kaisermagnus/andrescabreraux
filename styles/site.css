@@ -352,8 +352,9 @@ main:focus{outline:none}
 .hero .receipt{padding:var(--s-5)}
 .hero .rc-cut{margin:var(--s-5) calc(-1 * var(--s-5))}
 .hero .rc-rows{gap:var(--s-3)}
-/* Desglose bajo la cifra de una fila (Experiencia: 6 en UX · 10 en Growth Marketing) */
-.rc-dd-sub{display:block;color:var(--ink-soft)}
+/* Desglose bajo la cifra de una fila (Andrés, 9 de diciembre de 2026): más chico y en gris para que se lea como parte de los
+   16 años, no como años aparte. Mismo patrón que .lab-casos small (13 px, ink-mute: 5.9:1 en claro, 6.6:1 en oscuro). */
+.rc-dd-sub{display:block;margin-top:2px;font-size:13px;color:var(--ink-mute)}
 .hero .rc-cep{margin-top:var(--s-5)}
 /* Dominio bajo la cifra: a todo lo ancho, uno por renglón, cada área con su ícono de línea (decorativo) en vez de viñeta.
    El ícono mide lo mismo que un renglón (20 px) y se alinea con el primero cuando el texto se parte. */
