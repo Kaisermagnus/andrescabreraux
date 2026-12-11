@@ -141,6 +141,25 @@ for (const portada of ['/', '/en/']) {
   }
 }
 
+// «Lo que hago» (Andrés, 11 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve, sus
+// métodos y el caso donde se ve aplicado (un enlace a una página de caso que existe). Sin siglas que se lean de otra forma
+// («PRD» se confunde con un partido político) ni «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
+for (const portada of ['/', '/en/']) {
+  const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="que-hago"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  const pilares = [...sec.matchAll(/<article>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  if (pilares.length !== 3) falla(portada, `«Lo que hago» debe tener 3 pilares y tiene ${pilares.length}`);
+  for (const a of pilares) {
+    const titulo = textoPlano((a.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
+    if (!/<h3 class="h3 hago-t"><span class="hago-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(a)) falla(portada, `el pilar «${titulo}» no lleva su ícono decorativo (aria-hidden)`);
+    if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo te sirve`);
+    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos`);
+    const caso = (a.match(/<p class="hago-caso">[^<]*<a href="([^"]+)"/) || [])[1];
+    if (!caso || !/\/portfolio\/[^/]+\/$/.test(caso.replace(BASE, ''))) falla(portada, `el pilar «${titulo}» no enlaza al caso donde se ve aplicado`);
+  }
+  const sigla = textoPlano(sec).match(/\bPRDs?\b|trazabilidad|traceability/i);
+  if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
+}
+
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
 const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js|json)$/.test(f) || f.endsWith('_headers'));
 for (const f of publicables) {

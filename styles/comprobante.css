@@ -136,14 +136,25 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .rc-cep:hover{text-decoration:underline}
 .rc-note{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-mute)}
 
-/* Lo que hago */
-.hago{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.hago article{padding:0 28px;border-left:1px solid var(--line)}
-.hago article:first-child{padding-left:0;border-left:0}
-.hago article:last-child{padding-right:0}
-.hago h3{margin:0 0 10px}
+/* Lo que hago (Andrés, 11 de diciembre de 2026): un pilar por fila, como «¿Qué te trae por aquí?» y «Cómo pienso».
+   A la izquierda, para quién es: ícono (mismo set, trazo y sangría colgante que los perfiles), título y cuándo te sirve,
+   resaltado porque es lo primero que se busca. A la derecha, qué hago, los métodos y el caso donde se ve aplicado.
+   En tres columnas angostas los métodos quedaban uno por renglón y la sección casi duplicaba su alto. */
+.hago{border-top:1.5px solid var(--ink)}
+.hago article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px 36px;padding:24px 0;border-bottom:1px solid var(--line)}
+.hago h3{margin:0 0 12px}
+.hago-t{padding-left:34px;text-indent:-34px}
+.hago-ico{display:inline-block;width:22px;height:22px;margin-right:12px;vertical-align:-3px;text-indent:0;color:var(--slate)}
+.hago-ico svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hago .hago-cuando{margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-size:15.5px;line-height:1.5}
+.hago-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
 .hago p{color:var(--ink-soft);font-size:16px}
-@media (max-width:1000px){.hago{grid-template-columns:1fr;gap:30px}.hago article{padding:0;border:0}}
+.hago-como>p:first-child{margin-top:0}
+.hago .chips{margin:14px 0 0}
+.hago .hago-caso{margin:14px 0 0;font-size:15px}
+.hago-caso .ev{font-weight:600}
+.hago+.cierre{margin-top:0;border-top:0}
+@media (max-width:760px){.hago article{grid-template-columns:1fr;gap:16px}}
 
 /* Mapa de pagos */
 .rails{border-top:1.5px solid var(--ink);margin-bottom:22px}
