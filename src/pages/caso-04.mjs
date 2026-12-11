@@ -1,4 +1,3 @@
-import { conf } from '../components.mjs';
 import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
 
@@ -162,7 +161,7 @@ const cuerpo = (i) => {
     <p>${t(
       'La calculadora quedó arriba, con el pago según la frecuencia que elige la persona, semanal o quincenal, y el formulario junto a ella. Los requisitos y el proceso bajaron como apoyo, en el orden que eligieron las personas en el card sorting, y lo que no era decisivo pasó a preguntas frecuentes. Junto a la calculadora ya se mostraban la tasa y el CAT promedio.',
       `The calculator went to the top, showing the payment for the frequency each person picks, weekly or biweekly, with the form right next to it. The requirements and the process moved below as support, in the order people chose in the card sort, and anything that wasn’t decisive moved to the FAQ. The rate and the average ${CAT} were already shown next to the calculator.`)}</p>
-    <p>${t('Después del lanzamiento ajusté el embudo de solicitud con SEO, SEM y pruebas A/B.', 'After launch, I tuned the application funnel with SEO, SEM and A/B testing.')} ${conf('caso04-google', t('El sitio llegó a los primeros 10 resultados de Google con varias palabras clave.', 'The site reached Google’s top 10 results for several keywords.'))}</p>
+    <p>${t('Después del lanzamiento ajusté el embudo de solicitud con SEO, SEM y pruebas A/B.', 'After launch, I tuned the application funnel with SEO, SEM and A/B testing.')} ${t('El sitio llegó a los primeros 10 resultados de Google con varias palabras clave.', 'The site reached Google’s top 10 results for several keywords.')}</p>
   </div>
   <h3 class="h3b">${t('Segunda versión: la línea de crédito', 'Second version: the credit line')}</h3>
   <div class="prose">
