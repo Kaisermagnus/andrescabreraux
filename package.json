@@ -10,6 +10,7 @@
   },
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
+    "compartir": "node scripts/compartir.mjs",
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
     "verify": "node scripts/verify.mjs",

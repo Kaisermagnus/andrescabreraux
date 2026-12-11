@@ -225,13 +225,19 @@ export default (i = 'es') => {
   return {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
-    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, PRDs, prototyping, interaction design and accessibility, with regulation in view.'),
+    // Descripción y vista previa al compartir (Andrés, 11 de diciembre de 2026): abren con la frase del hero, con su verbo
+    // por defecto, y siguen con la cifra de la tarjeta «Trayectoria en resumen». La portada es la verdad: si cambia el
+    // hero, cambian solas. El título para compartir y la imagen salen de src/compartir.mjs.
+    description: t(`${VERBOS[0]} ${FRASE} 4+ años en servicios financieros, desde Guadalajara. Portfolio, CV y Resume.`,
+      `I ${VERBS[0]} ${PHRASE} 4+ years in financial services, based in Guadalajara. Portfolio and resume.`),
+    compartir: { frase: t(`${VERBOS[0]} ${FRASE}`, `I ${VERBS[0]} ${PHRASE}`) },
     body: cuerpo(i),
     jsonld: {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.nombre,
-      jobTitle: site.cargo,
+      // El titular, no el cargo: «Lead UX Researcher» vive solo en la Experiencia del CV (Andrés, 8 de diciembre de 2026).
+      jobTitle: site.titular,
       description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
       url: site.url + t('/', '/en/'),
       sameAs: [site.linkedin, site.repo],

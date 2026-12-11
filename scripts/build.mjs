@@ -14,28 +14,11 @@ import { indiceDeBusqueda } from '../src/busqueda.mjs';
 import { IDIOMAS, PARES, idiomaDeRuta } from '../src/i18n.mjs';
 import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
 import { rellenarLecturas } from '../src/lectura.mjs';
-
-import inicio from '../src/pages/inicio.mjs';
-import portfolio from '../src/pages/portfolio.mjs';
-import caso00 from '../src/pages/caso-00.mjs';
-import caso01 from '../src/pages/caso-01.mjs';
-import caso04 from '../src/pages/caso-04.mjs';
-import notas from '../src/pages/notas.mjs';
-import notaPodra from '../src/pages/nota-podra.mjs';
-import cv from '../src/pages/cv.mjs';
-import resume from '../src/pages/resume.mjs';
-import privacidad from '../src/pages/privacidad.mjs';
-import accesibilidad from '../src/pages/accesibilidad.mjs';
-import noEncontrada from '../src/pages/no-encontrada.mjs';
-import trabajemos from '../src/pages/trabajemos.mjs';
-import comoPienso from '../src/pages/como-pienso.mjs';
-import sobreMi from '../src/pages/sobre-mi.mjs';
+import { paginasFijas } from '../src/paginas.mjs';
+import { tarjetasDe } from '../src/compartir.mjs';
 import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
-const PAGES = [inicio, portfolio, caso00, caso01, caso04, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
-// Páginas en inglés (/en/): cada módulo con traducción se llama con 'en'. Su par se declara en src/i18n.mjs (PARES).
-const PAGES_EN = [inicio, portfolio, caso00, caso01, caso04, trabajemos, resume];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
@@ -77,7 +60,7 @@ let css = (await Promise.all(CSS.map((f) => readFile(join(ROOT, f), 'utf8')))).j
 css = css.replaceAll('url(/fonts/', VISTA_PREVIA ? 'url(../fonts/' : `url(${site.base}/fonts/`);
 // Índice del buscador: se arma con el contenido de las páginas y se publica como JSON con huella.
 // El script lo pide la primera vez que alguien abre el buscador; su nombre se escribe en el script.
-const paginas = [...PAGES.map((page) => page()), ...PAGES_EN.map((page) => page('en'))];
+const paginas = paginasFijas();
 // Tiempos de lectura («¿Qué te trae por aquí?»): se miden sobre el contenido ya generado de cada página destino,
 // en el idioma de la página que enlaza (la portada en inglés mide el Resume, no el CV).
 rellenarLecturas(paginas);
@@ -114,13 +97,28 @@ const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio',
 
 // Mientras haya marcas de borrador, nadie debe indexar el sitio.
 const borrador = !process.argv.includes('--release');
+// Los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack) sí entran: leen la página solo para armar la
+// tarjeta cuando alguien comparte un enlace, no la indexan. Sin esto, en un dominio propio el enlace se vería sin imagen.
 if (borrador) {
-  await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.\nUser-agent: *\nDisallow: /\n`);
+  await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.
+# Vista previa al compartir: estos lectores solo arman la tarjeta del enlace.
+User-agent: LinkedInBot
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: Slackbot-LinkExpanding
+Allow: /
+
+User-agent: *
+Disallow: /
+`);
 }
+
+// Imagen para compartir de cada página (src/compartir.mjs). Los PNG ya dibujados viven en public/compartir/.
+const tarjetas = tarjetasDe(paginas);
 
 const urls = [];
 for (const p of paginas) {
-  let html = layout({ ...p, assets, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  let html = layout({ ...p, assets, imagen: tarjetas.get(p.path), noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
   html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);

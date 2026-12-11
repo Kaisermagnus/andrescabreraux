@@ -25,6 +25,7 @@ npm run build          # genera dist/
 npm run serve          # http://localhost:4173 con las mismas cabeceras de seguridad que producción
 npm run verify         # accesibilidad, consola, enlaces, seguridad y reglas de contenido
 npm run verify:release # además falla si queda alguna marca de borrador
+npm run compartir      # dibuja las imágenes para compartir (public/compartir/) cuando cambia el texto de una tarjeta
 ```
 
 La verificación abre cada página en Chromium en cuatro combinaciones (escritorio y celular, claro y oscuro) y corre axe-core contra WCAG 2.1 A y AA. Para usar un Chromium ya instalado: `CHROMIUM_PATH=/ruta/al/chrome npm run verify`.
@@ -41,6 +42,16 @@ El título de cada sección `.sec` acompaña mientras la recorres: en celular se
 ```
 
 `npm run verify` revisa esa forma, que el título se quede a la vista y ceda su lugar, que ocupe un renglón en celular y que nada fijo tape el elemento con foco al recorrer la página con Tab y Mayús+Tab (WCAG 2.4.11).
+
+### Vista previa al compartir
+
+Lo que ven LinkedIn, WhatsApp, X, Slack o Facebook al pegar un enlace sale de `src/compartir.mjs` y de la descripción de cada página. Cada página lleva Open Graph completo (título, descripción, dirección canónica, idioma y su alterno, nombre del sitio, imagen con texto alternativo) y la tarjeta grande de X.
+
+- **Imagen de 1200 × 630 px** con el sistema «Comprobante» (el arte de su Portada). La portada y las páginas sin tarjeta propia usan la tarjeta general de su idioma; cada caso con página y cada nota llevan la suya con su título.
+- **Huella en el nombre**: `general-es.c07f8eb9ac.png`. Si cambia el texto o el diseño de una tarjeta, la página apunta a un archivo nuevo y `npm run verify` falla hasta que corres `npm run compartir`. El nombre nuevo también obliga a LinkedIn y WhatsApp a pedir la imagen otra vez (guardan la anterior por días).
+- **La portada es la verdad**: la tarjeta general y la descripción de la portada toman la frase del hero, y verify compara el título para compartir con el titular del hero.
+
+`scripts/verify-compartir.mjs` revisa en cada página: descripción de 160 caracteres o menos, título para compartir de 75 o menos, `og:url` igual a la canónica, imagen PNG de 1200 × 630 px y menos de 300 KB (WhatsApp no muestra imágenes pesadas), texto alternativo, y que los metadatos tampoco digan «Product Engineer», «ingeniero» ni «fintech».
 
 ### Cierre de bloque
 

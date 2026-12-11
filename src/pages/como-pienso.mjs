@@ -162,6 +162,6 @@ export default () => ({
   path: '/como-pienso/',
   lectura: true,
   title: 'Cómo pienso y cómo construyo',
-  description: 'El marco intelectual de Andrés Cabrera: cumplimiento regulatorio como pilar, cinco disciplinas de diseño y comunicación de riesgo, e ingeniería de software con la mentalidad de Robert C. Martin.',
+  description: 'El marco con el que trabajo: cumplimiento regulatorio como pilar, cinco disciplinas de diseño y comunicación de riesgo, e ingeniería de software.',
   body,
 });
