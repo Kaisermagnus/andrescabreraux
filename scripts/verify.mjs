@@ -157,10 +157,15 @@ for (const f of publicables) {
   // Años de experiencia (Andrés, 12 de diciembre de 2026): site.anios manda. 17 en tecnología = 7 en UX + 10 en Growth
   // Marketing; más de 4 de esos años en servicios financieros. Fallan las fórmulas anteriores y cualquier total distinto.
   if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en (digital|TI y software|software y web)|16 years in (digital|IT and software|software and web)|\d+ years in technology/i.test(t)) {
-    falla(donde, `años de experiencia anteriores: son ${site.anios.total} en tecnología (en inglés «years in tech», Andrés, 12 de diciembre de 2026), ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing`);
+    falla(donde, `años de experiencia anteriores: son más de ${site.anios.total} en tecnología (en inglés «years in tech», Andrés, 12 de diciembre de 2026), ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing`);
   }
-  for (const m of t.matchAll(/\b(\d+) (?:años en tecnología|years in tech)/gi)) {
+  // Andrés (12 de diciembre de 2026): «Más de 17 años». Con site.anios.mas el total siempre lleva «más de» / «more than»
+  // delante o el «+» pegado («17+»), también en meta descripciones y vistas previas.
+  for (const m of t.matchAll(/\b(\d+)(\+?) (?:años en tecnología|years in tech)/gi)) {
     if (Number(m[1]) !== site.anios.total) falla(donde, `«${m[0]}»: el total es ${site.anios.total} (site.anios)`);
+    else if (site.anios.mas && !m[2] && !/(?:más de|more than) $/i.test(t.slice(Math.max(0, m.index - 10), m.index))) {
+      falla(donde, `«${m[0]}»: son más de ${site.anios.total} años («más de ${site.anios.total} años en tecnología», «${site.anios.total}+ years in tech»)`);
+    }
   }
   // Años en servicios financieros (12 de diciembre de 2026): «4+ años en servicios financieros» suelto se leía como toda la
   // carrera. Solo vale atado a su total: en la misma frase («más de 4 de sus 17 años…», «4+ de ellos…») o justo después
@@ -169,7 +174,7 @@ for (const f of publicables) {
   const plano = f.endsWith('.html') ? crudo.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : crudo;
   for (const m of plano.matchAll(/(?:4\+|más de 4|more than 4) (?:años|years) (?:en|in) (?:servicios financieros|financial services|finanzas|finance)/gi)) {
     const antes = plano.slice(Math.max(0, m.index - 160), m.index);
-    if (!new RegExp(`${site.anios.total} (años en tecnología|years in tech)`, 'i').test(antes)) {
+    if (!new RegExp(`${site.anios.total}\\+? (años en tecnología|years in tech)`, 'i').test(antes)) {
       falla(donde, `«${m[0]}» suelto se lee como toda la carrera: átalo a los ${site.anios.total} años en tecnología («4+ de ellos en servicios financieros», «more than 4 of his ${site.anios.total} years…»)`);
     }
   }
@@ -760,8 +765,8 @@ if (BROWSER) {
       {
         const A = site.anios, en = inicio !== '/';
         const esperado = en
-          ? [`${A.total} years in tech`, `${A.ux} years in UX`, `${A.growth} years in Growth`, `${A.fin}+More than ${A.fin} years in financial services`]
-          : [`${A.total} años en tecnología`, `${A.ux} años en UX`, `${A.growth} años en Growth`, `${A.fin}+Más de ${A.fin} años en servicios financieros`];
+          ? [`${A.mas ? `${A.total}+More than ${A.total}` : A.total} years in tech`, `${A.ux} years in UX`, `${A.growth} years in Growth`, `${A.fin}+More than ${A.fin} years in financial services`]
+          : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en UX`, `${A.growth} años en Growth`, `${A.fin}+Más de ${A.fin} años en servicios financieros`];
         if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
       }
       if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);

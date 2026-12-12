@@ -44,11 +44,11 @@ const A = site.anios;
 const RC = {
   es: {
     titulo: 'Trayectoria en resumen', dominio: 'Dominio en servicios financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
-    total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', ux: 'años en UX', growth: 'años en Growth', fin: 'años en servicios financieros', finLector: `Más de ${A.fin}`,
+    totalLector: `${A.mas ? 'Más de ' : ''}${A.total}`, total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', ux: 'años en UX', growth: 'años en Growth', fin: 'años en servicios financieros', finLector: `Más de ${A.fin}`,
   },
   en: {
     titulo: 'Career at a glance', dominio: 'Financial services expertise', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
-    total: 'years in tech', desglose: 'Breakdown of the years in tech', ux: 'years in UX', growth: 'years in Growth', fin: 'years in financial services', finLector: `More than ${A.fin}`,
+    totalLector: `${A.mas ? 'More than ' : ''}${A.total}`, total: 'years in tech', desglose: 'Breakdown of the years in tech', ux: 'years in UX', growth: 'years in Growth', fin: 'years in financial services', finLector: `More than ${A.fin}`,
   },
 };
 
@@ -57,7 +57,7 @@ const RC = {
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
  * Cifras (Andrés, 12 de diciembre de 2026, con una referencia suya): «4+» sola y grande bajo «Trayectoria en resumen» se
  * leía como toda su carrera. Ahora el total va grande, como el monto de un comprobante («17 años en tecnología»), y debajo
- * su desglose en una fila de tres: UX, Growth y servicios financieros. UX y Growth son disciplinas que suman el total;
+ * su desglose en una fila de tres: UX, Growth y servicios financieros. Andrés: «Más de 17 años» → «17+». UX y Growth son disciplinas que suman el total;
  * servicios financieros es un sector que las cruza, por eso va separado por una línea fina y en la lista que sigue.
  * «Servicios financieros», no «finanzas»: «finanzas» se lee como el área de finanzas de una empresa (contabilidad).
  * Las cifras viven en site.anios. La fila «Experiencia» salió: su dato es el total. El lector oye «Más de 4», no «4 más».
@@ -71,7 +71,7 @@ export function comprobante(i = 'es') {
   <div class="rc-head">
     <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
-  <p class="rc-total"><span class="rc-amount num">${A.total}</span> <span class="rc-total-t">${t.total}</span></p>
+  <p class="rc-total">${A.mas ? `<span aria-hidden="true" class="rc-amount num">${A.total}+</span><span class="vh">${t.totalLector}</span>` : `<span class="rc-amount num">${A.total}</span>`} <span class="rc-total-t">${t.total}</span></p>
   <ul aria-label="${t.desglose}" class="rc-desglose">
     <li><span class="rc-sub num">${A.ux}</span> <span>${t.ux}</span></li>
     <li><span class="rc-sub num">${A.growth}</span> <span>${t.growth}</span></li>
