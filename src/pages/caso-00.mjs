@@ -733,7 +733,7 @@ export default (i = 'es') => ({
   lectura: true,
   title: i === 'en' ? `Case 00: ${CASOS['00'].en.titulo}` : `Caso 00: ${CASOS['00'].titulo}`,
   description: i === 'en'
-    ? 'Portfolio case study with simulated data: a mobile transfer flow under Banco de México’s Guidelines, traced from regulation to requirement, acceptance criterion and test case.'
-    : 'Caso de portafolio con datos simulados: flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al requisito, al criterio de aceptación y al caso de prueba.',
+    ? 'A mobile transfer flow adapted to Banxico’s Guidelines, traced from regulation to requirement, acceptance criterion and test. Simulated data.'
+    : 'Flujo de transferencias móviles adaptado a las Guías de Banxico, trazado de la norma al requisito, al criterio de aceptación y a la prueba. Datos simulados.',
   body: cuerpo(i),
 });

@@ -235,7 +235,7 @@ export default (i = 'es') => ({
   lectura: true,
   title: i === 'en' ? `Case 04: ${CASOS['04'].en.titulo}` : `Caso 04: ${CASOS['04'].titulo}`,
   description: i === 'en'
-    ? 'A 2018 retrospective: research, information architecture and usability testing for a personal loan lender’s website, and what I’d do today under current Mexican regulation.'
-    : 'Retrospectiva de 2018: research, arquitectura de información y pruebas de usabilidad para el sitio de una financiera de crédito personal, y lo que haría hoy con la norma vigente.',
+    ? 'A 2018 retrospective: research, information architecture and usability testing in personal lending, and what I’d do today under current regulation.'
+    : 'Retrospectiva de 2018: research, arquitectura de información y pruebas de usabilidad en crédito personal, y lo que haría hoy con la norma vigente.',
   body: cuerpo(i),
 });

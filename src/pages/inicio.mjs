@@ -225,20 +225,32 @@ export default (i = 'es') => {
   return {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
-    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, PRDs, prototyping, interaction design and accessibility, with regulation in view.'),
+    // Descripción y vista previa al compartir (Andrés, 11 de diciembre de 2026): abren con la frase del hero, con su verbo
+    // por defecto, y siguen con las cifras de la tarjeta «Trayectoria en resumen». Los 4+ años en servicios financieros
+    // siempre atados a los 16 (12 de diciembre de 2026: sueltos se leían como toda la carrera). La portada es la verdad:
+    // si cambia el hero, cambian solas. El título para compartir y la imagen salen de src/compartir.mjs.
+    description: t(`${VERBOS[0]} ${FRASE} 16 años en software y web, 4+ de ellos en servicios financieros, desde Guadalajara.`,
+      `I ${VERBS[0]} ${PHRASE} 16 years in software and web, 4+ of them in financial services, based in Guadalajara.`),
+    compartir: { frase: t(`${VERBOS[0]} ${FRASE}`, `I ${VERBS[0]} ${PHRASE}`) },
     body: cuerpo(i),
     jsonld: {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.nombre,
-      jobTitle: site.cargo,
-      description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
+      // El titular, no el cargo: «Lead UX Researcher» vive solo en la Experiencia del CV (Andrés, 8 de diciembre de 2026).
+      jobTitle: site.titular,
+      description: `${site.titular} ${t('en pagos y servicios financieros', 'in payments and financial services')}`,
       url: site.url + t('/', '/en/'),
       sameAs: [site.linkedin, site.repo],
       address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
+      // Datos enriquecidos (12 de diciembre de 2026): lo mismo que dicen la portada y el CV, nada más.
+      hasOccupation: { '@type': 'Occupation', name: site.titular, occupationLocation: { '@type': 'Country', name: t('México', 'Mexico') } },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
+      // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
+      // dashboard no se lanzó).
       knowsAbout: t(
-        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
-        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Digital banking', 'Web accessibility', 'AI experiences'],
+        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
+        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],
     },
