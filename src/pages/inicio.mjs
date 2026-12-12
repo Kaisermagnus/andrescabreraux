@@ -239,13 +239,18 @@ export default (i = 'es') => {
       name: site.nombre,
       // El titular, no el cargo: «Lead UX Researcher» vive solo en la Experiencia del CV (Andrés, 8 de diciembre de 2026).
       jobTitle: site.titular,
-      description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
+      description: `${site.titular} ${t('en pagos y servicios financieros', 'in payments and financial services')}`,
       url: site.url + t('/', '/en/'),
       sameAs: [site.linkedin, site.repo],
       address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
+      // Datos enriquecidos (12 de diciembre de 2026): lo mismo que dicen la portada y el CV, nada más.
+      hasOccupation: { '@type': 'Occupation', name: site.titular, occupationLocation: { '@type': 'Country', name: t('México', 'Mexico') } },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
+      // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
+      // dashboard no se lanzó).
       knowsAbout: t(
-        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
-        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Digital banking', 'Web accessibility', 'AI experiences'],
+        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
+        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],
     },

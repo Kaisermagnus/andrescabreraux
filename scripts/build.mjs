@@ -2,12 +2,12 @@
 //   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
-//   --release  sin noindex (la verificación de publicación exige cero marcas)
+//   --release  ninguna página con noindex por borrador (la verificación de publicación exige cero marcas)
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layout } from '../src/layout.mjs';
+import { layout, tituloPestana } from '../src/layout.mjs';
 import { site } from '../src/site.mjs';
 import { marcarExternos } from '../src/enlaces.mjs';
 import { indiceDeBusqueda } from '../src/busqueda.mjs';
@@ -16,6 +16,7 @@ import { bancoPublicado, datosDelAsistente } from '../src/asistente.mjs';
 import { rellenarLecturas } from '../src/lectura.mjs';
 import { paginasFijas } from '../src/paginas.mjs';
 import { tarjetasDe } from '../src/compartir.mjs';
+import { grafoDe } from '../src/datos.mjs';
 import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
@@ -95,36 +96,30 @@ const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__PREGUNTAS_EN__', rutaPreguntasEn.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
-// Mientras haya marcas de borrador, nadie debe indexar el sitio.
+// Indexación (Andrés, 12 de diciembre de 2026): una página con marcas de borrador no se indexa («noindex, follow»: Google
+// no la guarda, pero sigue sus enlaces); las demás sí. Antes, cualquier marca dejaba todo el sitio fuera de Google.
+// Con --release no se acepta ninguna marca (verify:release), así que nada lleva noindex por borrador.
 const borrador = !process.argv.includes('--release');
-// Los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack) sí entran: leen la página solo para armar la
-// tarjeta cuando alguien comparte un enlace, no la indexan. Sin esto, en un dominio propio el enlace se vería sin imagen.
-if (borrador) {
-  await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.
-# Vista previa al compartir: estos lectores solo arman la tarjeta del enlace.
-User-agent: LinkedInBot
-User-agent: facebookexternalhit
-User-agent: Twitterbot
-User-agent: Slackbot-LinkExpanding
-Allow: /
-
-User-agent: *
-Disallow: /
-`);
-}
+const conMarcas = (p) => /data-(pendiente|confirmar)="/.test(p.body);
 
 // Imagen para compartir de cada página (src/compartir.mjs). Los PNG ya dibujados viven en public/compartir/.
 const tarjetas = tarjetasDe(paginas);
+// Datos estructurados (src/datos.mjs): las migas de pan nombran cada nivel con el título de su página.
+const titulos = new Map(paginas.map((p) => [p.path, p.title]));
 
 const urls = [];
 for (const p of paginas) {
-  let html = layout({ ...p, assets, imagen: tarjetas.get(p.path), noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  const enBorrador = borrador && !p.noindex && conMarcas(p);
+  const imagen = tarjetas.get(p.path);
+  const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p) });
+  let html = layout({ ...p, assets, imagen, jsonld, enBorrador, csp: !VISTA_PREVIA });
   html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html);
-  if (!p.noindex && !p.canonical) urls.push(p.path);
+  // El mapa del sitio lista solo lo que Google puede guardar: sin noindex y sin canónica a otra página.
+  if (!p.noindex && !enBorrador && !p.canonical) urls.push(p.path);
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -135,4 +130,4 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${site.actualizado}
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 
 const total = (await readdir(DIST, { recursive: true })).length;
-console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ' · borrador (noindex)' : ''}`);
+console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url} · ${urls.length} en el mapa del sitio${borrador ? ` · ${paginas.filter((p) => !p.noindex && conMarcas(p)).length} con marcas (noindex)` : ''}`);

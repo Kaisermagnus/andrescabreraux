@@ -1,11 +1,12 @@
 // Estructura común de todas las páginas: <head>, encabezado y pie.
-// Sin aviso de borrador desde el 5 de diciembre de 2026 (decidido por Andrés): mientras queden marcas, el sitio sigue con noindex.
+// Sin aviso de borrador desde el 5 de diciembre de 2026 (decidido por Andrés). Desde el 12 de diciembre de 2026, solo la página
+// que tiene marcas lleva noindex; las demás entran a Google (scripts/build.mjs).
 import { site } from './site.mjs';
 import { esc } from './components.mjs';
 import { IDIOMAS, idiomaDeRuta, otroIdioma, parDe, enlace, destino, fecha } from './i18n.mjs';
 import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
 import { dialogoPreguntas, enlacePreguntas } from './asistente.mjs';
-import { ANCHO, ALTO, textoAlterno, tituloParaCompartir, urlImagen } from './compartir.mjs';
+import { ANCHO, ALTO, ESPECIALIDAD, textoAlterno, tituloParaCompartir, urlImagen } from './compartir.mjs';
 
 // Política de contenido también como <meta>: GitHub Pages no permite cabeceras propias.
 // frame-ancestors no vale en <meta> (el navegador la ignora y avisa); en un hosting con cabeceras va en public/_headers.
@@ -138,6 +139,16 @@ function pie(i) {
 }
 
 /**
+ * Título de la pestaña, que Google usa como nombre del resultado. Portada (Andrés, 12 de diciembre de 2026): «Product
+ * Designer» y «México» juntos, como se busca, seguidos de su especialidad; el resto, «Título · Andrés Cabrera».
+ */
+export function tituloPestana({ path, title }) {
+  if (path === '/') return `${site.nombre} · ${site.titular} en México, ${ESPECIALIDAD.es.replace(/^en /, '')}`;
+  if (path === '/en/') return `${site.nombre} · ${site.titular} in Mexico, ${ESPECIALIDAD.en.replace(/^in /, '')}`;
+  return `${title} · ${site.nombre}`;
+}
+
+/**
  * @param {object} p
  * @param {string} p.path ruta pública con diagonal final, por ejemplo «/cv/». Las que empiezan con /en/ son del sitio en inglés.
  * @param {string} p.title título de la pestaña, sin el nombre del sitio
@@ -147,15 +158,16 @@ function pie(i) {
  * @param {string} [p.canonical] ruta principal si esta página repite otra (por ejemplo, /cv/resume/ → /en/resume/)
  * @param {boolean} [p.bilingue] la página ya habla los dos idiomas (404): sin aviso de idioma
  * @param {object} [p.jsonld] datos estructurados
+ * @param {boolean} [p.enBorrador] la página tiene marcas de borrador: «noindex, follow» hasta resolverlas
  * @param {object} [p.imagen] tarjeta para compartir (src/compartir.mjs): la imagen que muestran LinkedIn, WhatsApp, X…
  * @param {object} p.assets rutas con huella de CSS y JS
  */
-export function layout({ path, title, description, body, lang, jsonld, assets, imagen, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+export function layout({ path, title, description, body, lang, jsonld, assets, imagen, enBorrador = false, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
   const i = idiomaDeRuta(path);
   const idioma = IDIOMAS[i];
   lang ??= idioma.lang;
   const inicio = path === '/' || path === '/en/';
-  const full = inicio ? `${site.nombre} · ${site.titular}` : `${title} · ${site.nombre}`;
+  const full = tituloPestana({ path, title });
   const canonical = site.url + (principal ?? path);
   const par = principal ? null : parDe(path);
   // Selector: al par de la página; si no hay, a la portada del otro idioma (o a la principal, si esta repite otra).
@@ -199,7 +211,7 @@ ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : 
 <meta name="theme-color" content="#f0f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${canonical}">
+${inicio && site.googleVerificacion ? `<meta name="google-site-verification" content="${esc(site.googleVerificacion)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : enBorrador ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="canonical" href="${canonical}">
 ${alternas}<meta property="og:site_name" content="${esc(site.nombre)}">
 <meta property="og:type" content="${ogTipo}">
 ${perfil}<meta property="og:title" content="${esc(tituloParaCompartir({ path, title }, imagen))}">

@@ -53,6 +53,15 @@ Lo que ven LinkedIn, WhatsApp, X, Slack o Facebook al pegar un enlace sale de `s
 
 `scripts/verify-compartir.mjs` revisa en cada página: descripción de 160 caracteres o menos, título para compartir de 75 o menos, `og:url` igual a la canónica, imagen PNG de 1200 × 630 px y menos de 300 KB (WhatsApp no muestra imágenes pesadas), texto alternativo, y que los metadatos tampoco digan «Product Engineer», «ingeniero» ni «fintech».
 
+### Posicionamiento en Google
+
+- **Indexación**: una página con marcas de borrador lleva `noindex, follow` (Google no la guarda, pero sigue sus enlaces) hasta resolverlas; las demás entran a Google y al mapa del sitio. La búsqueda y la página de error nunca se indexan. `robots.txt` no bloquea nada.
+- **Datos estructurados** (`src/datos.mjs`, un grafo JSON-LD por página): la portada declara `ProfilePage` con la persona (definida en `src/pages/inicio.mjs`, la portada es la verdad) y el `WebSite`; cada caso, `Article`, y cada nota, `BlogPosting`, con autor, imagen para compartir y fechas (`PUBLICADO` en `src/datos.mjs`; la nota toma su `<time>`); las demás páginas, migas de pan. Solo se declara lo que la página muestra.
+- **Título de la portada**: «Andrés Cabrera · Product Designer en México, pagos y servicios financieros», como se busca.
+- **Search Console**: pega el código de la etiqueta HTML en `site.googleVerificacion` (`src/site.mjs`) y la portada la publica.
+
+`scripts/verify-seo.mjs` revisa la indexación de cada página, que el mapa del sitio liste exactamente lo indexable, que el JSON-LD sea válido y tenga lo que cada tipo de página necesita, que toda dirección sea del sitio y que el título de la portada diga «Product Designer» y «México».
+
 ### Cierre de bloque
 
 La línea que va debajo de un bloque y lleva a otra página tiene una sola forma: `cierre(contexto, enlace)` en `src/components.mjs`. Solo texto, sin contenedor ni botón (los botones quedan para la acción principal de la vista). Línea fina arriba, una frase de contexto en gris y, debajo, el enlace con su flecha, siempre en el borde izquierdo del bloque.
@@ -83,7 +92,7 @@ La verificación hace cumplir las que se pueden revisar con código:
 - `pend(id, texto)` dibuja un recuadro punteado para lo que falta subir (`data-pendiente`).
 - `conf(id, texto)` subraya con guiones un dato por confirmar (`data-confirmar`).
 
-`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Nada se publica con marcas.
+`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Una página con marcas no entra a Google (`noindex, follow`) hasta resolverlas.
 
 ## Flujo de publicación
 
