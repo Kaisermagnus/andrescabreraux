@@ -82,8 +82,8 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 // · Métodos: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
 // · Sin anglicismos en los títulos en español («Investigación», no «Research») ni siglas que se lean de otra forma:
 //   «documento de requisitos», no «PRD» (hay quien lo lee como un partido político).
-// · «Míralo en», no «caso de éxito»: el Caso 00 es una propuesta con datos simulados y el Caso 04 publica el proceso,
-//   no las cifras del cliente. Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
+// · «Míralo en el caso», no «caso de éxito»: el de las Guías de Banxico es una propuesta con datos simulados y el de
+//   crédito personal publica el proceso, no las cifras del cliente. Sin «Caso NN»: la numeración no se muestra (PR #41). Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
 // · Producto: documento de requisitos completo para cualquier tipo de producto; construye de punta a punta solo si es
 //   un proyecto web (Andrés, 12 de diciembre de 2026). Trabajemos y Preguntas rápidas dicen lo mismo.
 const PILARES = [
@@ -92,34 +92,34 @@ const PILARES = [
       cuando: 'Tus clientes abandonan el registro o el pago a la mitad, nadie sabe por qué y cada quien tiene su teoría.',
       que: 'Hablo con tus clientes y pruebo con ellos antes de construir, para que cada decisión llegue con evidencia y no con suposiciones. Llevo 600+ entrevistas y pruebas de usabilidad.',
       metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Evaluación de accesibilidad', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'Priorización MoSCoW'],
-      ejemplo: 'Caso 04 · Crédito personal en línea' },
+      ejemplo: 'Crédito personal en línea' },
     en: { titulo: 'Research that drives decisions',
       cuando: 'Customers quit halfway through sign-up or payment, nobody knows why and everyone has a theory.',
       que: 'I talk to your customers and test with them before anything gets built, so every decision comes with evidence, not guesses. I’ve run 600+ interviews and usability tests.',
       metodos: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Accessibility evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'MoSCoW prioritization'],
-      ejemplo: 'Case 04 · Online personal loans' } },
+      ejemplo: 'Online personal loans' } },
   { icono: 'ruta', caso: '/portfolio/guias-banxico/',
     es: { titulo: 'Producto de punta a punta',
       cuando: 'Tienes una idea, pero nadie ha escrito qué se construye, para quién y cómo saber si funciona.',
       que: 'En cualquier tipo de producto escribo todo lo que lleva un documento de requisitos: flujos, historias, criterios y casos de prueba. Si es un proyecto web, también lo construyo.',
       metodos: ['Documento de requisitos', 'Diagramas de flujo', 'Historias de usuario', 'Criterios de aceptación', 'Casos de uso', 'Casos de prueba', 'Reglas de cada campo', 'Wireframes y prototipos', 'Figma', 'HTML, CSS y JavaScript', 'Pruebas automáticas'],
-      ejemplo: 'Caso 00 · Transferencias con las Guías de Banxico' },
+      ejemplo: 'Transferencias con las Guías de Banxico' },
     en: { titulo: 'End-to-end product',
       cuando: 'You have an idea, but nobody has written down what gets built, for whom and how to know it works.',
       que: 'For any kind of product, I write everything a requirements document needs: flows, user stories, acceptance criteria and test cases. If it’s a web project, I build it too.',
       metodos: ['Requirements document', 'Flow diagrams', 'User stories', 'Acceptance criteria', 'Use cases', 'Test cases', 'Field rules', 'Wireframes and prototypes', 'Figma', 'HTML, CSS and JavaScript', 'Automated tests'],
-      ejemplo: 'Case 00 · Transfers under Banxico’s Guidelines' } },
+      ejemplo: 'Transfers under Banxico’s Guidelines' } },
   { icono: 'destello', caso: '/portfolio/este-sitio/',
     es: { titulo: 'Experiencias con IA',
       cuando: 'Quieres sumar IA, pero no sabes dónde ponerla, cómo preguntará tu cliente ni qué debe responderle.',
       que: 'Lideré la iteración de prompts de apps educativas con OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construyo con IA como copiloto, revisando cada cambio.',
       metodos: ['Diseño de prompts', 'Iteración con personas usuarias', 'Evaluación con especialistas', 'Pruebas de contenido', 'Encuestas', 'Journey mapping', 'Apps con OpenAI', 'Python en Google Colab', 'Desarrollo asistido por IA', 'ChatGPT, Claude y Gemini'],
-      ejemplo: 'Caso 01 · Este sitio' },
+      ejemplo: 'Este sitio' },
     en: { titulo: 'AI experiences',
       cuando: 'You want to add AI, but don’t know where it fits, how your customers will ask or what it should answer.',
       que: 'I led prompt iteration for educational apps built on OpenAI: half the development time and 94% satisfaction. And I build with AI as a copilot, reviewing every change.',
       metodos: ['Prompt design', 'Iteration with users', 'Evaluation with specialists', 'Content testing', 'Surveys', 'Journey mapping', 'Apps with OpenAI', 'Python in Google Colab', 'AI-assisted development', 'ChatGPT, Claude and Gemini'],
-      ejemplo: 'Case 01 · This site' } },
+      ejemplo: 'This site' } },
 ];
 
 /** Un pilar de «Lo que hago»: ícono y título, cuándo te sirve, qué hago, métodos y el caso donde se ve. */
@@ -134,7 +134,7 @@ function pilar(i, p) {
       <div class="hago-como">
         <p class="hago-que">${que}</p>
         <ul aria-label="${t('Métodos', 'Methods')}: ${titulo}" class="chips">${metodos.map((m) => `<li class="chip">${m}</li>`).join('')}</ul>
-        <p class="hago-caso">${t('Míralo en el', 'See it in')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
+        <p class="hago-caso">${t('Míralo en el caso:', 'See it in the case study:')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
       </div>
     </article>`;
 }
