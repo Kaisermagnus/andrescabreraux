@@ -207,9 +207,7 @@ else {
     const ruta = '/' + pag.u;
     if (!html.has(ruta)) falla(nombre, `el índice apunta a una página que no existe: ${ruta}`);
     if ((ruta === '/en/' || ruta.startsWith('/en/')) !== (idioma === 'en')) falla(nombre, `el índice incluye una página del otro idioma: ${ruta}`);
-    // Una página con marcas de borrador sí va al buscador del sitio («noindex, follow» solo la saca de Google mientras tanto);
-    // la que no se indexa nunca (búsqueda, error) lleva «noindex, nofollow» y no va.
-    if (/<meta name="robots" content="noindex, nofollow">/.test(html.get(ruta) ?? '')) falla(nombre, `el índice incluye una página que no se indexa: ${ruta}`);
+    if (/noindex/.test(html.get(ruta) ?? '') && !/<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '')) falla(nombre, `el índice incluye una página que no se indexa: ${ruta}`);
   }
   if (indice.p.some((pag) => ['buscar/', 'en/search/', '404.html'].includes(pag.u))) falla(nombre, 'el índice incluye la página de búsqueda o la de error');
   for (const d of indice.d) {

@@ -55,12 +55,12 @@ Lo que ven LinkedIn, WhatsApp, X, Slack o Facebook al pegar un enlace sale de `s
 
 ### Posicionamiento en Google
 
-- **Indexación**: una página con marcas de borrador lleva `noindex, follow` (Google no la guarda, pero sigue sus enlaces) hasta resolverlas; las demás entran a Google y al mapa del sitio. La búsqueda y la página de error nunca se indexan. `robots.txt` no bloquea nada.
+- **Indexación** (Andrés eligió esperar a cerrar las marcas): mientras alguna página tenga una marca de borrador, todo el sitio lleva `noindex` y `robots.txt` bloquea a los buscadores, pero deja entrar a los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack). Al cerrar la última marca, el build normal deja entrar a Google sin otro cambio. La búsqueda y la página de error nunca se indexan.
 - **Datos estructurados** (`src/datos.mjs`, un grafo JSON-LD por página): la portada declara `ProfilePage` con la persona (definida en `src/pages/inicio.mjs`, la portada es la verdad) y el `WebSite`; cada caso, `Article`, y cada nota, `BlogPosting`, con autor, imagen para compartir y fechas (`PUBLICADO` en `src/datos.mjs`; la nota toma su `<time>`); las demás páginas, migas de pan. Solo se declara lo que la página muestra.
 - **Título de la portada**: «Andrés Cabrera · Product Designer en México, pagos y servicios financieros», como se busca.
 - **Search Console**: pega el código de la etiqueta HTML en `site.googleVerificacion` (`src/site.mjs`) y la portada la publica.
 
-`scripts/verify-seo.mjs` revisa la indexación de cada página, que el mapa del sitio liste exactamente lo indexable, que el JSON-LD sea válido y tenga lo que cada tipo de página necesita, que toda dirección sea del sitio y que el título de la portada diga «Product Designer» y «México».
+`scripts/verify-seo.mjs` revisa la indexación (y que no siga en noindex cuando ya no haya marcas), que el mapa del sitio liste exactamente lo que se podrá indexar, que el JSON-LD sea válido y tenga lo que cada tipo de página necesita, que toda dirección sea del sitio y que el título de la portada diga «Product Designer» y «México».
 
 ### Cierre de bloque
 
@@ -92,7 +92,7 @@ La verificación hace cumplir las que se pueden revisar con código:
 - `pend(id, texto)` dibuja un recuadro punteado para lo que falta subir (`data-pendiente`).
 - `conf(id, texto)` subraya con guiones un dato por confirmar (`data-confirmar`).
 
-`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Una página con marcas no entra a Google (`noindex, follow`) hasta resolverlas.
+`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Mientras quede una, el sitio no entra a Google.
 
 ## Flujo de publicación
 

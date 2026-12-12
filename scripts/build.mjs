@@ -2,7 +2,7 @@
 //   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
-//   --release  ninguna página con noindex por borrador (la verificación de publicación exige cero marcas)
+//   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
@@ -96,11 +96,26 @@ const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__PREGUNTAS_EN__', rutaPreguntasEn.split('/').pop());
 const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
 
-// Indexación (Andrés, 12 de diciembre de 2026): una página con marcas de borrador no se indexa («noindex, follow»: Google
-// no la guarda, pero sigue sus enlaces); las demás sí. Antes, cualquier marca dejaba todo el sitio fuera de Google.
-// Con --release no se acepta ninguna marca (verify:release), así que nada lleva noindex por borrador.
-const borrador = !process.argv.includes('--release');
+// Indexación (Andrés, 12 de diciembre de 2026, eligió «Esperar a cerrar las marcas»): mientras alguna página tenga una
+// marca de borrador, nadie indexa el sitio. Al cerrar la última, el sitio entra a Google solo, sin otro cambio.
+// Con --release no se acepta ninguna marca (verify:release).
 const conMarcas = (p) => /data-(pendiente|confirmar)="/.test(p.body);
+const borrador = !process.argv.includes('--release') && paginas.some(conMarcas);
+// Los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack) sí entran: leen la página solo para armar la
+// tarjeta cuando alguien comparte un enlace, no la indexan. Sin esto, en un dominio propio el enlace se vería sin imagen.
+if (borrador) {
+  await writeFile(join(DIST, 'robots.txt'), `# Borrador en revisión: no indexar.
+# Vista previa al compartir: estos lectores solo arman la tarjeta del enlace.
+User-agent: LinkedInBot
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: Slackbot-LinkExpanding
+Allow: /
+
+User-agent: *
+Disallow: /
+`);
+}
 
 // Imagen para compartir de cada página (src/compartir.mjs). Los PNG ya dibujados viven en public/compartir/.
 const tarjetas = tarjetasDe(paginas);
@@ -109,17 +124,16 @@ const titulos = new Map(paginas.map((p) => [p.path, p.title]));
 
 const urls = [];
 for (const p of paginas) {
-  const enBorrador = borrador && !p.noindex && conMarcas(p);
   const imagen = tarjetas.get(p.path);
   const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p) });
-  let html = layout({ ...p, assets, imagen, jsonld, enBorrador, csp: !VISTA_PREVIA });
+  let html = layout({ ...p, assets, imagen, jsonld, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
   html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html);
-  // El mapa del sitio lista solo lo que Google puede guardar: sin noindex y sin canónica a otra página.
-  if (!p.noindex && !enBorrador && !p.canonical) urls.push(p.path);
+  // El mapa del sitio lista lo que Google podrá guardar al publicar: sin noindex propio y sin canónica a otra página.
+  if (!p.noindex && !p.canonical) urls.push(p.path);
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -130,4 +144,4 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${site.actualizado}
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 
 const total = (await readdir(DIST, { recursive: true })).length;
-console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url} · ${urls.length} en el mapa del sitio${borrador ? ` · ${paginas.filter((p) => !p.noindex && conMarcas(p)).length} con marcas (noindex)` : ''}`);
+console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${paginas.filter(conMarcas).length} páginas con marcas)` : ''}`);

@@ -1,10 +1,11 @@
 // Posicionamiento en Google (Andrés, 12 de diciembre de 2026). Revisa en el sitio construido:
-//   · indexación: una página con marcas de borrador lleva «noindex, follow»; una sin marcas no lleva noindex (salvo la
-//     búsqueda y la página de error, que nunca se indexan); robots.txt no bloquea el sitio;
-//   · mapa del sitio: exactamente las páginas que Google puede guardar (sin noindex y con canónica propia);
+//   · indexación (Andrés eligió «Esperar a cerrar las marcas»): mientras alguna página tenga una marca de borrador, todas
+//     llevan noindex y robots.txt bloquea a los buscadores (no a los lectores de vista previa); sin marcas, ninguna lleva
+//     noindex salvo la búsqueda y la página de error, y robots.txt no bloquea nada;
+//   · mapa del sitio: exactamente las páginas que Google podrá guardar al publicar (sin noindex propio y con canónica propia);
 //   · datos estructurados (JSON-LD): válidos; la portada declara ProfilePage con la persona (titular de la portada) y el
 //     WebSite; cada caso y nota, su Article o BlogPosting con autor, imagen y fechas; las demás, sus migas de pan; toda
-//     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech» ni un correo.
+//     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
 //   · el título de la portada dice «Product Designer» y «México», como se busca.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,20 +27,24 @@ const textos = (x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMa
 
 export function estatico({ html, falla, DIST, SITE }) {
   const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
-  if (/^Disallow:\s*\/\s*$/m.test(robots)) falla('robots.txt', 'bloquea todo el sitio: Google no podría leer ni las páginas sin pendientes');
-  if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) falla('robots.txt', 'debe apuntar al mapa del sitio');
+  const hayMarcas = [...html.values()].some((h) => /data-(pendiente|confirmar)="/.test(h));
+  const enBorrador = /<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '');
+  if (hayMarcas && !enBorrador) falla('/', 'quedan marcas de borrador y la portada no dice noindex: el sitio entraría a Google antes de tiempo');
+  if (!hayMarcas && enBorrador) falla('/', 'ya no quedan marcas de borrador y el sitio sigue con noindex: Google no lo vería');
+  const bloquea = /^User-agent: \*\s*\nDisallow:\s*\/\s*$/m.test(robots);
+  if (enBorrador !== bloquea) falla('robots.txt', enBorrador ? 'en borrador debe bloquear a los buscadores (User-agent: * / Disallow: /)' : 'bloquea el sitio y ya no está en borrador');
+  if (enBorrador && !/User-agent: LinkedInBot[\s\S]*?Allow: \//.test(robots)) falla('robots.txt', 'en borrador debe dejar entrar a los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack)');
+  if (!enBorrador && !robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) falla('robots.txt', 'debe apuntar al mapa del sitio');
 
   const sitemap = new Set([...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length)));
   for (const [ruta, h] of html) {
     const cabeza = h.slice(0, h.indexOf('</head>'));
     const robotsMeta = (cabeza.match(/<meta name="robots" content="([^"]+)">/) || [])[1] ?? '';
-    const marcas = /data-(pendiente|confirmar)="/.test(h);
     const canonica = ((cabeza.match(/<link rel="canonical" href="([^"]+)">/) || [])[1] ?? '').slice(SITE.length);
-    if (NUNCA.has(ruta)) { if (robotsMeta !== 'noindex, nofollow') falla(ruta, 'la búsqueda y la página de error nunca se indexan: «noindex, nofollow»'); }
-    else if (marcas && robotsMeta !== 'noindex, follow') falla(ruta, 'tiene marcas de borrador: debe llevar «noindex, follow» hasta resolverlas');
-    else if (!marcas && robotsMeta) falla(ruta, `no tiene marcas de borrador y aun así dice «${robotsMeta}»: Google no la vería`);
-    const indexable = !robotsMeta && canonica === ruta;
-    if (indexable !== sitemap.has(ruta)) falla(ruta, indexable ? 'se puede indexar y no está en el mapa del sitio' : 'está en el mapa del sitio y no se puede indexar');
+    if (NUNCA.has(ruta) || enBorrador) { if (robotsMeta !== 'noindex, nofollow') falla(ruta, enBorrador ? 'el sitio está en borrador: toda página lleva «noindex, nofollow»' : 'la búsqueda y la página de error nunca se indexan: «noindex, nofollow»'); }
+    else if (robotsMeta) falla(ruta, `dice «${robotsMeta}» sin estar en borrador: Google no la vería`);
+    const indexable = !NUNCA.has(ruta) && canonica === ruta;
+    if (indexable !== sitemap.has(ruta)) falla(ruta, indexable ? 'se podrá indexar y no está en el mapa del sitio' : 'está en el mapa del sitio y no se podrá indexar');
 
     // Datos estructurados
     const bloques = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
