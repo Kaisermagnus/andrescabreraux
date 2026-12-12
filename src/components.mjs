@@ -40,28 +40,29 @@ export const DOMINIO = [
   ['cooperativa', 'Cooperativas de consumo', 'Consumer cooperatives'],
 ];
 
+const A = site.anios;
 const RC = {
   es: {
     titulo: 'Trayectoria en resumen', dominio: 'Dominio en servicios financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
-    total: 'años en software y web', totalSub: '6 en UX · 10 en Growth', fin: 'de esos años, <b class="rc-fin nw">en servicios financieros</b>', finLector: 'Más de 4',
+    total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', ux: 'años en UX', growth: 'años en Growth', fin: 'años en servicios financieros', finLector: `Más de ${A.fin}`,
   },
   en: {
     titulo: 'Career at a glance', dominio: 'Financial services expertise', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
-    total: 'years in software and web', totalSub: '6 in UX · 10 in Growth', fin: 'of those <b class="rc-fin nw">in financial services</b>', finLector: 'More than 4',
+    total: 'years in tech', desglose: 'Breakdown of the years in tech', ux: 'years in UX', growth: 'years in Growth', fin: 'years in financial services', finLector: `More than ${A.fin}`,
   },
 };
 
 /**
  * Resumen de trayectoria de la portada, con forma de comprobante de transferencia.
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
- * Cifras (12 de diciembre de 2026, tras retroalimentación que recibió Andrés): «4+» sola y grande bajo «Trayectoria en
- * resumen» se leía como toda su carrera. Ahora van las dos cifras en columna, del mismo tamaño, como renglones de un
- * comprobante: primero el total (16 años en software y web, con su desglose) y debajo la parte («4+ de esos años, en
- * servicios financieros»). «De esos años» dice que los 4 están dentro de los 16, no aparte. La lista del dominio va justo
- * debajo de los 4+ porque es su detalle. La fila «Experiencia» salió: su dato subió a la primera cifra.
+ * Cifras (Andrés, 12 de diciembre de 2026, con una referencia suya): «4+» sola y grande bajo «Trayectoria en resumen» se
+ * leía como toda su carrera. Ahora el total va grande, como el monto de un comprobante («17 años en tecnología»), y debajo
+ * su desglose en una fila de tres: UX, Growth y servicios financieros. UX y Growth son disciplinas que suman el total;
+ * servicios financieros es un sector que las cruza, por eso va separado por una línea fina y en la lista que sigue.
+ * «Servicios financieros», no «finanzas»: «finanzas» se lee como el área de finanzas de una empresa (contabilidad).
+ * Las cifras viven en site.anios. La fila «Experiencia» salió: su dato es el total. El lector oye «Más de 4», no «4 más».
  * Los 4+ suman el agregador de pagos, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
- * diciembre de 2026). El lector de pantalla oye «Más de 4», no «4 más».
- * La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
+ * diciembre de 2026). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
 export function comprobante(i = 'es') {
   const t = RC[i];
@@ -70,10 +71,12 @@ export function comprobante(i = 'es') {
   <div class="rc-head">
     <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
-  <div class="rc-cifras">
-    <p class="rc-cifra"><span class="rc-num num">16</span> <span class="rc-cifra-t">${t.total}<span class="rc-dd-sub">${t.totalSub}</span></span></p>
-    <p class="rc-cifra"><span aria-hidden="true" class="rc-num num">4+</span><span class="vh">${t.finLector}</span> <span class="rc-cifra-t">${t.fin}</span></p>
-  </div>
+  <p class="rc-total"><span class="rc-amount num">${A.total}</span> <span class="rc-total-t">${t.total}</span></p>
+  <ul aria-label="${t.desglose}" class="rc-desglose">
+    <li><span class="rc-sub num">${A.ux}</span> <span>${t.ux}</span></li>
+    <li><span class="rc-sub num">${A.growth}</span> <span>${t.growth}</span></li>
+    <li class="rc-sector"><span aria-hidden="true" class="rc-sub num">${A.fin}+</span><span class="vh">${t.finLector}</span> <span>${t.fin}</span></li>
+  </ul>
   <ul aria-label="${t.dominio}" class="rc-dominio">
     ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>

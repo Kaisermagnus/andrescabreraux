@@ -21,7 +21,11 @@ export const site = {
   repo: 'https://github.com/Kaisermagnus/andrescabreraux',
   actualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
-  cvActualizado: '2026-12-09',
+  cvActualizado: '2026-12-12',
+  // Años de experiencia (Andrés, 12 de diciembre de 2026): 17 en tecnología = 7 en UX + 10 en Growth Marketing, y más de 4
+  // de esos años en servicios financieros. Una sola fuente para la tarjeta de la portada, el CV, el Resume, Sobre mí y
+  // Preguntas rápidas: si cambia una cifra, cambia aquí y verify revisa que todas las páginas digan lo mismo.
+  anios: { total: 17, ux: 7, growth: 10, fin: 4 },
 };
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

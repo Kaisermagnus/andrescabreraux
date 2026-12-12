@@ -44,7 +44,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil profesional</h2>
-    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en software y web: 6 en UX y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
+    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y ${site.anios.total} años en tecnología: ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
