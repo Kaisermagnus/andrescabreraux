@@ -311,12 +311,12 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     if (!r.selector) falla(D, 'sin JavaScript falta el selector de idioma');
     await ctx.close();
   }
-
-  // 6. Cambiar de idioma a media página (pedido de Andrés, 12 de diciembre de 2026: «debería estar donde se quedó el
-  //    usuario, no llevarlo hasta arriba»): la otra versión abre en la misma sección y el mismo punto de lectura,
-  //    de golpe (sin animación ni paso por el título), con ratón y con teclado, en escritorio y celular, de ida y de vuelta.
-  await posicionAlCambiar({ browser, base, falla });
 }
+
+// Cambiar de idioma a media página (pedido de Andrés, 12 de diciembre de 2026: «debería estar donde se quedó el
+// usuario, no llevarlo hasta arriba»): la otra versión abre en la misma sección y el mismo punto de lectura, de golpe
+// (sin animación ni paso por el título), con ratón y con teclado, en escritorio y celular, de ida y de vuelta.
+// La llama scripts/verify.mjs después de enNavegador().
 
 // Sección en la línea de lectura (bajo el encabezado) y fracción leída de ella, con la misma definición que el sitio.
 function lectura() {
@@ -354,7 +354,7 @@ function lectura() {
   return { id: l[i].id, par: l[i].par, f: (linea - l[i].top) / (fin - l[i].top), k, n, fb, y: scrollY, max, hash: location.hash, estilo: document.querySelectorAll('main [style]').length };
 }
 
-async function posicionAlCambiar({ browser, base, falla }) {
+export async function posicionAlCambiar({ browser, base, falla }) {
   const D6 = 'Idiomas · posición';
   const ESC = { width: 1280, height: 900 };
   const CEL = { width: 390, height: 844 };

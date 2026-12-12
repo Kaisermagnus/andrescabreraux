@@ -912,6 +912,7 @@ if (BROWSER) {
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
+    await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {
     await browser.close();
     srv.close();
