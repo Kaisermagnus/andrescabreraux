@@ -741,6 +741,14 @@ html[data-ofrecer-idioma] .idioma-aviso{display:block}
 .idioma-si{font-weight:600;color:var(--ink)}
 .idioma-no{font:inherit;color:var(--ink-soft);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .idioma-no:hover{color:var(--ink)}
+/* Al llegar desde el otro idioma, la página se coloca en su lugar de golpe: el desplazamiento suave se apaga ese instante
+   (src/js/sitio.js, bloque 8). */
+html.salto-directo{scroll-behavior:auto}
+/* Los controles del encabezado fijo siempre están a la vista. Pero quedan dentro del margen superior de desplazamiento
+   (scroll-padding-top, que evita que el encabezado tape lo que se enfoca más abajo) y el navegador los «acercaba» al
+   recibir el foco: con Tab, la página brincaba media pantalla hacia arriba antes de elegir «English», «Buscar» o una
+   sección. Un margen negativo del alto del margen más grande (encabezado + barra «En este caso») lo evita. */
+.site-head :is(a,button,input,summary,[tabindex]){scroll-margin-top:calc(-1 * (var(--alto-cabecera) + 74px))}
 
 /* «(in Spanish)»: enlaces desde una página en inglés a una que aún no tiene traducción */
 .en-es{color:var(--ink-mute);font-weight:400;white-space:nowrap}
