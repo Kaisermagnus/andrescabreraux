@@ -41,17 +41,27 @@ export const DOMINIO = [
 ];
 
 const RC = {
-  es: { titulo: 'Trayectoria en resumen', anios: 'años en servicios financieros', dominio: 'Dominio en servicios financieros', exp: 'Experiencia', expD: '16 años en software y web <span class="rc-dd-sub">6 en UX · 10 en Growth</span>', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo' },
-  en: { titulo: 'Career at a glance', anios: 'years in financial services', dominio: 'Financial services expertise', exp: 'Experience', expD: '16 years in software and web <span class="rc-dd-sub">6 in UX · 10 in Growth</span>', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume' },
+  es: {
+    titulo: 'Trayectoria en resumen', dominio: 'Dominio en servicios financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
+    total: 'años en software y web', totalSub: '6 en UX · 10 en Growth', fin: 'de esos años, <b class="rc-fin nw">en servicios financieros</b>', finLector: 'Más de 4',
+  },
+  en: {
+    titulo: 'Career at a glance', dominio: 'Financial services expertise', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
+    total: 'years in software and web', totalSub: '6 in UX · 10 in Growth', fin: 'of those <b class="rc-fin nw">in financial services</b>', finLector: 'More than 4',
+  },
 };
 
 /**
- * Resumen de trayectoria de la portada, con forma de comprobante de transferencia: la cifra que más importa va primero.
+ * Resumen de trayectoria de la portada, con forma de comprobante de transferencia.
  * Etiquetas en lenguaje llano (decidido por Andrés, 5 de diciembre de 2026): nada de «Monto», «Ordenante», «Clave de rastreo» ni «Folio».
- * Cifra principal: años en servicios financieros (Andrés, 6 de diciembre de 2026). Suma el agregador de pagos, Coppel y proyectos
- * con clientes financieros en consultoras y agencias. Sin nota explicativa al pie: la forma se explica sola.
- * Filas (Andrés, 9 de diciembre de 2026): Experiencia con su desglose y Formación; la mentoría salió de la tarjeta (sigue en
- * Trabajemos y en el CV). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
+ * Cifras (12 de diciembre de 2026, tras retroalimentación que recibió Andrés): «4+» sola y grande bajo «Trayectoria en
+ * resumen» se leía como toda su carrera. Ahora van las dos cifras en columna, del mismo tamaño, como renglones de un
+ * comprobante: primero el total (16 años en software y web, con su desglose) y debajo la parte («4+ de esos años, en
+ * servicios financieros»). «De esos años» dice que los 4 están dentro de los 16, no aparte. La lista del dominio va justo
+ * debajo de los 4+ porque es su detalle. La fila «Experiencia» salió: su dato subió a la primera cifra.
+ * Los 4+ suman el agregador de pagos, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
+ * diciembre de 2026). El lector de pantalla oye «Más de 4», no «4 más».
+ * La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
 export function comprobante(i = 'es') {
   const t = RC[i];
@@ -60,14 +70,15 @@ export function comprobante(i = 'es') {
   <div class="rc-head">
     <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
-  <p class="rc-amount num">4+</p>
-  <p class="rc-amount-sub">${t.anios}</p>
+  <div class="rc-cifras">
+    <p class="rc-cifra"><span class="rc-num num">16</span> <span class="rc-cifra-t">${t.total}<span class="rc-dd-sub">${t.totalSub}</span></span></p>
+    <p class="rc-cifra"><span aria-hidden="true" class="rc-num num">4+</span><span class="vh">${t.finLector}</span> <span class="rc-cifra-t">${t.fin}</span></p>
+  </div>
   <ul aria-label="${t.dominio}" class="rc-dominio">
     ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
   <dl class="rc-rows">
-    <div><dt>${t.exp}</dt><dd>${t.expD}</dd></div>
     <div><dt>${t.form}</dt><dd>${t.formD}</dd></div>
   </dl>
   <a class="rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>

@@ -158,6 +158,11 @@ for (const f of publicables) {
   if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital|16 años en TI y software|16 years in IT and software/i.test(t)) {
     falla(donde, 'años de experiencia anteriores: son 16 en software y web, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
   }
+  // Años en servicios financieros (12 de diciembre de 2026): «4+ años en servicios financieros» suelto se leía como toda la
+  // carrera. Siempre va atado a su total: «4+ de esos años», «más de 4 de sus 16 años». Se revisa el crudo para alcanzar
+  // también las meta descripciones (vista previa al compartir) y el banco de Preguntas rápidas.
+  const finSuelto = crudo.match(/(?:4\+|más de 4|more than 4) (?:años|years) (?:en|in) (?:servicios financieros|financial services)/i);
+  if (finSuelto) falla(donde, `«${finSuelto[0]}» suelto se lee como toda la carrera: átalo a los 16 años («4+ de esos años, en servicios financieros», «more than 4 of his 16 years…»)`);
   // Fechas de la norma (Andrés, 10 de diciembre de 2026): nada de cuenta regresiva ni futuro, que caduca solo. Se ancla a la
   // fecha («obligatorias el 14 de diciembre de 2026»). La etiqueta «A 28 días de la obligatoriedad» junto a la fecha de
   // publicación de una nota sí vale: dice cuándo se escribió.
@@ -724,6 +729,7 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          cifras: [...document.querySelectorAll('.hero .receipt .rc-cifra')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
             const d = caja(a.querySelector('.ruta-dest')), t = caja(a.querySelector('.ruta-t'));
             const que = a.querySelector('.ruta-que'), rango = document.createRange();
@@ -736,9 +742,14 @@ if (BROWSER) {
       const limite = height - 16;
       if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
       if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
-      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366). Si un área del dominio se parte
+      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 589 desde el 12 de diciembre). Si un área del dominio se parte
       // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
       if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
+      // Cifras de la tarjeta (12 de diciembre de 2026): primero el total y debajo la parte, atada a él. Una «4+» sola se leía
+      // como toda la carrera.
+      if (hero.cifras.length !== 2 || !/^16 /.test(hero.cifras[0] ?? '') || !/^4\+ ?(Más de 4|More than 4) (de esos años|of those)/.test(hero.cifras[1] ?? '')) {
+        falla('Portada', `la tarjeta «Trayectoria en resumen» debe mostrar primero los 16 años y debajo «4+ de esos años» (hoy: ${JSON.stringify(hero.cifras)})`);
+      }
       if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);
       for (const t of hero.tarjetas) {
         if (!/\/portfolio\/[^/]+\/$/.test(t.href || '')) falla('Portada', `una tarjeta estrella no lleva a la página de un caso (${t.href})`);
