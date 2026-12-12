@@ -698,7 +698,7 @@
       var ws = r.usadas.filter(Boolean).map(function (e) { return e.w; });
       var t = span('op-t');
       marcar(t, d.h, ws);
-      var donde = d.o ? (pag.g === d.h || pag.g === TB.sitio ? TB.pagina : pag.g) : pag.c === pag.g ? pag.t : pag.c + ' · ' + pag.t.replace(/^[^:]+:\s*/, '');
+      var donde = d.o ? (pag.g === d.h || pag.g === TB.sitio ? TB.pagina : pag.g) : pag.c === pag.g ? pag.t : pag.c + ' · ' + pag.t;
       el.appendChild(t);
       el.appendChild(span('op-c', donde));
       var frag = fragmento(d, ws);

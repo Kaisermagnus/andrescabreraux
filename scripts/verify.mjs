@@ -163,6 +163,10 @@ for (const f of publicables) {
   // publicación de una nota sí vale: dice cuándo se escribió.
   const caduca = t.match(/A \d+ días de que|faltan \d+ días|(?:become|becomes|will be) mandatory/i);
   if (caduca) falla(donde, `texto que caduca con el tiempo («${caduca[0]}»): ancla la fecha, por ejemplo «obligatorias el 14 de diciembre de 2026»`);
+  // Casos sin número (Andrés, 12 de diciembre de 2026: «no aporta nada, la gente lo ignora»). Cada caso se nombra por su
+  // título o su tema. Se revisa el archivo crudo para cubrir también <title>, metadatos e índices del buscador y del asistente.
+  const numerado = crudo.match(/\b(?:Casos?|Cases?|Case stud(?:y|ies)) \d{2}\b/);
+  if (numerado) falla(donde, `caso con número («${numerado[0]}»): nómbralo por su título o su tema, por ejemplo «el caso de las Guías de Banxico»`);
 }
 
 // Habilidades del CV y Skills del Resume (Andrés, 9 de diciembre de 2026): sin regulación ni trazabilidad normativa, para no

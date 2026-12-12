@@ -108,10 +108,9 @@ const GRUPOS = {
 const INICIO = { es: 'Inicio', en: 'Home' };
 const grupoDe = (path, i = 'es') => (path === '/' || path === '/en/' ? INICIO[i] : GRUPOS[i].find(([pre]) => path.startsWith(pre))[1]);
 
-/** «Caso 00: Transferencias…» → contexto «Caso 00» (en inglés, «Case 00»). Notas → «Nota». El resto, su grupo. */
-function contextoDe(path, titulo, i = 'es') {
-  const caso = titulo.match(/^((?:Caso|Case) \d+):/);
-  if (caso) return caso[1];
+/** La página de un caso → contexto «Caso» (en inglés, «Case study»), sin número. Notas → «Nota». El resto, su grupo. */
+function contextoDe(path, i = 'es') {
+  if (/^(\/en)?\/portfolio\/[^/]+\/$/.test(path)) return i === 'en' ? 'Case study' : 'Caso';
   if (path.startsWith('/notas/') && path !== '/notas/') return 'Nota';
   return grupoDe(path, i);
 }
@@ -216,7 +215,7 @@ export function indiceDeBusqueda(paginas, idioma = 'es') {
   for (const pag of paginas) {
     if (pag.noindex) continue;
     const i = p.length;
-    p.push({ u: pag.path.slice(1), t: pag.title, e: pag.description, c: contextoDe(pag.path, pag.title, idioma), g: grupoDe(pag.path, idioma), l: pag.lang ?? (idioma === 'en' ? 'en-US' : 'es-MX') });
+    p.push({ u: pag.path.slice(1), t: pag.title, e: pag.description, c: contextoDe(pag.path, idioma), g: grupoDe(pag.path, idioma), l: pag.lang ?? (idioma === 'en' ? 'en-US' : 'es-MX') });
     secciones(pag.body).forEach((s, n) => {
       const doc = { p: i, h: n === 0 ? pag.title : s.h, x: s.x };
       if (s.id) doc.a = s.id;

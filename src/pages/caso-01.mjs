@@ -114,7 +114,7 @@ const cuerpo = (i) => {
 export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/this-site/' : '/portfolio/este-sitio/',
   lectura: true,
-  title: i === 'en' ? `Case 01: ${CASOS['01'].en.titulo}` : `Caso 01: ${CASOS['01'].titulo}`,
+  title: i === 'en' ? CASOS['01'].en.titulo : CASOS['01'].titulo,
   description: i === 'en'
     ? 'How this site is built end to end with AI as a copilot: research, design, code, automated tests, deployment and security.'
     : 'Cómo se construye este sitio de punta a punta con IA como copiloto: research, diseño, código, pruebas automáticas, despliegue y seguridad.',
