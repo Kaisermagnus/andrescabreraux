@@ -14,16 +14,12 @@ export const ICONOS = {
   tarjeta: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
   // Crédito: una moneda (también el Caso 04, crédito personal)
   moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.6.4 2.7 1 2.7 2.3s-1.2 2.1-2.7 2.1c-1.2 0-2.3-.5-2.8-1.5M12 6.4V8M12 16.5v1.6"/>',
-  // Perfiles de «¿Qué te trae por aquí?» (Andrés, 9 de diciembre de 2026)
-  // Reclutas talento: una persona bajo la lupa
-  reclutar: '<circle cx="9" cy="7.5" r="3.2"/><path d="M3.5 19c.7-3.4 2.9-5.4 5.5-5.4 1.1 0 2.1.3 2.9.9"/><circle cx="16.5" cy="15.5" r="3"/><path d="M18.7 17.7 21 20"/>',
-  // Contratas para tu equipo: sumar a una persona
-  equipo: '<circle cx="10" cy="7.5" r="3.2"/><path d="M4 19c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4M19 8v6M16 11h6"/>',
-  // Necesitas construir un producto: capas que se apilan
-  capas: '<path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>',
-  // Buscas una consultoría: una revisión con su lista
-  revision: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9zM9 13.5l2 2 4-4.5"/>',
-  // Quieres una mentoría: la brújula que orienta
+  // Públicos de «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026; antes, cinco perfiles)
+  // Contratación y oportunidades: el maletín del trabajo, el mismo trazo que el del titular de la portada
+  maletin: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M12 11.5v2"/>',
+  // Consultoría de producto: el edificio de la empresa que llega con su proyecto
+  edificio: '<path d="M2.5 20.5h19M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5M14.5 9.5h4A1.5 1.5 0 0 1 20 11v9.5M7.5 7.5h4M7.5 11h4M7.5 14.5h4M17.25 13h.01M17.25 16.5h.01"/>',
+  // Mentoría: la brújula que orienta
   brujula: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8z"/>',
 };
 

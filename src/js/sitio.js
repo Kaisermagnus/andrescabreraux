@@ -945,8 +945,8 @@
   // 6. Preguntas rápidas: respuestas fijas sobre el perfil de Andrés, tomadas del sitio. No es IA: una cascada de
   //    reglas que corre aquí, en el navegador; lo que se escribe no se envía ni se guarda. El banco (un JSON con
   //    huella, ver src/asistente.mjs) se pide la primera vez que alguien abre el panel.
-  //    Cascada: fuera de alcance → sobre el asistente → no publicado → perfil elegido → otros perfiles → cortesía
-  //    → secciones del buscador → LinkedIn. La primera que coincide responde.
+  //    Cascada: fuera de alcance → sobre el asistente → no publicado → preguntas del banco (las del público elegido
+  //    suman 2 puntos) → cortesía → secciones del buscador → LinkedIn. La primera que coincide responde.
   //    En inglés el banco es otro archivo (mismas preguntas, traducidas) y la interfaz habla inglés.
   var ARCHIVO_PREGUNTAS = EN ? '__PREGUNTAS_EN__' : '__PREGUNTAS__';
   var TP = EN ? {
@@ -1016,12 +1016,15 @@
     var q = ' ' + limpio(texto) + ' ';
     var ws = palabras(q.trim());
     ws.slice().forEach(function (w) { if (banco.w && banco.w[w]) ws = ws.concat(palabras(banco.w[w])); });
-    function mejor(lista, filtro) {
+    // Responde desde 2 puntos; `extra` suma después de ese umbral.
+    function mejor(lista, filtro, extra) {
       var m = null;
       var mp = 1;
       lista.forEach(function (o) {
         if (!filtro(o)) return;
         var p = puntaje(q, ws, o);
+        if (p < 2) return;
+        if (extra) p += extra(o);
         if (p > mp) { m = o; mp = p; }
       });
       return m;
@@ -1029,7 +1032,10 @@
     function regla(tipo) { return mejor(banco.reglas, function (g) { return g.t === tipo; }); }
     var g = regla('fuera') || regla('sobre') || regla('nopub');
     if (g) return g;
-    var o = (perfil && mejor(banco.preguntas, function (x) { return x.f === perfil; })) || mejor(banco.preguntas, function () { return true; });
+    // El público elegido desempata y suma 2 puntos, pero no tapa una respuesta claramente mejor de otro público: desde el
+    // 12 de diciembre de 2026 cada público junta varios temas, y «¿Usa IA para construir?» (Proyectos) no debe perder
+    // contra «¿Tiene experiencia con IA?» solo porque esta es de Contratación.
+    var o = mejor(banco.preguntas, function () { return true; }, function (x) { return perfil && x.f === perfil ? 2 : 0; });
     return o || regla('cortesia');
   }
 

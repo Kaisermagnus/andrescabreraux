@@ -1,5 +1,7 @@
 // Tiempo de lectura de lo que abre un enlace: una página o una sección de ella (/trabajemos/#mentoria).
-// Lo usa «¿Qué te trae por aquí?» en la portada (Andrés, 9 de diciembre de 2026: el tiempo va debajo de cada enlace).
+// La usaba «¿Qué te trae por aquí?» en la portada (Andrés, 9 de diciembre de 2026: el tiempo iba debajo de cada enlace).
+// Sin uso desde el 12 de diciembre de 2026: Andrés quitó el tiempo de lectura de la portada («es ambiguo»). Se retira en
+// una limpieza aparte, para no chocar con los cambios abiertos en scripts/build.mjs.
 // El número se calcula al compilar con las palabras de la página destino, así no queda viejo cuando cambia su contenido.
 //
 // Velocidad: 200 palabras por minuto. Es conservadora a propósito, para no prometer menos tiempo del real:

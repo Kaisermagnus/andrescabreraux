@@ -8,6 +8,8 @@ import { enlace } from '../i18n.mjs';
 // La portada es la verdad (Andrés, 10 de diciembre de 2026): la bajada de Proyectos, Consultoría y Mentoría repite la
 // descripción de su perfil en «¿Qué te trae por aquí?» (RUTAS en src/pages/inicio.mjs) y el resto la desarrolla sin
 // contradecirla. Consultoría: usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// Desde el 12 de diciembre de 2026 la portada agrupa Proyectos y Consultoría en «Consultoría de producto», con
+// «Hablar de tu proyecto» hacia #empezar, y Mentoría lleva «Pedir una mentoría» hacia #mentoria, que dice cómo pedirla.
 
 const cuerpo = (i) => {
   const t = (es, en) => (i === 'en' ? en : es);
@@ -60,6 +62,9 @@ const cuerpo = (i) => {
     <ul class="chips" aria-label="${t('Temas e industrias de la mentoría', 'Mentoring topics and industries')}">
       <li class="chip">${t('Research y diseño UX', 'UX research and design')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
     </ul>
+    <p>${t(
+      `Para pedirla, <a href="${site.linkedin}">escríbeme por LinkedIn</a> con lo que quieres trabajar.`,
+      `To request it, <a href="${site.linkedin}">message me on LinkedIn</a> with what you want to work on.`)}</p>
     ${pend('mentoria-formato', t(
       'Formato, duración y costo de la mentoría, y si quieres ofrecer un cupo sin costo al mes. Es tu decisión; yo solo lo propongo.',
       'Format, length and price of the mentoring, and whether you want to offer one free slot a month. It’s your decision; I’m only proposing it.'), { lang: i })}
