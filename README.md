@@ -2,7 +2,7 @@
 
 Sitio personal de Andrés Cabrera, Product Designer en pagos y servicios financieros: portfolio, notas, CV en español y Resume en inglés.
 
-Es también el **Caso 00** del portfolio: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
+Es también uno de los casos del portfolio, «Este sitio»: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
 
 ## Cómo está hecho
 

@@ -3,7 +3,7 @@ import { tarjetaCaso, filaCaso, leyendaAlcances, anatomiaPrd } from '../casos.mj
 // El Portfolio existe en español (/portfolio/) y en inglés (/en/portfolio/). Cada texto va con su traducción al lado,
 // t(español, inglés); las dos versiones comparten marcado, ids y cifras (verify-idiomas compara las cifras).
 
-/** Una fila de la tabla «De punta a punta»: entregable, qué demuestra y su estado en el Caso 00. */
+/** Una fila de la tabla «De punta a punta»: entregable, qué demuestra y su estado en el caso de las Guías de Banxico. */
 const fila = (entregable, demuestra, [clase, estado]) =>
   `<tr><td>${entregable}</td><td>${demuestra}</td><td><span class="estado ${clase}">${estado}</span></td></tr>`;
 
@@ -61,12 +61,12 @@ const cuerpo = (i) => {
 
 <section aria-labelledby="h-punta" class="sec" id="punta-a-punta">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-punta">${t('De punta a punta', 'End to end')}</h2><p class="sec-bajada">${t(
-    'Qué entrego en cada caso y en qué estado está el Caso 00.',
-    'What I deliver in each case and where Case 00 stands.')}</p></hgroup>
+    'Qué entrego en cada caso y en qué estado está el de las Guías de Banxico.',
+    'What I deliver in each case and where the Banxico Guidelines case study stands.')}</p></hgroup>
   <div>
   <div class="tabla-wrap" role="region" aria-label="${t('Entregables por caso, desplazable', 'Deliverables by case, scrollable')}" tabindex="0">
     <table class="tabla">
-      <thead><tr><th scope="col">${t('Entregable', 'Deliverable')}</th><th scope="col">${t('Qué demuestra', 'What it shows')}</th><th scope="col">${t('Caso 00', 'Case 00')}</th></tr></thead>
+      <thead><tr><th scope="col">${t('Entregable', 'Deliverable')}</th><th scope="col">${t('Qué demuestra', 'What it shows')}</th><th scope="col">${t('Guías de Banxico', 'Banxico Guidelines')}</th></tr></thead>
       <tbody>
         ${fila(t('Lectura de la norma', 'Reading the regulation'), t('Requisitos tomados de la fuente oficial, con página y fecha de verificación.', 'Requirements taken from the official source, with page number and verification date.'), HECHO)}
         ${fila('Research', t('Preguntas, método y hallazgos, separados de las decisiones.', 'Questions, method and findings, kept separate from decisions.'), HECHO)}
