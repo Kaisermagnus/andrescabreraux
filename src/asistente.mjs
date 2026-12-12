@@ -107,7 +107,7 @@ export const BANCO = [
     claves: ['distinto', 'diferente', 'diferencia', 'diferenciador', 'por qué contratarlo', 'qué lo hace'], apoyo: ['especial', 'único'] },
 
   // Perfil 3 · Necesitas construir un producto
-  { id: 'P1', perfil: 'proyectos', p: '¿Qué incluye un proyecto?', r: 'De la idea al lanzamiento: habla con tus clientes para entender qué necesitan, deja un documento que todo el equipo entiende, diseña la solución y se encarga de la construcción, con pruebas, publicación y seguridad.', ver: [V.proyectos],
+  { id: 'P1', perfil: 'proyectos', p: '¿Qué incluye un proyecto?', r: 'De la idea al lanzamiento: habla con tus clientes para entender qué necesitan, deja un documento que todo el equipo entiende, diseña la solución y, si es un proyecto web, también lo construye, con pruebas, publicación y seguridad.', ver: [V.proyectos],
     claves: ['proyecto', 'proyectos', 'construir', 'mvp', 'producto completo', 'entregables', 'lanzamiento', 'de la idea'], apoyo: ['incluye', 'desarrollar', 'app', 'aplicación'] },
   { id: 'P2', perfil: 'proyectos', p: '¿Cómo empezamos?', r: 'Le escribes por LinkedIn qué necesitas y para cuándo. Hablan 30 minutos y te manda una propuesta con alcance, entregables y fechas, o te recomienda a alguien mejor.', ver: [V.empezar], requiere: ['trabajemos-legal'],
     claves: ['cómo empezamos', 'cómo empezar', 'empezar', 'contratar', 'contratarlo', 'contratarte', 'propuesta', 'cotizar', 'cotización', 'trabajar juntos'], apoyo: ['iniciar', 'arrancar'] },
@@ -260,7 +260,7 @@ const BANCO_EN = {
     claves: ['differently', 'different', 'difference', 'stand out', 'why hire him', 'what makes him'], apoyo: ['special', 'unique'] },
 
   // You need to build a product
-  P1: { p: 'What does a project include?', r: 'From idea to launch: he talks to your customers to learn what they need, leaves one document the whole team understands, designs the solution and handles the build, with tests, launch and security.',
+  P1: { p: 'What does a project include?', r: 'From idea to launch: he talks to your customers to learn what they need, leaves one document the whole team understands, designs the solution and, if it’s a web project, builds it too, with tests, launch and security.',
     claves: ['project', 'projects', 'build', 'mvp', 'whole product', 'deliverables', 'launch', 'from idea'], apoyo: ['include', 'includes', 'develop', 'app', 'application'] },
   P2: { p: 'How do we start?', r: 'Message him on LinkedIn with what you need and by when. You talk for 30 minutes, and he sends you a proposal with scope, deliverables and dates, or recommends someone better suited.',
     claves: ['how do we start', 'how to start', 'get started', 'hire him', 'hire', 'proposal', 'quote', 'estimate', 'work together'], apoyo: ['start', 'begin', 'kick off'] },

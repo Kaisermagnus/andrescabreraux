@@ -74,6 +74,71 @@ const RUTAS = [
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
+// «Lo que hago» (Andrés, 11 y 12 de diciembre de 2026): tres formas de ayudar, no un catálogo. Cada pilar lleva, en este
+// orden, su ícono, cuándo te sirve, qué hago, los métodos y el caso donde se ve aplicado.
+// · «Cuándo te sirve» nombra un dolor que quien visita reconoce como suyo, en lenguaje de todos los días.
+// · Medidas en escritorio (verify las revisa en 1366 y 1440, en español y en inglés): «Cuándo te sirve» en 3 renglones,
+//   «Qué hago» en 3 y los métodos en 4 filas de chips. Si cambias un texto o un chip, ajusta para que no se salga.
+// · Métodos: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
+// · Sin anglicismos en los títulos en español («Investigación», no «Research») ni siglas que se lean de otra forma:
+//   «documento de requisitos», no «PRD» (hay quien lo lee como un partido político).
+// · «Míralo en el caso», no «caso de éxito»: el de las Guías de Banxico es una propuesta con datos simulados y el de
+//   crédito personal publica el proceso, no las cifras del cliente. Sin «Caso NN»: la numeración no se muestra (PR #41). Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
+// · Producto: documento de requisitos completo para cualquier tipo de producto; construye de punta a punta solo si es
+//   un proyecto web (Andrés, 12 de diciembre de 2026). Trabajemos y Preguntas rápidas dicen lo mismo.
+const PILARES = [
+  { icono: 'lupa', caso: '/portfolio/credito-personal/',
+    es: { titulo: 'Investigación para decidir',
+      cuando: 'Tus clientes abandonan el registro o el pago a la mitad, nadie sabe por qué y cada quien tiene su teoría.',
+      que: 'Hablo con tus clientes y pruebo con ellos antes de construir, para que cada decisión llegue con evidencia y no con suposiciones. Llevo 600+ entrevistas y pruebas de usabilidad.',
+      metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Evaluación de accesibilidad', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'Priorización MoSCoW'],
+      ejemplo: 'Crédito personal en línea' },
+    en: { titulo: 'Research that drives decisions',
+      cuando: 'Customers quit halfway through sign-up or payment, nobody knows why and everyone has a theory.',
+      que: 'I talk to your customers and test with them before anything gets built, so every decision comes with evidence, not guesses. I’ve run 600+ interviews and usability tests.',
+      metodos: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Accessibility evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'MoSCoW prioritization'],
+      ejemplo: 'Online personal loans' } },
+  { icono: 'ruta', caso: '/portfolio/guias-banxico/',
+    es: { titulo: 'Producto de punta a punta',
+      cuando: 'Tienes una idea, pero nadie ha escrito qué se construye, para quién y cómo saber si funciona.',
+      que: 'En cualquier tipo de producto escribo todo lo que lleva un documento de requisitos: flujos, historias, criterios y casos de prueba. Si es un proyecto web, también lo construyo.',
+      metodos: ['Documento de requisitos', 'Diagramas de flujo', 'Historias de usuario', 'Criterios de aceptación', 'Casos de uso', 'Casos de prueba', 'Reglas de cada campo', 'Wireframes y prototipos', 'Figma', 'HTML, CSS y JavaScript', 'Pruebas automáticas'],
+      ejemplo: 'Transferencias con las Guías de Banxico' },
+    en: { titulo: 'End-to-end product',
+      cuando: 'You have an idea, but nobody has written down what gets built, for whom and how to know it works.',
+      que: 'For any kind of product, I write everything a requirements document needs: flows, user stories, acceptance criteria and test cases. If it’s a web project, I build it too.',
+      metodos: ['Requirements document', 'Flow diagrams', 'User stories', 'Acceptance criteria', 'Use cases', 'Test cases', 'Field rules', 'Wireframes and prototypes', 'Figma', 'HTML, CSS and JavaScript', 'Automated tests'],
+      ejemplo: 'Transfers under Banxico’s Guidelines' } },
+  { icono: 'destello', caso: '/portfolio/este-sitio/',
+    es: { titulo: 'Experiencias con IA',
+      cuando: 'Quieres sumar IA, pero no sabes dónde ponerla, cómo preguntará tu cliente ni qué debe responderle.',
+      que: 'Lideré la iteración de prompts de apps educativas con OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construyo con IA como copiloto, revisando cada cambio.',
+      metodos: ['Diseño de prompts', 'Iteración con personas usuarias', 'Evaluación con especialistas', 'Pruebas de contenido', 'Encuestas', 'Journey mapping', 'Apps con OpenAI', 'Python en Google Colab', 'Desarrollo asistido por IA', 'ChatGPT, Claude y Gemini'],
+      ejemplo: 'Este sitio' },
+    en: { titulo: 'AI experiences',
+      cuando: 'You want to add AI, but don’t know where it fits, how your customers will ask or what it should answer.',
+      que: 'I led prompt iteration for educational apps built on OpenAI: half the development time and 94% satisfaction. And I build with AI as a copilot, reviewing every change.',
+      metodos: ['Prompt design', 'Iteration with users', 'Evaluation with specialists', 'Content testing', 'Surveys', 'Journey mapping', 'Apps with OpenAI', 'Python in Google Colab', 'AI-assisted development', 'ChatGPT, Claude and Gemini'],
+      ejemplo: 'This site' } },
+];
+
+/** Un pilar de «Lo que hago»: ícono y título, cuándo te sirve, qué hago, métodos y el caso donde se ve. */
+function pilar(i, p) {
+  const t = (es, en) => (i === 'en' ? en : es);
+  const { titulo, cuando, que, metodos, ejemplo } = p[i];
+  return `<article>
+      <div class="hago-para">
+        <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
+        <p class="hago-cuando"><span class="hago-k">${t('Cuándo te sirve', 'When it helps')}</span> <span class="hago-cuando-t">${cuando}</span></p>
+      </div>
+      <div class="hago-como">
+        <p class="hago-que">${que}</p>
+        <ul aria-label="${t('Métodos', 'Methods')}: ${titulo}" class="chips">${metodos.map((m) => `<li class="chip">${m}</li>`).join('')}</ul>
+        <p class="hago-caso">${t('Míralo en el caso:', 'See it in the case study:')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
+      </div>
+    </article>`;
+}
+
 /** Tarjeta de un perfil de «¿Qué te trae por aquí?»: toda la tarjeta es un enlace; el tiempo va debajo del destino. */
 function ruta(i, r) {
   const d = destino(i, r.href);
@@ -124,30 +189,10 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('Un titular y tres maneras de llegar a la evidencia.', 'One headline and three ways to reach the evidence.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('En qué puedo ayudarte, cuándo te sirve y dónde verlo hecho.', 'How I can help, when it’s useful and where to see it done.')}</p></hgroup>
   <div>
   <div class="hago">
-    <article>
-      <h3 class="h3">${t('Research que decide', 'Research that drives decisions')}</h3>
-      <p>${t('Entrevistas, pruebas de usabilidad, card sorting, tree testing, evaluación heurística, encuestas y A/B testing. En pagos: 70+ entrevistas y 100+ pruebas de usabilidad con comercios, usuarios finales y equipos de operación, priorizadas con MoSCoW.', 'Interviews, usability tests, card sorting, tree testing, heuristic evaluation, surveys and A/B testing. In payments: 70+ interviews and 100+ usability tests with merchants, end users and operations teams, prioritized with MoSCoW.')}</p>
-      <ul aria-label="${t('Métodos', 'Methods')}" class="chips">
-        <li class="chip">${t('Usabilidad', 'Usability')}</li><li class="chip">${t('Entrevistas', 'Interviews')}</li><li class="chip">Card sorting</li><li class="chip">Tree testing</li><li class="chip">Atomic Research</li><li class="chip">Research Ops</li>
-      </ul>
-    </article>
-    <article>
-      <h3 class="h3">${t('Producto de punta a punta', 'End-to-end product')}</h3>
-      <p>${t('De la norma al código: PRD, historias de usuario con criterios de aceptación, casos de prueba, prototipo con datos simulados en pesos mexicanos, despliegue y seguridad. Cada requisito se puede rastrear hasta su fuente oficial y hasta la prueba que lo verifica.', 'From regulation to code: PRD, user stories with acceptance criteria, test cases, a prototype with simulated data in Mexican pesos, deployment and security. Every requirement traces back to its official source and forward to the test that verifies it.')}</p>
-      <ul aria-label="${t('Entregables de producto', 'Product deliverables')}" class="chips">
-        <li class="chip">PRD</li><li class="chip">${t('Historias y criterios', 'Stories and criteria')}</li><li class="chip">${t('Casos de prueba', 'Test cases')}</li><li class="chip">HTML, CSS, JS</li><li class="chip">${t('Pruebas automáticas', 'Automated tests')}</li><li class="chip">${t('Trazabilidad normativa', 'Regulatory traceability')}</li>
-      </ul>
-    </article>
-    <article>
-      <h3 class="h3">${t('Experiencias con IA', 'AI experiences')}</h3>
-      <p>${t('En una empresa anterior lideré la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y uso la IA para construir: este sitio está hecho con IA como copiloto, con cada cambio revisado y aprobado por mí antes de publicarse.', 'At a previous company I led prompt iteration for OpenAI-based apps: half the development time and 94% satisfaction. And I use AI to build: this site is made with AI as a copilot, and I review and approve every change before it ships.')}</p>
-      <ul aria-label="${t('IA', 'AI')}" class="chips">
-        <li class="chip">${t('Diseño de prompts', 'Prompt design')}</li><li class="chip">${t('Apps con OpenAI', 'OpenAI apps')}</li><li class="chip">${t('IA como copiloto', 'AI as a copilot')}</li>
-      </ul>
-    </article>
+    ${PILARES.map((p) => pilar(i, p)).join('\n    ')}
   </div>
   ${cierre(t('Cómo llegué aquí, mi proceso y mis herramientas.', 'How I got here, my process and my tools.'), enlace(i, '/sobre-mi/', t('Sobre mí', 'About me')))}
   </div>
@@ -190,7 +235,7 @@ ${mapa(i)}
         ${filaCaso('03', i)}
       </div>
     </div>
-    ${cierre(t('Cada caso con su alcance, qué incluye mi PRD y qué entrego de punta a punta.', 'Each case study with its scope, what my PRD includes and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todos los casos', 'All case studies')))}
+    ${cierre(t('Cada caso con su alcance, qué incluye mi documento de requisitos y qué entrego de punta a punta.', 'Each case study with its scope, what my requirements document includes and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todos los casos', 'All case studies')))}
   </div>
 </section>
 ${t(`
@@ -225,7 +270,7 @@ export default (i = 'es') => {
   return {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
-    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, PRDs, prototyping, interaction design and accessibility, with regulation in view.'),
+    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, documentos de requisitos, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, requirements documents, prototyping, interaction design and accessibility, with regulation in view.'),
     body: cuerpo(i),
     jsonld: {
       '@context': 'https://schema.org',

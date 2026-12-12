@@ -1,7 +1,7 @@
 // Íconos de línea del sitio: 24 × 24, trazo redondeado, sin relleno. Siempre decorativos (aria-hidden):
 // el texto de al lado dice lo mismo. Sin logos de marcas (Visa, Google, bancos): solo objetos genéricos.
 // Los usan las tarjetas de los casos (src/casos.mjs), el dominio de la tarjeta «Trayectoria en resumen» (src/components.mjs)
-// y los cinco perfiles de «¿Qué te trae por aquí?» en la portada (src/pages/inicio.mjs).
+// los cinco perfiles de «¿Qué te trae por aquí?» y los tres pilares de «Lo que hago» en la portada (src/pages/inicio.mjs).
 
 export const ICONOS = {
   sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
@@ -25,6 +25,13 @@ export const ICONOS = {
   revision: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9zM9 13.5l2 2 4-4.5"/>',
   // Quieres una mentoría: la brújula que orienta
   brujula: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8z"/>',
+  // Pilares de «Lo que hago» (Andrés, 11 de diciembre de 2026)
+  // Research que decide: la lupa que investiga, con su brillo para no confundirse con la de «reclutar»
+  lupa: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.6 9.2a3.2 3.2 0 0 1 2.4-2.1"/>',
+  // Producto de punta a punta: un camino que sale de un punto y llega a la bandera
+  ruta: '<circle cx="5.5" cy="18.5" r="2"/><path d="M7.5 18.5h8a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5H14M18 9.5V2.5M18 3h3.5l-1.1 1.8 1.1 1.8H18"/>',
+  // Experiencias con IA: el destello, sin logo de ninguna marca de IA
+  destello: '<path d="M11 4.5c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z"/><path d="M18.5 2.5v4M16.5 4.5h4"/>',
 };
 
 /** Ícono decorativo listo para insertar. `clase` es la caja que lo envuelve. */
