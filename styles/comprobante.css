@@ -149,7 +149,7 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago .hago-cuando{margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-size:15.5px;line-height:1.5}
 .hago-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
 .hago p{color:var(--ink-soft);font-size:16px}
-.hago-como>p:first-child{margin-top:0}
+.hago .hago-que{margin-top:0}
 .hago .chips{margin:14px 0 0}
 .hago .hago-caso{margin:14px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}

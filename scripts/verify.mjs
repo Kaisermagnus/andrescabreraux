@@ -750,6 +750,15 @@ if (BROWSER) {
             const renglones = new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size;
             return { dest: a.querySelector('.ruta-dest')?.textContent, quien: a.querySelector('.ruta-quien')?.textContent.trim(), debajo: t.top >= d.bottom - 1, renglones };
           }),
+          pilares: [...document.querySelectorAll('#que-hago article')].map((a) => {
+            const renglones = (el) => { if (!el) return 0; const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+            return {
+              titulo: a.querySelector('h3')?.textContent.trim(),
+              cuando: renglones(a.querySelector('.hago-cuando-t')),
+              que: renglones(a.querySelector('.hago-que')),
+              chips: new Set([...a.querySelectorAll('.chips .chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size,
+            };
+          }),
         };
       });
       const limite = height - 16;
@@ -782,6 +791,13 @@ if (BROWSER) {
       // Andrés, 10 de diciembre de 2026: cada descripción de «¿Qué te trae por aquí?» cabe en dos renglones en escritorio,
       // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
       if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
+      // Andrés, 12 de diciembre de 2026: en «Lo que hago», cada «Cuándo te sirve» ocupa 3 renglones, cada «Qué hago» 3 y
+      // los métodos 4 filas de chips, en escritorio. Así los tres pilares se leen parejos.
+      if (width >= 1280) for (const pl of hero.pilares) {
+        for (const [parte, medida, esperado] of [['«Cuándo te sirve»', pl.cuando, 3], ['«Qué hago»', pl.que, 3], ['los métodos', pl.chips, 4]]) {
+          if (medida !== esperado) falla('Portada', `en ${nombre}, ${parte} de «${pl.titulo}» ${parte === 'los métodos' ? `ocupan ${medida} filas de chips` : `ocupa ${medida} renglones`}; deben ser ${esperado}`);
+        }
+      }
       await ctxP.close();
     }
 

@@ -74,45 +74,51 @@ const RUTAS = [
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
-// «Lo que hago» (Andrés, 11 de diciembre de 2026): tres formas de ayudar, no un catálogo. Cada pilar lleva, en este orden,
-// su ícono, cuándo le sirve a quien lee (una situación concreta, en lenguaje de todos los días), qué hago, los métodos
-// (todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado) y el caso donde se ve aplicado.
-// Sin siglas que se presten a otra lectura: «documento de requisitos», no «PRD» (hay quien lo lee como un partido
-// político). «Míralo en», no «caso de éxito»: el Caso 00 es una propuesta con datos simulados y el Caso 04 publica
-// el proceso, no las cifras del cliente. Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
+// «Lo que hago» (Andrés, 11 y 12 de diciembre de 2026): tres formas de ayudar, no un catálogo. Cada pilar lleva, en este
+// orden, su ícono, cuándo te sirve, qué hago, los métodos y el caso donde se ve aplicado.
+// · «Cuándo te sirve» nombra un dolor que quien visita reconoce como suyo, en lenguaje de todos los días.
+// · Medidas en escritorio (verify las revisa en 1366 y 1440, en español y en inglés): «Cuándo te sirve» en 3 renglones,
+//   «Qué hago» en 3 y los métodos en 4 filas de chips. Si cambias un texto o un chip, ajusta para que no se salga.
+// · Métodos: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
+// · Sin anglicismos en los títulos en español («Investigación», no «Research») ni siglas que se lean de otra forma:
+//   «documento de requisitos», no «PRD» (hay quien lo lee como un partido político).
+// · «Míralo en», no «caso de éxito»: el Caso 00 es una propuesta con datos simulados y el Caso 04 publica el proceso,
+//   no las cifras del cliente. Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
+// · Producto: documento de requisitos completo para cualquier tipo de producto; construye de punta a punta solo si es
+//   un proyecto web (Andrés, 12 de diciembre de 2026). Trabajemos y Preguntas rápidas dicen lo mismo.
 const PILARES = [
   { icono: 'lupa', caso: '/portfolio/credito-personal/',
-    es: { titulo: 'Research que decide',
-      cuando: 'Tus clientes abandonan un registro o un pago y nadie sabe por qué.',
-      que: 'Hablo con tus clientes y pruebo con ellos antes de construir, para que cada decisión llegue con evidencia. Llevo 600+ entrevistas y pruebas de usabilidad.',
+    es: { titulo: 'Investigación para decidir',
+      cuando: 'Tus clientes abandonan el registro o el pago a la mitad, nadie sabe por qué y cada quien tiene su teoría.',
+      que: 'Hablo con tus clientes y pruebo con ellos antes de construir, para que cada decisión llegue con evidencia y no con suposiciones. Llevo 600+ entrevistas y pruebas de usabilidad.',
       metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Evaluación de accesibilidad', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'Priorización MoSCoW'],
       ejemplo: 'Caso 04 · Crédito personal en línea' },
     en: { titulo: 'Research that drives decisions',
-      cuando: 'Your customers drop off a sign-up or a payment and nobody knows why.',
-      que: 'I talk to your customers and test with them before anything gets built, so every decision comes with evidence. I’ve run 600+ interviews and usability tests.',
+      cuando: 'Customers quit halfway through sign-up or payment, nobody knows why and everyone has a theory.',
+      que: 'I talk to your customers and test with them before anything gets built, so every decision comes with evidence, not guesses. I’ve run 600+ interviews and usability tests.',
       metodos: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Accessibility evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Benchmarking', 'Journey mapping', 'Atomic Research', 'MoSCoW prioritization'],
       ejemplo: 'Case 04 · Online personal loans' } },
   { icono: 'ruta', caso: '/portfolio/guias-banxico/',
     es: { titulo: 'Producto de punta a punta',
-      cuando: 'Tienes una idea o una regla nueva que seguir, y nadie ha escrito qué se construye, para quién y cómo saber que funciona.',
-      que: 'Escribo el documento de requisitos de producto, diseño el flujo y el prototipo, y acompaño al equipo hasta producción. Así llevé módulos de app, dashboard y terminal de cobro.',
-      metodos: ['Documento de requisitos', 'Historias de usuario', 'Criterios de aceptación', 'Casos de prueba', 'Diagramas de flujo', 'Wireframes y prototipos', 'Especificación funcional', 'Figma', 'HTML, CSS y JavaScript', 'Pruebas automáticas', 'Scrum y Shape Up'],
+      cuando: 'Tienes una idea, pero nadie ha escrito qué se construye, para quién y cómo saber si funciona.',
+      que: 'En cualquier tipo de producto escribo todo lo que lleva un documento de requisitos: flujos, historias, criterios y casos de prueba. Si es un proyecto web, también lo construyo.',
+      metodos: ['Documento de requisitos', 'Diagramas de flujo', 'Historias de usuario', 'Criterios de aceptación', 'Casos de uso', 'Casos de prueba', 'Reglas de cada campo', 'Wireframes y prototipos', 'Figma', 'HTML, CSS y JavaScript', 'Pruebas automáticas'],
       ejemplo: 'Caso 00 · Transferencias con las Guías de Banxico' },
     en: { titulo: 'End-to-end product',
-      cuando: 'You have an idea or a new rule to follow, and nobody has written down what gets built, for whom and how to know it works.',
-      que: 'I write the product requirements document, design the flow and the prototype, and stay with the team until it’s live. That’s how I took app, dashboard and payment terminal modules to production.',
-      metodos: ['Requirements document', 'User stories', 'Acceptance criteria', 'Test cases', 'Flow diagrams', 'Wireframes and prototypes', 'Functional specs', 'Figma', 'HTML, CSS and JavaScript', 'Automated tests', 'Scrum and Shape Up'],
+      cuando: 'You have an idea, but nobody has written down what gets built, for whom and how to know it works.',
+      que: 'For any kind of product, I write everything a requirements document needs: flows, user stories, acceptance criteria and test cases. If it’s a web project, I build it too.',
+      metodos: ['Requirements document', 'Flow diagrams', 'User stories', 'Acceptance criteria', 'Use cases', 'Test cases', 'Field rules', 'Wireframes and prototypes', 'Figma', 'HTML, CSS and JavaScript', 'Automated tests'],
       ejemplo: 'Case 00 · Transfers under Banxico’s Guidelines' } },
   { icono: 'destello', caso: '/portfolio/este-sitio/',
     es: { titulo: 'Experiencias con IA',
-      cuando: 'Vas a sumar IA a tu producto y necesitas saber si sus respuestas le sirven a quien las lee.',
-      que: 'En una empresa anterior lideré la iteración de prompts de apps con OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construyo con IA como copiloto, revisando cada cambio.',
-      metodos: ['Diseño de prompts', 'Iteración con personas usuarias', 'Pruebas de contenido', 'Apps con OpenAI', 'Python en Google Colab', 'Desarrollo asistido por IA', 'ChatGPT, Claude y Gemini'],
+      cuando: 'Quieres sumar IA, pero no sabes dónde ponerla, cómo preguntará tu cliente ni qué debe responderle.',
+      que: 'Lideré la iteración de prompts de apps educativas con OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construyo con IA como copiloto, revisando cada cambio.',
+      metodos: ['Diseño de prompts', 'Iteración con personas usuarias', 'Evaluación con especialistas', 'Pruebas de contenido', 'Encuestas', 'Journey mapping', 'Apps con OpenAI', 'Python en Google Colab', 'Desarrollo asistido por IA', 'ChatGPT, Claude y Gemini'],
       ejemplo: 'Caso 01 · Este sitio' },
     en: { titulo: 'AI experiences',
-      cuando: 'You’re adding AI to your product and need to know whether its answers actually help the people reading them.',
-      que: 'At a previous company I led prompt iteration for OpenAI apps: half the development time and 94% satisfaction. And I build with AI as a copilot, reviewing every change.',
-      metodos: ['Prompt design', 'Iteration with users', 'Content testing', 'OpenAI apps', 'Python in Google Colab', 'AI-assisted development', 'ChatGPT, Claude and Gemini'],
+      cuando: 'You want to add AI, but don’t know where it fits, how your customers will ask or what it should answer.',
+      que: 'I led prompt iteration for educational apps built on OpenAI: half the development time and 94% satisfaction. And I build with AI as a copilot, reviewing every change.',
+      metodos: ['Prompt design', 'Iteration with users', 'Evaluation with specialists', 'Content testing', 'Surveys', 'Journey mapping', 'Apps with OpenAI', 'Python in Google Colab', 'AI-assisted development', 'ChatGPT, Claude and Gemini'],
       ejemplo: 'Case 01 · This site' } },
 ];
 
@@ -123,10 +129,10 @@ function pilar(i, p) {
   return `<article>
       <div class="hago-para">
         <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
-        <p class="hago-cuando"><span class="hago-k">${t('Cuándo te sirve', 'When it helps')}</span> ${cuando}</p>
+        <p class="hago-cuando"><span class="hago-k">${t('Cuándo te sirve', 'When it helps')}</span> <span class="hago-cuando-t">${cuando}</span></p>
       </div>
       <div class="hago-como">
-        <p>${que}</p>
+        <p class="hago-que">${que}</p>
         <ul aria-label="${t('Métodos', 'Methods')}: ${titulo}" class="chips">${metodos.map((m) => `<li class="chip">${m}</li>`).join('')}</ul>
         <p class="hago-caso">${t('Míralo en el', 'See it in')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
       </div>
