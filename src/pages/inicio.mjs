@@ -226,12 +226,12 @@ export default (i = 'es') => {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
     // Descripción y vista previa al compartir (Andrés, 11 de diciembre de 2026): abren con la frase del hero, con su verbo
-    // por defecto, y siguen con las cifras de la tarjeta «Trayectoria en resumen»: 17 años en tecnología (Andrés, 12 de
-    // diciembre de 2026: «tecnología», «tech» en inglés) y los 4+ en servicios financieros siempre atados a ese total
-    // (sueltos se leían como toda la carrera). La portada es la verdad: si cambia el hero, cambian solas. El título para
-    // compartir y la imagen salen de src/compartir.mjs.
-    description: t(`${VERBOS[0]} ${FRASE} 17 años en tecnología, 4+ de ellos en servicios financieros, desde Guadalajara.`,
-      `I ${VERBS[0]} ${PHRASE} 17 years in tech, 4+ of them in financial services, based in Guadalajara.`),
+    // por defecto, y siguen con las cifras de la tarjeta «Trayectoria en resumen»: más de 17 años en tecnología (Andrés,
+    // 12 de diciembre de 2026: «Más de 17 años»; en inglés «17+ years in tech») y los 4+ en servicios financieros siempre
+    // atados a ese total (sueltos se leían como toda la carrera). La portada es la verdad: si cambia el hero, cambian
+    // solas. El título para compartir y la imagen salen de src/compartir.mjs.
+    description: t(`${VERBOS[0]} ${FRASE} Más de 17 años en tecnología, 4+ de ellos en servicios financieros, desde Guadalajara.`,
+      `I ${VERBS[0]} ${PHRASE} 17+ years in tech, 4+ of them in financial services, based in Guadalajara.`),
     compartir: { frase: t(`${VERBOS[0]} ${FRASE}`, `I ${VERBS[0]} ${PHRASE}`) },
     body: cuerpo(i),
     jsonld: {
