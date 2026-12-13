@@ -9,8 +9,6 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../src/site.mjs';
 import { esExterno } from '../src/enlaces.mjs';
-import { palabras, minutos, textoLectura, destino } from '../src/lectura.mjs';
-import { idiomaDeRuta } from '../src/i18n.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -116,29 +114,24 @@ for (const [ruta, h] of html) {
   for (const m of h.matchAll(/data-(pendiente|confirmar)="([^"]+)"/g)) marcas.push({ ruta, tipo: m[1], id: m[2] });
 }
 
-// Portada: cada perfil de «¿Qué te trae por aquí?» lleva su ícono, decorativo (el texto de al lado dice lo mismo).
-// Vale igual para la portada en inglés (/en/): mismas reglas, con el tiempo en inglés y medido sobre lo que abre su enlace.
+// Portada: «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026) son tres públicos, cada uno con su ícono decorativo
+// (el texto de al lado dice lo mismo), quiénes son, cómo puedo ayudarte en 20 palabras o menos y a dónde ir. Sin tiempo
+// de lectura: «es ambiguo». Vale igual para la portada en inglés (/en/). Los dos renglones del mensaje se miden abajo,
+// con el navegador; que cada enlace lleve a una página o un ancla que existe lo revisa la pasada de enlaces.
 for (const portada of ['/', '/en/']) {
-  const i = idiomaDeRuta(portada);
-  const rutas = [...(html.get(portada) ?? '').matchAll(/<a class="ruta"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1]);
-  if (!rutas.length) falla(portada, 'no se encontraron los perfiles de «¿Qué te trae por aquí?»');
-  for (const r of rutas) {
-    const quien = (r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '';
-    if (!/^<span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(quien)) falla(portada, `el perfil «${textoPlano(quien).trim()}» no lleva su ícono decorativo (aria-hidden)`);
+  const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  const publicos = [...sec.matchAll(/<li class="publico">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  if (publicos.length !== 3) falla(portada, `«¿Qué te trae por aquí?» debe tener 3 públicos y tiene ${publicos.length}`);
+  for (const r of publicos) {
+    const nombre = textoPlano((r.match(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
+    if (!/<h3 class="ruta-nombre"><span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(r)) falla(portada, `el público «${nombre}» no lleva su ícono decorativo (aria-hidden)`);
+    if (!/<p class="ruta-para">[^<]+<\/p>/.test(r)) falla(portada, `el público «${nombre}» no dice quiénes son`);
+    const que = textoPlano((r.match(/<p class="ruta-que">([\s\S]*?)<\/p>/) || [])[1] ?? '').trim().split(' ').filter(Boolean).length;
+    if (!que) falla(portada, `el público «${nombre}» no dice cómo puedo ayudarte`);
+    else if (que > 20) falla(portada, `el mensaje de «${nombre}» tiene ${que} palabras; el máximo es 20`);
+    if (!/<p class="ruta-ir"><a class="ruta" href="[^"]+"/.test(r)) falla(portada, `el público «${nombre}» no dice a dónde ir`);
   }
-  // Andrés, 9 de diciembre de 2026: el tiempo estimado va debajo del enlace. Desde el 10 de diciembre de 2026 cada
-  // descripción cabe en dos renglones en escritorio (se mide abajo, con el navegador) en lugar de tener 17 palabras.
-  // El tiempo es el de lectura de lo que abre el enlace (página o sección), medido igual que al compilar (src/lectura.mjs).
-  const mains = new Map([...html].map(([r, h]) => [r, (h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] ?? '']));
-  for (const m of (html.get(portada) ?? '').matchAll(/<a class="ruta" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
-    const [, href, r] = m;
-    const perfil = textoPlano((r.match(/<span class="ruta-quien">([\s\S]*?)<\/span><span class="ruta-que">/) || [])[1] ?? '').trim();
-    const ir = (r.match(/<span class="ruta-ir"><span class="ruta-dest">[^<]+<\/span>(?: <span class="en-es">[^<]*<\/span>)?<span class="ruta-t">([^<]*)<\/span><\/span>/) || [])[1];
-    if (ir == null) { falla(portada, `en «${perfil}» el tiempo estimado no va debajo del enlace (ruta-dest y luego ruta-t)`); continue; }
-    let esperado;
-    try { esperado = textoLectura(minutos(palabras(destino(mains, href.replace(BASE, '')))), i); } catch (e) { falla(portada, e.message); continue; }
-    if (ir !== esperado) falla(portada, `«${perfil}» dice «${ir}», pero lo que abre su enlace (${href.replace(BASE, '')}) se lee en «${esperado}»`);
-  }
+  if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
 // «Lo que hago» (Andrés, 11 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve, sus
@@ -182,6 +175,10 @@ for (const f of publicables) {
   // publicación de una nota sí vale: dice cuándo se escribió.
   const caduca = t.match(/A \d+ días de que|faltan \d+ días|(?:become|becomes|will be) mandatory/i);
   if (caduca) falla(donde, `texto que caduca con el tiempo («${caduca[0]}»): ancla la fecha, por ejemplo «obligatorias el 14 de diciembre de 2026»`);
+  // Casos sin número (Andrés, 12 de diciembre de 2026: «no aporta nada, la gente lo ignora»). Cada caso se nombra por su
+  // título o su tema. Se revisa el archivo crudo para cubrir también <title>, metadatos e índices del buscador y del asistente.
+  const numerado = crudo.match(/\b(?:Casos?|Cases?|Case stud(?:y|ies)) \d{2}\b/);
+  if (numerado) falla(donde, `caso con número («${numerado[0]}»): nómbralo por su título o su tema, por ejemplo «el caso de las Guías de Banxico»`);
 }
 
 // Habilidades del CV y Skills del Resume (Andrés, 9 de diciembre de 2026): sin regulación ni trazabilidad normativa, para no
@@ -241,6 +238,14 @@ else {
   if (indice.s.filter((sug) => sug.d).length < 4) falla(nombre, 'con el campo vacío deben ofrecerse al menos 4 búsquedas sugeridas');
 }
 }
+
+// ---------- 4e. Vista previa al compartir: descripción, Open Graph, tarjeta de X e imagen (scripts/verify-compartir.mjs) ----------
+const compartir = await import('./verify-compartir.mjs');
+compartir.estatico({ html, falla, DIST, SITE: site.url });
+
+// ---------- 4f. Posicionamiento: indexación, mapa del sitio y datos estructurados (scripts/verify-seo.mjs) ----------
+const seo = await import('./verify-seo.mjs');
+seo.estatico({ html, falla, DIST, SITE: site.url });
 
 // ---------- 4d. Idiomas: lang de cada página, pares hreflang, selector, enlaces a páginas sin traducción ----------
 const idiomas = await import('./verify-idiomas.mjs');
@@ -744,11 +749,11 @@ if (BROWSER) {
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
-            const d = caja(a.querySelector('.ruta-dest')), t = caja(a.querySelector('.ruta-t'));
-            const que = a.querySelector('.ruta-que'), rango = document.createRange();
-            rango.selectNodeContents(que);
-            const renglones = new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size;
-            return { dest: a.querySelector('.ruta-dest')?.textContent, quien: a.querySelector('.ruta-quien')?.textContent.trim(), debajo: t.top >= d.bottom - 1, renglones };
+            // Cada enlace de un público; el mensaje se mide una vez por público, con su primer enlace.
+            const fila = a.closest('li.publico'), que = fila?.querySelector('.ruta-que'), rango = document.createRange();
+            if (que) rango.selectNodeContents(que);
+            const renglones = que && a === fila.querySelector('a.ruta') ? new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size : 0;
+            return { dest: a.querySelector('.ruta-dest')?.textContent, quien: fila?.querySelector('.ruta-nombre')?.textContent.trim(), alto: caja(a).height, renglones };
           }),
           pilares: [...document.querySelectorAll('#que-hago article')].map((a) => {
             const renglones = (el) => { if (!el) return 0; const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
@@ -787,7 +792,8 @@ if (BROWSER) {
         if (hero.hablemos.bottom > limite) falla('Portada', `en ${nombre} «Hablemos» queda abajo del primer pliegue`);
       }
       if (!hero.cv) falla('Portada', 'la tarjeta «Trayectoria en resumen» ya no lleva al CV: es el único acceso al CV desde el inicio');
-      for (const r of hero.rutas) if (!r.debajo) falla('Portada', `en ${nombre} el tiempo estimado de «${r.dest}» no queda debajo del enlace`);
+      // A dónde ir, en «¿Qué te trae por aquí?»: cada enlace es fácil de tocar (WCAG 2.5.8 pide 24 px; el sitio da 32).
+      for (const r of hero.rutas) if (r.alto < 24) falla('Portada', `en ${nombre} el enlace «${r.dest}» mide ${Math.round(r.alto)} px de alto; el mínimo es 24`);
       // Andrés, 10 de diciembre de 2026: cada descripción de «¿Qué te trae por aquí?» cabe en dos renglones en escritorio,
       // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
       if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
@@ -947,6 +953,7 @@ if (BROWSER) {
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
+    await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {
     await browser.close();
     srv.close();

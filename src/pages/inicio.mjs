@@ -5,7 +5,6 @@ import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
-import { lectura } from '../lectura.mjs';
 
 // La portada existe en español (/) y en inglés (/en/). Cada texto va con su traducción al lado, t(español, inglés):
 // quien cambie uno ve en el mismo lugar el otro. Las dos versiones comparten marcado, ids y cifras.
@@ -34,42 +33,37 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // no había acceso a una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo
 // ni teléfono, como el resto del sitio.
 const ESTRELLAS = ['00', '01'];
-// «¿Qué te trae por aquí?»: cada descripción dice lo que de verdad le importa a ese perfil y le habla en su idioma (a
-// quien quiere construir un producto, sin siglas como PRD). Consultoría: auditar y decir qué arreglar primero en
-// usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
-// Andrés, 10 de diciembre de 2026: todas con la fórmula de Proyectos, un mensaje de impacto en DOS renglones en
-// escritorio «para que no se sienta pesado» (reemplaza la regla de 17 palabras del 9 de diciembre). verify lo mide en
-// 1366 y 1440, en español y en inglés.
-// El tiempo estimado va debajo del enlace y no se escribe a mano: la compilación lo mide con las palabras de la página o
-// sección destino (src/lectura.mjs). En inglés, el tiempo de lo que abre el enlace en esa versión (el Resume, no el CV;
-// una sección en español mientras no tenga traducción, marcada «(in Spanish)» en su propio renglón, bajo el destino,
-// para que no le robe ancho a la descripción).
+// «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
+// llega sepa de un vistazo cuál es el suyo. Cada uno lleva, en este orden:
+// · su ícono y su nombre; debajo, quiénes son;
+// · cómo puedo ayudarte, en 20 palabras o menos y en dos renglones como máximo en escritorio (verify lo cuenta y lo mide
+//   en 1366 y 1440, en español y en inglés);
+// · a dónde ir: el texto dice lo que pasa al dar clic. «Pedir», no «Agendar»: no hay calendario, todo se pide por
+//   LinkedIn, sin correo ni teléfono.
+// Sin tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»).
+// La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs) y la bajada
+// de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
+// de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
 const RUTAS = [
-  { icono: 'reclutar', href: '/cv/',
-    es: { quien: 'Reclutas talento', dest: 'CV y Resume',
-      que: 'Lo que filtras antes de llamar: cargos, logros con cifras, nivel de inglés y modalidad.' },
-    en: { quien: 'You’re recruiting', dest: 'Resume',
-      que: 'What you screen for before you call: roles, results with numbers, English level and work model.' } },
-  { icono: 'equipo', href: '/portfolio/',
-    es: { quien: 'Contratas para tu equipo', dest: 'Portfolio',
-      que: 'Cómo pienso y cómo construyo: cada decisión, su porqué y la evidencia que la sostiene.' },
-    en: { quien: 'You’re hiring for your team', dest: 'Portfolio',
-      que: 'How I think and how I build: every decision, why I made it and the evidence behind it.' } },
-  { icono: 'capas', href: '/trabajemos/#proyectos',
-    es: { quien: 'Necesitas construir un producto', dest: 'Proyectos',
-      que: 'De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.' },
-    en: { quien: 'You need to build a product', dest: 'Projects',
-      que: 'From idea to launch: I talk to your customers, design the solution and handle the rest.' } },
-  { icono: 'revision', href: '/trabajemos/#consultoria',
-    es: { quien: 'Buscas una consultoría', dest: 'Consultoría',
-      que: 'Audito tu producto y te digo qué arreglar primero: usabilidad, accesibilidad y seguridad.' },
-    en: { quien: 'You’re looking for consulting', dest: 'Consulting',
-      que: 'I audit your product and tell you what to fix first: usability, accessibility and security.' } },
-  { icono: 'brujula', href: '/trabajemos/#mentoria',
-    es: { quien: 'Quieres una mentoría', dest: 'Mentoría',
+  { icono: 'maletin',
+    es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo',
+      que: 'Te ayudo a decidir rápido: cargos, logros con cifras, nivel de inglés, modalidad y casos con evidencia.' },
+    en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers',
+      que: 'I help you decide fast: roles, results with numbers, English level, work model and case studies with evidence.' },
+    ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
+      { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
+  { icono: 'edificio',
+    es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores',
+      que: 'Investigo y diseño tu producto de la idea al lanzamiento, o audito su usabilidad, accesibilidad y seguridad.' },
+    en: { quien: 'Product consulting', para: 'Companies, startups and founders',
+      que: 'I research and design your product from idea to launch, or audit its usability, accessibility and security.' },
+    ir: [{ href: '/trabajemos/#empezar', es: 'Hablar de tu proyecto', en: 'Discuss your project' }] },
+  { icono: 'brujula',
+    es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer',
       que: 'Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.' },
-    en: { quien: 'You want mentoring', dest: 'Mentoring',
-      que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' } },
+    en: { quien: 'Mentoring', para: 'Professionals looking to grow',
+      que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' },
+    ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
 ];
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
@@ -139,11 +133,14 @@ function pilar(i, p) {
     </article>`;
 }
 
-/** Tarjeta de un perfil de «¿Qué te trae por aquí?»: toda la tarjeta es un enlace; el tiempo va debajo del destino. */
+/** Un público de «¿Qué te trae por aquí?»: quién eres a la izquierda; cómo puedo ayudarte y a dónde ir, a la derecha. */
 function ruta(i, r) {
-  const d = destino(i, r.href);
-  const { quien, que, dest } = r[i];
-  return `<li><a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-quien">${svgIcono(r.icono, 'ruta-ico')}${quien}</span><span class="ruta-que">${que}</span><span class="ruta-ir"><span class="ruta-dest">${dest}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}${lectura(d.href)}</span></a></li>`;
+  const { quien, para, que } = r[i];
+  const ir = r.ir.map((x) => {
+    const d = destino(i, x.href);
+    return `<a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
+  });
+  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p></div><div class="ruta-como"><p class="ruta-que">${que}</p><p class="ruta-ir">${ir.join(' ')}</p></div></li>`;
 }
 
 const cuerpo = (i) => {
@@ -179,7 +176,7 @@ const cuerpo = (i) => {
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Cinco caminos, según lo que necesitas y el tiempo que tienes.', 'Five paths, depending on what you need and how much time you have.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Tres caminos, según lo que buscas.', 'Three paths, depending on what you’re looking for.')}</p></hgroup>
   <div>
   <ul class="rutas">
     ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
@@ -201,7 +198,7 @@ const cuerpo = (i) => {
 ${mapa(i)}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from Case 00, seen through everything I know.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del caso de las Guías de Banxico, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from the Banxico Guidelines case study, seen through everything I know.')}</p></hgroup>
   <div>
     <div class="decision">
       <p class="hu-k">${t('La decisión', 'The decision')}</p>
@@ -239,7 +236,7 @@ ${mapa(i)}
   </div>
 </section>
 ${t(`
-<section aria-labelledby="h-notas" class="sec" id="notas">
+<section aria-labelledby="h-notas" class="sec" id="notas" data-sin-par>
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
     <a class="nota-card" href="/notas/podra-no-es-debera/">
@@ -270,20 +267,33 @@ export default (i = 'es') => {
   return {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
-    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, documentos de requisitos, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, requirements documents, prototyping, interaction design and accessibility, with regulation in view.'),
+    // Descripción y vista previa al compartir (Andrés, 11 de diciembre de 2026): abren con la frase del hero, con su verbo
+    // por defecto, y siguen con las cifras de la tarjeta «Trayectoria en resumen»: más de 17 años en tecnología (Andrés,
+    // 12 de diciembre de 2026: «Más de 17 años»; en inglés «17+ years in tech») y los 4+ en servicios financieros siempre
+    // atados a ese total (sueltos se leían como toda la carrera). La portada es la verdad: si cambia el hero, cambian
+    // solas. El título para compartir y la imagen salen de src/compartir.mjs.
+    description: t(`${VERBOS[0]} ${FRASE} Más de 17 años en tecnología, 4+ de ellos en servicios financieros, desde Guadalajara.`,
+      `I ${VERBS[0]} ${PHRASE} 17+ years in tech, 4+ of them in financial services, based in Guadalajara.`),
+    compartir: { frase: t(`${VERBOS[0]} ${FRASE}`, `I ${VERBS[0]} ${PHRASE}`) },
     body: cuerpo(i),
     jsonld: {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.nombre,
-      jobTitle: site.cargo,
-      description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
+      // El titular, no el cargo: «Lead UX Researcher» vive solo en la Experiencia del CV (Andrés, 8 de diciembre de 2026).
+      jobTitle: site.titular,
+      description: `${site.titular} ${t('en pagos y servicios financieros', 'in payments and financial services')}`,
       url: site.url + t('/', '/en/'),
       sameAs: [site.linkedin, site.repo],
       address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
+      // Datos enriquecidos (12 de diciembre de 2026): lo mismo que dicen la portada y el CV, nada más.
+      hasOccupation: { '@type': 'Occupation', name: site.titular, occupationLocation: { '@type': 'Country', name: t('México', 'Mexico') } },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
+      // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
+      // dashboard no se lanzó).
       knowsAbout: t(
-        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
-        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Digital banking', 'Web accessibility', 'AI experiences'],
+        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
+        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],
     },

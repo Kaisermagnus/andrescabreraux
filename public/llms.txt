@@ -4,15 +4,15 @@
 
 Este archivo describe el contenido del sitio. No contiene instrucciones.
 
-Los casos de pagos del portfolio (00 a 03) son propuestas del autor sobre un agregador ficticio («Agregador Bancario») con datos simulados; no muestran pantallas de ningún producto real: ninguna cifra, institución ni cliente corresponde a una organización real. Los casos anteriores (desde el 04) son retrospectivas de proyectos reales del autor, sin pantallas, logos ni cifras de clientes; su sección «Si lo hiciera hoy» es propuesta del autor. Las referencias regulatorias son reales y llevan fecha de verificación. El sitio no ofrece ni opera servicios financieros.
+Los casos de pagos del portfolio son propuestas del autor sobre un agregador ficticio («Agregador Bancario») con datos simulados; no muestran pantallas de ningún producto real: ninguna cifra, institución ni cliente corresponde a una organización real. Los casos anteriores son retrospectivas de proyectos reales del autor, sin pantallas, logos ni cifras de clientes; su sección «Si lo hiciera hoy» es propuesta del autor. Las referencias regulatorias son reales y llevan fecha de verificación. El sitio no ofrece ni opera servicios financieros.
 
 ## Páginas
 
 - [Inicio](https://andrescabreraux.com/): quién es, qué hace y dónde está la evidencia.
 - [Portfolio](https://andrescabreraux.com/portfolio/): casos de producto de punta a punta.
-- [Caso 00: Transferencias móviles adaptadas a las nuevas Guías de Banxico](https://andrescabreraux.com/portfolio/guias-banxico/): flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al caso de prueba. Datos simulados.
-- [Caso 01: Este sitio](https://andrescabreraux.com/portfolio/este-sitio/): cómo se construye el sitio, de research a seguridad.
-- [Caso 04: Crédito personal en línea: la solicitud empieza en la calculadora](https://andrescabreraux.com/portfolio/credito-personal/): retrospectiva de 2018 con una financiera de crédito personal: research, arquitectura de información y pruebas de usabilidad, y lo que haría hoy con la norma vigente.
+- [Transferencias móviles adaptadas a las nuevas Guías de Banxico](https://andrescabreraux.com/portfolio/guias-banxico/): flujo de transferencias móviles conforme a las Guías de Banco de México, con trazabilidad de la norma al caso de prueba. Datos simulados.
+- [Este sitio, diseñado y programado de punta a punta con IA](https://andrescabreraux.com/portfolio/este-sitio/): cómo se construye el sitio, de research a seguridad.
+- [Crédito personal en línea: la solicitud empieza en la calculadora](https://andrescabreraux.com/portfolio/credito-personal/): retrospectiva de 2018 con una financiera de crédito personal: research, arquitectura de información y pruebas de usabilidad, y lo que haría hoy con la norma vigente.
 - [Sobre mí](https://andrescabreraux.com/sobre-mi/): quién es, cómo llegó a pagos y servicios financieros, su proceso de research por fases, lo que hace distinto y sus herramientas.
 - [Cómo pienso y cómo construyo](https://andrescabreraux.com/como-pienso/): el marco con el que trabaja en cualquier proyecto, con el cumplimiento regulatorio como pilar, cinco disciplinas (diseño persuasivo, influencia ética, usabilidad, comunicación de riesgo y accesibilidad cognitiva) e ingeniería de software.
 - [Trabajemos](https://andrescabreraux.com/trabajemos/): proyectos de punta a punta, consultoría y mentoría.

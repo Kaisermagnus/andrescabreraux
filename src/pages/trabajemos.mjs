@@ -8,6 +8,8 @@ import { enlace } from '../i18n.mjs';
 // La portada es la verdad (Andrés, 10 de diciembre de 2026): la bajada de Proyectos, Consultoría y Mentoría repite la
 // descripción de su perfil en «¿Qué te trae por aquí?» (RUTAS en src/pages/inicio.mjs) y el resto la desarrolla sin
 // contradecirla. Consultoría: usabilidad, accesibilidad y seguridad; nunca asesoría legal ni de cumplimiento.
+// Desde el 12 de diciembre de 2026 la portada agrupa Proyectos y Consultoría en «Consultoría de producto», con
+// «Hablar de tu proyecto» hacia #empezar, y Mentoría lleva «Pedir una mentoría» hacia #mentoria, que dice cómo pedirla.
 
 const cuerpo = (i) => {
   const t = (es, en) => (i === 'en' ? en : es);
@@ -28,8 +30,8 @@ const cuerpo = (i) => {
       'Teams or founders with a payments, digital banking or financial services product in Mexico who want research, design and building in one person, following the regulation that applies to them from day one.')}</p></div>
     <div><h3>${t('Qué entrego', 'What I deliver')}</h3><ul><li>${t('Hablo con tus clientes para entender qué necesitan', 'I talk to your customers to learn what they need')}</li><li>${t('Un documento que todo el equipo entiende: qué se construye, para quién y cómo saber que funciona', 'One document the whole team understands: what gets built, for whom and how to know it works')}</li><li>${t('El diseño de la solución: flujo, prototipo y pantallas que cualquier persona puede usar', 'The design of the solution: flow, prototype and screens anyone can use')}</li><li>${t('Si es un proyecto web, la construcción, con pruebas, publicación y seguridad', 'If it’s a web project, the build, with tests, launch and security')}</li></ul></div>
     <div><h3>${t('Cómo se ve', 'What it looks like')}</h3><p>${t(
-      `Como el ${enlace(i, '/portfolio/guias-banxico/', 'Caso 00')} y este mismo sitio, el ${enlace(i, '/portfolio/este-sitio/', 'Caso 01')}: cada fase con su comprobante.`,
-      `Like ${enlace(i, '/portfolio/guias-banxico/', 'Case 00')} and this very site, ${enlace(i, '/portfolio/este-sitio/', 'Case 01')}: every phase with its proof.`)}</p></div>
+      `Como el ${enlace(i, '/portfolio/guias-banxico/', 'caso de las Guías de Banxico')} y el de ${enlace(i, '/portfolio/este-sitio/', 'este mismo sitio')}: cada fase con su comprobante.`,
+      `Like the ${enlace(i, '/portfolio/guias-banxico/', 'Banxico Guidelines case study')} and the one about ${enlace(i, '/portfolio/este-sitio/', 'this very site')}: every phase with its proof.`)}</p></div>
     <div><h3>${t('Qué no incluye', 'What it doesn’t include')}</h3><p>${t(
       'Operar dinero de terceros ni sustituir a tus socios regulados o a tu equipo de cumplimiento.',
       'Handling third parties’ money, or replacing your regulated partners or your compliance team.')}</p></div>
@@ -60,6 +62,9 @@ const cuerpo = (i) => {
     <ul class="chips" aria-label="${t('Temas e industrias de la mentoría', 'Mentoring topics and industries')}">
       <li class="chip">${t('Research y diseño UX', 'UX research and design')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
     </ul>
+    <p>${t(
+      `Para pedirla, <a href="${site.linkedin}">escríbeme por LinkedIn</a> con lo que quieres trabajar.`,
+      `To request it, <a href="${site.linkedin}">message me on LinkedIn</a> with what you want to work on.`)}</p>
     ${pend('mentoria-formato', t(
       'Formato, duración y costo de la mentoría, y si quieres ofrecer un cupo sin costo al mes. Es tu decisión; yo solo lo propongo.',
       'Format, length and price of the mentoring, and whether you want to offer one free slot a month. It’s your decision; I’m only proposing it.'), { lang: i })}

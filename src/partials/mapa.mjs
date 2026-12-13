@@ -118,7 +118,7 @@ const RECORRIDOS = {
       ['Dashboard', 'Se gestionan las cuentas.'],
     ],
     idea: 'Abrir la cuenta es la promesa; la primera transferencia es la prueba.',
-    enlace: ['/portfolio/guias-banxico/', 'Por eso el Caso 00 empieza ahí'],
+    enlace: ['/portfolio/guias-banxico/', 'Por eso mi caso de las Guías de Banxico empieza ahí'],
   },
   id: {
     estaciones: [
@@ -237,7 +237,7 @@ const EN = new Map([
   ['Se transfiere por SPEI o con QR, se pagan servicios y tandas.', 'Transfers by SPEI or QR, bill payments and <span lang="es-MX">tandas</span>.'],
   ['Se gestionan las cuentas.', 'Accounts are managed.'],
   ['Abrir la cuenta es la promesa; la primera transferencia es la prueba.', 'Opening the account is the promise; the first transfer is the proof.'],
-  ['Por eso el Caso 00 empieza ahí', 'That’s why Case 00 starts there'],
+  ['Por eso mi caso de las Guías de Banxico empieza ahí', 'That’s why my Banxico Guidelines case study starts there'],
   ['Inicio de sesión y primer registro.', 'Sign-in and first-time sign-up.'],
   ['Invitación y apertura con biométricos.', 'Invitation and account opening with biometrics.'],
   ['Meseros con PIN, roles y permisos.', 'Servers with PINs, roles and permissions.'],

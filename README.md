@@ -2,7 +2,7 @@
 
 Sitio personal de Andrés Cabrera, Product Designer en pagos y servicios financieros: portfolio, notas, CV en español y Resume en inglés.
 
-Es también el **Caso 00** del portfolio: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
+Es también uno de los casos del portfolio, «Este sitio»: la evidencia técnica de cómo construyo un producto de punta a punta, con IA como copiloto y con cada cambio revisado y aprobado por mí.
 
 ## Cómo está hecho
 
@@ -12,10 +12,10 @@ Es también el **Caso 00** del portfolio: la evidencia técnica de cómo constru
 - **Tipografías propias** (Newsreader, Archivo e IBM Plex Mono, licencia SIL OFL 1.1) en `public/fonts/`.
 - **Un solo archivo de JavaScript** (`src/js/sitio.js`), opcional: sin él, el sitio funciona completo.
 - **Buscador con sugerencias**: `src/busqueda.mjs` arma al compilar un índice JSON (con huella, en `assets/`) a partir de las secciones de cada página. El navegador lo pide la primera vez que alguien abre el buscador (botón «Buscar» o tecla `/`, que se puede apagar). No le importan acentos ni mayúsculas, tolera un error de dedo y sigue el patrón combobox de WAI-ARIA. Las búsquedas sugeridas viven en `SUGERIDAS`; la verificación falla si alguna no encuentra nada. Sin JavaScript, «Buscar» lleva a `/buscar/`, un mapa con todas las páginas y sus secciones.
-- **Tiempo de lectura** en «¿Qué te trae por aquí?»: no se escribe a mano. `src/lectura.mjs` lo mide al compilar con las palabras visibles de la página o sección que abre cada enlace, a 200 palabras por minuto (conservador: Brysbaert, 2019, da 238 en inglés; los textos IReST, 184 en promedio de 17 idiomas). La verificación revisa que cada tiempo vaya debajo de su enlace y coincida con su destino, y que cada descripción corta tenga 17 palabras.
-- **Preguntas rápidas**: respuestas fijas sobre el perfil de Andrés, por perfil de visitante. No es IA: el banco vive en `src/asistente.mjs` (preguntas, claves y la sección que respalda cada respuesta) y el navegador lo recorre con una cascada de reglas (fuera de alcance → sobre el asistente → no publicado → perfil elegido → otros perfiles → secciones del buscador → LinkedIn). Lo que se escribe no se envía ni se guarda. Un perfil o una respuesta con `requiere` no se publica mientras su marca `data-pendiente` exista. Se abre desde el pie y desde «¿Qué te trae por aquí?»; sin JavaScript, `/preguntas/` tiene todas las respuestas. En inglés (`/en/questions/`) es el mismo banco: `BANCO_EN`, `REGLAS_EN` y `V_EN` traen solo el texto, y una pregunta sin traducción detiene el build; si la sección que respalda una respuesta aún no está en inglés, el enlace lleva al español y lo dice («(in Spanish)»). `scripts/verify-preguntas.mjs` revisa que cada cifra aparezca en la sección que la respalda (fuera de lo pendiente), los enlaces, el teclado y la accesibilidad de la conversación.
+- **«¿Qué te trae por aquí?»** en la portada: tres públicos (Contratación y oportunidades, Consultoría de producto y Mentoría), cada uno con su ícono, quiénes son, cómo puede ayudarles Andrés en 20 palabras o menos y a dónde ir. La verificación cuenta las palabras, mide que el mensaje quepa en dos renglones en escritorio y que cada enlace mida al menos 24 px de alto, y falla si vuelve el tiempo de lectura (Andrés lo quitó el 12 de diciembre de 2026 por ambiguo). `src/lectura.mjs` ya no tiene marcas que llenar; se retira en una limpieza aparte.
+- **Preguntas rápidas**: respuestas fijas sobre el perfil de Andrés, por público (los mismos tres de la portada, que juntan los temas del banco en `PERFILES`). No es IA: el banco vive en `src/asistente.mjs` (preguntas, claves y la sección que respalda cada respuesta) y el navegador lo recorre con una cascada de reglas (fuera de alcance → sobre el asistente → no publicado → preguntas del banco, donde las del público elegido suman 2 puntos → secciones del buscador → LinkedIn). Lo que se escribe no se envía ni se guarda. Un tema o una respuesta con `requiere` no se publica mientras su marca `data-pendiente` exista, y un público sin preguntas publicadas no aparece. Se abre desde el pie y desde «¿Qué te trae por aquí?»; sin JavaScript, `/preguntas/` tiene todas las respuestas. En inglés (`/en/questions/`) es el mismo banco: `BANCO_EN`, `REGLAS_EN` y `V_EN` traen solo el texto, y una pregunta sin traducción detiene el build; si la sección que respalda una respuesta aún no está en inglés, el enlace lleva al español y lo dice («(in Spanish)»). `scripts/verify-preguntas.mjs` revisa que cada cifra aparezca en la sección que la respalda (fuera de lo pendiente), los enlaces, el teclado y la accesibilidad de la conversación.
 
-- **Dos idiomas**: el español vive en las rutas de siempre y el inglés bajo `/en/`. Los pares están en `PARES` (`src/i18n.mjs`); cada página traducida declara su par con `hreflang` y el selector del encabezado («English» / «Español») lleva a él. El sitio lee el idioma del navegador y **ofrece** el otro en una línea, sin redirigir por suposición (Google lo desaconseja y Googlebot rastrea sin idioma). Cuando la persona elige, el navegador lo guarda y cada entrada desde fuera abre en ese idioma; dentro del sitio mandan los enlaces. Desde una página en inglés, `enlace()` y `destino()` llevan a la traducción si existe y, si no, al español con el aviso «(in Spanish)». Los textos van lado a lado en el mismo archivo, `t('español', 'English')`, y los vocabularios cerrados (mapa, casos) tienen su diccionario: un texto sin traducción detiene el build. Cada idioma tiene su índice de búsqueda y su página (`/buscar/`, `/en/search/`). `scripts/verify-idiomas.mjs` revisa `lang`, pares de ida y vuelta, el selector, los avisos «(in Spanish)», que no quede español suelto en inglés, que las cifras de cada par coincidan, que cada par tenga las mismas secciones con los mismos bloques (títulos, párrafos, viñetas, preguntas) y el comportamiento del aviso. Regla de Andrés: todo cambio en español va con su espejo en inglés, y la portada es la verdad: si cambia la lógica de un contenido ahí, las demás páginas lo reflejan.
+- **Dos idiomas**: el español vive en las rutas de siempre y el inglés bajo `/en/`. Los pares están en `PARES` (`src/i18n.mjs`); cada página traducida declara su par con `hreflang` y el selector del encabezado («English» / «Español») lleva a él. El sitio lee el idioma del navegador y **ofrece** el otro en una línea, sin redirigir por suposición (Google lo desaconseja y Googlebot rastrea sin idioma). Cuando la persona elige, el navegador lo guarda y cada entrada desde fuera abre en ese idioma; dentro del sitio mandan los enlaces. Desde una página en inglés, `enlace()` y `destino()` llevan a la traducción si existe y, si no, al español con el aviso «(in Spanish)». Los textos van lado a lado en el mismo archivo, `t('español', 'English')`, y los vocabularios cerrados (mapa, casos) tienen su diccionario: un texto sin traducción detiene el build. Cada idioma tiene su índice de búsqueda y su página (`/buscar/`, `/en/search/`). `scripts/verify-idiomas.mjs` revisa `lang`, pares de ida y vuelta, el selector, los avisos «(in Spanish)», que no quede español suelto en inglés, que las cifras de cada par coincidan, que cada par tenga las mismas secciones con los mismos bloques (títulos, párrafos, viñetas, preguntas) y el comportamiento del aviso. Regla de Andrés: todo cambio en español va con su espejo en inglés, y la portada es la verdad: si cambia la lógica de un contenido ahí, las demás páginas lo reflejan. **Cambiar de idioma a media página** abre la otra versión en la misma sección y el mismo punto de lectura, no arriba (`src/js/sitio.js`, bloque 8): el selector lleva el ancla de la sección que está bajo el encabezado (sirve en pestaña nueva y para lectores de pantalla, que empiezan a leer ahí) y la fracción ya leída viaja unos segundos en `sessionStorage`; dentro de una sección larga se afina bloque por bloque (título, párrafo, viñeta), que el espejo de cada par garantiza en el mismo orden; la página nueva llega de golpe, sin animación. Por eso cada sección o título con id debe existir en su par con el mismo id; si solo existe en un idioma lleva `data-sin-par` (Notas de la portada), y si cambia de nombre, `data-ancla-par` con el del otro idioma (CV ↔ Resume, puesto por puesto). La verificación falla si una sección no tiene a dónde llevar y prueba el cambio de ida y vuelta en escritorio y celular, con ratón y con teclado.
 
 ## Comandos
 
@@ -25,6 +25,7 @@ npm run build          # genera dist/
 npm run serve          # http://localhost:4173 con las mismas cabeceras de seguridad que producción
 npm run verify         # accesibilidad, consola, enlaces, seguridad y reglas de contenido
 npm run verify:release # además falla si queda alguna marca de borrador
+npm run compartir      # dibuja las imágenes para compartir (public/compartir/) cuando cambia el texto de una tarjeta
 ```
 
 La verificación abre cada página en Chromium en cuatro combinaciones (escritorio y celular, claro y oscuro) y corre axe-core contra WCAG 2.1 A y AA. Para usar un Chromium ya instalado: `CHROMIUM_PATH=/ruta/al/chrome npm run verify`.
@@ -41,6 +42,25 @@ El título de cada sección `.sec` acompaña mientras la recorres: en celular se
 ```
 
 `npm run verify` revisa esa forma, que el título se quede a la vista y ceda su lugar, que ocupe un renglón en celular y que nada fijo tape el elemento con foco al recorrer la página con Tab y Mayús+Tab (WCAG 2.4.11).
+
+### Vista previa al compartir
+
+Lo que ven LinkedIn, WhatsApp, X, Slack o Facebook al pegar un enlace sale de `src/compartir.mjs` y de la descripción de cada página. Cada página lleva Open Graph completo (título, descripción, dirección canónica, idioma y su alterno, nombre del sitio, imagen con texto alternativo) y la tarjeta grande de X.
+
+- **Imagen de 1200 × 630 px** con el sistema «Comprobante» (el arte de su Portada). La portada y las páginas sin tarjeta propia usan la tarjeta general de su idioma; cada caso con página y cada nota llevan la suya con su título.
+- **Huella en el nombre**: `general-es.c07f8eb9ac.png`. Si cambia el texto o el diseño de una tarjeta, la página apunta a un archivo nuevo y `npm run verify` falla hasta que corres `npm run compartir`. El nombre nuevo también obliga a LinkedIn y WhatsApp a pedir la imagen otra vez (guardan la anterior por días).
+- **La portada es la verdad**: la tarjeta general y la descripción de la portada toman la frase del hero, y verify compara el título para compartir con el titular del hero.
+
+`scripts/verify-compartir.mjs` revisa en cada página: descripción de 160 caracteres o menos, título para compartir de 75 o menos, `og:url` igual a la canónica, imagen PNG de 1200 × 630 px y menos de 300 KB (WhatsApp no muestra imágenes pesadas), texto alternativo, y que los metadatos tampoco digan «Product Engineer», «ingeniero» ni «fintech».
+
+### Posicionamiento en Google
+
+- **Indexación** (Andrés eligió esperar a cerrar las marcas): mientras alguna página tenga una marca de borrador, todo el sitio lleva `noindex` y `robots.txt` bloquea a los buscadores, pero deja entrar a los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack). Al cerrar la última marca, el build normal deja entrar a Google sin otro cambio. La búsqueda y la página de error nunca se indexan.
+- **Datos estructurados** (`src/datos.mjs`, un grafo JSON-LD por página): la portada declara `ProfilePage` con la persona (definida en `src/pages/inicio.mjs`, la portada es la verdad) y el `WebSite`; cada caso, `Article`, y cada nota, `BlogPosting`, con autor, imagen para compartir y fechas (`PUBLICADO` en `src/datos.mjs`; la nota toma su `<time>`); las demás páginas, migas de pan. Solo se declara lo que la página muestra.
+- **Título de la portada**: «Andrés Cabrera · Product Designer en México, pagos y servicios financieros», como se busca.
+- **Search Console**: pega el código de la etiqueta HTML en `site.googleVerificacion` (`src/site.mjs`) y la portada la publica.
+
+`scripts/verify-seo.mjs` revisa la indexación (y que no siga en noindex cuando ya no haya marcas), que el mapa del sitio liste exactamente lo que se podrá indexar, que el JSON-LD sea válido y tenga lo que cada tipo de página necesita, que toda dirección sea del sitio y que el título de la portada diga «Product Designer» y «México».
 
 ### Cierre de bloque
 
@@ -72,7 +92,7 @@ La verificación hace cumplir las que se pueden revisar con código:
 - `pend(id, texto)` dibuja un recuadro punteado para lo que falta subir (`data-pendiente`).
 - `conf(id, texto)` subraya con guiones un dato por confirmar (`data-confirmar`).
 
-`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Nada se publica con marcas.
+`npm run verify` las lista; `npm run verify:release` falla mientras exista alguna. Mientras quede una, el sitio no entra a Google.
 
 ## Flujo de publicación
 
