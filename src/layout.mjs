@@ -21,9 +21,12 @@ const NAV = {
   ],
   // Notas no entra al menú en inglés mientras no tenga traducción (va al pie). El par del CV es el Resume.
   // Cada enlace se escribe con su ruta en español y destino() da la de inglés; sin traducción, avisa «(in Spanish)».
+  // «CV and Resume», como «CV y Resume» en español (Andrés, 12 de diciembre de 2026: en celular no veía la opción del
+  // CV). Con «and» y no «&»: en Archivo, a 14 px, el «&» se confunde con una «S». Lleva al Resume, cuya página ofrece
+  // las dos versiones («CV · español» y «Resume · English»). verify-idiomas lo vigila.
   en: [
     { href: '/portfolio/', texto: 'Portfolio' },
-    { href: '/cv/', texto: 'Resume' },
+    { href: '/cv/', texto: 'CV and Resume' },
   ],
 };
 

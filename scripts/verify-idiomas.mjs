@@ -162,6 +162,37 @@ export function estatico({ html, falla, BASE, SITE }) {
       }
     }
   }
+
+  // Menú del encabezado (Andrés, 12 de diciembre de 2026: en inglés no veía «CV y Resume»). Cada idioma tiene un solo
+  // menú, igual en todas sus páginas; el de inglés lleva a los pares de los mismos destinos que el de español, menos
+  // Notas (Won't mientras no tenga traducción), y la opción del CV nombra las dos versiones: «CV y Resume» / «CV and Resume».
+  const menu = (h) => {
+    const nav = (h.match(/<nav aria-label="[^"]+" class="nav">([\s\S]*?)<\/nav>/) || [])[1];
+    if (nav == null) return null;
+    return [...nav.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      .map((m) => ({ href: sinBase(m[1]), texto: m[2].replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim() }));
+  };
+  const firma = (m) => m.map((a) => `${a.href} «${a.texto}»`).join(' · ');
+  const MENU_SOLO_ES = new Set(['/notas/']);
+  const OPCION_CV = { es: { href: '/cv/', texto: 'CV y Resume' }, en: { href: '/en/resume/', texto: 'CV and Resume' } };
+  const base = { es: menu(html.get('/') ?? ''), en: menu(html.get('/en/') ?? '') };
+  for (const i of ['es', 'en']) {
+    if (!base[i]?.length) { falla(D, `no se encontró el menú del encabezado en ${i === 'es' ? '/' : '/en/'}`); continue; }
+    const cv = base[i].find((a) => a.href === OPCION_CV[i].href);
+    if (!cv) falla(D, `el menú en ${i === 'es' ? 'español' : 'inglés'} no lleva a ${OPCION_CV[i].href}`);
+    else if (cv.texto !== OPCION_CV[i].texto) falla(D, `en el menú en ${i === 'es' ? 'español' : 'inglés'} la opción del CV dice «${cv.texto}»; debe decir «${OPCION_CV[i].texto}»`);
+  }
+  if (base.es?.length && base.en?.length) {
+    const esperados = base.es.filter((a) => !MENU_SOLO_ES.has(a.href)).map((a) => parDe.get(a.href) ?? a.href);
+    const reales = base.en.map((a) => a.href);
+    if (esperados.join(' ') !== reales.join(' ')) falla(D, `el menú en inglés debe llevar, en el mismo orden, a ${esperados.join(', ')} y lleva a ${reales.join(', ')}`);
+  }
+  for (const [ruta, h] of html) {
+    if (ruta === '/404.html' || ruta === '/' || ruta === '/en/') continue;
+    const m = menu(h);
+    const b = base[idiomaDeRuta(ruta)];
+    if (m && b && firma(m) !== firma(b)) falla(ruta, `el menú no es el mismo que en su portada: ${firma(m)}`);
+  }
 }
 
 /** Con navegador: el aviso se ofrece sin mover nada, se va al elegir, la elección se respeta y nadie queda encerrado. */
@@ -266,5 +297,38 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     if (r.aviso !== 'none') falla(D, 'sin JavaScript el aviso de idioma no debe verse (sus botones no funcionarían)');
     if (!r.selector) falla(D, 'sin JavaScript falta el selector de idioma');
     await ctx.close();
+  }
+
+  // 6. Menú en celular (Andrés, 12 de diciembre de 2026): en 320 y 390 px, en los dos idiomas, claro y oscuro, con y sin
+  //    el aviso de idioma arriba y después de bajar por la página, cada opción del menú se ve entera, dentro de la
+  //    pantalla y sin nada encima. Incluye la del CV («CV y Resume» / «CV and Resume»).
+  for (const [ancho, alto] of [[320, 640], [390, 844]]) {
+    for (const colorScheme of ['light', 'dark']) {
+      for (const [ruta, locale] of [['/', 'es-MX'], ['/en/', 'en-US'], ['/en/', 'es-MX'], ['/cv/', 'es-MX'], ['/en/resume/', 'en-US'], ['/en/portfolio/', 'en-US']]) {
+        const ctx = await browser.newContext({ idiomaReal: true, locale, colorScheme, viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
+        const p = await ctx.newPage();
+        await p.goto(base + ruta);
+        const donde = `${ruta} (${ancho} px, ${colorScheme === 'dark' ? 'oscuro' : 'claro'}, navegador ${locale})`;
+        for (const y of [0, 1200]) {
+          await p.evaluate((y) => window.scrollTo(0, y), y);
+          await p.waitForTimeout(80);
+          const malas = await p.evaluate(() => [...document.querySelectorAll('.site-head .nav a')].map((a) => {
+            const r = a.getBoundingClientRect();
+            const cs = getComputedStyle(a);
+            const texto = a.textContent.trim();
+            if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 1 || r.height < 1) return `«${texto}» no se ve`;
+            if (r.left < 0 || r.right > window.innerWidth + 0.5 || r.top < 0) return `«${texto}» se sale de la pantalla`;
+            if (a.scrollWidth > a.clientWidth + 1) return `«${texto}» se corta`;
+            const encima = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (!encima || !(encima === a || a.contains(encima))) return `«${texto}» queda tapada por ${encima ? encima.tagName.toLowerCase() + (encima.className ? '.' + String(encima.className).split(' ')[0] : '') : 'nada'}`;
+            return null;
+          }).filter(Boolean));
+          const total = await p.locator('.site-head .nav a').count();
+          if (!total) falla(D, `${donde}: no hay menú en el encabezado`);
+          for (const m of malas) falla(D, `${donde}${y ? ', tras bajar' : ''}: en el menú, ${m}`);
+        }
+        await ctx.close();
+      }
+    }
   }
 }
