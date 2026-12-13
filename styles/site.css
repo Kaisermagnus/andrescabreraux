@@ -357,10 +357,16 @@ main:focus{outline:none}
 .hero .receipt{padding:var(--s-5)}
 .hero .rc-cut{margin:var(--s-5) calc(-1 * var(--s-5))}
 .hero .rc-rows{gap:var(--s-3)}
-/* Desglose bajo la cifra de una fila (Andrés, 9 de diciembre de 2026): más chico y en gris para que se lea como parte de los
-   16 años, no como años aparte. Mismo patrón que .lab-casos small (13 px, ink-mute: 5.9:1 en claro, 6.6:1 en oscuro). */
-.rc-dd-sub{display:block;margin-top:2px;font-size:13px;color:var(--ink-mute)}
-/* En inglés «16 years in software and web» no cabe en un renglón: que se parta parejo y no deje «web» sola */
+/* Cifras de la tarjeta (Andrés, 12 de diciembre de 2026, con su referencia): el total grande, como el monto de un
+   comprobante, con su etiqueta al lado; debajo el desglose en una fila de tres. Una «4+» sola y grande se leía como toda
+   la carrera. Servicios financieros es un sector que cruza a UX y Growth (no se suma a ellos): una línea fina lo separa. */
+.rc-total{margin:8px 0 0;display:flex;align-items:center;gap:var(--s-3)}
+.rc-total .rc-amount{margin:0}
+.rc-total-t{font-size:15px;line-height:1.3;color:var(--ink-soft);max-width:9ch}
+.rc-desglose{list-style:none;margin:var(--s-4) 0 0;padding:0;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--s-4)}
+.rc-desglose li{display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.3;color:var(--ink-soft)}
+.rc-desglose .rc-sector{border-left:1px solid var(--line-strong);padding-left:var(--s-4);margin-left:calc(-1 * var(--s-2))}
+.rc-sub{font-family:var(--font-serif);font-weight:500;font-size:32px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
 .rc-rows dd{text-wrap:balance}
 .hero .rc-cep{margin-top:var(--s-5)}
 /* Dominio bajo la cifra: a todo lo ancho, uno por renglón, cada área con su ícono de línea (decorativo) en vez de viñeta.

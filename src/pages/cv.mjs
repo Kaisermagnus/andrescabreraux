@@ -44,7 +44,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil" data-ancla-par="r-sum">Perfil profesional</h2>
-    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y 16 años en software y web: 6 en UX y 10 en Growth Marketing, en paralelo. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
+    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
@@ -150,6 +150,7 @@ ${barraCv('es')}
         <li><b>SEO SEM Specialist y Digital Strategist</b>, Estrasol, <span class="when">mayo de 2012 – mayo de 2015</span></li>
         <li><b>Soporte técnico, desarrollo web y SEO SEM</b>, Grupo Insoft, <span class="when">enero de 2011 – abril de 2012</span></li>
         <li><b>Technical Support Engineer</b>, Inteco Mi Gente de Sistemas, <span class="when">julio – diciembre de 2010</span></li>
+        <li><b>Becario de soporte técnico</b> en varias empresas y <b>soporte técnico independiente</b>, mientras estudiaba, <span class="when">hasta junio de 2010</span></li>
       </ul>
       <ul class="bul">
         <li><b>Crédito personal y micropréstamos:</b> en Kubik Interactive diseñé el diagrama de flujo del registro en el sitio web y la calculadora de pagos según la frecuencia elegida, como semanal o quincenal; hice los wireframes y prototipos, y optimicé los embudos de solicitud con SEO, SEM y pruebas A/B.</li>

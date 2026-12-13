@@ -166,9 +166,29 @@ for (const f of publicables) {
     if (/espiralapp/i.test(frase) && /fintech/i.test(frase)) falla(donde, `Espiralapp es agregador, no fintech: «${frase.slice(0, 90)}…»`);
   }
   if (/(Especificación|Homologación) de Transferencias/i.test(t)) falla(donde, 'nombre de un documento interno de un empleador');
-  // Años de experiencia (Andrés, 9 de diciembre de 2026): 16 en software y web, 6 en UX y 10 en Growth Marketing, en paralelo.
-  if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en digital|16 years in digital|16 años en TI y software|16 years in IT and software/i.test(t)) {
-    falla(donde, 'años de experiencia anteriores: son 16 en software y web, 6 en diseño de experiencia de usuario y 10 en Growth Marketing, en paralelo');
+  // Años de experiencia (Andrés, 12 de diciembre de 2026): site.anios manda. 17 en tecnología = 7 en UX + 10 en Growth
+  // Marketing; más de 4 de esos años en servicios financieros. Fallan las fórmulas anteriores y cualquier total distinto.
+  if (/(más de 10|10\+) (años )?(en diseño de experiencia|diseñando experiencias)|10\+ years of UX|10\+ in user experience|16 años en (digital|TI y software|software y web)|16 years in (digital|IT and software|software and web)|\d+ years in technology/i.test(t)) {
+    falla(donde, `años de experiencia anteriores: son más de ${site.anios.total} en tecnología (en inglés «years in tech», Andrés, 12 de diciembre de 2026), ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing`);
+  }
+  // Andrés (12 de diciembre de 2026): «Más de 17 años». Con site.anios.mas el total siempre lleva «más de» / «more than»
+  // delante o el «+» pegado («17+»), también en meta descripciones y vistas previas.
+  for (const m of t.matchAll(/\b(\d+)(\+?) (?:años en tecnología|years in tech)/gi)) {
+    if (Number(m[1]) !== site.anios.total) falla(donde, `«${m[0]}»: el total es ${site.anios.total} (site.anios)`);
+    else if (site.anios.mas && !m[2] && !/(?:más de|more than) $/i.test(t.slice(Math.max(0, m.index - 10), m.index))) {
+      falla(donde, `«${m[0]}»: son más de ${site.anios.total} años («más de ${site.anios.total} años en tecnología», «${site.anios.total}+ years in tech»)`);
+    }
+  }
+  // Años en servicios financieros (12 de diciembre de 2026): «4+ años en servicios financieros» suelto se leía como toda la
+  // carrera. Solo vale atado a su total: en la misma frase («más de 4 de sus 17 años…», «4+ de ellos…») o justo después
+  // de «17 años en tecnología», como en el desglose de la tarjeta. Se revisa el crudo para alcanzar también las meta
+  // descripciones (vista previa al compartir) y los índices del buscador y de Preguntas rápidas.
+  const plano = f.endsWith('.html') ? crudo.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : crudo;
+  for (const m of plano.matchAll(/(?:4\+|más de 4|more than 4) (?:años|years) (?:en|in) (?:servicios financieros|financial services|finanzas|finance)/gi)) {
+    const antes = plano.slice(Math.max(0, m.index - 160), m.index);
+    if (!new RegExp(`${site.anios.total}\\+? (años en tecnología|years in tech)`, 'i').test(antes)) {
+      falla(donde, `«${m[0]}» suelto se lee como toda la carrera: átalo a los ${site.anios.total} años en tecnología («4+ de ellos en servicios financieros», «more than 4 of his ${site.anios.total} years…»)`);
+    }
   }
   // Fechas de la norma (Andrés, 10 de diciembre de 2026): nada de cuenta regresiva ni futuro, que caduca solo. Se ancla a la
   // fecha («obligatorias el 14 de diciembre de 2026»). La etiqueta «A 28 días de la obligatoriedad» junto a la fecha de
@@ -748,6 +768,7 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
             // Cada enlace de un público; el mensaje se mide una vez por público, con su primer enlace.
             const fila = a.closest('li.publico'), que = fila?.querySelector('.ruta-que'), rango = document.createRange();
@@ -769,9 +790,18 @@ if (BROWSER) {
       const limite = height - 16;
       if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
       if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
-      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366). Si un área del dominio se parte
+      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 618 desde el 12 de diciembre). Si un área del dominio se parte
       // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
       if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
+      // Cifras de la tarjeta (Andrés, 12 de diciembre de 2026): primero el total grande y debajo su desglose en una fila de
+      // tres (UX, Growth y servicios financieros), con las cifras de site.anios. Una «4+» sola se leía como toda la carrera.
+      {
+        const A = site.anios, en = inicio !== '/';
+        const esperado = en
+          ? [`${A.mas ? `${A.total}+More than ${A.total}` : A.total} years in tech`, `${A.ux} years in UX`, `${A.growth} years in Growth`, `${A.fin}+More than ${A.fin} years in financial services`]
+          : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en UX`, `${A.growth} años en Growth`, `${A.fin}+Más de ${A.fin} años en servicios financieros`];
+        if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
+      }
       if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);
       for (const t of hero.tarjetas) {
         if (!/\/portfolio\/[^/]+\/$/.test(t.href || '')) falla('Portada', `una tarjeta estrella no lleva a la página de un caso (${t.href})`);
