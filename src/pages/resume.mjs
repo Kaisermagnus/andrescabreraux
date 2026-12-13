@@ -66,6 +66,7 @@ ${barraCv('en', i)}
         <li><b>UX consulting, Fairplay and BluePixel</b> (Jul–Oct 2023): research plans and UX in Agile workflows.</li>
         <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
         <li><b>UX and growth</b> at Kubik (loan sign-up and payment calculator), Bioma Digital, Estrasol (2010–2019): +60% leads.</li>
+        <li><b>IT support</b> internships and freelance support while studying (until 2010).</li>
       </ul>
     </article>
   </section>
