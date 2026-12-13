@@ -28,6 +28,7 @@ const TEMAS = new Map([
   ...PLATAFORMAS.filter((p) => p.id === 'coop').map((p) => [p.id, p.nombre]),
   ['marca', 'Marca personal'],
   ['credito', 'Crédito personal'],
+  ['rh', 'Recursos humanos'],
 ]);
 
 /**
@@ -117,6 +118,18 @@ export const CASOS = {
       descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
     },
   },
+  // Retrospectiva de 2022 bajo acuerdo de confidencialidad (Andrés, 12 de diciembre de 2026): sin cifras, pantallas,
+  // datos internos ni nombre de la empresa.
+  '05': {
+    href: '/portfolio/checador-de-asistencia/', tema: 'rh', icono: 'reloj', retro: 2022,
+    titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
+    descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí el research en decisiones para Producto, Ventas y Marketing.',
+    plataforma: 'App móvil y web', alcance: 'Módulo',
+    en: {
+      titulo: 'Time clock: listening to those who clock in and those who review',
+      descripcion: 'I researched why an HR platform’s time clock frustrated employees and HR, prioritized their pain points and turned the research into decisions for Product, Sales and Marketing.',
+    },
+  },
 };
 
 // El vocabulario es cerrado: si un caso usa un tema, alcance, parte o ícono que no existe, el sitio no se genera.
@@ -157,7 +170,8 @@ const EN = new Map([
   ['App móvil', 'Mobile app'], ['Sitio web', 'Website'], ['Terminal MPOS', 'MPOS terminal'],
   ['En curso', 'In progress'], ['En preparación', 'Coming soon'],
   ['Inicio', 'Start'], ['Captura', 'Entry'], ['Revisión', 'Review'], ['Notificación', 'Notification'],
-  ['Marca personal', 'Personal brand'], ['Crédito personal', 'Personal credit'],
+  ['Marca personal', 'Personal brand'], ['Crédito personal', 'Personal credit'], ['Recursos humanos', 'Human resources'],
+  ['App móvil y web', 'Mobile app and web'],
   // Partes del PRD: qué es cada una y quién la usa (roles de un equipo de producto)
   ['Qué es, qué valor aporta y qué falta decidir.', 'What it is, what value it brings and what is still to be decided.'],
   ['Quién actúa, qué decide y qué ve en cada etapa.', 'Who acts, what they decide and what they see at each stage.'],
