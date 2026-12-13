@@ -20,7 +20,7 @@ ${barraCv('en', i)}
 
   <section class="cv-sec" aria-labelledby="r-sum">
     <h2 id="r-sum" data-ancla-par="cv-perfil">Summary</h2>
-    <p>16 years in software and web (6 in UX, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; CLABE accounts; card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
+    <p>${site.anios.total}${site.anios.mas ? '+' : ''} years in tech (${site.anios.ux} in UX, ${site.anios.growth} in growth marketing) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; CLABE accounts; card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
@@ -66,6 +66,7 @@ ${barraCv('en', i)}
         <li><b>UX consulting, Fairplay and BluePixel</b> (Jul–Oct 2023): research plans and UX in Agile workflows.</li>
         <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
         <li><b>UX and growth</b> at Kubik (loan sign-up and payment calculator), Bioma Digital, Estrasol (2010–2019): +60% leads.</li>
+        <li><b>IT support</b> internships and freelance support while studying (until 2010).</li>
       </ul>
     </article>
   </section>
