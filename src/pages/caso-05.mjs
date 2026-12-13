@@ -7,7 +7,9 @@ import { destino } from '../i18n.mjs';
 // y el inglés lo sigue (Andrés, 10 de diciembre de 2026). Cada texto va con su traducción al lado, t(español, inglés);
 // marcado, ids y cifras son los mismos en las dos (verify-idiomas compara las cifras sección por sección).
 // Andrés tiene un acuerdo de confidencialidad con la empresa (12 de diciembre de 2026): el caso va sin cifras de resultados,
-// sin conteo de fricciones, sin errores concretos de la app, sin pantallas, sin motivos de negocio y sin el nombre de la empresa.
+// sin conteo de fricciones, sin errores concretos de la app, sin pantallas, sin motivos de negocio y sin el nombre de la empresa
+// (ningún caso dice dónde trabajó, 13 de diciembre de 2026). Entrevistas: 15 entre RH y personas empleadas (confirmado por él).
+// El registro por WhatsApp va como propuesta del estudio: Andrés dice que «depende del estudio», no que saliera al público.
 // Fuente: su portafolio de 2024 («UXR Portfolio for Walmart»), sección del checador. Borrador revisado en el Doc
 // https://claude.ai/artifact/3GsqSKTP9UsAjbfhYSon96
 
@@ -76,7 +78,7 @@ const cuerpo = (i) => {
     ${hechosEtiquetas('05', i)}
     <div><dt>${t('Tipo de caso', 'Type of case')}</dt><dd>${t('Retrospectiva de un proyecto real', 'Retrospective of a real project')}</dd></div>
     <div><dt>${t('Año', 'Year')}</dt><dd>2022</dd></div>
-    <div><dt>${t('Dónde', 'Where')}</dt><dd>${conf('caso05-empresa', t('Una startup de software de RH y nómina, como UX Researcher', 'An HR and payroll software startup, as a UX Researcher'))}</dd></div>
+    <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una startup de software de RH y nómina, como UX Researcher', 'An HR and payroll software startup, as a UX Researcher')}</dd></div>
     <div><dt>${t('Equipo', 'Team')}</dt><dd>${t('UX Researcher (yo), UI Designer, desarrollo front y back, QA y Product Manager', 'UX Researcher (me), UI Designer, front-end and back-end development, QA and Product Manager')}</dd></div>
     <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Estrategia de research, entrevistas, encuestas, análisis y reportes', 'Research strategy, interviews, surveys, analysis and reports')}</dd></div>
   </dl>
@@ -134,7 +136,7 @@ const cuerpo = (i) => {
     <p>${t(
       'En cada entrevista pregunté primero por el contexto: cuánto tiempo llevaba la persona en su trabajo, si había usado otro checador y cómo era su experiencia actual. Después, qué buenas prácticas conocía y qué problema urgía resolver.',
       'In each interview I first asked about context: how long the person had been in their job, whether they had used another time clock and what their current experience was like. Then, which good practices they knew and which problem was most urgent.')}
-      ${conf('caso05-muestra', t('Hablé con cinco personas empleadas y cinco responsables de RH.', 'I spoke with five employees and five HR managers.'))}
+      ${t('Hablé con 15 personas, entre empleadas y responsables de RH.', 'I spoke with 15 people, both employees and HR managers.')}
       ${t('Desarrollo, QA y el Product Manager entraron como observadores.', 'Development, QA and the Product Manager joined as observers.')}</p>
   </div>
 </section>
@@ -163,7 +165,7 @@ const cuerpo = (i) => {
     <ul>
       <li>${t('<b>Corto plazo:</b> se resolvieron los problemas constantes al checar entrada y salida.', '<b>Short term:</b> the constant problems clocking in and out were solved.')}</li>
       <li>${t('<b>Mediano plazo:</b> RH pudo manejar las políticas del checador sin choques con incidencias como las vacaciones.', '<b>Medium term:</b> HR could manage time clock policies without clashes with incidents such as vacations.')}</li>
-      <li>${conf('caso05-whatsapp', t('<b>Largo plazo:</b> quien tiene un teléfono básico puede registrar su entrada y salida por WhatsApp, una app que ya usa todos los días.', '<b>Long term:</b> people with a basic phone can clock in and out through WhatsApp, an app they already use every day.'))}</li>
+      <li>${t('<b>Largo plazo:</b> el estudio propuso registrar entrada y salida por WhatsApp, una app que quien tiene un teléfono básico ya usa todos los días.', '<b>Long term:</b> the study proposed clocking in and out through WhatsApp, an app that people with a basic phone already use every day.')}</li>
     </ul>
   </div>
 </section>

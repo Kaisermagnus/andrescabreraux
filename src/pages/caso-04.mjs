@@ -5,8 +5,9 @@ import { destino } from '../i18n.mjs';
 // Existe en español (/portfolio/credito-personal/) y en inglés (/en/portfolio/personal-credit/); el español manda
 // y el inglés lo sigue (Andrés, 10 de diciembre de 2026). Cada texto va con su traducción al lado, t(español, inglés);
 // marcado, ids y cifras son los mismos en las dos (verify-idiomas compara las cifras sección por sección).
-// Fuentes: sus portafolios «UXR Portfolio» y «UR Portfolio», y su CV (Kubik Interactive, calculadora por frecuencia).
-// La financiera va sin nombre, sin logos, sin pantallas y sin sus cifras de conversión ni de aprobación.
+// Fuentes: sus portafolios «UXR Portfolio» y «UR Portfolio», y su CV (calculadora por frecuencia).
+// La financiera va sin nombre, sin logos, sin pantallas y sin sus cifras de conversión ni de aprobación. La agencia donde trabajaba
+// tampoco se nombra: ningún caso dice dónde trabajó Andrés (13 de diciembre de 2026); eso vive en el CV.
 
 /** Nombre oficial en español dentro de la página en inglés (WCAG 3.1.2). */
 const es = (s) => `<span lang="es-MX">${s}</span>`;
@@ -80,7 +81,7 @@ const cuerpo = (i) => {
     ${hechosEtiquetas('04', i)}
     <div><dt>${t('Tipo de caso', 'Type of case')}</dt><dd>${t('Retrospectiva de un proyecto real', 'Retrospective of a real project')}</dd></div>
     <div><dt>${t('Año', 'Year')}</dt><dd>2018</dd></div>
-    <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Kubik Interactive, como agencia', 'Kubik Interactive, as an agency')}</dd></div>
+    <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una agencia digital', 'A digital agency')}</dd></div>
     <div><dt>${t('Cliente', 'Client')}</dt><dd>${t('Una financiera de crédito personal en Guadalajara', 'A personal loan lender in Guadalajara')}</dd></div>
     <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Research, arquitectura de información, flujo de registro y wireframes', 'Research, information architecture, sign-up flow and wireframes')}</dd></div>
   </dl>

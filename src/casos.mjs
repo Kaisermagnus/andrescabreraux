@@ -11,6 +11,7 @@
 // Los casos anteriores (desde el '04', decidido por Andrés el 9 de diciembre de 2026) son retrospectivas de proyectos reales:
 // proceso y aprendizaje sin pantallas, logos ni cifras de clientes, y cierran con «Si lo hiciera hoy», una propuesta propia.
 // Su tema es la industria, porque el Mapa del ecosistema solo tiene rieles de pago; `retro` es el año del proyecto.
+// Ningún caso nombra dónde trabajó Andrés (13 de diciembre de 2026): el lugar se describe y las empresas viven en el CV.
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
@@ -118,8 +119,8 @@ export const CASOS = {
       descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
     },
   },
-  // Retrospectiva de 2022 bajo acuerdo de confidencialidad (Andrés, 12 de diciembre de 2026): sin cifras, pantallas,
-  // datos internos ni nombre de la empresa.
+  // Retrospectiva de 2022 bajo acuerdo de confidencialidad (Andrés, 12 de diciembre de 2026): sin cifras, pantallas
+  // ni datos internos.
   '05': {
     href: '/portfolio/checador-de-asistencia/', tema: 'rh', icono: 'reloj', retro: 2022,
     titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
