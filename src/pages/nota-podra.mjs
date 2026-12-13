@@ -36,7 +36,7 @@ const body = `
 
   <p class="tldr" lang="en"><b>In English.</b> Banco de México's mobile transfer guidelines are mandatory as of December 14, 2026. On the review screen they say a user-entered payee name “may” be flagged as not validated: permission, not obligation. Flag it on every review and it turns into noise; I show it in full only for new payees.</p>
   <div class="siguiente">
-    <a class="btn ghost" href="/portfolio/guias-banxico/">Leer el Caso 00</a>
+    <a class="btn ghost" href="/portfolio/guias-banxico/">Leer el caso de las Guías de Banxico</a>
     <a class="btn ghost" href="/notas/">Todas las notas</a>
   </div>
 </article>

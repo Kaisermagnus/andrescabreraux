@@ -28,8 +28,8 @@ const cuerpo = (i) => {
       'Teams or founders with a payments, digital banking or financial services product in Mexico who want research, design and building in one person, following the regulation that applies to them from day one.')}</p></div>
     <div><h3>${t('Qué entrego', 'What I deliver')}</h3><ul><li>${t('Hablo con tus clientes para entender qué necesitan', 'I talk to your customers to learn what they need')}</li><li>${t('Un documento que todo el equipo entiende: qué se construye, para quién y cómo saber que funciona', 'One document the whole team understands: what gets built, for whom and how to know it works')}</li><li>${t('El diseño de la solución: flujo, prototipo y pantallas que cualquier persona puede usar', 'The design of the solution: flow, prototype and screens anyone can use')}</li><li>${t('La construcción, con pruebas, publicación y seguridad', 'The build, with tests, launch and security')}</li></ul></div>
     <div><h3>${t('Cómo se ve', 'What it looks like')}</h3><p>${t(
-      `Como el ${enlace(i, '/portfolio/guias-banxico/', 'Caso 00')} y este mismo sitio, el ${enlace(i, '/portfolio/este-sitio/', 'Caso 01')}: cada fase con su comprobante.`,
-      `Like ${enlace(i, '/portfolio/guias-banxico/', 'Case 00')} and this very site, ${enlace(i, '/portfolio/este-sitio/', 'Case 01')}: every phase with its proof.`)}</p></div>
+      `Como el ${enlace(i, '/portfolio/guias-banxico/', 'caso de las Guías de Banxico')} y el de ${enlace(i, '/portfolio/este-sitio/', 'este mismo sitio')}: cada fase con su comprobante.`,
+      `Like the ${enlace(i, '/portfolio/guias-banxico/', 'Banxico Guidelines case study')} and the one about ${enlace(i, '/portfolio/este-sitio/', 'this very site')}: every phase with its proof.`)}</p></div>
     <div><h3>${t('Qué no incluye', 'What it doesn’t include')}</h3><p>${t(
       'Operar dinero de terceros ni sustituir a tus socios regulados o a tu equipo de cumplimiento.',
       'Handling third parties’ money, or replacing your regulated partners or your compliance team.')}</p></div>

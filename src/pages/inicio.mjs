@@ -156,7 +156,7 @@ const cuerpo = (i) => {
 ${mapa(i)}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del Caso 00, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from Case 00, seen through everything I know.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del caso de las Guías de Banxico, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from the Banxico Guidelines case study, seen through everything I know.')}</p></hgroup>
   <div>
     <div class="decision">
       <p class="hu-k">${t('La decisión', 'The decision')}</p>
