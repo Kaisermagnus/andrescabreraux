@@ -19,14 +19,14 @@ ${barraCv('en', i)}
   </header>
 
   <section class="cv-sec" aria-labelledby="r-sum">
-    <h2 id="r-sum">Summary</h2>
+    <h2 id="r-sum" data-ancla-par="cv-perfil">Summary</h2>
     <p>16 years in software and web (6 in UX, 10 in growth marketing, overlapping) and 600+ interviews and usability tests. In financial services: payment aggregation and acceptance; CLABE accounts; card issuing; personal credit and microloans; consumer cooperatives. I take products end to end with AI: research, specs, code, deployment and security.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="r-exp">
-    <h2 id="r-exp">Experience</h2>
+    <h2 id="r-exp" data-ancla-par="cv-exp">Experience</h2>
     <article class="job">
-      <h3 class="job-co">Espiralapp<small>, payment aggregator · Zapopan, Mexico (hybrid)</small></h3>
+      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, payment aggregator · Zapopan, Mexico (hybrid)</small></h3>
       <ul class="job-titles">
         <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span> · <b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
       </ul>
@@ -40,28 +40,28 @@ ${barraCv('en', i)}
       <p class="fig">70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">AMCO<small>, Guadalajara (hybrid)</small></h3>
+      <h3 class="job-co" id="job-amco">AMCO<small>, Guadalajara (hybrid)</small></h3>
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">Oct 2023 – Sep 2024</span></li></ul>
       <ul class="bul">
         <li>Led prompt iteration for OpenAI-based apps: development time cut 50%, from two weeks to one, and 94% user satisfaction.</li>
       </ul>
     </article>
     <article class="job">
-      <h3 class="job-co">Worky<small>, remote</small></h3>
+      <h3 class="job-co" id="job-worky">Worky<small>, remote</small></h3>
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">May 2022 – Feb 2023</span></li></ul>
       <ul class="bul">
         <li>Applied the theory of planned behavior to align product modules with user expectations, cutting customer churn by 5%.</li>
       </ul>
     </article>
     <article class="job">
-      <h3 class="job-co">Coppel<small>, remote</small></h3>
+      <h3 class="job-co" id="job-coppel">Coppel<small>, remote</small></h3>
       <ul class="job-titles"><li><b>Sr Usability &amp; Accessibility Analyst</b>, <span class="when">Mar – May 2022</span> · <b>UX Researcher</b>, <span class="when">Oct 2020 – Mar 2022</span></li></ul>
       <ul class="bul">
         <li>Led four UX specialists redesigning category filters: delivery from two months to three weeks, +6% micro-conversion.</li>
       </ul>
     </article>
     <article class="job">
-      <h3 class="job-co">Other roles<small>, Guadalajara</small></h3>
+      <h3 class="job-co" id="job-otros" data-ancla-par="job-consultoria">Other roles<small>, Guadalajara</small></h3>
       <ul class="bul">
         <li><b>UX consulting, Fairplay and BluePixel</b> (Jul–Oct 2023): research plans and UX in Agile workflows.</li>
         <li><b>SEO UX Specialist, Improving</b> (2019–2020): ~30 keywords in Google USA’s top 3, +45% organic traffic.</li>
@@ -71,7 +71,7 @@ ${barraCv('en', i)}
   </section>
 
   <section class="cv-sec" aria-labelledby="r-skills">
-    <h2 id="r-skills">Skills</h2>
+    <h2 id="r-skills" data-ancla-par="cv-hab">Skills</h2>
     <dl class="skills">
       <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
@@ -80,7 +80,7 @@ ${barraCv('en', i)}
   </section>
 
   <section class="cv-sec" aria-labelledby="r-edu">
-    <h2 id="r-edu">Education, languages and mentoring</h2>
+    <h2 id="r-edu" data-ancla-par="cv-edu">Education, languages and mentoring</h2>
     <ul class="cv-list">
       <li><b>B.Eng. in Computer Engineering</b>, Universidad de Guadalajara · Python for data analysis, DataCamp and freeCodeCamp (2024)</li>
       <li><b>Languages:</b> Spanish (native), English (B2)</li>

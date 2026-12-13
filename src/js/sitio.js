@@ -6,8 +6,10 @@
 // 5. Buscador con sugerencias (botón del encabezado o tecla «/») y la página /buscar/.
 // 6. Preguntas rápidas: respuestas fijas por perfil, tomadas del sitio (pie, portada y /preguntas/). No es IA.
 // 7. Idioma: ofrece el otro idioma si el navegador lo prefiere y recuerda lo que la persona elige (antes de pintar).
+// 8. Al cambiar de idioma, la página nueva abre en la misma sección y el mismo punto de lectura, no arriba.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
+// Sin JavaScript, cambiar de idioma abre la otra página arriba, como cualquier enlace.
 (function () {
   'use strict';
   var KEY = 'apariencia';
@@ -128,6 +130,218 @@
         if (main) main.focus();
       });
     }
+  }
+
+  // 8. Posición al cambiar de idioma (pedido de Andrés, 12 de diciembre de 2026: «debería estar donde se quedó el
+  //    usuario, no llevarlo hasta arriba»). Las dos versiones de una página tienen las mismas secciones con los mismos
+  //    ids, pero no el mismo largo: el inglés suele ser más corto. Por eso no se copia el desplazamiento en píxeles;
+  //    se guarda QUÉ sección está en la línea de lectura (justo bajo el encabezado) y QUÉ TANTO de ella ya se leyó.
+  //    - El enlace del selector (y el del aviso) lleva el ancla de esa sección (#casos). Así funciona también en una
+  //      pestaña nueva y sin almacenamiento, y el lector de pantalla empieza a leer ahí: es la navegación normal a un
+  //      ancla, la que las tecnologías de apoyo ya conocen. Arriba de todo no se agrega ancla: la página abre arriba.
+  //    - La fracción leída viaja unos segundos en sessionStorage; la página nueva la aplica de golpe, sin animación
+  //      (con o sin «reducir movimiento»: llegar ya en su lugar no es un movimiento que la persona tenga que seguir).
+  //    - Una sección que solo existe en un idioma lleva data-sin-par (cuenta como parte de la anterior); si su id cambia
+  //      (CV ↔ Resume), data-ancla-par dice el del otro idioma. scripts/verify-idiomas.mjs revisa los dos lados.
+  var KEY_POSICION = 'idioma-posicion';
+  var VIGENCIA_POSICION = 15000; // ms: suficiente para una red lenta; después, nadie espera que la página «recuerde»
+
+  // Línea de lectura: lo que el encabezado fijo (y la barra «En este caso») deja libre arriba. Es el mismo margen
+  // que usa el navegador al saltar a un ancla, así el salto nativo y el ajuste fino coinciden.
+  function lineaDeLectura() {
+    var p = parseFloat(window.getComputedStyle(root).scrollPaddingTop);
+    return isNaN(p) ? 0 : p;
+  }
+  function altoDocumento() { return Math.max(root.scrollHeight, document.body ? document.body.scrollHeight : 0); }
+  function maximoScroll() { return Math.max(0, altoDocumento() - window.innerHeight); }
+  // Un título fijo al hacer scroll (rótulo de sección) dice dónde está la pantalla, no dónde está en la página.
+  function flota(el, tope) {
+    for (var n = el; n && n !== tope; n = n.parentElement) {
+      var pos = window.getComputedStyle(n).position;
+      if (pos === 'sticky' || pos === 'fixed') return true;
+    }
+    return false;
+  }
+  // Secciones y títulos con id del contenido, visibles, en orden de la página, con su altura en el documento.
+  function anclasDePosicion() {
+    var main = document.getElementById('contenido');
+    if (!main) return [];
+    var y = window.scrollY;
+    var lista = [];
+    cada(main.querySelectorAll('section[id],article[id],h2[id],h3[id]'), function (el) {
+      if (el.closest('[data-sin-par]') || !el.getClientRects().length || flota(el, main)) return;
+      lista.push({ el: el, top: el.getBoundingClientRect().top + y });
+    });
+    lista.sort(function (a, b) { return a.top - b.top; });
+    return lista;
+  }
+  // Tramo de la sección i: de su inicio al inicio de la siguiente (o al final de la página).
+  function tramo(lista, i) {
+    for (var j = i + 1; j < lista.length; j++) {
+      if (lista[j].top > lista[i].top + 1) return { top: lista[i].top, fin: lista[j].top };
+    }
+    return { top: lista[i].top, fin: altoDocumento() };
+  }
+  function entre(v, min, max) { return Math.min(max, Math.max(min, v)); }
+  // Dentro de una sección larga (la lista de casos en celular mide varias pantallas) se afina bloque por bloque: las dos
+  // versiones tienen los mismos títulos, párrafos, viñetas y filas en el mismo orden, porque verify-idiomas lo exige
+  // (espejo por sección). Se usa el bloque que está en la línea de lectura: el k-ésimo de n, y qué tanto de él se leyó.
+  var BLOQUES = 'h2,h3,h4,p,li,details,tr,img,figure';
+  function bloquesDe(seccion, main) {
+    var y = window.scrollY;
+    var out = [];
+    cada(seccion.querySelectorAll(BLOQUES), function (b) {
+      if (b.getClientRects().length && !flota(b, main)) out.push(b.getBoundingClientRect().top + y);
+    });
+    return out;
+  }
+  // En columnas, el bloque «siguiente» es el que empieza más cerca debajo, no el siguiente en el código.
+  function finDeBloque(tops, k, fin) {
+    var f = fin;
+    for (var j = 0; j < tops.length; j++) if (tops[j] > tops[k] + 1 && tops[j] < f) f = tops[j];
+    return f;
+  }
+
+  // Dónde va la persona: null (arriba), { fin } (al final), { inicio } (antes de la primera sección)
+  // o { id, f } (sección del otro idioma y fracción leída), con { n, k, fb } (bloque k de n y fracción leída de él)
+  // si la sección es un contenedor. r es el respaldo proporcional de toda la página.
+  function posicionActual() {
+    var y = window.scrollY;
+    var max = maximoScroll();
+    if (y < 2 || max < 2) return null;
+    if (y >= max - 2) return { fin: true };
+    var linea = lineaDeLectura();
+    var lista = anclasDePosicion();
+    var p = { r: y / max };
+    if (!lista.length || lista[0].top > y + linea + 1) {
+      p.inicio = entre(y / Math.max(1, (lista.length ? lista[0].top : altoDocumento()) - linea), 0, 1);
+      return p;
+    }
+    for (var i = lista.length - 1; i >= 0; i--) {
+      if (lista[i].top <= y + linea + 1) {
+        var t = tramo(lista, i);
+        var el = lista[i].el;
+        p.id = el.getAttribute('data-ancla-par') || el.id;
+        p.f = entre((y + linea - t.top) / Math.max(1, t.fin - t.top), 0, 1);
+        if (/^(SECTION|ARTICLE)$/.test(el.tagName) && !el.hasAttribute('data-ancla-par')) {
+          var tops = bloquesDe(el, document.getElementById('contenido'));
+          var k = -1;
+          for (var j = 0; j < tops.length; j++) if (tops[j] <= y + linea + 1 && (k < 0 || tops[j] >= tops[k])) k = j;
+          if (k >= 0) {
+            var fb = finDeBloque(tops, k, t.fin);
+            p.n = tops.length;
+            p.k = k;
+            p.fb = entre((y + linea - tops[k]) / Math.max(1, fb - tops[k]), 0, 1);
+          }
+        }
+        break;
+      }
+    }
+    return p;
+  }
+
+  // Dónde debe quedar la página para mostrar la posición guardada: { y } y, si es una sección, { el, leido } (los
+  // píxeles ya leídos de ella en esta versión). La sección siempre se respeta; el bloque, cuando los dos lados cuadran.
+  function destinoDePosicion(p) {
+    var max = maximoScroll();
+    var linea = lineaDeLectura();
+    var lista = anclasDePosicion();
+    var d = { y: null, el: null };
+    if (p.fin) d.y = max;
+    else if (typeof p.inicio === 'number') d.y = p.inicio * ((lista.length ? lista[0].top : altoDocumento()) - linea);
+    else if (p.id) {
+      var el = document.getElementById(p.id);
+      for (var i = 0; i < lista.length; i++) {
+        if (lista[i].el !== el) continue;
+        var t = tramo(lista, i);
+        d.el = el;
+        d.y = t.top + p.f * (t.fin - t.top) - linea;
+        if (typeof p.k === 'number') {
+          var tops = bloquesDe(el, document.getElementById('contenido'));
+          // Mismo número de bloques visibles: se llega al mismo bloque. Si no (algo abierto o cerrado distinto), basta la sección.
+          if (tops.length === p.n) d.y = tops[p.k] + p.fb * (finDeBloque(tops, p.k, t.fin) - tops[p.k]) - linea;
+        }
+        d.leido = d.y + linea - t.top;
+        break;
+      }
+    }
+    if (d.y === null) d.y = (p.r || 0) * max;
+    d.y = Math.round(entre(d.y, 0, max));
+    return d;
+  }
+  // Desplaza de golpe, aunque el sitio use desplazamiento suave.
+  function saltarA(y) {
+    root.classList.add('salto-directo');
+    window.scrollTo(0, y);
+    root.classList.remove('salto-directo');
+  }
+
+  // El selector y el aviso llevan al par de la página solo si la página tiene par (si no, a la portada del otro idioma,
+  // que abre arriba). El ancla se pone justo antes de seguir el enlace: clic, clic medio, menú contextual o teclado.
+  function hayPar() { return !!document.querySelector('link[rel="alternate"][hreflang="' + (EN ? 'es' : 'en') + '"]'); }
+  function enlaceDeCambio(e) {
+    var a = e.target.closest ? e.target.closest('a.idioma-cambio[href], a.idioma-si[href]') : null;
+    return a && hayPar() ? a : null;
+  }
+  function anclarEnlace(a) {
+    var p = posicionActual();
+    var u = new URL(a.href, window.location.href);
+    u.hash = p && p.id ? p.id : '';
+    a.href = u.href;
+    return { p: p, u: u };
+  }
+  function iniciarPosicionIdioma() {
+    function preparar(e) {
+      var a = enlaceDeCambio(e);
+      if (a) anclarEnlace(a);
+    }
+    document.addEventListener('pointerdown', preparar, true);
+    document.addEventListener('contextmenu', preparar, true);
+    document.addEventListener('click', function (e) {
+      var a = enlaceDeCambio(e);
+      if (!a) return;
+      var r = anclarEnlace(a);
+      // Solo cuando el enlace se abre en esta misma pestaña; una pestaña nueva se queda con el ancla.
+      if (!r.p || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      try {
+        window.sessionStorage.setItem(KEY_POSICION, JSON.stringify({ a: r.u.pathname, h: r.u.hash, t: Date.now(), p: r.p }));
+      } catch (err) { /* sin almacenamiento: el ancla basta para llegar a la sección */ }
+    }, true);
+  }
+  function restaurarPosicion() {
+    var s = null;
+    try {
+      s = JSON.parse(window.sessionStorage.getItem(KEY_POSICION) || 'null');
+      window.sessionStorage.removeItem(KEY_POSICION);
+    } catch (e) { return; }
+    if (!s || !s.p || s.a !== window.location.pathname || s.h !== window.location.hash) return;
+    if (!(Date.now() - s.t >= 0 && Date.now() - s.t < VIGENCIA_POSICION)) return;
+    var d = destinoDePosicion(s.p);
+    // Con ancla, el navegador salta a la sección y la sostiene en su lugar mientras termina de cargar (imágenes,
+    // fuentes). Para que ese salto nativo llegue al mismo punto de lectura y no al título, la sección lleva, solo
+    // durante la carga, un margen de desplazamiento negativo igual a lo ya leído de ella.
+    if (d.el) d.el.style.scrollMarginTop = -Math.round(d.leido) + 'px';
+    saltarA(d.y);
+    // Al terminar de cargar: se quita el margen (los saltos dentro de la página vuelven a ser los de siempre) y, si
+    // nadie ha movido la página y algo cambió de alto, se reacomoda una vez. Si la persona ya movió la página, manda ella.
+    var movio = false;
+    var EVENTOS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    function alMover() { movio = true; }
+    EVENTOS.forEach(function (ev) { window.addEventListener(ev, alMover, { passive: true, capture: true }); });
+    window.addEventListener('load', function () {
+      window.setTimeout(function () {
+        EVENTOS.forEach(function (ev) { window.removeEventListener(ev, alMover, { capture: true }); });
+        var y = window.scrollY;
+        if (d.el) {
+          d.el.style.scrollMarginTop = '';
+          if (!d.el.getAttribute('style')) d.el.removeAttribute('style');
+        }
+        if (movio) return;
+        // Volver a fijar la posición (aunque sea la misma) también le dice al navegador que ya no sostenga el ancla.
+        var otra = destinoDePosicion(s.p);
+        saltarA(Math.abs(otra.y - y) > 2 ? otra.y : y);
+      }, 0);
+    });
   }
 
   function cada(lista, fn) { Array.prototype.forEach.call(lista, fn); }
@@ -1391,6 +1605,7 @@
       window.addEventListener('afterprint', function () { document.title = tituloOriginal; });
     }
     iniciarIdioma();
+    iniciarPosicionIdioma();
     iniciarBusqueda();
     iniciarAsistente();
     var imprimir = document.querySelector('[data-imprimir]');
@@ -1398,5 +1613,7 @@
       imprimir.addEventListener('click', function () { window.print(); });
       imprimir.hidden = false;
     }
+    // Al final, con la página ya armada (mapa, botones, índice): si se llegó desde el otro idioma, al mismo punto.
+    restaurarPosicion();
   });
 })();

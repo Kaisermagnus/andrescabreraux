@@ -19,6 +19,9 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',
   linkedinTexto: 'linkedin.com/in/andrescabrerauxr',
   repo: 'https://github.com/Kaisermagnus/andrescabreraux',
+  // Código de verificación de Google Search Console (método «Etiqueta HTML»): solo el valor de content. No es secreto.
+  // Vacío: no se publica la etiqueta.
+  googleVerificacion: '',
   actualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-09',
