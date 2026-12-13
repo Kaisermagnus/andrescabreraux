@@ -96,7 +96,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/' : '/portfolio/',
   title: 'Portfolio',
   description: i === 'en'
-    ? 'End-to-end product case studies in payments and financial services in Mexico, with simulated data and traceability from regulation to test, plus retrospectives of past projects.'
-    : 'Casos de producto de punta a punta en pagos y servicios financieros en México, con datos simulados y trazabilidad de la norma a la prueba, y retrospectivas de proyectos anteriores.',
+    ? 'Every decision, why I made it and the evidence behind it: payments and financial services case studies in Mexico with simulated data, plus retrospectives.'
+    : 'Cada decisión, su porqué y la evidencia que la sostiene: casos de pagos y servicios financieros en México con datos simulados, y retrospectivas.',
   body: cuerpo(i),
 });
