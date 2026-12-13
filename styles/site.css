@@ -66,25 +66,23 @@ main:focus{outline:none}
 .traza td:first-child{min-width:150px}
 .traza .ca-id{display:block;font:600 12.5px/1.3 var(--font-mono);color:var(--ink-mute);margin-bottom:4px}
 
-/* Rutas por rol: una fila por quien llega, con lo que encontrará y cuánto le toma */
+/* «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): un público por fila. A la izquierda, quién eres (ícono,
+   nombre y quiénes son); a la derecha, cómo puedo ayudarte y, debajo, a dónde ir. Sin tiempo de lectura. */
 .rutas{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
-.rutas li{margin:0;border-bottom:1px solid var(--line)}
-.ruta{display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr) auto;gap:6px 28px;align-items:baseline;padding:18px 6px;color:var(--ink);text-decoration:none}
-.ruta:hover{background:var(--surface)}
-.ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
-.ruta-quien{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2}
-.ruta-que{color:var(--ink-soft);text-wrap:pretty}
-/* El tiempo estimado va debajo del enlace (Andrés, 9 de diciembre de 2026); la flecha acompaña al destino, no al tiempo */
-.ruta-ir{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600;color:var(--slate);white-space:nowrap}
-.ruta-t{font:500 13.5px/1.2 var(--font-sans);color:var(--ink-mute)}
-/* «(in Spanish)» va en su renglón bajo el destino: en una sola línea le quitaba ~90 px a la descripción (10 de diciembre de 2026) */
-.ruta-ir .en-es{font:500 13.5px/1.2 var(--font-sans)}
-@media (max-width:860px){.ruta{grid-template-columns:1fr}.ruta-ir{align-items:flex-start}}
-/* Ícono de cada perfil (Andrés, 9 de diciembre de 2026): decorativo, del mismo set y trazo que los de la tarjeta
-   «Trayectoria en resumen». Sangría colgante: si el perfil ocupa dos renglones, el segundo se alinea con el texto. */
-.ruta-quien{padding-left:34px;text-indent:-34px}
+.rutas li{display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:8px 28px;align-items:baseline;margin:0;padding:20px 6px;border-bottom:1px solid var(--line)}
+/* Ícono decorativo, del mismo set y trazo que los de la tarjeta «Trayectoria en resumen». Sangría colgante: si el nombre
+   ocupa dos renglones, el segundo y la línea de quiénes son se alinean con el texto, no con el ícono. */
+.ruta-nombre{margin:0;font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2;padding-left:34px;text-indent:-34px}
 .ruta-ico{display:inline-block;width:22px;height:22px;margin-right:12px;vertical-align:-3px;text-indent:0;color:var(--slate)}
 .ruta-ico svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ruta-para{margin:6px 0 0;padding-left:34px;font:500 14.5px/1.35 var(--font-sans);color:var(--ink-mute)}
+.ruta-que{margin:0;color:var(--ink-soft);text-wrap:pretty}
+/* A dónde ir: enlaces en fila, cada uno con su flecha y al menos 32 px de alto para el dedo (WCAG 2.5.8 pide 24) */
+.ruta-ir{display:flex;flex-wrap:wrap;gap:0 24px;margin:6px 0 0}
+.ruta{display:inline-flex;align-items:center;min-height:32px;font-weight:600;color:var(--slate);text-decoration:none}
+.ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
+.ruta .en-es{margin-left:6px;font:500 13.5px/1.2 var(--font-sans)}
+@media (max-width:860px){.rutas li{grid-template-columns:1fr}.ruta-como{padding-left:34px}}
 
 /* Una decisión vista desde cada disciplina, cada una con su evidencia */
 .decision{margin:0 0 22px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);max-width:78ch}
@@ -486,8 +484,7 @@ main:focus{outline:none}
   .btn .ico{transition:transform var(--t-medio) var(--curva)}
   .btn:hover .ico,.btn:focus-visible .ico{transform:translateY(2px)}
 
-  /* Rutas por rol: la flecha avanza hacia donde vas */
-  .ruta{transition:background-color var(--t-medio) ease}
+  /* «¿Qué te trae por aquí?»: la flecha avanza hacia donde vas */
   .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
   .ruta:hover .ruta-dest::after,.ruta:focus-visible .ruta-dest::after{transform:translateX(4px)}
 
