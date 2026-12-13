@@ -43,12 +43,12 @@ ${barraCv('es')}
   </header>
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
-    <h2 id="cv-perfil">Perfil profesional</h2>
+    <h2 id="cv-perfil" data-ancla-par="r-sum">Perfil profesional</h2>
     <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
-    <h2 id="cv-hab">Habilidades</h2>
+    <h2 id="cv-hab" data-ancla-par="r-skills">Habilidades</h2>
     <dl class="skills">
       <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización de tarjetas en billeteras móviles como Google Wallet, roles y permisos.</dd></div>
       <div><dt>Research:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
@@ -61,9 +61,9 @@ ${barraCv('es')}
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-exp">
-    <h2 id="cv-exp">Experiencia profesional</h2>
+    <h2 id="cv-exp" data-ancla-par="r-exp">Experiencia profesional</h2>
     <article class="job">
-      <h3 class="job-co">Espiralapp<small>, agregador de pagos en Zapopan, Jalisco (híbrido)</small></h3>
+      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, agregador de pagos en Zapopan, Jalisco (híbrido)</small></h3>
       <ul class="job-titles">
         <li><b>Lead UX Researcher</b>, <span class="when">enero de 2025 – actualidad</span></li>
         <li><b>UX Researcher</b>, <span class="when">noviembre de 2024 – enero de 2025</span></li>
@@ -81,7 +81,7 @@ ${barraCv('es')}
       <p class="fig">70+ entrevistas (50+ con usuarios y 20+ con stakeholders), 100+ pruebas de usabilidad, 30+ estudios de card sorting y 10+ de tree testing.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">AMCO<small>, Guadalajara, Jalisco (híbrido)</small></h3>
+      <h3 class="job-co" id="job-amco">AMCO<small>, Guadalajara, Jalisco (híbrido)</small></h3>
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">octubre de 2023 – septiembre de 2024</span></li></ul>
       <ul class="bul">
         <li><b>Iteración de IA:</b> lideré a un equipo multidisciplinario para optimizar la iteración de prompts en apps basadas en OpenAI; el tiempo de desarrollo bajó 50 %, de dos semanas a una, y la satisfacción de las personas usuarias llegó a 94 %.</li>
@@ -91,7 +91,7 @@ ${barraCv('es')}
       <p class="fig">75+ entrevistas y 90+ pruebas de usabilidad.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">Consultoría UX<small>, Guadalajara</small></h3>
+      <h3 class="job-co" id="job-consultoria" data-ancla-par="job-otros">Consultoría UX<small>, Guadalajara</small></h3>
       <ul class="job-titles">
         <li><b>UX Researcher</b>, Fairplay, <span class="when">agosto – octubre de 2023</span></li>
         <li><b>UX Strategist</b>, BluePixel, <span class="when">julio de 2023</span></li>
@@ -102,7 +102,7 @@ ${barraCv('es')}
       <p class="fig">20+ entrevistas con líderes y equipos.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">Worky<small>, remoto desde Guadalajara</small></h3>
+      <h3 class="job-co" id="job-worky">Worky<small>, remoto desde Guadalajara</small></h3>
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">mayo de 2022 – febrero de 2023</span></li></ul>
       <ul class="bul">
         <li><b>Psicología aplicada al diseño:</b> con pruebas de usabilidad y entrevistas analicé el comportamiento planificado de las personas al decidir y alineé los módulos del sistema con lo que esperaban; la cancelación de clientes bajó 5 %.</li>
@@ -112,7 +112,7 @@ ${barraCv('es')}
       <p class="fig">50+ entrevistas y 20+ pruebas de usabilidad.</p>
     </article>
     <article class="job">
-      <h3 class="job-co">Coppel<small>, remoto desde Guadalajara</small></h3>
+      <h3 class="job-co" id="job-coppel">Coppel<small>, remoto desde Guadalajara</small></h3>
       <ul class="job-titles">
         <li><b>Sr Usability &amp; Accessibility Analyst</b>, <span class="when">marzo – mayo de 2022</span></li>
         <li><b>UX Researcher</b>, <span class="when">octubre de 2020 – marzo de 2022</span></li>
@@ -163,7 +163,7 @@ ${barraCv('es')}
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-edu">
-    <h2 id="cv-edu">Educación y certificaciones</h2>
+    <h2 id="cv-edu" data-ancla-par="r-edu">Educación y certificaciones</h2>
     <ul class="cv-list">
       <li><b>Ingeniería en Computación</b>, Universidad de Guadalajara</li>
       <li><b>Scrum Master Accredited Certification (SMAC)</b></li>
@@ -175,12 +175,12 @@ ${barraCv('es')}
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-idiomas">
-    <h2 id="cv-idiomas">Idiomas</h2>
+    <h2 id="cv-idiomas" data-sin-par>Idiomas</h2>
     <p>Español, lengua materna. Inglés, nivel B2.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-mentoria">
-    <h2 id="cv-mentoria">Comunidad y mentoría</h2>
+    <h2 id="cv-mentoria" data-sin-par>Comunidad y mentoría</h2>
     <article class="job">
       <h3 class="job-co">Laboratoria y ADPList</h3>
       <ul class="job-titles"><li><b>Mentor UX</b>, <span class="when">2018 – actualidad</span></li></ul>

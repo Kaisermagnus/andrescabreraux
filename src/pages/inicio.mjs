@@ -194,7 +194,7 @@ ${mapa(i)}
   </div>
 </section>
 ${t(`
-<section aria-labelledby="h-notas" class="sec" id="notas">
+<section aria-labelledby="h-notas" class="sec" id="notas" data-sin-par>
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
     <a class="nota-card" href="/notas/podra-no-es-debera/">
@@ -225,20 +225,34 @@ export default (i = 'es') => {
   return {
     path: t('/', '/en/'),
     title: t('Inicio', 'Home'),
-    description: t('Andrés Cabrera, Product Designer en pagos y servicios financieros en México: UX research, estrategia de producto, PRD, prototipado, diseño de interacción y accesibilidad, con la regulación a la vista.', 'Andrés Cabrera, Product Designer in payments and financial services in Mexico: UX research, product strategy, PRDs, prototyping, interaction design and accessibility, with regulation in view.'),
+    // Descripción y vista previa al compartir (Andrés, 11 de diciembre de 2026): abren con la frase del hero, con su verbo
+    // por defecto, y siguen con las cifras de la tarjeta «Trayectoria en resumen»: más de 17 años en tecnología (Andrés,
+    // 12 de diciembre de 2026: «Más de 17 años»; en inglés «17+ years in tech») y los 4+ en servicios financieros siempre
+    // atados a ese total (sueltos se leían como toda la carrera). La portada es la verdad: si cambia el hero, cambian
+    // solas. El título para compartir y la imagen salen de src/compartir.mjs.
+    // Las cifras salen de site.anios, como la tarjeta.
+    description: t(`${VERBOS[0]} ${FRASE} ${site.anios.mas ? 'Más de ' : ''}${site.anios.total} años en tecnología, ${site.anios.fin}+ de ellos en servicios financieros, desde Guadalajara.`,
+      `I ${VERBS[0]} ${PHRASE} ${site.anios.total}${site.anios.mas ? '+' : ''} years in tech, ${site.anios.fin}+ of them in financial services, based in Guadalajara.`),
+    compartir: { frase: t(`${VERBOS[0]} ${FRASE}`, `I ${VERBS[0]} ${PHRASE}`) },
     body: cuerpo(i),
     jsonld: {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.nombre,
-      jobTitle: site.cargo,
-      description: `${site.titular} · ${t('pagos y servicios financieros', 'payments and financial services')}`,
+      // El titular, no el cargo: «Lead UX Researcher» vive solo en la Experiencia del CV (Andrés, 8 de diciembre de 2026).
+      jobTitle: site.titular,
+      description: `${site.titular} ${t('en pagos y servicios financieros', 'in payments and financial services')}`,
       url: site.url + t('/', '/en/'),
       sameAs: [site.linkedin, site.repo],
       address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
+      // Datos enriquecidos (12 de diciembre de 2026): lo mismo que dicen la portada y el CV, nada más.
+      hasOccupation: { '@type': 'Occupation', name: site.titular, occupationLocation: { '@type': 'Country', name: t('México', 'Mexico') } },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
+      // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
+      // dashboard no se lanzó).
       knowsAbout: t(
-        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Banca digital', 'Accesibilidad web', 'Experiencias con IA'],
-        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Digital banking', 'Web accessibility', 'AI experiences'],
+        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
+        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],
     },

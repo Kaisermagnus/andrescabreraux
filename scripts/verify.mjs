@@ -243,6 +243,14 @@ else {
 }
 }
 
+// ---------- 4e. Vista previa al compartir: descripción, Open Graph, tarjeta de X e imagen (scripts/verify-compartir.mjs) ----------
+const compartir = await import('./verify-compartir.mjs');
+compartir.estatico({ html, falla, DIST, SITE: site.url });
+
+// ---------- 4f. Posicionamiento: indexación, mapa del sitio y datos estructurados (scripts/verify-seo.mjs) ----------
+const seo = await import('./verify-seo.mjs');
+seo.estatico({ html, falla, DIST, SITE: site.url });
+
 // ---------- 4d. Idiomas: lang de cada página, pares hreflang, selector, enlaces a páginas sin traducción ----------
 const idiomas = await import('./verify-idiomas.mjs');
 idiomas.estatico({ html, falla, BASE, SITE: site.url });
@@ -942,6 +950,7 @@ if (BROWSER) {
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
+    await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {
     await browser.close();
     srv.close();
