@@ -44,6 +44,7 @@ const cuerpo = (i) => {
     'Real projects from earlier stages of my career, told as retrospectives: process and lessons, with no screens, logos or client figures.')}</p></hgroup>
   <div class="casos-lista">
     ${filaCaso('04', i)}
+    ${filaCaso('05', i)}
   </div>
 </section>
 
