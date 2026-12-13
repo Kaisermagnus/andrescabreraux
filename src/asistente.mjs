@@ -5,8 +5,9 @@
 //     no aparece en esa sección, o si la sección tiene una marca de pendiente.
 //   - Tercera persona («Andrés lleva…»): nadie debe creer que chatea con él. El empleador va como «un agregador de pagos»;
 //     su nombre está en el CV enlazado.
-//   - Un perfil o una respuesta con `requiere` no se publica mientras exista alguna de esas marcas de pendiente.
-//     Consultoría y Mentoría esperan a que se resuelva el contrato y el alta en el SAT (/trabajemos/).
+//   - Un tema o una respuesta con `requiere` no se publica mientras exista alguna de esas marcas de pendiente, y un
+//     público sin preguntas publicadas no aparece. Consultoría y Mentoría esperan a que se resuelva el contrato y el
+//     alta en el SAT (/trabajemos/).
 //   - Nada de lo que se escribe sale del navegador: la búsqueda de la regla corre en src/js/sitio.js (bloque 6).
 //   - En inglés (/en/questions/, desde el 10 de diciembre de 2026) es el mismo banco: mismo id, perfil y `requiere`.
 //     BANCO_EN, REGLAS_EN y V_EN traen solo el texto; el build falla si a una pregunta o regla le falta su traducción.
@@ -24,13 +25,26 @@ const AVISOS = { es: AVISO, en: AVISO_EN };
 /** Ruta de la página con todas las respuestas, en cada idioma. */
 export const RUTA_PREGUNTAS = { es: '/preguntas/', en: '/en/questions/' };
 
-/** Los perfiles de «¿Qué te trae por aquí?», con el mismo nombre que en la portada. */
+/**
+ * Temas del banco: cada pregunta lleva el suyo en `perfil` (los cinco perfiles que tuvo la portada hasta el 12 de
+ * diciembre de 2026). Un tema con `requiere` no se publica mientras exista alguna de esas marcas de pendiente.
+ */
+export const TEMAS = {
+  reclutador: {},
+  manager: {},
+  proyectos: {},
+  consultoria: { requiere: ['trabajemos-legal'] },
+  mentoria: { requiere: ['trabajemos-legal', 'mentoria-formato'] },
+};
+
+/**
+ * Los públicos de «¿Qué te trae por aquí?», con el mismo nombre que en la portada (Andrés, 12 de diciembre de 2026:
+ * tres públicos en vez de cinco perfiles). Cada uno junta las preguntas de sus temas, en el orden del banco.
+ */
 export const PERFILES = [
-  { id: 'reclutador', nombre: 'Reclutas talento', en: 'You’re recruiting' },
-  { id: 'manager', nombre: 'Contratas para tu equipo', en: 'You’re hiring for your team' },
-  { id: 'proyectos', nombre: 'Necesitas construir un producto', en: 'You need to build a product' },
-  { id: 'consultoria', nombre: 'Buscas una consultoría', en: 'You’re looking for consulting', requiere: ['trabajemos-legal'] },
-  { id: 'mentoria', nombre: 'Quieres una mentoría', en: 'You want mentoring', requiere: ['trabajemos-legal', 'mentoria-formato'] },
+  { id: 'contratacion', nombre: 'Contratación y oportunidades', en: 'Hiring and opportunities', temas: ['reclutador', 'manager'] },
+  { id: 'consultoria-de-producto', nombre: 'Consultoría de producto', en: 'Product consulting', temas: ['proyectos', 'consultoria'] },
+  { id: 'mentoria', nombre: 'Mentoría', en: 'Mentoring', temas: ['mentoria'] },
 ];
 
 // Secciones que respaldan las respuestas: [texto del enlace, ruta]. El texto dice la sección y dónde vive.
@@ -367,16 +381,22 @@ function verDe(o, i, propio) {
 }
 
 /**
- * Perfiles y preguntas que se publican, en el idioma pedido: sin los que esperan una marca de pendiente que sigue
- * en el sitio. El bloqueo es el mismo en los dos idiomas (mismo id y mismo `requiere`).
+ * Públicos y preguntas que se publican, en el idioma pedido: sin las que esperan una marca de pendiente que sigue en el
+ * sitio, ni los públicos que se quedan sin preguntas. El bloqueo es el mismo en los dos idiomas (mismo id y mismo
+ * `requiere`). Cada pregunta sale con `perfil` = su público y `tema` = el tema del banco.
  */
 export function bancoPublicado(pendientes, i = 'es') {
-  const espera = (o) => (o.requiere ?? []).some((id) => pendientes.has(id));
-  const perfiles = PERFILES.filter((p) => !espera(p)).map((p) => ({ ...p, nombre: i === 'en' ? p.en : p.nombre }));
-  const visibles = new Set(perfiles.map((p) => p.id));
-  const preguntas = BANCO.filter((q) => visibles.has(q.perfil) && !espera(q)).map((q) =>
-    i === 'en' ? { ...q, ...BANCO_EN[q.id], ver: verDe(q, i, BANCO_EN[q.id].ver) } : q,
-  );
+  const espera = (o) => (o?.requiere ?? []).some((id) => pendientes.has(id));
+  const publicoDe = new Map(PERFILES.flatMap((p) => p.temas.map((tema) => [tema, p.id])));
+  for (const q of BANCO) if (!TEMAS[q.perfil] || !publicoDe.has(q.perfil)) throw new Error(`Preguntas rápidas: el tema «${q.perfil}» de ${q.id} no está en TEMAS o en ningún público`);
+  const preguntas = BANCO.filter((q) => !espera(TEMAS[q.perfil]) && !espera(q)).map((q) => ({
+    ...q,
+    ...(i === 'en' ? { ...BANCO_EN[q.id], ver: verDe(q, i, BANCO_EN[q.id].ver) } : {}),
+    tema: q.perfil,
+    perfil: publicoDe.get(q.perfil),
+  }));
+  const conPreguntas = new Set(preguntas.map((q) => q.perfil));
+  const perfiles = PERFILES.filter((p) => conPreguntas.has(p.id)).map((p) => ({ ...p, nombre: i === 'en' ? p.en : p.nombre }));
   const reglas = REGLAS.map((g) => (i === 'en' ? { ...g, ...REGLAS_EN[g.id], ver: verDe(g, i) } : g));
   return { perfiles, preguntas, reglas, i };
 }

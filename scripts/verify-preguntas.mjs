@@ -8,7 +8,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { site } from '../src/site.mjs';
 import { idiomaDeRuta } from '../src/i18n.mjs';
-import { BANCO, PERFILES, AVISO, NOMBRE, AVISO_EN, NOMBRE_EN, RUTA_PREGUNTAS } from '../src/asistente.mjs';
+import { BANCO, PERFILES, TEMAS, AVISO, NOMBRE, AVISO_EN, NOMBRE_EN, RUTA_PREGUNTAS } from '../src/asistente.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const DONDE = 'Preguntas rápidas';
@@ -56,6 +56,12 @@ export async function estatico({ DIST, html, ids, falla }) {
   for (const portada of ['/', '/en/']) {
     const rutasSec = ((html.get(portada) ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
     if (!/<p class="cierre">(?:(?!<\/p>)[\s\S])*data-preguntas-abrir/.test(rutasSec)) falla(`Portada ${portada}`, '«¿Qué te trae por aquí?» no lleva a Preguntas rápidas en su cierre de bloque');
+    // La portada es la verdad (Andrés, 10 y 12 de diciembre de 2026): los públicos del asistente son los de la portada,
+    // con el mismo nombre y en el mismo orden (los que esperan una marca de pendiente no salen en el asistente).
+    const i = idiomaDeRuta(portada);
+    const enPortada = [...rutasSec.matchAll(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/g)].map((m) => textoDe(m[1]).trim());
+    const enAsistente = PERFILES.map((p) => (i === 'en' ? p.en : p.nombre));
+    if (JSON.stringify(enPortada) !== JSON.stringify(enAsistente)) falla(`Portada ${portada}`, `los públicos de «¿Qué te trae por aquí?» (${enPortada.join(' · ')}) no son los de Preguntas rápidas (${enAsistente.join(' · ')})`);
   }
 }
 
@@ -78,10 +84,13 @@ function revisarBanco({ html, ids, falla, i }) {
     if (!def) { falla(D, `pregunta desconocida ${q.id}`); continue; }
     if (bloqueado(def.requiere)) falla(D, `${q.id} se publicó con «${bloqueado(def.requiere)}» pendiente`);
     if (!datos.perfiles.some((p) => p.id === q.f)) falla(D, `${q.id} pertenece a un perfil que no se publica`);
+    if (bloqueado(TEMAS[def.perfil]?.requiere)) falla(D, `${q.id} se publicó con su tema «${def.perfil}» en espera de «${bloqueado(TEMAS[def.perfil].requiere)}»`);
+    const publico = PERFILES.find((p) => p.temas.includes(def.perfil))?.id;
+    if (q.f !== publico) falla(D, `${q.id} (tema «${def.perfil}») salió en el público «${q.f}» y no en «${publico}»`);
     if (!q.ver.some((v) => v.u !== undefined)) falla(D, `${q.id} no enlaza a ninguna sección del sitio que la respalde`);
   }
   for (const def of BANCO) {
-    if (!bloqueado(def.requiere) && !bloqueado(PERFILES.find((p) => p.id === def.perfil)?.requiere) && !datos.preguntas.some((q) => q.id === def.id)) falla(D, `${def.id} no tiene nada pendiente y no se publicó`);
+    if (!bloqueado(def.requiere) && !bloqueado(TEMAS[def.perfil]?.requiere) && !datos.preguntas.some((q) => q.id === def.id)) falla(D, `${def.id} no tiene nada pendiente y no se publicó`);
   }
 
   // Enlaces: internos a páginas y anclas que existen; el único externo es LinkedIn.
