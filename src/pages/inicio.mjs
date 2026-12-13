@@ -194,7 +194,7 @@ ${mapa(i)}
   </div>
 </section>
 ${t(`
-<section aria-labelledby="h-notas" class="sec" id="notas">
+<section aria-labelledby="h-notas" class="sec" id="notas" data-sin-par>
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
     <a class="nota-card" href="/notas/podra-no-es-debera/">

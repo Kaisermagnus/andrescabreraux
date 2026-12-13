@@ -345,7 +345,7 @@ const cuerpo = (i) => {
   <div class="callout"><p>${t(
     `<b>Regla de honestidad del caso.</b> Lo que lleva la etiqueta ${NORMA} está en el texto de las Guías v1.1. Lo que lleva ${MIA} es interpretación de diseño: la norma no la pide y no la prohíbe. Presentar una decisión propia como requisito legal es la forma más rápida de perder la confianza de un equipo de cumplimiento.`,
     `<b>This case’s honesty rule.</b> Anything labeled ${NORMA} is in the text of the Guidelines v1.1. Anything labeled ${MIA} is design interpretation: the regulation neither requires nor prohibits it. Presenting your own decision as a legal requirement is the fastest way to lose a compliance team’s trust.`)}</p></div>
-${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="en">
+${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="en" data-sin-par>
     <h3 id="h-en">English summary</h3>
     <p>Banco de México's user experience guidelines for mobile transfers (v1.1) make one four-stage flow mandatory for every SPEI participant on December 14, 2026. I mapped each requirement to a screen, built the flow on 670 simulated transfers from a fictional payment aggregator, and labeled every element as either regulation or my own design decision. Every requirement is traced to an acceptance criterion and a test case. The mandatory review screen catches errors only where the risk is: people who type the account correct four times more often than people who pick a saved payee. An optional “name not validated” warning would appear in 9 of 10 reviews, so I show it in full only for new payees.</p>
   </section>
