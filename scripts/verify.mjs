@@ -180,6 +180,13 @@ for (const f of publicables) {
   // título o su tema. Se revisa el archivo crudo para cubrir también <title>, metadatos e índices del buscador y del asistente.
   const numerado = crudo.match(/\b(?:Casos?|Cases?|Case stud(?:y|ies)) \d{2}\b/);
   if (numerado) falla(donde, `caso con número («${numerado[0]}»): nómbralo por su título o su tema, por ejemplo «el caso de las Guías de Banxico»`);
+  // Casos sin el nombre de donde trabajó (Andrés, 13 de diciembre de 2026: «los casos de estudio en general sin el nombre de
+  // donde trabaja»). Las empresas viven en el CV, el Resume y «Sobre mí»; en el Portfolio y en cada caso, el lugar se describe
+  // («una agencia digital», «una startup de software de RH y nómina»). «Improving» queda fuera de la lista: es palabra común en inglés.
+  if (/(^|[\\/])portfolio[\\/]/.test(donde)) {
+    const empresa = t.match(/\b(?:Kubik|Worky|Coppel|Espiralapp|AMCO|Bioma Digital|Estrasol|Grupo Insoft|Inteco|Fairplay|BluePixel|Create for Life|Ganabet)\b/i);
+    if (empresa) falla(donde, `un caso nombra dónde trabajé («${empresa[0]}»): descríbelo sin el nombre, como «una agencia digital»`);
+  }
 }
 
 // Habilidades del CV y Skills del Resume (Andrés, 9 de diciembre de 2026): sin regulación ni trazabilidad normativa, para no

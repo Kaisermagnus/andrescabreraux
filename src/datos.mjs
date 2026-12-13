@@ -15,7 +15,7 @@ export const ID_PERSONA = `${site.url}/#persona`;
 export const ID_SITIO = `${site.url}/#sitio`;
 
 // Fecha en que se publicó cada caso con página (primer commit de su archivo). Un caso nuevo sin fecha detiene el build.
-const PUBLICADO = { '00': '2026-12-04', '01': '2026-12-04', '04': '2026-12-09' };
+const PUBLICADO = { '00': '2026-12-04', '01': '2026-12-04', '04': '2026-12-09', '05': '2026-12-13' };
 // Caso de cada ruta, en los dos idiomas (la de inglés es el par de la de español).
 const CASO_DE_RUTA = new Map();
 for (const [id, c] of Object.entries(CASOS)) {
