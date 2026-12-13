@@ -1,11 +1,14 @@
 // Casos del portfolio: una sola fuente para la portada, el portfolio y la ficha de cada caso.
-// El Caso 00 es la cara del portfolio: Banxico; después la marca personal y los demás (decidido por Andrés, 5 de diciembre de 2026).
+// El caso de las Guías de Banxico es la cara del portfolio; después la marca personal y los demás (decidido por Andrés,
+// 5 de diciembre de 2026). La clave de cada caso ('00', '01'…) es interna y solo fija el orden: el visitante no ve
+// números (Andrés, 12 de diciembre de 2026: «no aporta nada, la gente lo ignora»). Cada caso se nombra por su título
+// o su tema, y verify falla si «Caso 00», «Case 01»… vuelve a publicarse.
 // Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
-//   «Caso NN · Tema» → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
+//   ícono y tema → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
 // Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
-// Los casos de pagos (00 a 03) cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
+// Los casos de pagos ('00' a '03') cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
 // sin pantallas, datos ni cifras de ningún empleador.
-// Los casos anteriores (desde el 04, decidido por Andrés el 9 de diciembre de 2026) son retrospectivas de proyectos reales:
+// Los casos anteriores (desde el '04', decidido por Andrés el 9 de diciembre de 2026) son retrospectivas de proyectos reales:
 // proceso y aprendizaje sin pantallas, logos ni cifras de clientes, y cierran con «Si lo hiciera hoy», una propuesta propia.
 // Su tema es la industria, porque el Mapa del ecosistema solo tiene rieles de pago; `retro` es el año del proyecto.
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
@@ -179,8 +182,8 @@ export const trCasos = (i, s) => tr(i, s);
 /** Texto de un caso en el idioma: el español vive en el caso y el inglés en su campo `en`. */
 const texto = (id, campo, i) => (i === 'en' ? CASOS[id].en[campo] : CASOS[id][campo]);
 const L = {
-  es: { caso: 'Caso', plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', retro: 'Retrospectiva', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación' },
-  en: { caso: 'Case', plataforma: 'Platform', alcance: 'Scope', estado: 'Status', retro: 'Retrospective', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role' },
+  es: { plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', retro: 'Retrospectiva', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación' },
+  en: { plataforma: 'Platform', alcance: 'Scope', estado: 'Status', retro: 'Retrospective', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role' },
 };
 
 /** «End-to-end» se marca en inglés para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2). */
@@ -190,10 +193,11 @@ export const nombreTema = (id, i = 'es') => tr(i, TEMAS.get(CASOS[id].tema));
 
 export const icono = (id) => `<span class="caso-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${ICONOS[CASOS[id].icono]}</svg></span>`;
 
-const encabezado = (id, i = 'es') => `<div class="caso-top">${icono(id)}<p class="caso-n">${L[i].caso} ${id} · ${nombreTema(id, i)}</p></div>`;
+/** Encabezado de una tarjeta: ícono y tema, sin número. */
+const encabezado = (id, i = 'es') => `<div class="caso-top">${icono(id)}<p class="caso-n">${nombreTema(id, i)}</p></div>`;
 
-/** Encabezado de la página de un caso: el mismo ícono y la misma línea «Caso NN · Tema» que su tarjeta. */
-export const encabezadoPagina = (id, i = 'es') => `<div class="caso-top caso-top-pagina">${icono(id)}<p class="case-kicker">${L[i].caso} ${id} · ${nombreTema(id, i)}</p></div>`;
+/** Encabezado de la página de un caso: el mismo ícono y el mismo tema que su tarjeta. */
+export const encabezadoPagina = (id, i = 'es') => `<div class="caso-top caso-top-pagina">${icono(id)}<p class="case-kicker">${nombreTema(id, i)}</p></div>`;
 
 /**
  * Índice «En este caso»: lateral y fijo en escritorio, plegable y fijo arriba en celular.
@@ -271,9 +275,8 @@ const FLECHA = '<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 
 
 /**
  * Tarjeta estrella del inicio de la portada: toda la tarjeta es un solo enlace a la página del caso, sin enlaces dentro.
- * Lleva el mismo ícono, el tema y el mismo título que la tarjeta del portfolio, sin «Caso NN» (Andrés, 10 de diciembre
- * de 2026: «no aportan, solo distraen»; el número sigue en el Portfolio y en la página del caso), y en vez de la
- * descripción, su participación en ese caso (el lector de pantalla oye «Mi participación:» antes). Solo un caso con
+ * Lleva el mismo ícono, el tema y el mismo título que la tarjeta del portfolio (sin número: desde el 12 de diciembre
+ * de 2026 ningún caso lo lleva), y en vez de la descripción, su participación en ese caso (el lector de pantalla oye «Mi participación:» antes). Solo un caso con
  * página puede ser estrella.
  */
 export function tarjetaEstrella(id, i = 'es') {
@@ -305,8 +308,8 @@ export function filaCaso(id, i = 'es') {
 export function leyendaAlcances(i = 'es') {
   const mapa = enlace(i, '/#mapa', i === 'en' ? 'Ecosystem map' : 'Mapa del ecosistema');
   const intro = i === 'en'
-    ? `Next to the number is the <b>topic</b>: the payment rail or the thread of the ${mapa} it covers, or the product, if the case is a complete product. Below the description, the <b>platform</b> says where it lives and the <b>scope</b> says how far it goes, from smallest to largest:`
-    : `Junto al número va el <b>tema</b>: el riel de pago o el hilo del ${mapa} que recorre, o el producto, si el caso es un producto completo. Debajo de la descripción, la <b>plataforma</b> dice dónde vive y el <b>alcance</b>, hasta dónde llega, de menor a mayor:`;
+    ? `Next to the icon is the <b>topic</b>: the payment rail or the thread of the ${mapa} it covers, or the product, if the case is a complete product. Below the description, the <b>platform</b> says where it lives and the <b>scope</b> says how far it goes, from smallest to largest:`
+    : `Junto al ícono va el <b>tema</b>: el riel de pago o el hilo del ${mapa} que recorre, o el producto, si el caso es un producto completo. Debajo de la descripción, la <b>plataforma</b> dice dónde vive y el <b>alcance</b>, hasta dónde llega, de menor a mayor:`;
   return `<div class="leyenda" id="etiquetas">
       <p class="lead-label">${i === 'en' ? 'How to read each case' : 'Cómo leer cada caso'}</p>
       <p>${intro}</p>
