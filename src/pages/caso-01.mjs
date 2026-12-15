@@ -18,7 +18,7 @@ const fases = (t) => [
     t('Resultado de la verificación en cada propuesta de cambio', 'Verification result on every pull request'), 'curso', t('En curso', 'In progress')],
   [t('Despliegue', 'Deployment'), t('Publicación en GitHub Pages solo desde la rama principal, después de pasar la verificación automática y con mi aprobación en cada cambio.', 'Published to GitHub Pages only from the main branch, after passing automated verification and with my approval on every change.'),
     t('Historial de despliegues en el repositorio', 'Deployment history in the repository'), 'hecho', t('Hecho', 'Done')],
-  [t('Seguridad', 'Security'), t('Política de seguridad de contenido sin scripts en línea, cabeceras de seguridad, acciones fijadas por versión exacta, actualizaciones vigiladas y security.txt.', 'A content security policy with no inline scripts, security headers, actions pinned to exact versions, monitored updates and security.txt.'),
+  [t('Seguridad', 'Security'), t('Política de seguridad de contenido sin scripts en línea, acciones fijadas por versión exacta, actualizaciones vigiladas y security.txt. Las demás cabeceras de seguridad llegan con el dominio propio: GitHub Pages no las envía.', 'A content security policy with no inline scripts, actions pinned to exact versions, monitored updates and security.txt. The other security headers come with my own domain: GitHub Pages doesn’t send them.'),
     t('Cabeceras públicas y archivo .well-known/security.txt', 'Public headers and the .well-known/security.txt file'), 'curso', t('En curso', 'In progress')],
 ];
 
@@ -84,11 +84,11 @@ const cuerpo = (i) => {
   <p class="intro">${t('Seguridad dicha con precisión: con qué y hasta dónde.', 'Security stated precisely: with what, and how far.')}</p>
   <div class="impacto">
     <div><h3>${t('Lo que protege', 'What it protects')}</h3><p>${t(
-      'Que un tercero inyecte código en las páginas, que el sitio se muestre dentro de otro para engañar, que una dependencia o una acción de GitHub cambie sin que yo lo vea, y que un cambio se publique sin revisión.',
-      'A third party injecting code into the pages, the site being shown inside another one to deceive people, a dependency or a GitHub action changing without me seeing it, and a change being published without review.')}</p></div>
+      'Que un tercero inyecte código en las páginas, que una dependencia o una acción de GitHub cambie sin que yo lo vea, y que un cambio se publique sin revisión.',
+      'A third party injecting code into the pages, a dependency or a GitHub action changing without me seeing it, and a change being published without review.')}</p></div>
     <div><h3>${t('Lo que no protege', 'What it doesn’t protect')}</h3><p>${t(
-      'Una cuenta de GitHub, de hosting o de dominio sin doble factor. Por eso esas cuentas son parte del plan, no un detalle.',
-      'A GitHub, hosting or domain account without two-factor authentication. That’s why those accounts are part of the plan, not a detail.')}</p></div>
+      'Una cuenta de GitHub, de hosting o de dominio sin doble factor. Por eso esas cuentas son parte del plan, no un detalle. Y mientras el sitio viva en GitHub Pages, que otro sitio lo muestre dentro de un marco para engañar: Pages no deja enviar la cabecera que lo impide, y llega con el dominio propio.',
+      'A GitHub, hosting or domain account without two-factor authentication. That’s why those accounts are part of the plan, not a detail. And while the site lives on GitHub Pages, another site showing it inside a frame to deceive people: Pages doesn’t let me send the header that prevents it, and it comes with my own domain.')}</p></div>
     <div><h3>${t('Lo que no hay que proteger', 'What doesn’t need protecting')}</h3><p>${t(
       'El sitio no tiene formularios, cuentas de usuario, cookies ni analítica: no guarda datos de nadie.',
       'The site has no forms, user accounts, cookies or analytics: it stores no one’s data.')}</p></div>
