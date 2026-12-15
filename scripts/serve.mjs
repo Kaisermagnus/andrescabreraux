@@ -1,9 +1,13 @@
-// Servidor local para dist/ que aplica public/_headers, para probar con la misma política de seguridad que producción.
+// Servidor local para dist/ que se porta como el hosting real. Con un hosting que lee public/_headers (dominio propio),
+// envía esas cabeceras; con GitHub Pages (site.cabeceras = false) no envía ninguna de seguridad, porque Pages ignora ese
+// archivo y quien visita solo recibe la política en <meta>. Así la prueba ve lo mismo que producción, no lo que el
+// archivo promete.
 // Uso: npm run serve  →  http://localhost:4173
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { site } from '../src/site.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const TIPOS = {
@@ -30,8 +34,13 @@ export function leerHeaders(texto) {
   return reglas;
 }
 
-export async function servidor(dist = join(ROOT, 'dist'), base = (process.env.BASE_PATH ?? '').replace(/\/$/, '')) {
-  const reglas = leerHeaders(await readFile(join(dist, '_headers'), 'utf8'));
+// Lo único que GitHub Pages manda de esto es su caché de 10 minutos para todo (Cache-Control: max-age=600, según
+// github.com/orgs/community/discussions/11884). Sin ella, el navegador volvería a pedir tipografías y estilos en cada
+// página y la prueba vería brincos al cambiar de idioma que en producción no pasan.
+const COMO_GITHUB_PAGES = [{ re: /^/, headers: [['Cache-Control', 'max-age=600']] }];
+
+export async function servidor(dist = join(ROOT, 'dist'), base = (process.env.BASE_PATH ?? '').replace(/\/$/, ''), { cabeceras = site.cabeceras } = {}) {
+  const reglas = cabeceras ? leerHeaders(await readFile(join(dist, '_headers'), 'utf8')) : COMO_GITHUB_PAGES;
   return createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     let ruta;
@@ -66,5 +75,6 @@ export async function servidor(dist = join(ROOT, 'dist'), base = (process.env.BA
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173);
-  (await servidor()).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}${process.env.BASE_PATH ?? ''}/`));
+  const modo = site.cabeceras ? 'con las cabeceras de public/_headers' : 'sin cabeceras de seguridad, como GitHub Pages';
+  (await servidor()).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}${process.env.BASE_PATH ?? ''}/ (${modo})`));
 }

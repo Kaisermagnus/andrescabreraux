@@ -22,7 +22,7 @@ Es también uno de los casos del portfolio, «Este sitio»: la evidencia técnic
 ```sh
 npm ci                 # dependencias exactas (solo para verificar)
 npm run build          # genera dist/
-npm run serve          # http://localhost:4173 con las mismas cabeceras de seguridad que producción
+npm run serve          # http://localhost:4173, con las cabeceras que de verdad envía el hosting (ver «Seguridad»)
 npm run verify         # accesibilidad, consola, enlaces, seguridad y reglas de contenido
 npm run verify:release # además falla si queda alguna marca de borrador
 npm run compartir      # dibuja las imágenes para compartir (public/compartir/) cuando cambia el texto de una tarjeta
@@ -99,11 +99,15 @@ La verificación hace cumplir las que se pueden revisar con código:
 1. Cada cambio entra por una propuesta de cambio (pull request) en su propia rama.
 2. GitHub Actions construye y verifica. Si algo falla, no se publica.
 3. Andrés revisa la vista previa y aprueba.
-4. Al unir a `main`, el hosting publica `dist/` con las cabeceras de `public/_headers`.
+4. Al unir a `main`, GitHub Pages publica `dist/`. Pages no envía las cabeceras de `public/_headers`: quedan listas para el dominio propio.
 
 ## Seguridad
 
 Ver [SECURITY.md](SECURITY.md). Para reportar una vulnerabilidad, usa el reporte privado de GitHub o el contacto de `/.well-known/security.txt`.
+
+**Qué protege hoy, en GitHub Pages.** Pages no deja enviar cabeceras propias e ignora `public/_headers`. Lo que llega a quien visita es la política de contenido en `<meta>` (primera etiqueta después de `charset`, para cubrir todo lo que carga la página) y la política de referencia, también en `<meta>`. El bloqueo de marcos (`frame-ancestors`), HSTS propio, `nosniff` y la política de permisos llegan con el dominio propio y un hosting que lea `_headers`. `site.cabeceras` (en `src/site.mjs`) lo decide a partir de `SITE_URL`: con una dirección `*.github.io`, `npm run serve` y `npm run verify` sirven el sitio como Pages: sin cabeceras de seguridad y solo con su caché de 10 minutos, y la verificación falla si el servidor de prueba manda una política de contenido por cabecera. Así la prueba mide lo que está en vivo, no lo que el archivo promete.
+
+**Al migrar al dominio propio:** cambiar `SITE_URL` y `BASE_PATH` en el flujo de verificación, actualizar el hospedaje en el aviso de privacidad (`src/pages/privacidad.mjs`) y en `SECURITY.md`, verificar el dominio en GitHub y activar «Enforce HTTPS».
 
 ## Derechos
 

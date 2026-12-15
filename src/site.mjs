@@ -8,6 +8,10 @@ export const site = {
   urlTexto: URL_SITIO.replace(/^https?:\/\//, ''),
   // Subruta donde vive el sitio (GitHub Pages de proyecto: «/andrescabreraux»). Vacía en un dominio propio.
   base: (process.env.BASE_PATH ?? '').replace(/\/$/, ''),
+  // ¿El hosting envía las cabeceras de public/_headers? GitHub Pages no: ignora ese archivo y solo vale la política
+  // en <meta> (sin bloqueo de marcos, HSTS propio ni nosniff). El servidor de prueba y verify siguen este valor para
+  // probar lo mismo que recibe quien visita, no lo que el archivo promete.
+  cabeceras: !new URL(URL_SITIO).hostname.endsWith('.github.io'),
   nombre: 'Andrés Cabrera',
   // Nombre del archivo al guardar el CV como PDF (sin acentos: algunos portales de empleo los rechazan).
   archivoPdf: 'Andres-Cabrera',
@@ -25,6 +29,8 @@ export const site = {
   actualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
+  // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).
+  privacidadActualizado: '2026-12-15',
   // Años de experiencia (Andrés, 12 de diciembre de 2026): más de 17 en tecnología («17+», «más de 17»), 7 en UX y 10 en
   // Growth Marketing, y más de 4 de esos años en servicios financieros. Una sola fuente para la tarjeta de la portada, el
   // CV, el Resume, Sobre mí y Preguntas rápidas: si cambia una cifra, cambia aquí y verify revisa que todas las páginas

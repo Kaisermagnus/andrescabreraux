@@ -72,7 +72,14 @@ for (const [ruta, h] of html) {
   if (/<(link|script|img|iframe)\b[^>]+(src|href)="(https?:)?\/\//i.test(h.replace(/<link rel="(canonical|alternate)"[^>]*>/g, ''))) {
     falla(ruta, 'recurso cargado de otro origen');
   }
-  if (!h.includes(`<meta http-equiv="Content-Security-Policy" content="${CSP_META}">`)) falla(ruta, 'falta la política de contenido en <meta>');
+  const metaCsp = h.indexOf(`<meta http-equiv="Content-Security-Policy" content="${CSP_META}">`);
+  if (metaCsp < 0) falla(ruta, 'falta la política de contenido en <meta>');
+  else {
+    // En GitHub Pages la política en <meta> es la única que llega, y solo cubre lo que viene después de ella: debe ir
+    // antes de cualquier hoja de estilo, script o precarga.
+    const primerRecurso = h.search(/<(link|script|style)\b/);
+    if (primerRecurso >= 0 && metaCsp > primerRecurso) falla(ruta, 'la política de contenido en <meta> va después de un recurso: no lo cubre');
+  }
   const h1 = (h.match(/<h1\b/g) || []).length;
   if (h1 !== 1) falla(ruta, `debe tener un solo h1 y tiene ${h1}`);
 
@@ -225,6 +232,8 @@ for (const f of await archivos(ROOT, (p) => !/\.(woff2|png|jpg|ico)$/.test(p))) 
 }
 
 // ---------- 4. Cabeceras y mapa del sitio ----------
+// public/_headers es la política para el dominio propio (Cloudflare Pages o Netlify). GitHub Pages lo ignora: ahí estas
+// revisiones solo dicen que el archivo está listo para migrar, no que esas cabeceras protejan hoy (ver el resumen).
 const headers = await readFile(join(DIST, '_headers'), 'utf8');
 for (const h of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options', 'frame-ancestors']) {
   if (!headers.includes(h)) falla('_headers', `falta ${h}`);
@@ -366,7 +375,10 @@ if (BROWSER) {
         if (await page.locator('.buscador.en-pagina').count()) {
           await page.waitForSelector('.buscador.en-pagina[data-listo]', { timeout: 5000 }).catch(() => falla(donde, 'el buscador de la página no cargó su índice'));
         }
-        if (!res.headers()['content-security-policy']) falla(donde, 'sin cabecera Content-Security-Policy');
+        // Se prueba lo que recibe quien visita: con cabeceras, la CSP llega también como cabecera; en GitHub Pages no llega
+        // ninguna, y si el servidor de prueba la mandara, la prueba estaría midiendo algo que producción no tiene.
+        if (site.cabeceras && !res.headers()['content-security-policy']) falla(donde, 'sin cabecera Content-Security-Policy');
+        if (!site.cabeceras && res.headers()['content-security-policy']) falla(donde, 'el servidor de prueba envía una cabecera CSP que GitHub Pages no envía');
         const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (desborde > 1) falla(donde, `desborde horizontal de ${desborde}px`);
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -1003,6 +1015,9 @@ if (BROWSER) {
 // ---------- Resumen ----------
 const porRuta = Map.groupBy(marcas, (m) => m.ruta);
 console.log(`\nPáginas: ${html.size} · revisiones en navegador: ${revisadas}`);
+console.log(site.cabeceras
+  ? 'Hospedaje: con las cabeceras de public/_headers (política de contenido, bloqueo de marcos, HSTS y nosniff).'
+  : 'Hospedaje: GitHub Pages, probado sin cabeceras de seguridad, como en producción. Protege la política en <meta>; el bloqueo de marcos, HSTS propio y nosniff de public/_headers llegan con el dominio propio.');
 console.log(`Marcas de borrador: ${marcas.length} (${marcas.filter((m) => m.tipo === 'pendiente').length} pendientes, ${marcas.filter((m) => m.tipo === 'confirmar').length} por confirmar)`);
 for (const [ruta, ms] of porRuta) console.log(`  ${ruta}: ${ms.map((m) => `${m.tipo === 'pendiente' ? '▢' : '≈'} ${m.id}`).join(', ')}`);
 if (RELEASE && marcas.length) falla('publicación', `quedan ${marcas.length} marcas de borrador; resuélvelas antes de publicar`);
