@@ -22,6 +22,9 @@ export const site = {
   ciudad: 'Guadalajara, Jalisco, México',
   linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',
   linkedinTexto: 'linkedin.com/in/andrescabrerauxr',
+  // Correo para derechos ARCO (Andrés, 15 de diciembre de 2026: «de momento pongamos este correo»). Solo vive en el aviso
+  // de privacidad: el contacto sigue siendo LinkedIn y verify falla si este u otro correo de Gmail aparece en otra página.
+  correoArco: 'andrescabrerauxr@gmail.com',
   repo: 'https://github.com/Kaisermagnus/andrescabreraux',
   // Código de verificación de Google Search Console (método «Etiqueta HTML»): solo el valor de content. No es secreto.
   // Vacío: no se publica la etiqueta.
