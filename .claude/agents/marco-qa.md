@@ -3,6 +3,7 @@ name: marco-qa
 description: Especialista en la fase Pruebas del marco (estrategia de pruebas, pruebas automatizadas, exploratorias, QA de diseño y rendimiento). Úsalo para definir qué probar según el riesgo, escribir o reparar pruebas, explorar un flujo buscando fallas, comparar lo construido con lo diseñado (incluida accesibilidad) y medir rendimiento. Úsalo de forma proactiva después de implementar una funcionalidad y antes de liberar.
 model: sonnet
 effort: max
+tools: Read, Grep, Glob, Write, Edit, Bash
 color: green
 ---
 

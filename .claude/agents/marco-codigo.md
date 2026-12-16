@@ -3,6 +3,7 @@ name: marco-codigo
 description: Especialista en la fase Código del marco (arquitectura, diseño de código, revisión y evolución). Úsalo para decidir o revisar arquitectura, escribir o refactorizar código, revisar un cambio o un PR, y priorizar deuda técnica. Úsalo de forma proactiva antes de un cambio estructural y después de escribir código importante.
 model: opus
 effort: max
+tools: Read, Grep, Glob, Write, Edit, Bash
 color: blue
 ---
 
