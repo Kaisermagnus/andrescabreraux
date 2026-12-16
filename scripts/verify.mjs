@@ -167,7 +167,12 @@ for (const f of publicables) {
   const donde = relative(ROOT, f);
   const crudo = await readFile(f, 'utf8');
   const t = f.endsWith('.html') ? textoPlano(crudo) : crudo;
-  if (/@gmail\.com/i.test(crudo)) falla(donde, 'correo personal de Gmail: el contacto es por LinkedIn');
+  // Correo (Andrés, 15 de diciembre de 2026): el contacto es por LinkedIn. El único correo publicado es site.correoArco,
+  // para derechos ARCO, y solo en el aviso de privacidad y en el índice del buscador en español, que copia su texto.
+  const avisoOIndice = /[\\/]privacidad[\\/]index\.html$|[\\/]assets[\\/]busqueda\.[0-9a-f]+\.json$/.test(f);
+  for (const m of crudo.matchAll(/[\w.+-]+@gmail\.com/gi)) {
+    if (m[0].toLowerCase() !== site.correoArco || !avisoOIndice) falla(donde, `correo de Gmail «${m[0]}» fuera del aviso de privacidad: el contacto es por LinkedIn`);
+  }
   if (/ingenier[oa]s?\b/i.test(t)) falla(donde, '«ingeniero» en español: el titular va en inglés, sin traducir');
   if (/product engineer/i.test(t)) falla(donde, '«Product Engineer»: el titular es «Product Designer» hasta que los casos muestren producto de punta a punta hecho con IA');
   for (const frase of t.split(/(?<=[.!?])\s+/)) {
