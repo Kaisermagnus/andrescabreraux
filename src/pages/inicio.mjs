@@ -79,7 +79,10 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 //   rompe el flujo; esas cifras viven en el CV, el Resume y Preguntas rápidas.
 // · Qué obtienes (17 de diciembre: la bajada debe cerrar con lo que obtiene quien visita): una frase que responde al
 //   dolor de «¿Cuándo lo necesitas?». Es una promesa de servicio, no un resultado medido: nada de cifras inventadas.
-// · Chips: solo métodos, metodologías, herramientas, plataformas y lenguajes; lo que hago va en los bullets.
+// · Chips (17 de diciembre: «¿esto cómo se clasifica?»): en dos grupos con su nombre, Métodos (métodos, metodologías,
+//   prácticas y estándares) y Herramientas (herramientas, plataformas, lenguajes y bibliotecas); los pasos van arriba.
+// · Producto (17 de diciembre): «construir» se leía como código. Se aterriza la idea con base en los hallazgos y se arma
+//   un MVP para probarla; ya no dice «solo si es web»: el alcance se define al negociar («no me quiero limitar»).
 // · Medidas en escritorio (verify las revisa en 1366 y 1440, en español y en inglés): «¿Cuándo lo necesitas?» en 3
 //   renglones, 3 pasos de un renglón, «Qué obtienes» en un renglón y los chips en 4 filas. Si cambias un texto o un chip, ajusta para que no se salga.
 // · Métodos y herramientas: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
@@ -88,47 +91,53 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 // · «Míralo en el caso», no «caso de éxito»: el de las Guías de Banxico es una propuesta con datos simulados y el de
 //   crédito personal publica el proceso, no las cifras del cliente. Sin «Caso NN»: la numeración no se muestra (PR #41).
 //   Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
-// · Producto: documento de requisitos completo para cualquier tipo de producto; construye de punta a punta solo si es
-//   un proyecto web (Andrés, 12 de diciembre de 2026). Trabajemos y Preguntas rápidas dicen lo mismo.
+// · Producto: documento de requisitos completo para cualquier tipo de producto (Andrés, 12 de diciembre de 2026). Desde
+//   el 17 de diciembre la portada no limita a web (ver arriba); Trabajemos y Preguntas rápidas aún precisan «si es web».
 const PILARES = [
   { icono: 'lupa', caso: '/portfolio/credito-personal/',
     es: { titulo: 'Investigación para decidir',
       cuando: 'Tus clientes abandonan el registro o el pago a la mitad, nadie sabe por qué y cada quien tiene su teoría.',
       hacer: ['Hablo con tus clientes para entender qué necesitan.', 'Analizo lo que dicen y hacen para decidir qué construir.', 'Pruebo la solución con ellos antes de construirla.'],
       obtienes: 'Sabes por qué abandonan y qué cambiar primero.',
-      con: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1', 'Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
+      metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1'],
+      herramientas: ['Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
       ejemplo: 'Crédito personal en línea' },
     en: { titulo: 'Research that drives decisions',
       cuando: 'Customers quit halfway through sign-up or payment, nobody knows why and everyone has a theory.',
       hacer: ['I talk to your customers to learn what they need.', 'I analyze what they say and do to decide what to build.', 'I test the solution with them before it gets built.'],
       obtienes: 'You know why they quit and what to fix first.',
-      con: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1', 'Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
+      metodos: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1'],
+      herramientas: ['Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
       ejemplo: 'Online personal loans' } },
   { icono: 'ruta', caso: '/portfolio/guias-banxico/',
     es: { titulo: 'Producto de punta a punta',
-      cuando: 'Tienes una idea, pero nadie ha escrito qué se construye, para quién y cómo saber si funciona.',
-      hacer: ['Hago el documento de requisitos de cualquier producto.', 'Defino flujos, historias, criterios y casos de prueba.', 'Si es un proyecto web, también lo construyo.'],
-      obtienes: 'Un documento que todo el equipo entiende.',
-      con: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git y GitHub', 'Integración continua', 'Pruebas automáticas'],
+      cuando: 'Tienes una idea, pero no está claro para quién es, qué debe resolver ni cómo saber si funciona.',
+      hacer: ['Aterrizo la idea con base en los hallazgos.', 'Defino flujos, historias, criterios y casos de prueba.', 'Armo un MVP para probar la idea y saber qué mejorar.'],
+      obtienes: 'Requisitos claros y un MVP para probarlos.',
+      metodos: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Integración continua', 'Pruebas automáticas'],
+      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git y GitHub'],
       ejemplo: 'Transferencias con las Guías de Banxico' },
     en: { titulo: 'End-to-end product',
-      cuando: 'You have an idea, but nobody has written down what gets built, for whom and how to know it works.',
-      hacer: ['I write the requirements document for any product.', 'I define flows, stories, criteria and test cases.', 'If it’s a web project, I build it too.'],
-      obtienes: 'One document the whole team understands.',
-      con: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git and GitHub', 'Continuous integration', 'Automated tests'],
+      cuando: 'You have an idea, but it’s unclear who it’s for, what it should solve or how to know it works.',
+      hacer: ['I shape the idea based on the research findings.', 'I define flows, stories, criteria and test cases.', 'I scope an MVP to test the idea and see what to improve.'],
+      obtienes: 'Clear requirements and an MVP to test them.',
+      metodos: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Continuous integration', 'Automated tests'],
+      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git and GitHub'],
       ejemplo: 'Transfers under Banxico’s Guidelines' } },
   { icono: 'destello', caso: '/portfolio/este-sitio/',
     es: { titulo: 'Experiencias con IA',
       cuando: 'Quieres sumar IA, pero no sabes dónde ponerla, cómo preguntará tu cliente ni qué debe responderle.',
       hacer: ['Defino dónde suma la IA y cómo preguntará tu cliente.', 'Diseño prompts y pruebo sus respuestas con personas.', 'Construyo con IA como copiloto y reviso cada cambio.'],
       obtienes: 'Sabes dónde va la IA y qué debe responder.',
-      con: ['Diseño de prompts', 'Pruebas de contenido', 'Evaluación con especialistas', 'Journey mapping', 'Atomic Research', 'API de OpenAI', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'Desarrollo asistido por IA', 'ChatGPT', 'Claude', 'Gemini'],
+      metodos: ['Diseño de prompts', 'Pruebas de contenido', 'Evaluación con especialistas', 'Journey mapping', 'Atomic Research', 'Desarrollo asistido por IA'],
+      herramientas: ['API de OpenAI', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'ChatGPT', 'Claude', 'Gemini'],
       ejemplo: 'Este sitio' },
     en: { titulo: 'AI experiences',
       cuando: 'You want to add AI, but don’t know where it fits, how your customers will ask or what it should answer.',
       hacer: ['I find where AI fits and how your customers will ask.', 'I design prompts and test their answers with people.', 'I build with AI as a copilot and review every change.'],
       obtienes: 'You know where AI fits and what it should answer.',
-      con: ['Prompt design', 'Content testing', 'Expert evaluation', 'Journey mapping', 'Atomic Research', 'OpenAI API', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'AI-assisted development', 'ChatGPT', 'Claude', 'Gemini'],
+      metodos: ['Prompt design', 'Content testing', 'Expert evaluation', 'Journey mapping', 'Atomic Research', 'AI-assisted development'],
+      herramientas: ['OpenAI API', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'ChatGPT', 'Claude', 'Gemini'],
       ejemplo: 'This site' } },
 ];
 
@@ -136,7 +145,9 @@ const PILARES = [
  *  herramientas, y el caso donde se ve. role="list": Safari quita la semántica de lista a un <ol> sin viñetas. */
 function pilar(i, p) {
   const t = (es, en) => (i === 'en' ? en : es);
-  const { titulo, cuando, hacer, obtienes, con, ejemplo } = p[i];
+  const { titulo, cuando, hacer, obtienes, metodos, herramientas, ejemplo } = p[i];
+  const grupo = (k, nombre, lista) => `<div class="hago-grupo"><p class="hago-k" id="${k}">${nombre}</p><ul aria-labelledby="${k}" class="chips">${lista.map((m) => `<li class="chip">${m}</li>`).join('')}</ul></div>`;
+  const id = `${i}-${p.icono}`;
   return `<article>
       <div class="hago-para">
         <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
@@ -145,7 +156,8 @@ function pilar(i, p) {
       <div class="hago-como">
         <ol aria-label="${t('Cómo lo hago', 'How I do it')}: ${titulo}" class="hago-hacer" role="list">${hacer.map((h) => `<li>${h}</li>`).join('')}</ol>
         <p class="hago-obtienes"><b>${t('Qué obtienes:', 'What you get:')}</b> ${obtienes}</p>
-        <ul aria-label="${t('Métodos y herramientas', 'Methods and tools')}: ${titulo}" class="chips">${con.map((m) => `<li class="chip">${m}</li>`).join('')}</ul>
+        ${grupo(`metodos-${id}`, t('Métodos', 'Methods'), metodos)}
+        ${grupo(`herramientas-${id}`, t('Herramientas', 'Tools'), herramientas)}
         <p class="hago-caso">${t('Míralo en el caso:', 'See it in the case study:')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
       </div>
     </article>`;
@@ -204,7 +216,7 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('Cuándo lo necesitas, cómo lo hago y qué obtienes.', 'When you need it, how I do it and what you get.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('En qué puedo ayudarte, cómo lo hago y qué obtienes.', 'What I can help with, how I do it and what you get.')}</p></hgroup>
   <div>
   <div class="hago">
     ${PILARES.map((p) => pilar(i, p)).join('\n    ')}

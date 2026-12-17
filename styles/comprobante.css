@@ -172,7 +172,11 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago .hago-obtienes{position:relative;margin:0;padding:0 0 0 34px;color:var(--ink);font-size:16px;line-height:1.6}
 .hago .hago-obtienes::before{content:"";position:absolute;left:5px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--slate)}
 .hago-obtienes b{font-weight:600}
-.hago .chips{margin:14px 0 0}
+/* Métodos y Herramientas (17 de diciembre de 2026: «¿esto cómo se clasifica?»): cada grupo con su nombre arriba, igual
+   que «¿Cuándo lo necesitas?». Con el nombre a la izquierda los chips perdían ancho y sumaban filas. */
+.hago-grupo{margin:16px 0 0}
+.hago-grupo+.hago-grupo{margin-top:12px}
+.hago-grupo .hago-k{margin:0 0 6px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
 .hago .hago-caso{margin:14px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}
 .hago+.cierre{margin-top:0;border-top:0}

@@ -152,7 +152,11 @@ for (const portada of ['/', '/en/']) {
     const titulo = textoPlano((a.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="h3 hago-t"><span class="hago-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(a)) falla(portada, `el pilar «${titulo}» no lleva su ícono decorativo (aria-hidden)`);
     if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo lo necesitas`);
-    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos`);
+    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
+    // Andrés, 17 de diciembre de 2026: «¿esto cómo se clasifica?». Los chips van en dos grupos con nombre, cada lista
+    // nombrada por su rótulo visible: primero Métodos, luego Herramientas.
+    const grupos = [...a.matchAll(/<div class="hago-grupo"><p class="hago-k" id="([^"]+)">([^<]+)<\/p><ul aria-labelledby="([^"]+)" class="chips">/g)];
+    if (grupos.length !== 2 || grupos.some((g) => g[1] !== g[3])) falla(portada, `el pilar «${titulo}» no separa sus chips en Métodos y Herramientas, cada lista nombrada por su rótulo`);
     // Cómo lo hago: 3 pasos en una lista numerada (Andrés, 17 de diciembre de 2026: «que se entienda que es un flujo»),
     // con role="list" porque Safari quita la semántica de lista a un <ol> sin viñetas; y cada paso es una acción, sin cifras.
     if (!/<ol [^>]*class="hago-hacer" role="list">(?:<li>[^<]+<\/li>){3}<\/ol>/.test(a)) falla(portada, `el pilar «${titulo}» no dice cómo lo hago en 3 pasos numerados`);
@@ -812,7 +816,7 @@ if (BROWSER) {
               cuando: renglones(a.querySelector('.hago-cuando-t')),
               bullets: [...a.querySelectorAll('.hago-hacer > li')].map((li) => renglones(li)),
               obtienes: renglones(a.querySelector('.hago-obtienes')),
-              chips: new Set([...a.querySelectorAll('.chips .chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size,
+              grupos: [...a.querySelectorAll('.hago-grupo')].map((g) => ({ nombre: g.querySelector('.hago-k')?.textContent.trim(), filas: new Set([...g.querySelectorAll('.chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size })),
             };
           }),
         };
@@ -858,14 +862,14 @@ if (BROWSER) {
       // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
       if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
       // Andrés, 12, 13 y 17 de diciembre de 2026: en «Lo que hago», en escritorio, cada «¿Cuándo lo necesitas?» ocupa 3
-      // renglones, cómo lo hago son 3 pasos de un renglón cada uno, «Qué obtienes» cabe en uno y los métodos y
-      // herramientas ocupan 4 filas de chips. Así los tres pilares se leen parejos y ligeros.
+      // renglones, cómo lo hago son 3 pasos de un renglón cada uno, «Qué obtienes» cabe en uno y los métodos y las
+      // herramientas ocupan, cada grupo, 3 filas de chips como máximo. Así los tres pilares se leen parejos y ligeros.
       if (width >= 1280) for (const pl of hero.pilares) {
         if (pl.cuando !== 3) falla('Portada', `en ${nombre}, «¿Cuándo lo necesitas?» de «${pl.titulo}» ocupa ${pl.cuando} renglones; deben ser 3`);
         if (pl.bullets.length !== 3) falla('Portada', `«${pl.titulo}» tiene ${pl.bullets.length} pasos de cómo lo hago; deben ser 3`);
         pl.bullets.forEach((n, k) => { if (n !== 1) falla('Portada', `en ${nombre}, el paso ${k + 1} de «${pl.titulo}» ocupa ${n} renglones; debe caber en uno`); });
         if (pl.obtienes !== 1) falla('Portada', `en ${nombre}, «Qué obtienes» de «${pl.titulo}» ocupa ${pl.obtienes} renglones; debe caber en uno`);
-        if (pl.chips !== 4) falla('Portada', `en ${nombre}, los métodos y herramientas de «${pl.titulo}» ocupan ${pl.chips} filas de chips; deben ser 4`);
+        for (const g of pl.grupos) if (g.filas > 3) falla('Portada', `en ${nombre}, ${g.nombre} de «${pl.titulo}» ocupa ${g.filas} filas de chips; el máximo es 3`);
       }
       await ctxP.close();
     }
