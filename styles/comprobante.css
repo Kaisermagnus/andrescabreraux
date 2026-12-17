@@ -161,10 +161,17 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago .hago-cuando{margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-size:15.5px;line-height:1.5}
 .hago-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
 .hago p{color:var(--ink-soft);font-size:16px}
-/* Lo que hago en bullets cortos (13 de diciembre de 2026: el párrafo se sentía pesado); la viñeta va en el color de los íconos */
-.hago-hacer{margin:0;padding-left:20px;color:var(--ink-soft);font-size:16px;line-height:1.6}
-.hago-hacer li{margin:0 0 4px;padding-left:2px}
-.hago-hacer li::marker{color:var(--slate)}
+/* Cómo lo hago: 3 pasos cortos (13 de diciembre de 2026: el párrafo se sentía pesado), numerados y unidos por una línea
+   para que se lean como un flujo resumido (17 de diciembre). El número y la línea van en el color de los íconos.
+   Qué obtienes cierra el flujo con un círculo relleno: es a donde llegan los tres pasos. */
+.hago-hacer{list-style:none;margin:0;padding:0;counter-reset:paso;color:var(--ink-soft);font-size:16px;line-height:1.6}
+.hago-hacer li{position:relative;margin:0;padding:0 0 8px 34px;counter-increment:paso}
+.hago-hacer li::before{content:counter(paso);position:absolute;left:0;top:2px;box-sizing:border-box;width:22px;height:22px;border:1.5px solid var(--slate);border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-sans);color:var(--slate)}
+.hago-hacer li::after{content:"";position:absolute;left:10.25px;top:26px;bottom:-2px;width:1.5px;background:var(--line)}
+.hago-hacer li:last-child::after{bottom:-7px}
+.hago .hago-obtienes{position:relative;margin:0;padding:0 0 0 34px;color:var(--ink);font-size:16px;line-height:1.6}
+.hago .hago-obtienes::before{content:"";position:absolute;left:5px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--slate)}
+.hago-obtienes b{font-weight:600}
 .hago .chips{margin:14px 0 0}
 .hago .hago-caso{margin:14px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}
