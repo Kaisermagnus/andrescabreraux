@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente con IA · simulación</title>
+<meta name="claude:search" content="Simulación interactiva de un asistente de preguntas para un sitio personal de Product Designer: primero responde con respuestas aprobadas, reglas y componentes como una línea de tiempo, y solo usa una IA simulada cuando no hay respuesta. Muestra qué capa respondió, cuántos tokens usaría y cuánto costaría, y una cola para aprobar respuestas nuevas. Parecido a un chatbot con caché semántica y revisión humana.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="assets/sitio.css">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<header class="sim-cab">
+  <div class="wrap">
+    <span class="brand">Andrés Cabrera</span>
+    <p class="sim-sello">Simulación local · la IA no está conectada</p>
+  </div>
+</header>
+<main id="contenido">
+<div class="wrap">
+  <div class="sim-intro">
+    <h1 class="display sim-t">Preguntas rápidas, con IA</h1>
+    <p class="dek">Primero responde con lo que Andrés ya aprobó. Solo si no hay respuesta, la IA redacta una con lo que publica el sitio y la deja en su cola para revisarla. Así casi ninguna pregunta cuesta.</p>
+  </div>
+
+  <div class="sim-grid">
+    <section class="sim-chat" aria-labelledby="h-chat">
+      <h2 class="sim-h" id="h-chat">Pregunta</h2>
+      <div class="pr-panel en-pagina">
+        <div class="pr-log" id="log" role="log" aria-label="Conversación" tabindex="0">
+          <p class="pr-msg pr-resp" id="cargando">Cargando las respuestas del sitio…</p>
+        </div>
+        <div class="pr-opciones" role="group" aria-labelledby="ops-l">
+          <p class="pr-op-l" id="ops-l">Prueba con</p>
+          <div class="pr-ops" id="ops"></div>
+        </div>
+        <form class="pr-form" id="form">
+          <label class="pr-l" for="q">Escribe tu pregunta</label>
+          <div class="pr-campo">
+            <input id="q" type="text" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Por ejemplo: ¿qué hacía en 2020?">
+            <button type="submit" class="pr-enviar">Preguntar</button>
+          </div>
+          <p class="sim-privado">Simulación: lo que escribes no sale de tu navegador. En la versión real, solo las preguntas sin respuesta aprobada irían al proveedor de IA. No escribas datos personales.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="sim-dentro" aria-labelledby="h-dentro">
+      <h2 class="sim-h" id="h-dentro">Qué pasó por dentro</h2>
+      <ol class="capas" id="capas"></ol>
+      <p class="sim-ultima" id="ultima" aria-live="polite">Haz una pregunta y aquí verás qué capa respondió y cuánto costó.</p>
+      <dl class="sesion" id="sesion"></dl>
+    </section>
+  </div>
+
+  <div class="sim-grid sim-grid-2">
+    <section class="sim-cola" aria-labelledby="h-cola">
+      <h2 class="sim-h" id="h-cola">La cola de Andrés</h2>
+      <p class="sim-nota">Lo nuevo que responde la IA espera aquí. Al aprobarlo entra al banco, y la próxima vez se responde sin IA. En el sitio real, esta cola es privada.</p>
+      <div id="cola"></div>
+      <h3 class="sim-h3">Aprendidas en esta simulación</h3>
+      <div id="aprendidas"></div>
+    </section>
+
+    <section class="sim-costo" aria-labelledby="h-costo">
+      <h2 class="sim-h" id="h-costo">Cuánto costaría al mes</h2>
+      <p class="sim-nota" id="costo-nota"></p>
+      <div class="gastos" id="barras"></div>
+      <p class="sim-riesgo" id="costo-riesgo"></p>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="sim-pie"><div class="wrap"><p id="pie"></p></div></footer>
+<script src="sim.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -8,3 +8,4 @@ playwright-report/
 *.key
 .DS_Store
 dist-vista-previa/
+dist-simulacion/

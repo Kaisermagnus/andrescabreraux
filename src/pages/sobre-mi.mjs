@@ -11,7 +11,7 @@ const PARA_QUE = [
 ];
 
 // De la etapa más reciente a la más antigua. Mismos hechos que el CV, sin cifras: aquí cuenta qué aprendió en cada una.
-const TRAYECTORIA = [
+export const TRAYECTORIA = [
   {
     cuando: '2024 – actualidad',
     etapa: 'Pagos y servicios financieros',
@@ -65,7 +65,7 @@ const LECCIONES = [
 ];
 
 // Las mismas herramientas que el CV, agrupadas por lo que resuelven.
-const HERRAMIENTAS = [
+export const HERRAMIENTAS = [
   ['Research y analítica', ['Maze', 'Optimal Workshop', 'Hotjar', 'UXCam', 'Google Analytics', 'Looker Studio']],
   ['Diseño y prototipado', ['Figma', 'Miro', 'Adobe XD']],
   ['Datos', ['Python con pandas, NumPy y Matplotlib', 'Google Colab', 'Diccionarios de eventos']],
@@ -77,7 +77,7 @@ const HERRAMIENTAS_EXTRA = [
   ['Métodos y marcos', ['Design Thinking y Design Sprint', 'Lean UX y Lean UX Canvas', 'Scrum, Kanban y Shape Up', 'Dual Track Agile']],
 ];
 
-const FUERA = [
+export const FUERA = [
   ['Mentoría', 'Desde 2018 comparto lo que sé en Laboratoria, ADPList, bootcamps y comunidades de TI.', ['/trabajemos/#mentoria', 'Cómo es la mentoría']],
   ['Videojuegos', 'Juego MMO, donde personalizo y equipo a mi personaje con datos para ser más competitivo.'],
   ['Ajustar lo que uso', 'Mejoro mi estación de trabajo, mi equipo de juego, mi bici y cualquier cosa que pueda seguir ajustando.'],
