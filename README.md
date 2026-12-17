@@ -76,6 +76,17 @@ cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['T
 
 `npm run verify` revisa esa forma y que todos los cierres de la portada se vean igual en claro, oscuro, escritorio y celular.
 
+### Microinteracciones
+
+Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la única excepción es el verbo del titular). Las reglas viven en `styles/site.css` («Movimiento con intención» y «Microinteracciones»):
+
+- **El mismo gesto con cursor, teclado o dedo.** Un enlace que lleva a otro lugar responde igual al pasar el cursor, al llegar con Tab y mientras lo presionas: la tarjeta se levanta 3 px y al presionarla se asienta, la flecha avanza hacia donde vas y el ícono de «sale del sitio» se asoma en diagonal.
+- **Pasar el cursor, solo donde hay cursor**: todo `:hover` nuevo va dentro de `@media (hover:hover)`, con su par en `:focus-visible` y `:active`. En una pantalla táctil el estado de hover se queda pegado después de tocar. `src/js/sitio.js` escucha `touchstart` (pasivo, sin hacer nada) porque Safari en iPhone no aplica `:active` sin él.
+- **Solo en pantalla**: el movimiento va en `@media screen and (prefers-reduced-motion:no-preference)`. Al imprimir, todo sale en su estado final aunque no lo hayas visto al bajar. Con «reducir movimiento», el estado se queda (color y subrayado) y nada se desplaza.
+- **Sin sombras sueltas**: la única sombra del sistema es la del papel (`--shadow-paper`).
+
+`npm run verify` revisa que nada siga animado al imprimir, que el anillo de foco de las tarjetas estrella quepa completo en el carrusel del celular sin mover el pliegue, que cursor y teclado den el mismo estado, que nada se quede pegado al tocar y que al presionar sí responda.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

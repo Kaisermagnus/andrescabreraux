@@ -903,6 +903,218 @@ if (BROWSER) {
     await ctxV.close();
     }
 
+    // Microinteracciones (Andrés, 17 de diciembre de 2026: «microinteracciones en el Home»). Cada enlace que lleva a otro
+    // lugar responde igual con el cursor, con el teclado y al presionar; en una pantalla táctil nada se queda pegado
+    // después de tocar; al imprimir, todo sale en su estado final; y en celular el anillo de foco de las tarjetas estrella
+    // cabe completo en su carrusel. Todo con su par en inglés.
+    {
+      const MI = 'Microinteracciones';
+      // Las tarjetas y enlaces que responden: [selector, parte que se subraya, flecha que avanza (pseudo o elemento)]
+      const PIEZAS = [['.estrella', '.estrella-t'], ['.caso-feature', '.caso-cta'], ['.nota-card', 'h3'], ['.rc-cep', null]];
+      const estado = (el, sub) => {
+        const cs = getComputedStyle(el), s = sub ? getComputedStyle(el.querySelector(sub)) : cs, ir = el.querySelector('.estrella-ir');
+        return { borde: cs.borderTopColor, raya: `${s.textDecorationLine} ${s.textDecorationColor}`, circulo: ir ? getComputedStyle(ir).backgroundColor : '' };
+      };
+      const enfocar = async (pg, loc) => { await loc.focus(); await pg.keyboard.press('Shift+Tab'); await pg.keyboard.press('Tab'); };
+
+      // 1. Impresión: con movimiento activo y sin haber bajado, nada sigue animado (lo que aparece al bajar saldría en
+      //    blanco) y la barra de lectura no se imprime.
+      for (const ruta of ['/', '/en/', '/portfolio/guias-banxico/']) {
+        const ctxI = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+        const pi = await ctxI.newPage();
+        await pi.goto(base + ruta, { waitUntil: 'load' });
+        await pi.emulateMedia({ media: 'print' });
+        await pi.waitForTimeout(100);
+        const r = await pi.evaluate(() => ({
+          animadas: document.getAnimations().map((a) => { const el = a.effect?.target; return `${el?.tagName.toLowerCase()}.${[...(el?.classList || [])].join('.')} (${a.animationName || a.transitionProperty})`; }),
+          progreso: document.querySelector('.progreso') ? getComputedStyle(document.querySelector('.progreso')).display : 'none',
+        }));
+        for (const a of r.animadas.slice(0, 4)) falla(`${MI}, al imprimir ${ruta}`, `${a} sigue animado: el movimiento va solo en pantalla (@media screen)`);
+        if (r.progreso !== 'none') falla(`${MI}, al imprimir ${ruta}`, 'se imprime la barra de lectura');
+        await ctxI.close();
+      }
+
+      // 2. Celular: el carrusel de estrellas deja aire para el anillo de foco y la tarjeta levantada, sin mover nada:
+      //    24 px desde el titular y 28 px hasta el botón, como siempre.
+      for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+        for (const ruta of ['/', '/en/']) {
+          const ctxA = await browser.newContext({ viewport, reducedMotion: 'no-preference', hasTouch: true, isMobile: true });
+          const pa = await ctxA.newPage();
+          await pa.goto(base + ruta);
+          await pa.waitForTimeout(1000); // la entrada del hero dura 830 ms
+          const donde = `${MI}, ${ruta} en ${viewport.width}×${viewport.height}`;
+          const aire = await pa.evaluate(() => {
+            const t = document.querySelector('.titular').getBoundingClientRect(), e = document.querySelector('.estrella').getBoundingClientRect();
+            return { arriba: Math.round(e.top - t.bottom), abajo: Math.round(document.querySelector('.hero .btn-row').getBoundingClientRect().top - e.bottom) };
+          });
+          if (aire.arriba !== 24 || aire.abajo !== 28) falla(donde, `las tarjetas estrella quedan a ${aire.arriba} px del titular y a ${aire.abajo} px del botón; deben ser 24 y 28`);
+          const n = await pa.locator('.estrella').count();
+          for (let k = 0; k < n; k++) {
+            await enfocar(pa, pa.locator('.estrella').nth(k));
+            await pa.waitForTimeout(350);
+            const m = await pa.evaluate(() => {
+              const el = document.activeElement, r = el.getBoundingClientRect(), ul = el.closest('.estrellas').getBoundingClientRect(), cs = getComputedStyle(el);
+              const anillo = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth);
+              return { arriba: r.top - anillo - ul.top, abajo: ul.bottom - r.bottom - anillo };
+            });
+            if (m.arriba < 0 || m.abajo < 0) falla(donde, `el anillo de foco de la tarjeta estrella ${k + 1} sale recortado (${m.arriba.toFixed(1)} px arriba, ${m.abajo.toFixed(1)} px abajo)`);
+          }
+          await ctxA.close();
+        }
+      }
+
+      // 3. El mismo estado con el cursor y con el teclado, distinto del reposo. Con «reducir movimiento» el estado se queda
+      //    (es color y subrayado) y nada se desplaza.
+      for (const ruta of ['/', '/en/']) {
+        const ctxP = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+        const pp = await ctxP.newPage();
+        await pp.goto(base + ruta);
+        for (const [sel, sub] of PIEZAS) {
+          const loc = pp.locator(sel).first();
+          if (!(await loc.count())) { if (ruta === '/' || sel !== '.nota-card') falla(`${MI}, ${ruta}`, `falta ${sel}`); continue; }
+          await loc.scrollIntoViewIfNeeded();
+          await pp.mouse.move(0, 0);
+          const reposo = await loc.evaluate(estado, sub);
+          await loc.hover();
+          const cursor = await loc.evaluate(estado, sub);
+          const mueve = await loc.evaluate((el) => [getComputedStyle(el).transform, getComputedStyle(el).transitionDuration]);
+          await pp.mouse.move(0, 0);
+          await enfocar(pp, loc);
+          const teclado = await loc.evaluate(estado, sub);
+          await pp.evaluate(() => document.activeElement.blur());
+          const donde = `${MI}, ${sel} en ${ruta}`;
+          if (JSON.stringify(cursor) !== JSON.stringify(teclado)) falla(donde, `con el cursor (${JSON.stringify(cursor)}) no se ve igual que con el teclado (${JSON.stringify(teclado)})`);
+          if (cursor.borde === reposo.borde && cursor.raya === reposo.raya) falla(donde, 'no cambia al pasar el cursor');
+          if (mueve[0] !== 'none') falla(`${donde}, reducir movimiento`, `se desplaza (${mueve[0]})`);
+        }
+        // Las flechas nuevas no cambian lo que oye el lector de pantalla
+        // («Ver el CV completo» es todo el enlace; «Leer el caso» va al final de la tarjeta, que es un solo enlace).
+        for (const [nombre, re] of ruta === '/' ? [['Ver el CV completo', /^Ver el CV completo$/], ['Leer el caso', /Leer el caso$/]] : [['See the full resume', /^See the full resume$/], ['Read the case study', /Read the case study$/]]) {
+          if (!(await pp.getByRole('link', { name: re }).count())) falla(`${MI}, ${ruta}`, `ningún enlace se llama o termina en «${nombre}»`);
+        }
+        if (await pp.getByRole('link', { name: /→/ }).count()) falla(`${MI}, ${ruta}`, 'el lector de pantalla oye una flecha «→» en un enlace');
+        const flechas = await pp.evaluate(() => ['.rc-cep', '.caso-cta'].map((s) => [s, getComputedStyle(document.querySelector(s), '::after').content]));
+        for (const [s, c] of flechas) if (!c.includes('→') || !c.includes('/ ""')) falla(`${MI}, ${ruta}`, `${s} no lleva su flecha decorativa (content: ${c})`);
+        await ctxP.close();
+      }
+      // «Ver el CV completo» con su flecha sigue en un renglón
+      for (const width of [320, 390, 1366]) {
+        for (const ruta of ['/', '/en/']) {
+          const ctxL = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+          const pl = await ctxL.newPage();
+          await pl.goto(base + ruta);
+          const renglones = await pl.locator('.rc-cep').evaluate((el) => { const cs = getComputedStyle(el); return Math.round((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)); });
+          if (renglones !== 1) falla(`${MI}, ${ruta} en ${width} px`, `«Ver el CV completo» ocupa ${renglones} renglones`);
+          await ctxL.close();
+        }
+      }
+
+      // 4. Con movimiento, en escritorio: la tarjeta se levanta (sin sombra suelta: la única del sistema es la del papel) y
+      //    la flecha avanza igual con el cursor y con el teclado, y el ícono de «sale del sitio» se asoma en diagonal.
+      {
+        const ctxM = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+        const pm = await ctxM.newPage();
+        await pm.goto(base + '/');
+        await pm.waitForTimeout(900);
+        const tr = (sel, pseudo) => pm.evaluate(([s, ps]) => getComputedStyle(document.querySelector(s), ps).transform, [sel, pseudo ?? null]);
+        const ESPERA = [
+          ['.estrella', [['.estrella', null, 'matrix(1, 0, 0, 1, 0, -3)'], ['.estrella .estrella-ir svg', null, 'matrix(1, 0, 0, 1, 2, 0)']]],
+          ['.caso-feature', [['.caso-feature', null, 'matrix(1, 0, 0, 1, 0, -3)'], ['.caso-feature .caso-cta', '::after', 'matrix(1, 0, 0, 1, 4, 0)']]],
+          ['.rc-cep', [['.rc-cep', '::after', 'matrix(1, 0, 0, 1, 4, 0)']]],
+          ['#contacto a.btn', [['#contacto a.btn .ico-ext', null, 'matrix(1, 0, 0, 1, 2, -2)']]],
+        ];
+        for (const [sel, partes] of ESPERA) {
+          const loc = pm.locator(sel).first();
+          await loc.scrollIntoViewIfNeeded();
+          for (const via of ['cursor', 'teclado']) {
+            await pm.mouse.move(0, 0);
+            if (via === 'cursor') await loc.hover(); else await enfocar(pm, loc);
+            await pm.waitForTimeout(350);
+            for (const [s, ps, esperado] of partes) {
+              const v = await tr(s, ps);
+              if (v !== esperado) falla(`${MI}, ${s}${ps || ''} con ${via === 'cursor' ? 'el cursor' : 'el teclado'}`, `transform ${v}; se esperaba ${esperado}`);
+            }
+            const sombra = await loc.evaluate((el) => getComputedStyle(el).boxShadow);
+            if (sombra !== 'none') falla(`${MI}, ${sel} con ${via === 'cursor' ? 'el cursor' : 'el teclado'}`, `lleva sombra (${sombra}): la única sombra del sistema es la del papel`);
+            if (via === 'teclado') {
+              const anim = await loc.evaluate((el) => getComputedStyle(el).animationName);
+              if (anim !== 'foco') falla(`${MI}, ${sel} con el teclado`, `el anillo de foco no se asienta (animación «${anim}»)`);
+              await pm.evaluate(() => document.activeElement.blur());
+            }
+          }
+        }
+        await ctxM.close();
+      }
+
+      // 5. Pantalla táctil: no hay «pasar el cursor», así que nada se queda pegado al tocar; mientras el dedo presiona sí
+      //    responde (:active, que Safari solo aplica si la página escucha «touchstart»).
+      {
+        const ctxT = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference', hasTouch: true, isMobile: true });
+        // LinkedIn abre en pestaña nueva: no sale a la red
+        await ctxT.route((u) => u.origin !== new URL(base).origin, (r) => r.abort());
+        const pt = await ctxT.newPage();
+        await pt.goto(base + '/');
+        await pt.waitForTimeout(900);
+        const donde = `${MI}, pantalla táctil`;
+        const linkedin = pt.locator('#contacto a.btn').first();
+        await linkedin.scrollIntoViewIfNeeded();
+        await pt.waitForTimeout(300);
+        const fondo = await linkedin.evaluate((el) => getComputedStyle(el).backgroundColor);
+        const [pestana] = await Promise.all([ctxT.waitForEvent('page', { timeout: 3000 }).catch(() => null), linkedin.tap()]);
+        if (pestana) await pestana.close();
+        await pt.bringToFront();
+        await pt.waitForTimeout(400);
+        const tras = await linkedin.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('.ico-ext')).transform]);
+        if (tras[0] !== fondo) falla(donde, `al volver de LinkedIn el botón se queda con el color de pasar el cursor (${tras[0]})`);
+        if (tras[1] !== 'none') falla(donde, `al volver de LinkedIn el ícono de «sale del sitio» se queda movido (${tras[1]})`);
+        await pt.evaluate(() => scrollTo(0, 0));
+        await pt.waitForTimeout(300);
+        await pt.locator('.hero-hablemos').tap();
+        await pt.waitForTimeout(1200);
+        const hab = await pt.locator('.hero-hablemos').evaluate((el) => getComputedStyle(el, '::after').transform);
+        if (hab !== 'none') falla(donde, `después de tocar «Hablemos» su flecha se queda movida (${hab})`);
+        const riel = pt.locator('.mapa .seg button').nth(1);
+        await riel.scrollIntoViewIfNeeded();
+        const rielAntes = await riel.evaluate((el) => getComputedStyle(el).backgroundColor);
+        await riel.tap(); await pt.waitForTimeout(250); await riel.tap(); await pt.waitForTimeout(400);
+        const rielDespues = await riel.evaluate((el) => getComputedStyle(el).backgroundColor);
+        if (rielDespues !== rielAntes) falla(donde, `el filtro del mapa que soltaste se queda gris (${rielDespues})`);
+        // Mientras el dedo presiona (se fuerza :active, como lo pinta el navegador): la tarjeta se asienta y se marca,
+        // el botón toma su color y la flecha avanza. Forzar :hover no cambia nada.
+        const cdp = await ctxT.newCDPSession(pt);
+        await cdp.send('DOM.enable');
+        await cdp.send('CSS.enable');
+        const { root } = await cdp.send('DOM.getDocument');
+        const forzar = async (sel, clases) => {
+          const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: sel });
+          await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: clases });
+        };
+        const leer = () => pt.evaluate(() => {
+          const e = document.querySelector('.estrella'), b = document.querySelector('#contacto a.btn');
+          return { borde: getComputedStyle(e).borderTopColor, tarjeta: getComputedStyle(e).transform, flecha: getComputedStyle(document.querySelector('.hero-hablemos'), '::after').transform, boton: getComputedStyle(b).backgroundColor };
+        });
+        await pt.evaluate(() => scrollTo(0, 0));
+        const reposo = await leer();
+        for (const [clase, debe] of [['hover', 'igual'], ['active', 'distinto']]) {
+          for (const s of ['.estrella', '.hero-hablemos', '#contacto a.btn']) await forzar(s, [clase]);
+          await pt.waitForTimeout(350);
+          const v = await leer();
+          if (debe === 'igual' && JSON.stringify(v) !== JSON.stringify(reposo)) falla(donde, `forzar :hover cambia la tarjeta, la flecha o el botón (${JSON.stringify(v)})`);
+          if (debe === 'distinto') {
+            if (v.borde === reposo.borde) falla(donde, 'al presionar la tarjeta estrella su borde no cambia');
+            if (v.tarjeta !== 'matrix(1, 0, 0, 1, 0, 1)') falla(donde, `al presionar la tarjeta estrella no se asienta 1 px (${v.tarjeta})`);
+            if (v.flecha !== 'matrix(1, 0, 0, 1, 4, 0)') falla(donde, `al presionar «Hablemos» la flecha no avanza (${v.flecha})`);
+            if (v.boton === reposo.boton) falla(donde, 'al presionar LinkedIn el botón no cambia de color');
+          }
+          for (const s of ['.estrella', '.hero-hablemos', '#contacto a.btn']) await forzar(s, []);
+        }
+        const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' });
+        const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
+        if (!listeners.some((l) => l.type === 'touchstart' && l.passive)) falla(donde, 'falta el oyente pasivo de «touchstart»: en Safari de iPhone nada respondería al presionar');
+        await ctxT.close();
+      }
+    }
+
     // Buscador: «/» lo abre, sugiere con el campo vacío, tolera acentos y errores, se maneja con teclado,
     // anuncia los resultados y es accesible con una opción activa en claro y oscuro.
     const ctxB = await browser.newContext({ viewport: { width: 1280, height: 900 } });
