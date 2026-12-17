@@ -80,7 +80,8 @@ main:focus{outline:none}
 /* A dónde ir: enlaces en fila, cada uno con su flecha y al menos 32 px de alto para el dedo (WCAG 2.5.8 pide 24) */
 .ruta-ir{display:flex;flex-wrap:wrap;gap:0 24px;margin:6px 0 0}
 .ruta{display:inline-flex;align-items:center;min-height:32px;font-weight:600;color:var(--slate);text-decoration:none}
-.ruta:hover .ruta-dest,.ruta:focus-visible .ruta-dest{text-decoration:underline;text-underline-offset:3px}
+.ruta:is(:focus-visible,:active) .ruta-dest{text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){.ruta:hover .ruta-dest{text-decoration:underline;text-underline-offset:3px}}
 .ruta .en-es{margin-left:6px;font:500 13.5px/1.2 var(--font-sans)}
 @media (max-width:860px){.rutas li{grid-template-columns:1fr}.ruta-como{padding-left:34px}}
 
@@ -152,7 +153,9 @@ main:focus{outline:none}
 @media (max-width:1000px){.plataformas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.plataformas{grid-template-columns:1fr}.plataforma.ancha{grid-column:auto}.plataforma.ancha .modulos{columns:1}}
 .mapa-tabla{margin-top:18px}
-.mapa-tabla summary{cursor:pointer;font-weight:600;color:var(--slate);padding:6px 0}
+.mapa-tabla summary{cursor:pointer;font-weight:600;color:var(--slate);padding:6px 0;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:3px}
+.mapa-tabla summary:is(:focus-visible,:active){text-decoration-color:currentColor}
+@media (hover:hover){.mapa-tabla summary:hover{text-decoration-color:currentColor}}
 .mapa-tabla .tabla-wrap{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.plataforma{transition:none}}
 .mapa-tabla tbody th{font:600 15px/1.4 var(--font-sans);color:var(--ink);white-space:normal;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -318,9 +321,16 @@ main:focus{outline:none}
 .estrellas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none}
 .estrellas>li{margin:0;display:grid}
 .estrella{position:relative;display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
-.estrella:hover{border-color:var(--slate)}
 .estrella:focus-visible{border-radius:var(--r-l)}
-.estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* Mismo estado con el cursor, con el teclado o al presionar. En pantallas táctiles no hay cursor: el estado vive mientras
+   el dedo presiona y se va al soltar, en vez de quedarse pegado. */
+.estrella:is(:focus-visible,:active){border-color:var(--slate)}
+.estrella:is(:focus-visible,:active) .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+@media (hover:hover){
+  .estrella:hover{border-color:var(--slate)}
+  .estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .estrella:hover .estrella-ir{background:var(--slate-soft)}
+}
 .estrella .caso-top{margin:0;gap:var(--s-2)}
 .estrella .caso-ico{width:28px;height:28px;border-radius:var(--r-s)}
 .estrella .caso-ico svg{width:17px;height:17px}
@@ -328,7 +338,7 @@ main:focus{outline:none}
 .estrella-estado{font:500 12px/1 var(--font-sans);color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-pill);padding:3px 6px}
 .estrella-ir{margin-left:auto;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--slate)}
 .estrella-ir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.estrella:hover .estrella-ir{background:var(--slate-soft)}
+.estrella:is(:focus-visible,:active) .estrella-ir{background:var(--slate-soft)}
 .estrella-t{font-family:var(--font-serif);font-weight:500;font-size:18px;line-height:1.22;letter-spacing:-.005em;margin:0 0 var(--s-1);text-wrap:pretty}
 /* Participación (10 de diciembre de 2026): un renglón al pie de la tarjeta, en lugar de los chips de habilidades */
 .estrella-rol{margin:auto 0 0;font:500 13.5px/1.35 var(--font-sans);color:var(--ink-soft)}
@@ -339,7 +349,10 @@ main:focus{outline:none}
    permite para carruseles) y la segunda asoma para que se note que hay más. Con teclado, el foco la trae a la vista. */
 @media (max-width:560px){
   .hero-grid>div{min-width:0}
-  .estrellas{display:flex;gap:var(--s-3);margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter) var(--s-1);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
+  .estrellas{display:flex;gap:var(--s-3);margin:calc(-1 * var(--s-3)) calc(-1 * var(--gutter)) var(--s-4);padding:var(--s-3) var(--gutter);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
+  /* Un carrusel recorta lo que sale de su caja también arriba y abajo: s-3 de aire deja completos el anillo de foco
+     (2.5 px a 3–7 px de la tarjeta) y la tarjeta que se levanta 3 px. El margen negativo de arriba y el s-4 de abajo
+     conservan las distancias de siempre: 24 px desde el titular y 28 px hasta el botón (verify las mide). */
   .estrellas::-webkit-scrollbar{display:none}
   .estrellas>li{flex:0 0 min(316px,calc(100% - var(--s-6)));min-width:0;scroll-snap-align:start}
   /* Sin la flecha, «Caso NN · Tema» y su estado caben en un renglón; en el tacto toda la tarjeta ya es el blanco */
@@ -349,10 +362,11 @@ main:focus{outline:none}
 /* «Hablemos» (10 de diciembre de 2026): vía de contacto en la primera pantalla, como enlace secundario junto al único botón */
 .hero-hablemos{display:inline-block;padding:10px 0;line-height:24px;font-weight:600;color:var(--slate);text-underline-offset:3px}
 .hero-hablemos::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   .hero-hablemos::after{transition:transform var(--t-medio) var(--curva)}
-  .hero-hablemos:hover::after,.hero-hablemos:focus-visible::after{transform:translateX(4px)}
+  .hero-hablemos:is(:focus-visible,:active)::after{transform:translateX(4px)}
 }
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference){.hero-hablemos:hover::after{transform:translateX(4px)}}
 /* Tarjeta de la portada: el relleno que pide el sistema para el comprobante (s-5) y filas que respiran */
 .hero .receipt{padding:var(--s-5)}
 .hero .rc-cut{margin:var(--s-5) calc(-1 * var(--s-5))}
@@ -376,7 +390,7 @@ main:focus{outline:none}
 .rc-ico{display:grid;place-items:center;height:1.4em;color:var(--slate)}
 .rc-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
-@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.estrellas{margin-bottom:var(--s-5)}.estrellas{grid-template-columns:1fr;gap:var(--s-3)}}
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular{margin-bottom:var(--s-5)}.estrellas{grid-template-columns:1fr;gap:var(--s-3)}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
@@ -458,15 +472,17 @@ main:focus{outline:none}
 
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
-   Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante. */
+   Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante.
+   Solo en pantalla (screen): al imprimir, todo sale en su estado final aunque no lo hayas visto al bajar. */
 :root{--t-rapido:140ms;--t-medio:220ms;--t-tema:260ms;--curva:cubic-bezier(.2,.8,.2,1)}
 
 /* Estados que existen con o sin movimiento */
-.seg button:hover:not([aria-pressed="true"]),.toggle button:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--surface-2)}
+:is(.seg,.toggle) button:active:not([aria-pressed="true"]){color:var(--ink);background:var(--surface-2)}
+@media (hover:hover){:is(.seg,.toggle) button:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--surface-2)}}
 .ruta-dest::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
 .btn .ico{width:16px;height:16px;flex:none}
 
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   /* Cambio de apariencia: un fundido corto de toda la página, sin golpe de luz */
   ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--t-tema);animation-timing-function:ease-in-out}
   /* Respaldo: navegadores sin View Transitions y cambios del tema del sistema */
@@ -488,11 +504,11 @@ main:focus{outline:none}
   .seg button:active,.toggle button:active,.lang button:active{transform:scale(.96)}
   /* Guardar PDF: la flecha baja, el gesto de descargar */
   .btn .ico{transition:transform var(--t-medio) var(--curva)}
-  .btn:hover .ico,.btn:focus-visible .ico{transform:translateY(2px)}
+  .btn:is(:focus-visible,:active) .ico{transform:translateY(2px)}
 
   /* «¿Qué te trae por aquí?»: la flecha avanza hacia donde vas */
   .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
-  .ruta:hover .ruta-dest::after,.ruta:focus-visible .ruta-dest::after{transform:translateX(4px)}
+  .ruta:is(:focus-visible,:active) .ruta-dest::after{transform:translateX(4px)}
 
   /* Mapa: el recorrido se dibuja estación por estación y los módulos se encienden */
   .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}
@@ -527,10 +543,7 @@ main:focus{outline:none}
 /* ---------- Movimiento al recorrer la página ----------
    Lo que aparece, se enciende o se dibuja responde a tu desplazamiento: si no te mueves, no se mueve.
    Solo en navegadores que lo soportan y nunca con «reducir movimiento». El contenido ya está ahí sin esto. */
-@media (prefers-reduced-motion:no-preference){
-  /* Tarjetas: se levantan un poco al pasar el cursor, como una pieza que se puede tomar */
-  .caso-feature,.estrella,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),box-shadow var(--t-medio) ease,border-color var(--t-rapido) ease}
-  .caso-feature:hover,.estrella:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -22px rgba(0,0,0,.55)}
+@media screen and (prefers-reduced-motion:no-preference){
   /* Portada y encabezados: entran una sola vez, en cascada */
   .hero-grid>div>*,.page-head>*,.case-head>*{animation:entra 620ms var(--curva) both}
   .hero-grid>div>:nth-child(2),.page-head>:nth-child(2),.case-head>:nth-child(2){animation-delay:70ms}
@@ -538,11 +551,39 @@ main:focus{outline:none}
   .hero-grid>div>:nth-child(n+4),.page-head>:nth-child(n+4),.case-head>:nth-child(n+4){animation-delay:210ms}
   @keyframes entra{from{opacity:0;translate:0 14px}to{opacity:1;translate:none}}
 }
+/* ---------- Microinteracciones: el mismo gesto con cursor, teclado o dedo ----------
+   (Andrés, 17 de diciembre de 2026: «microinteracciones en el Home».) Cada enlace que te lleva a otro lugar responde igual
+   al pasar el cursor, al llegar con Tab y mientras lo presionas: la tarjeta se levanta como una pieza que se puede tomar y
+   al presionarla se asienta; la flecha avanza hacia donde vas; el ícono de «sale del sitio» se asoma en diagonal.
+   Lo de pasar el cursor vive solo donde hay cursor (hover:hover): en una pantalla táctil se quedaba pegado después de tocar.
+   Sin sombra al levantar: la única sombra del sistema es la del papel (tokens.json); el borde dice que está activa. */
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .caso-feature:hover,.estrella:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px)}
+  .btn:hover .ico{transform:translateY(2px)}
+  .ruta:hover .ruta-dest::after,.rc-cep:hover::after,.caso-feature:hover .caso-cta::after{transform:translateX(4px)}
+  .estrella:hover .estrella-ir svg{transform:translateX(2px)}
+  a:hover .ico-ext{transform:translate(2px,-2px)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .caso-feature,.estrella,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),border-color var(--t-rapido) ease}
+  :is(.caso-feature,.estrella,.nota-card):focus-visible{transform:translateY(-3px)}
+  /* Al presionar baja 1 px, como .btn: después del cursor (va antes) para ganarle a la tarjeta levantada */
+  :is(.caso-feature,.estrella,.nota-card):active{transform:translateY(1px);transition-duration:var(--t-rapido)}
+  /* El anillo de foco se asienta también en las tarjetas que aparecen al bajar: su animación «revela» pisaba a «foco» */
+  :is(.caso-feature,.nota-card):focus-visible{animation:foco var(--t-medio) var(--curva)}
+  /* La flecha avanza hacia donde vas: 4 px las de texto, 2 px la del círculo de las tarjetas estrella */
+  .estrella-ir svg,.rc-cep::after,.caso-cta::after{transition:transform var(--t-medio) var(--curva)}
+  .rc-cep:is(:focus-visible,:active)::after,.caso-feature:is(:focus-visible,:active) .caso-cta::after{transform:translateX(4px)}
+  .estrella:is(:focus-visible,:active) .estrella-ir svg{transform:translateX(2px)}
+  /* Sale del sitio (LinkedIn, fuentes oficiales): el ícono se asoma hacia afuera */
+  .ico-ext{transition:transform var(--t-medio) var(--curva)}
+  a:is(:focus-visible,:active) .ico-ext{transform:translate(2px,-2px)}
+}
 /* Estas cajas recortan sus esquinas sin volverse contenedores de desplazamiento («clip», no «hidden»):
    así lo que va dentro se anima con el desplazamiento de la página y no con el de la caja, que nunca se mueve. */
 .resumen,.barra .track{overflow:clip}
 @supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
+  @media screen and (prefers-reduced-motion:no-preference){
     /* Aparece al entrar en pantalla: sube 24 px y se asienta */
     .hago article,.caso-feature,.proximo,.plataforma,.rutas li,.resumen>div,.cifras>div,.marco>li,.miradas>li,.impacto>div,.alcances li,.oferta>div,.nota-card,.lab-mini,.eslabon,.hu-card,.cinco>div,.lectores li,.distinto li,.decision,.lab-casos li,.anatomia li{
       animation-name:revela;animation-duration:auto;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;animation-timeline:view();animation-range:entry 0% entry 55%}
@@ -605,7 +646,7 @@ main:focus{outline:none}
   .buscar-dialogo{width:100%;max-height:100dvh;margin:0 auto auto;border-width:0 0 1px;border-radius:0 0 var(--r-l) var(--r-l)}
   .bd-atajo{display:none}
 }
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   .buscar-dialogo[open]{animation:bd-entra .18s ease-out}
   .buscar-dialogo[open]::backdrop{animation:bd-fondo .18s ease-out}
 }
@@ -694,7 +735,7 @@ main:focus{outline:none}
   .pr-dialogo{width:100%;max-height:100dvh;margin:0 auto auto;border-width:0 0 1px;border-radius:0 0 var(--r-l) var(--r-l)}
   .pr-msg{max-width:94%}
 }
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   .pr-dialogo[open]{animation:bd-entra .18s ease-out}
   .pr-dialogo[open]::backdrop{animation:bd-fondo .18s ease-out}
 }

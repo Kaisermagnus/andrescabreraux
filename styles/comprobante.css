@@ -62,16 +62,23 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .cierre-ctx{display:block;max-width:78ch;margin:0 0 var(--s-1);font-size:15.5px;line-height:1.5;color:var(--ink-soft);text-wrap:pretty}
 .cierre a{display:inline-block;font-weight:600;line-height:24px}
 .cierre a::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   .cierre a::after{transition:transform var(--t-medio) var(--curva)}
-  .cierre a:hover::after,.cierre a:focus-visible::after{transform:translateX(4px)}
+  .cierre a:is(:focus-visible,:active)::after{transform:translateX(4px)}
 }
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference){.cierre a:hover::after{transform:translateX(4px)}}
 
 /* Botones */
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--font-sans);padding:13px 18px;border-radius:var(--r-s);border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--surface-2);color:var(--ink);border-color:var(--ink)}
+/* El color de «pasar el cursor» solo existe donde hay cursor: en una pantalla táctil se quedaría pegado después de tocar
+   (por ejemplo, al volver de LinkedIn). Ahí responde mientras presionas (:active) y se suelta al levantar el dedo. */
+.btn:active{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
+.btn.ghost:active{background:var(--surface-2);color:var(--ink);border-color:var(--ink)}
+@media (hover:hover){
+  .btn:hover{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
+  .btn.ghost:hover{background:var(--surface-2);color:var(--ink);border-color:var(--ink)}
+}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px}
 
 /* Chips y etiquetas */
@@ -132,8 +139,12 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .rc-rows div{display:grid;grid-template-columns:122px minmax(0,1fr);gap:12px;font-size:14.5px;line-height:1.4}
 .rc-rows dt{color:var(--ink-mute)}
 .rc-rows dd{margin:0}
-.rc-cep{display:block;margin:20px 0 0;padding:12px 14px;border-radius:var(--r-s);background:var(--slate-soft);color:var(--slate);font-weight:600;font-size:14.5px;text-decoration:none;text-align:center}
-.rc-cep:hover{text-decoration:underline}
+.rc-cep{display:block;margin:20px 0 0;padding:12px 14px;border-radius:var(--r-s);background:var(--slate-soft);color:var(--slate);font-weight:600;font-size:14.5px;text-decoration:underline;text-decoration-color:transparent;text-align:center}
+/* «Ver el CV completo» lleva a otra página: como los demás enlaces que salen de un bloque, lleva su flecha. El subrayado
+   aparece igual con el cursor, con el teclado o al presionar. */
+.rc-cep::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
+.rc-cep:is(:focus-visible,:active){text-decoration-color:currentColor}
+@media (hover:hover){.rc-cep:hover{text-decoration-color:currentColor}}
 .rc-note{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-mute)}
 
 /* Lo que hago (Andrés, 11 de diciembre de 2026): un pilar por fila, como «¿Qué te trae por aquí?» y «Cómo pienso».
@@ -171,8 +182,10 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 /* Casos */
 .casos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
 .caso-feature{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:clamp(22px,3vw,32px);color:var(--ink);text-decoration:none}
-.caso-feature:hover{border-color:var(--slate)}
-.caso-feature:hover .caso-cta{text-decoration:underline}
+/* Tarjetas que son un solo enlace: el mismo estado con el cursor, con el teclado o al presionar */
+.caso-feature:is(:focus-visible,:active){border-color:var(--slate)}
+.caso-feature:is(:focus-visible,:active) .caso-cta{text-decoration:underline}
+@media (hover:hover){.caso-feature:hover{border-color:var(--slate)}.caso-feature:hover .caso-cta{text-decoration:underline}}
 .caso-n{margin:0 0 10px;font:600 14px/1 var(--font-sans);color:var(--slate)}
 .caso-t{font-family:var(--font-serif);font-weight:500;font-size:clamp(30px,3.2vw,40px);line-height:1.08;letter-spacing:-.012em;margin:0 0 14px}
 .caso-d{color:var(--ink-soft);margin:0 0 20px}
@@ -180,6 +193,7 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .etapas li{counter-increment:e;margin:0;font:600 13px/1.25 var(--font-sans);padding:10px 10px 9px;background:var(--surface-2);border-radius:4px}
 .etapas li::before{content:counter(e);display:block;font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1;color:var(--slate);margin-bottom:5px}
 .caso-cta{display:inline-block;margin-top:20px;font-weight:600;color:var(--slate)}
+.caso-cta::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
 .proximo{padding:18px 0;border-top:1px solid var(--line)}
 .proximo:first-of-type{border-top:0;padding-top:4px}
 .proximo h3{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2;margin:0 0 6px}
@@ -188,7 +202,9 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 
 /* Notas */
 .nota-card{display:block;max-width:760px;padding:22px 24px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--ink);text-decoration:none;margin-bottom:16px}
-.nota-card:hover{border-color:var(--slate)}
+.nota-card:is(:focus-visible,:active){border-color:var(--slate)}
+.nota-card:is(:focus-visible,:active) h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (hover:hover){.nota-card:hover{border-color:var(--slate)}.nota-card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .nota-card h3{font-family:var(--font-serif);font-weight:500;font-size:clamp(26px,2.6vw,32px);line-height:1.12;margin:10px 0 8px}
 .nota-card p{margin:0;color:var(--ink-soft)}
 .nota-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--ink-mute);margin:0}

@@ -57,6 +57,11 @@
     fundidoDeRespaldo();
     aplicar(v);
   }
+  // Al presionar con el dedo: Safari en iPhone y iPad solo aplica :active (la tarjeta que se asienta, el botón que cambia
+  // de color, la flecha que avanza) si la página escucha «touchstart». El oyente no hace nada y es pasivo: no retrasa el
+  // desplazamiento. Sin JavaScript queda el resaltado nativo del toque.
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
   // Si el sistema cambia de claro a oscuro (por ejemplo, al anochecer), también se funde.
   var mqOscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   if (mqOscuro && mqOscuro.addEventListener) {
