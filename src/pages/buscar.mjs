@@ -7,7 +7,7 @@ const T = {
   es: {
     path: '/buscar/',
     h1: 'Buscar en el sitio',
-    dek: 'Casos, notas, CV y la forma en que pienso. Encuentra por tema, por norma o por entregable: «Banxico», «PRD», «MPOS», «accesibilidad». No importan los acentos ni un error de dedo.',
+    dek: 'Casos, notas, CV y la forma en que pienso. Encuentra por tema, por norma o por entregable: «Banxico», «historias de usuario», «MPOS», «accesibilidad». No importan los acentos ni un error de dedo.',
     etiqueta: '¿Qué buscas?',
     todo: 'Todo el sitio',
     title: 'Buscar',
@@ -16,7 +16,7 @@ const T = {
   en: {
     path: '/en/search/',
     h1: 'Search the site',
-    dek: 'Case studies, the resume and how I think. Search by topic, regulation or deliverable: “Banxico”, “PRD”, “MPOS”, “accessibility”. Accents and typos are fine.',
+    dek: 'Case studies, the resume and how I think. Search by topic, regulation or deliverable: “Banxico”, “user stories”, “MPOS”, “accessibility”. Accents and typos are fine.',
     etiqueta: 'What are you looking for?',
     todo: 'The whole site in English',
     title: 'Search',

@@ -277,7 +277,7 @@ const cuerpo = (i) => {
   const TOC = [
     ['resumen', t('Resumen ejecutivo', 'Executive summary')],
     ['como-empezo', t('El reto', 'The challenge')],
-    ['prd', t('La norma, en un PRD', 'The regulation, as a PRD')],
+    ['prd', t('La norma, en un documento de requisitos', 'The regulation, as a requirements document')],
     ['laboratorio', t('Flujo, bocetos y casos de uso', 'Flow, wireframes and use cases'), [
       ['carriles', t('Diagrama de flujo', 'Flow diagram')],
       ['boceto', t('Bocetos', 'Wireframes')],
@@ -325,8 +325,8 @@ const cuerpo = (i) => {
       'Las Guías obligan a los participantes del SPEI, directos e indirectos, a homologar su flujo de transferencias móviles en cuatro etapas. La pregunta no era cómo cumplir: era dónde termina la norma y dónde empieza el diseño.',
       `The Guidelines require SPEI participants (SPEI is Mexico’s interbank payment system, run by ${BDM}), direct and indirect, to standardize their mobile transfer flow in four stages. The question wasn’t how to comply: it was where the regulation ends and design begins.`)}</p></div>
     <div><h3>${t('Lo que hice', 'What I did')}</h3><p>${t(
-      'Leí la fuente y no la nota de prensa, la convertí en un PRD, probé el flujo con diagramas, bocetos y casos de uso antes de escribir una sola historia y separé en cada pantalla lo que pide la norma de lo que decidí yo.',
-      'I read the source, not the press release, and turned it into a PRD. I tested the flow with diagrams, wireframes and use cases before writing a single story, and on every screen I separated what the regulation asks for from what I decided.')}</p></div>
+      'Leí la fuente y no la nota de prensa, la convertí en un documento de requisitos de producto (PRD), probé el flujo con diagramas, bocetos y casos de uso antes de escribir una sola historia y separé en cada pantalla lo que pide la norma de lo que decidí yo.',
+      'I read the source, not the press release, and turned it into a product requirements document (PRD). I tested the flow with diagrams, wireframes and use cases before writing a single story, and on every screen I separated what the regulation asks for from what I decided.')}</p></div>
     <div><h3>${t('Lo que encontré', 'What I found')}</h3><p>${t(
       'La pantalla de revisión atrapa errores solo donde hay riesgo: quien teclea la cuenta corrige cuatro veces más que quien usa un guardado. Y el aviso de «nombre no validado», que la norma permite, aparecería en 9 de cada 10 revisiones.',
       'The review screen catches errors only where the risk is: people who type the account correct four times more often than people who use a saved one. And the “name not validated” warning, which the regulation allows, would appear in 9 out of 10 reviews.')}</p></div>
@@ -368,7 +368,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
 </section>
 
 <section class="block capitulo" id="prd" aria-labelledby="h-prd">
-  <p class="cap-k">${t('La norma, en un PRD', 'The regulation, as a PRD')}</p>
+  <p class="cap-k">${t('La norma, en un documento de requisitos', 'The regulation, as a requirements document')}</p>
   <h2 class="h2" id="h-prd">${t('Antes de dibujar una pantalla, un documento que seis personas leen igual', 'Before drawing a screen, a document six people read the same way')}</h2>
   <p class="intro">${t('Convertí las Guías en un PRD con mi plantilla. Empieza con cinco preguntas que cualquiera responde en un minuto.', 'I turned the Guidelines into a PRD with my template. It starts with five questions anyone can answer in a minute.')}</p>
   <dl class="cinco">

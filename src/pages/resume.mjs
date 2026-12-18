@@ -75,7 +75,7 @@ ${barraCv('en', i)}
     <dl class="skills">
       <div><dt>Payments:</dt> <dd>acquiring, issuing, Google Wallet, card-present and not present, SPEI, chargebacks, reconciliation, KYC.</dd></div>
       <div><dt>Research:</dt> <dd>interviews, moderated and unmoderated testing, card sorting, tree testing, heuristics, surveys, A/B tests.</dd></div>
-      <div><dt>Product and build:</dt> <dd>PRDs, user stories, test cases, design that follows applicable regulations, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
+      <div><dt>Product and build:</dt> <dd>product requirements documents (PRDs), user stories, test cases, design that follows applicable regulations, Figma, HTML, CSS, JavaScript, Python, Git, CI.</dd></div>
     </dl>
   </section>
 

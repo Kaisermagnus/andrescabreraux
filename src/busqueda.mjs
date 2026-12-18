@@ -10,7 +10,7 @@ import { esc } from './components.mjs';
  */
 export const SUGERIDAS = [
   { t: 'Banxico', destacada: true, alias: ['banco de mexico', 'guias de banxico', 'circular'] },
-  { t: 'PRD', destacada: true, alias: ['documento de requisitos', 'product requirements'] },
+  { t: 'Documento de requisitos', destacada: true, alias: ['prd', 'requisitos', 'product requirements'] },
   { t: 'MPOS', destacada: true, alias: ['terminal', 'punto de venta', 'tpv'] },
   { t: 'Accesibilidad', destacada: true, alias: ['a11y', 'accessibility', 'wcag', 'coga'] },
   { t: 'Historias de usuario', destacada: true, alias: ['hu', 'user stories'] },
@@ -57,7 +57,7 @@ export const SINONIMOS = {
  */
 export const SUGERIDAS_EN = [
   { t: 'Banxico', destacada: true, alias: ['bank of mexico', 'banco de mexico', 'guidelines'] },
-  { t: 'PRD', destacada: true, alias: ['requirements', 'product requirements'] },
+  { t: 'Requirements document', destacada: true, alias: ['prd', 'requirements', 'product requirements'] },
   { t: 'MPOS', destacada: true, alias: ['terminal', 'point of sale', 'pos'] },
   { t: 'Accessibility', destacada: true, alias: ['a11y', 'wcag', 'coga', 'accesibilidad'] },
   { t: 'User stories', destacada: true, alias: ['stories', 'historias de usuario'] },
@@ -244,7 +244,7 @@ const TB = {
   es: {
     buscar: 'Buscar',
     ruta: '/buscar/',
-    ejemplo: 'Banxico, PRD, MPOS…',
+    ejemplo: 'Banxico, MPOS, SPEI…',
     ayuda: (cierra) => `Escribe y elige con las flechas. Enter abre; Esc ${cierra ? 'cierra' : 'borra'}.`,
     etiqueta: 'Buscar en el sitio',
     atajo: 'Abrir el buscador con la tecla',
@@ -253,7 +253,7 @@ const TB = {
   en: {
     buscar: 'Search',
     ruta: '/en/search/',
-    ejemplo: 'Banxico, PRD, MPOS…',
+    ejemplo: 'Banxico, MPOS, SPEI…',
     ayuda: (cierra) => `Type and pick with the arrow keys. Enter opens; Esc ${cierra ? 'closes' : 'clears'}.`,
     etiqueta: 'Search the site',
     atajo: 'Open search with the',

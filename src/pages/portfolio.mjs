@@ -49,13 +49,13 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-prd" class="sec" id="prd">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-prd">${t('Qué incluye mi PRD', 'What my PRD includes')}</h2><p class="sec-bajada">${t(
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-prd">${t('Documento de requisitos', 'Requirements document')}</h2><p class="sec-bajada">${t(
     'Un documento, seis lectores: cada parte dice a quién le sirve más.',
     'One document, six readers: each part says who it serves most.')}</p></hgroup>
   <div>
     <p class="marco-intro">${t(
-      'En los casos de pagos, el entregable es un PRD. Empieza en una página para Negocio y termina en tareas que el equipo puede tomar: en medio están el flujo, las historias de usuario, los bocetos, los casos de uso y todas las reglas que Desarrollo necesita para no adivinar.',
-      'In the payments cases, the deliverable is a PRD. It starts with one page for Business and ends in tasks the team can pick up: in between come the flow, the user stories, the wireframes, the use cases and every rule Development needs so nobody has to guess.')}</p>
+      'En los casos de pagos, el entregable es un documento de requisitos de producto (PRD). Empieza en una página para Negocio y termina en tareas que el equipo puede tomar: en medio están el flujo, las historias de usuario, los bocetos, los casos de uso y todas las reglas que Desarrollo necesita para no adivinar.',
+      'In the payments cases, the deliverable is a product requirements document (PRD). It starts with one page for Business and ends in tasks the team can pick up: in between come the flow, the user stories, the wireframes, the use cases and every rule Development needs so nobody has to guess.')}</p>
     ${anatomiaPrd(i)}
   </div>
 </section>
