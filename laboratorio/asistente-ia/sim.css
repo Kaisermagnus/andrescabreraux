@@ -110,3 +110,45 @@ body{overflow-x:clip}
 .sim-pie{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13.5px;line-height:1.5;color:var(--ink-mute)}
 .sim-pie p{margin:0;max-width:90ch}
 @media (prefers-reduced-motion:no-preference){.capa,.pr-msg{transition:background-color var(--t-medio) var(--curva),border-color var(--t-medio) var(--curva)}}
+
+/* Tablas con datos ficticios: tabla en escritorio; en celular, las de más de 3 columnas se apilan por fila */
+.datos{container-type:inline-size;margin:12px 0 2px}
+.datos .gastos{margin:0 0 12px}
+.datos .s-cifras{margin-top:0}
+.s-tabla{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.s-tabla th{font:600 12.5px/1.3 var(--font-sans);color:var(--ink-mute);text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--ink)}
+.s-tabla td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+.s-tabla td.num,.s-tabla th.num{text-align:right}
+@container (max-width:559px){
+  .apilable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .apilable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .apilable td{display:block;padding:0;border:0;text-align:left}
+  .apilable td.num{text-align:left}
+  .apilable td::before{content:attr(data-l);display:block;font:600 12px/1.3 var(--font-sans);color:var(--ink-mute)}
+}
+
+/* Escalera de contacto */
+.escalera{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.escalera li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-m);font-size:14.5px;line-height:1.35;color:var(--ink-soft)}
+.escalera b{font:600 13px/1.3 var(--font-mono);color:var(--ink-mute);flex:none;min-width:3ch}
+.escalera li.hecho{border-style:solid;border-color:var(--copper);background:var(--copper-soft);color:var(--ink)}
+.escalera li.hecho b{color:var(--ink)}
+.sello.c-cta b{background:var(--copper-soft);border-color:var(--copper)}
+.sello.c-datos b{background:var(--pine-soft);border-color:var(--pine)}
+.cta{border-left:3px solid var(--copper)}
+.cta .item-acc{align-items:center}
+.cta .item-acc a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-m);border:1.5px solid var(--control);background:var(--surface);color:var(--ink);font:600 14.5px/1 var(--font-sans);text-decoration:none}
+.cta .item-acc a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cta .borrador{flex-basis:100%;margin:0}
+.demos{margin-top:12px}
+
+/* Mismas respuestas, distintas preguntas */
+.sim-pruebas{border-top:1.5px solid var(--ink);padding-top:22px;margin-bottom:clamp(28px,4vw,44px)}
+.pruebas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+@media (max-width:700px){.pruebas{grid-template-columns:minmax(0,1fr)}}
+.pruebas .sim-h3{margin-top:0}
+.pruebas-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.prueba{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;border:1px solid var(--control);border-radius:var(--r-m);background:var(--surface);color:var(--ink);font:500 15px/1.4 var(--font-sans);cursor:pointer}
+.prueba-a{display:block;margin-top:2px;font:600 12.5px/1.35 var(--font-sans);color:var(--ink-mute)}
+.prueba:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover){.prueba:hover{border-color:var(--ink)}}

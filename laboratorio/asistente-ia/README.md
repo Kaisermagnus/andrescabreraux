@@ -14,13 +14,19 @@ La cascada de la v2 responde con la primera capa que coincide. Solo la última c
 
 | # | Capa | Dónde | Costo |
 |---|------|-------|-------|
-| 1 | Fuera de alcance: matemáticas, código, tareas, intentos de cambiar las reglas | Navegador | $0 |
+| 1 | Fuera de alcance: matemáticas, código, tareas, soporte de terminales, intentos de cambiar las reglas | Navegador | $0 |
 | 2 | Reglas fijas de la v1 (dinero, empleador, legal, salario, sobre el asistente, cortesía) | Navegador | $0 |
-| 3 | Componentes con datos del sitio: trayecto (con filtro por año) y cifras | Navegador | $0 |
-| 4 | Banco aprobado: las preguntas de la v1 más las que Andrés aprueba de la cola | Navegador | $0 |
+| 3 | Componentes: trayecto (con filtro por año), cifras y tablas con datos ficticios (la IA solo traduciría la pregunta a un filtro) | Navegador | $0 a ≈ $0.0002 |
+| 4 | Banco por intención: muchas formas de preguntar, una respuesta (las de la v1, las intenciones como «experiencia en MPOS» y las que Andrés aprueba de la cola) | Navegador | $0 |
 | 5 | IA: Claude Haiku 5.5 con la ficha del sitio; lo nuevo entra a la cola de Andrés | Servidor | ≈ $0.002 por pregunta |
 
 Los datos salen del propio sitio, sin copias a mano: el banco y las reglas (`src/asistente.mjs`), el índice del buscador, `TRAYECTORIA`, `HERRAMIENTAS` y `FUERA` de `src/pages/sobre-mi.mjs`, y `site.anios`. Los precios están en `generar.mjs`, con fecha de verificación.
+
+## Escalera de contacto
+
+La invitación va junto a la respuesta, nunca en su lugar: 3.ª respuesta → LinkedIn (recomendaciones y certificaciones), 6.ª → agendar 30 minutos (Google Calendar, en pestaña nueva), 10.ª → límite de la visita con demos que no cuentan como preguntas. A la IA llegan como máximo 5 por visita.
+
+Los datos de ventas son de un café inventado («Café Ceiba», sucursales Centro, Providencia y Tlaquepaque) y se generan con semilla fija: nunca de un comercio real ni de su empleador.
 
 ## Lo que no hace (y la versión real sí necesitaría)
 
