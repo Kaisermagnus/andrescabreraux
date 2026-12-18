@@ -420,6 +420,14 @@ if (BROWSER) {
           scrollTo(0, document.documentElement.scrollHeight);
         });
         await page.waitForTimeout(1200); // la cifra que más tarda en contar dura 900 ms
+        // Estado final de verdad: lo que se anima por tiempo y una sola vez (el verbo de la portada dura 4.75 s) termina
+        // antes de medir. Si axe mide a la mitad del fundido del verbo, marca un contraste que nadie ve quieto; en GitHub
+        // Actions pasó el 18 de diciembre de 2026 al sumar alto a la portada. Lo que sigue al desplazamiento («revela»)
+        // no tiene fin por tiempo y se deja como está.
+        await page.evaluate(() => Promise.race([
+          Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))),
+          new Promise((r) => setTimeout(r, 8000)),
+        ]));
         const pendientes = await page.evaluate(() => {
           const malos = [];
           for (const el of document.querySelectorAll('main *')) {
