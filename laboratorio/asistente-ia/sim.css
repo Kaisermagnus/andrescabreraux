@@ -152,3 +152,15 @@ body{overflow-x:clip}
 .prueba-a{display:block;margin-top:2px;font:600 12.5px/1.35 var(--font-sans);color:var(--ink-mute)}
 .prueba:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.prueba:hover{border-color:var(--ink)}}
+
+/* Recomendaciones de LinkedIn: frase textual, quién la escribió y la completa aparte */
+.recos{list-style:none;margin:12px 0 2px;padding:0;display:grid;gap:8px}
+.reco{margin:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--pine);border-radius:var(--r-m);background:var(--surface)}
+.reco blockquote{margin:0}
+.reco blockquote p{margin:0;font:400 17px/1.45 var(--font-serif);color:var(--ink)}
+.reco figcaption{margin-top:8px;font-size:13.5px;line-height:1.4;color:var(--ink-soft)}
+.reco figcaption b{font-weight:600;color:var(--ink)}
+.reco details{margin-top:6px;font-size:14px}
+.reco summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--ink-soft)}
+.reco summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.reco details p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink-soft)}

@@ -7,7 +7,7 @@
 //   · el banco y las reglas de la v1 (el mismo JSON que usa /preguntas/),
 //   · el índice del buscador (para armar el borrador de la «IA»),
 //   · la trayectoria, las herramientas y «Fuera del trabajo» de Sobre mí, y las cifras de site.anios.
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,11 +59,18 @@ const precios = {
 //    Cuando llegue al sitio real, va en la configuración del sitio junto a site.linkedin.
 const AGENDA = 'https://calendar.app.google/KVWdoKKiS7SF3HxdA';
 
+// 5. Recomendaciones de LinkedIn elegidas (18 de diciembre de 2026). Viven en un archivo local que git ignora
+//    (recomendaciones.local.json): son textos de terceros y no entran al repo hasta que Andrés decida cuáles
+//    publica el sitio. Sin el archivo, la simulación responde sin ellas.
+const RECO = join(AQUI, 'recomendaciones.local.json');
+const recomendaciones = existsSync(RECO) ? JSON.parse(readFileSync(RECO, 'utf8')) : null;
+
 writeFileSync(join(SALIDA, 'datos', 'sim.json'), JSON.stringify({
   v: 1,
   sitio: SITIO + '/',
   linkedin: site.linkedin,
   agenda: AGENDA,
+  recomendaciones,
   anios: site.anios,
   trayectoria: TRAYECTORIA.map(({ cuando, etapa, donde, hice, aprendi }) => ({ cuando, etapa, donde, hice, aprendi })),
   fuera: FUERA.map(([t, d]) => ({ t, d })),

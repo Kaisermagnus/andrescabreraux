@@ -9,3 +9,4 @@ playwright-report/
 .DS_Store
 dist-vista-previa/
 dist-simulacion/
+laboratorio/asistente-ia/*.local.json

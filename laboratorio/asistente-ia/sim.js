@@ -222,7 +222,7 @@
   const CAPAS = [
     { id: 'fuera-alcance', n: 'Fuera de alcance', d: 'Matemáticas, código, tareas o intentos de cambiar las reglas.', donde: 'Navegador' },
     { id: 'reglas', n: 'Reglas fijas de la v1', d: 'Dinero, empleador, temas legales, salario, sobre el asistente y cortesía.', donde: 'Navegador' },
-    { id: 'componente', n: 'Componentes', d: 'Trayecto, cifras y tablas con datos ficticios: la pieza ya existe, solo se elige qué parte mostrar. En las tablas, la IA solo traduciría tu pregunta a un filtro.', donde: 'Navegador', costo: '$0 – $0.0002' },
+    { id: 'componente', n: 'Componentes', d: 'Trayecto, cifras, recomendaciones y tablas con datos ficticios: la pieza ya existe, solo se elige qué parte mostrar. En las tablas, la IA solo traduciría tu pregunta a un filtro.', donde: 'Navegador', costo: '$0 – $0.0002' },
     { id: 'banco', n: 'Banco aprobado', d: '', donde: 'Navegador' },
     { id: 'ia', n: 'IA (simulada)', d: 'Claude Haiku 5.5 redactaría con el contenido del sitio. Lo nuevo entra a la cola de Andrés.', donde: 'Servidor' },
   ];
@@ -292,6 +292,32 @@
     const hoy = new Date().getFullYear();
     return [Number(a[0]), a[1] ? Number(a[1]) : hoy];
   }
+  // 3b. Recomendaciones de LinkedIn que Andrés eligió por público. Solo cita frases textuales; la completa se abre aparte.
+  const RE_RECO = /\b(recomiend\w*|recomendaciones|recomendacion|testimonios?|referencias)\b|\bque (dicen|opinan|piensan) (de|sobre)\b|\bcomo (mentor|companero|colega|lider|jefe)\b|\btrabajar con (el|andres)\b/;
+  const PUBLICO_RECO = { contratacion: 'Contratación', consultoria: 'Consultoría de producto', mentoria: 'Mentoría' };
+  function recomendaciones(ctx) {
+    const R = D.recomendaciones;
+    if (!R || !RE_RECO.test(ctx.q) || /\bdisen|\bentreg|\bme recomiend|recomiendame|recomiendas\b/.test(ctx.q)) return null;
+    const es = R.seleccion.filter(function (x) { return x.idioma === 'es'; });
+    const q = ctx.q;
+    const pub = /mentor|mentee|mentoria|aprend|crecer/.test(q) ? 'mentoria'
+      : /proyecto|consultor|empresa|negocio|cliente/.test(q) ? 'consultoria'
+      : /trabajar con|companero|colega|lider|jefe|equipo|contrat|reclut/.test(q) ? 'contratacion' : null;
+    let lista;
+    if (pub) lista = es.filter(function (x) { return x.publicos.indexOf(pub) >= 0; });
+    else {
+      lista = [];
+      ['contratacion', 'consultoria', 'mentoria'].forEach(function (p) {
+        const x = es.find(function (y) { return y.publicos.indexOf(p) >= 0 && lista.indexOf(y) < 0; });
+        if (x) lista.push(x);
+      });
+    }
+    const cuantas = 'Andrés tiene ' + R.total + ' recomendaciones en LinkedIn, de ' + R.desde + ' a ' + R.hasta + '. ';
+    return { capa: 'componente', etiqueta: 'Componente «recomendaciones»' + (pub ? ' · ' + PUBLICO_RECO[pub] : ''),
+      texto: cuantas + (pub ? (lista.length === 1 ? 'Esta es la que eligió para ' : 'Estas son las que eligió para ') + PUBLICO_RECO[pub] + ':' : 'Una por cada público que atiende:'),
+      comp: { tipo: 'recomendaciones', lista: lista.slice(0, 3) }, ver: [{ t: 'Las ' + R.total + ' en LinkedIn', x: D.linkedin }] };
+  }
+
   function componente(ctx) {
     const anios = (ctx.raw.match(/\b(19[89]\d|20[0-3]\d)\b/g) || []).map(Number);
     const pide = tiene(ctx.q, PIDE_TRAYECTO) || PIDE_TRAYECTO.some(function (k) { return k.indexOf(' ') < 0 && hay(ctx.ws, k); });
@@ -459,7 +485,7 @@
     let ws = palabras(q.trim());
     ws.slice().forEach(function (w) { if (B.w && B.w[w]) ws = ws.concat(palabras(B.w[w])); });
     const ctx = { raw: raw, q: q, ws: ws };
-    return fueraDeAlcance(ctx) || reglas(ctx, ['fuera', 'sobre', 'nopub']) || datos(ctx) || componente(ctx) || intencion(ctx) || banco(ctx) || reglas(ctx, ['cortesia']) || ia(ctx);
+    return fueraDeAlcance(ctx) || reglas(ctx, ['fuera', 'sobre', 'nopub']) || datos(ctx) || recomendaciones(ctx) || componente(ctx) || intencion(ctx) || banco(ctx) || reglas(ctx, ['cortesia']) || ia(ctx);
   }
 
   // ---------- Dibujo ----------
@@ -564,6 +590,33 @@
     t.appendChild(tb);
     return t;
   }
+  function recos(c) {
+    const ul = el('ul', 'recos');
+    c.lista.forEach(function (x) {
+      const li = el('li');
+      const f = el('figure', 'reco');
+      const bq = el('blockquote');
+      bq.lang = x.idioma === 'en' ? 'en' : 'es-MX';
+      bq.appendChild(el('p', '', '«' + x.frase + '»'));
+      f.appendChild(bq);
+      const cap = el('figcaption');
+      cap.appendChild(el('b', '', x.nombre));
+      const cargo = x.cargo.indexOf(x.empresa) >= 0 || !x.empresa ? x.cargo : x.cargo + ', ' + x.empresa;
+      cap.appendChild(document.createTextNode(' · ' + cargo + ' · ' + x.anio));
+      f.appendChild(cap);
+      if (x.texto !== x.frase) {
+        const det = el('details');
+        det.appendChild(el('summary', '', 'Leer la recomendación completa'));
+        const p = el('p', '', x.texto);
+        p.lang = bq.lang;
+        det.appendChild(p);
+        f.appendChild(det);
+      }
+      li.appendChild(f);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
   const FICTICIOS = 'Datos ficticios de un café inventado, «Café Ceiba»: no son de ningún comercio real ni de su empleador.';
   function tablaVentas(c) {
     const box = el('div', 'datos');
@@ -633,6 +686,10 @@
     if (r.comp && r.comp.tipo === 'cifras') d.appendChild(cifras());
     if (r.comp && r.comp.tipo === 'ventas') d.appendChild(tablaVentas(r.comp));
     if (r.comp && r.comp.tipo === 'comparativo') d.appendChild(comparativo(r.comp));
+    if (r.comp && r.comp.tipo === 'recomendaciones') {
+      d.appendChild(recos(r.comp));
+      d.appendChild(el('p', 'borrador', 'En el sitio real saldrían de Sobre mí: el asistente solo cita lo que el sitio publica. Se muestran con permiso de cada persona.'));
+    }
     if (r.iaLigera) {
       const j = el('details', 's-json');
       j.appendChild(el('summary', '', 'Ver el filtro que devolvería la IA'));
@@ -847,7 +904,7 @@
     $('pie').textContent = 'Precios de ' + p.modelo + ' por millón de tokens, para prompts de hasta 100,000 tokens: entrada $' + p.entrada.toFixed(2) + ', salida $' + p.salida.toFixed(2) + ', escritura de caché $' + p.cacheEscritura5m.toFixed(3) + ' y lectura de caché $' + p.cacheLectura.toFixed(2) + ' (USD), verificados el 17 de diciembre de 2026 en la página oficial de precios de Anthropic. Arriba de 100,000 tokens el precio se multiplica por cinco: la ficha nunca debe llevar el sitio entero. Los tokens se estiman a ~3.2 caracteres por token. La simulación toma del sitio el banco y las reglas de «Preguntas rápidas», el índice del buscador, el trayecto de Sobre mí y las cifras de la portada.';
   }
 
-  const SUGERENCIAS = ['Resume el trayecto de Andrés', '¿Qué hacía en 2020?', '¿Cuánta experiencia tiene en MPOS?', 'Compara ventas de e-commerce vs MPOS', 'Resuélveme 3x² + 2x − 5 = 0', '¿Qué herramientas usa?'];
+  const SUGERENCIAS = ['Resume el trayecto de Andrés', '¿Qué hacía en 2020?', '¿Cuánta experiencia tiene en MPOS?', '¿Qué dicen de él como mentor?', 'Compara ventas de e-commerce vs MPOS', 'Resuélveme 3x² + 2x − 5 = 0', '¿Qué herramientas usa?'];
   // Banco por intención: tres formas de preguntar lo mismo, y tres excepciones que toma otra capa.
   const PRUEBAS = {
     misma: ['¿Qué tanto sabe Andrés sobre MPOS?', '¿Cuánta experiencia tiene en MPOS?', '¿Tiene proyectos en MPOS?'],
