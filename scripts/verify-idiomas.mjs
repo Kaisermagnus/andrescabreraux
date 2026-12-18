@@ -513,7 +513,10 @@ export async function posicionAlCambiar({ browser, base, falla }) {
         } else if (Math.abs(despues.f - antes.f) > 0.05) falla(D6, `${que}: se llevaba ${Math.round(antes.f * 100)} % de #${antes.id} y abrió en ${Math.round(despues.f * 100)} %`);
       }
       const final = Math.round(despues.y);
-      const brinco = cuadros.find((y, k) => !(y === final || (k === 0 && y === 0)));
+      // Tolerancia de 1 px: mientras cargan fuentes e imágenes, el navegador sostiene el punto de lectura (scroll
+      // anchoring) y puede corregir una fracción de píxel que, redondeada, se ve como 1 px (5110 → 5109 en GitHub Actions,
+      // 18 de diciembre de 2026). Nadie lo percibe; sitio.js tampoco reacomoda por 2 px o menos. Un brinco real son decenas.
+      const brinco = cuadros.find((y, k) => !(Math.abs(y - final) <= 1 || (k === 0 && y === 0)));
       if (brinco !== undefined) falla(D6, `${que}: al llegar la página se movió antes de quedar en su lugar (cuadros: ${cuadros.slice(0, 6).join(', ')}…); debe llegar de golpe`);
       if (despues.estilo) falla(D6, `${que}: quedó un estilo en línea en el contenido después de cargar (el margen temporal del ancla debe quitarse)`);
       if (await p.evaluate(() => sessionStorage.getItem('idioma-posicion'))) falla(D6, `${que}: la posición guardada debe borrarse al usarse`);
