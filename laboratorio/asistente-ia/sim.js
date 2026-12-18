@@ -232,6 +232,11 @@
     a.textContent = v.t;
     a.href = v.x ? v.x : D.sitio + v.u;
     a.rel = 'noopener noreferrer';
+    // Como en el sitio: lo externo abre en pestaña nueva y lo avisa al lector de pantalla.
+    if (v.x) {
+      a.target = '_blank';
+      a.appendChild(el('span', 'vh', ' (abre en una pestaña nueva)'));
+    }
     return a;
   }
   const FUERA_DEL_TRABAJO = { t: 'Fuera del trabajo, en Sobre mí', u: 'sobre-mi/#fuera-del-trabajo' };
@@ -698,13 +703,7 @@
     $('ultima').textContent = 'Demo preparada por Andrés: respondió «' + CAPAS.find(function (c) { return c.id === r.capa; }).n + '» y no cuenta como pregunta ni llega a la IA.';
   }
   function agenda(d) {
-    const b = el('button', 's-btn', 'Ver horarios disponibles');
-    b.type = 'button';
-    b.addEventListener('click', function () {
-      if (b.nextElementSibling && b.nextElementSibling.classList.contains('borrador')) return;
-      b.insertAdjacentElement('afterend', el('p', 'borrador', 'Simulación: aquí se abriría, en una pestaña nueva, la página de reservas de Google Calendar de Andrés. Falta su enlace.'));
-    });
-    d.appendChild(b);
+    d.appendChild(enlace({ t: 'Ver horarios disponibles', x: D.agenda }));
   }
   function escalon(tipo, repetido) {
     const d = el('div', 'pr-msg pr-resp cta');

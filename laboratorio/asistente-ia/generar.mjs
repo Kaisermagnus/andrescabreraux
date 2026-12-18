@@ -55,10 +55,15 @@ const precios = {
   entrada: 0.10, salida: 0.50, cacheEscritura5m: 0.125, cacheLectura: 0.01, umbral: 100000,
 };
 
+// 4. Página de reservas de Google Calendar de Andrés (cuenta gratis: una sola página), 17 de diciembre de 2026.
+//    Cuando llegue al sitio real, va en la configuración del sitio junto a site.linkedin.
+const AGENDA = 'https://calendar.app.google/KVWdoKKiS7SF3HxdA';
+
 writeFileSync(join(SALIDA, 'datos', 'sim.json'), JSON.stringify({
   v: 1,
   sitio: SITIO + '/',
   linkedin: site.linkedin,
+  agenda: AGENDA,
   anios: site.anios,
   trayectoria: TRAYECTORIA.map(({ cuando, etapa, donde, hice, aprendi }) => ({ cuando, etapa, donde, hice, aprendi })),
   fuera: FUERA.map(([t, d]) => ({ t, d })),
