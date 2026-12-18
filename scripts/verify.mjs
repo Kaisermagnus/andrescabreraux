@@ -169,6 +169,21 @@ for (const portada of ['/', '/en/']) {
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
 }
 
+// Sigla PRD (Andrés, 17 de diciembre de 2026): en cada página, la primera vez va completa, «documento de requisitos de
+// producto (PRD)» o «product requirements document (PRD)», y luego basta la sigla: quien no la conoce no la lee como
+// partido político, y reclutadores y sistemas de vacantes (ATS) la siguen encontrando (WCAG 3.1.4). La portada no la
+// usa, ni en el ejemplo del buscador, que sale en todas las páginas.
+for (const [ruta, h] of html) {
+  if (/placeholder="[^"]*\bPRD/.test(h)) falla(ruta, 'el ejemplo del buscador dice «PRD»: la portada no usa la sigla');
+  const t = textoPlano(h);
+  const m = t.match(/\bPRDs?\b/);
+  if (!m) continue;
+  if (ruta === '/' || ruta === '/en/') falla(ruta, `la portada dice «${m[0]}»: en lenguaje llano, «documento de requisitos»`);
+  else if (!/(documento de requisitos de producto|product requirements documents?) \($/i.test(t.slice(0, m.index))) {
+    falla(ruta, `la primera «${m[0]}» de la página va sin desarrollar («…${t.slice(Math.max(0, m.index - 50), m.index + 4).trim()}»): escribe antes «documento de requisitos de producto (PRD)» o «product requirements document (PRD)»`);
+  }
+}
+
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
 const publicables = await archivos(DIST, (f) => /\.(html|txt|xml|css|js|json)$/.test(f) || f.endsWith('_headers'));
 for (const f of publicables) {
