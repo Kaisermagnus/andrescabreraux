@@ -111,7 +111,7 @@ export const BANCO = [
     claves: ['decisiones', 'toma decisiones', 'criterio', 'marco', 'cómo piensa', 'principios', 'framework'], apoyo: ['decide', 'diseño'] },
   { id: 'M4', perfil: 'manager', p: '¿Qué entrega en un PRD?', r: 'Nueve partes, cada una para el rol al que más le sirve: resumen ejecutivo, diagramas de flujo, historias de usuario, bocetos, casos de uso, reglas de cada campo y del sistema, pantallas a Figma, y épicas y tareas a Jira.', ver: [V.prd],
     claves: ['prd', 'documento de requisitos', 'requisitos', 'historias de usuario', 'criterios de aceptación', 'documentación'], apoyo: ['entrega', 'documento'] },
-  { id: 'M5', perfil: 'manager', p: '¿Tiene experiencia con IA?', r: 'En un empleo anterior lideró la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construye con IA como copiloto: este sitio es el ejemplo.', ver: [V.queHago, V.casoIa],
+  { id: 'M5', perfil: 'manager', p: '¿Tiene experiencia con IA?', r: 'En un empleo anterior lideró la iteración de prompts de apps basadas en OpenAI: la mitad del tiempo de desarrollo y 94 % de satisfacción. Y construye con IA como copiloto: este sitio es el ejemplo.', ver: [V.cvExp, V.casoIa],
     claves: ['ia', 'inteligencia artificial', 'llm', 'chatbot', 'prompts', 'prompt', 'openai', 'asistente ia', 'gpt'], apoyo: ['asistente', 'experiencia'] },
   { id: 'M6', perfil: 'manager', p: '¿Sabe de accesibilidad?', r: 'Diseña con WCAG 2.1 AA y COGA del W3C, y fue Sr Usability & Accessibility Analyst en Coppel. Este sitio se revisa con axe-core en cada cambio.', ver: [V.accesibilidad, V.cvExp],
     claves: ['accesibilidad', 'wcag', 'coga', 'lector de pantalla', 'accesible', 'discapacidad'], apoyo: ['inclusivo', 'contraste'] },
