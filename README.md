@@ -87,6 +87,14 @@ Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la 
 
 `npm run verify` revisa que nada siga animado al imprimir, que el anillo de foco de las tarjetas estrella quepa completo en el carrusel del celular sin mover el pliegue, que cursor y teclado den el mismo estado, que nada se quede pegado al tocar y que al presionar sí responda.
 
+### Árbol de fases
+
+«Cómo pienso» (portada y `/como-pienso/`) muestra el marco de trabajo como un árbol: 11 fases y 50 disciplinas, con una sola fuente en `src/marco.mjs` y el dibujo en `src/partials/arbol.mjs`. El tronco va en orden (de Investigación a Despliegue), Cumplimiento y Seguridad son capas que mandan y atraviesan, y Datos, IA y Posicionamiento se suman según el proyecto. Son listas HTML, no una imagen: lo leen el lector de pantalla y el buscador, y en una columna angosta el tronco se vuelve vertical (container queries).
+
+- **Agentes de IA**: la marca de cada fase sale de `.claude/agents/` al compilar. Para sumar un agente basta su archivo, con la descripción «Especialista en la fase X del marco», donde X es el campo `skill` de la fase. Si nombra una fase que no existe, el build se detiene.
+- **Recorrer una decisión**: un `<details>` nativo cuenta la decisión del caso de Banxico y nombra sus disciplinas (`d: true` en `src/marco.mjs`); abierto, el árbol las resalta con peso, borde y color. La página la cuenta completa en `#una-decision` y el build se detiene si las dos listas no coinciden.
+- **Palabras**: «disciplina», nunca «vertical»; «agente de IA», nunca «agente» solo ni «skill». `npm run verify` lo revisa, junto con las cuentas del árbol, el enlace a cada agente y la forma en escritorio y celular.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

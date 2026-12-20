@@ -802,3 +802,85 @@ html.salto-directo{scroll-behavior:auto}
 /* 404 en los dos idiomas */
 .no-encontrada .sep{color:var(--ink-mute)}
 .no-encontrada [lang="en"] .dek{margin-top:28px}
+
+/* Árbol de fases (src/partials/arbol.mjs): portada y Cómo pienso. Tronco en orden, capas que mandan o atraviesan y la
+   rama «Según el proyecto». Se acomoda al ancho de su caja, no al de la pantalla: en una columna angosta (celular o
+   tableta) el tronco se vuelve vertical y las disciplinas van en línea. */
+.tag.agente{background:var(--slate-soft);color:var(--slate)}
+.arbol-rec{margin:0 0 18px}
+.arbol-rec summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px 8px 12px;border:1px solid var(--control);border-radius:var(--r-pill);font:600 15px/1.3 var(--font-sans);color:var(--ink);cursor:pointer;list-style:none}
+.arbol-rec summary::-webkit-details-marker{display:none}
+.arbol-rec summary::before{content:"+";content:"+" / "";display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--copper-soft);color:var(--copper);font:700 16px/1 var(--font-sans)}
+.arbol-rec[open] summary::before{content:"−";content:"−" / ""}
+.arbol-rec-c{margin-top:12px;padding:14px 18px;border-radius:var(--r-m);background:var(--copper-soft);max-width:78ch;font-size:15.5px}
+.arbol-rec-c p{margin:0}
+.arbol-rec-c p+p{margin-top:6px}
+.arbol-rec-c a{color:var(--copper);font-weight:600}
+.arbol{container-type:inline-size;display:grid;gap:12px}
+.arbol .cuenta{margin:2px 0 0;font:500 13px/1.3 var(--font-sans);color:var(--ink-mute)}
+.arbol h3 a{color:inherit}
+.capa{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:6px 24px;padding:14px 18px;border-radius:var(--r-m)}
+.capa h3{font-family:var(--font-serif);font-weight:500;font-size:20px;line-height:1.2;margin:0}
+.capa .tag{margin-top:8px}
+.capa.cumple{background:var(--pine-soft)}
+.capa.segura{background:var(--rust-soft)}
+.capa-que{margin:0 0 6px;font-weight:500;color:var(--ink)}
+.hojas-linea{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:14px;line-height:1.35;color:var(--ink-soft)}
+.hojas-linea li{margin:0;padding:2px 0}
+.hojas-linea li:not(:last-child)::after{content:"·";content:"·" / "";margin-left:6px;color:var(--ink-mute)}
+.tramos{display:grid;grid-template-columns:4fr 2fr;gap:12px;margin-top:10px;font:600 13px/1 var(--font-sans);color:var(--ink-mute)}
+.tramos span{padding-bottom:6px;border-bottom:1px solid var(--line-strong)}
+.tronco{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;position:relative}
+.tronco::before{content:"";position:absolute;left:15px;right:15px;top:14px;height:3px;background:var(--ink);border-radius:2px}
+.fase{margin:0;position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.punto{position:relative;z-index:1;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);font:700 13px/1 var(--font-sans);color:var(--ink)}
+.con-agente>.punto{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
+.fase h3{font-family:var(--font-serif);font-weight:500;font-size:19px;line-height:1.2;margin:10px 0 0;text-wrap:balance}
+.fase .tag{margin-top:6px}
+.hojas{list-style:none;margin:10px 0 0 14px;padding:2px 0;border-left:1.5px solid var(--line-strong);align-self:stretch}
+.hojas li{position:relative;margin:0;padding:3px 0 3px 11px;font-size:13.5px;line-height:1.3;color:var(--ink-soft)}
+.hojas li::before{content:"";position:absolute;left:0;top:12px;width:8px;border-top:1.5px solid var(--line-strong)}
+.hojas-g{margin-top:4px;align-self:stretch}
+.grupo{margin:8px 0 -6px 14px;font:600 12.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+.opcional{margin-top:14px;padding:14px 18px;border:1.5px dashed var(--line-strong);border-radius:var(--r-m)}
+.opcional-t{margin:0 0 10px;font-size:15px;color:var(--ink-soft)}
+.opcional-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.opcional-l>li{margin:0}
+.opcional-l h3{font-family:var(--font-serif);font-weight:500;font-size:18px;line-height:1.2;margin:0}
+.opcional-l .tag{margin-top:6px}
+.opcional-l .hojas-linea{margin-top:6px}
+.arbol-nota{margin:14px 0 0;max-width:78ch;font-size:15px;color:var(--ink-soft)}
+.arbol-ley{display:inline-block;margin-left:4px;font-weight:600;color:var(--ink)}
+.punto-ley{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--slate);vertical-align:-1px;margin-right:6px}
+/* Recorrido abierto: la disciplina de la decisión cambia de peso, borde y color, y el lector de pantalla oye la marca */
+.rec-sr{display:none}
+.sec:has(.arbol-rec[open]) .arbol li.d{font-weight:700;color:var(--copper)}
+.sec:has(.arbol-rec[open]) .arbol .rec-sr{display:inline}
+.sec:has(.arbol-rec[open]) .hojas li.d{background:linear-gradient(90deg,var(--copper-soft),transparent);border-radius:0 var(--r-xs) var(--r-xs) 0}
+.sec:has(.arbol-rec[open]) .hojas li.d::before{border-top:3px solid var(--copper);width:10px;top:11px}
+.sec:has(.arbol-rec[open]) .hojas-linea li.d{background:var(--paper);border-radius:var(--r-xs);padding:2px 6px;outline:1.5px solid var(--copper)}
+.sec:has(.arbol-rec[open]) .arbol li.d::after{display:none}
+@container (max-width:720px){
+  .capa{grid-template-columns:1fr;padding:12px 14px}
+  .capa-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .capa .tag{margin-top:0}
+  .tramos{display:none}
+  .tronco{grid-template-columns:1fr;gap:16px;padding:8px 0}
+  .tronco::before{left:14px;right:auto;top:8px;bottom:8px;width:3px;height:auto}
+  .fase{display:grid;grid-template-columns:31px minmax(0,1fr);column-gap:14px;align-items:start}
+  .punto{grid-row:1/span 4;grid-column:1}
+  .fase>:not(.punto){grid-column:2}
+  .fase h3{margin-top:3px}
+  .fase .tag{justify-self:start}
+  .hojas{display:flex;flex-wrap:wrap;gap:2px 6px;margin:6px 0 0;padding:0;border:0}
+  .hojas li{padding:2px 0}
+  .hojas li::before{display:none}
+  .hojas li:not(:last-child)::after{content:"·";content:"·" / "";margin-left:6px;color:var(--ink-mute)}
+  .grupo{margin:8px 0 0}
+  .sec:has(.arbol-rec[open]) .hojas li.d{background:var(--paper);outline:1.5px solid var(--copper);border-radius:var(--r-xs);padding:2px 6px}
+  .opcional-l{grid-template-columns:1fr}
+}
+/* Cómo pienso: fundamento de cada disciplina, agente de la fase y la decisión recorrida */
+.marco .autores .org{font-weight:600;color:var(--ink-soft)}
+.fase-agente{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 26px;font-size:15px;font-weight:600}
+.miradas .ruta-f{display:block;margin-top:6px;font:500 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}

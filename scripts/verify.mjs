@@ -174,6 +174,62 @@ for (const portada of ['/', '/en/']) {
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
 }
 
+// Árbol de fases (Andrés, 20 de diciembre de 2026: «verlo como un árbol, como mis skills»). La portada (/ y /en/) y
+// Cómo pienso dibujan el mismo árbol desde src/marco.mjs: 11 fases (6 en el tronco, 2 capas y 3 según el proyecto) y
+// 50 disciplinas, en listas HTML. Qué fase tiene agente de IA sale de .claude/agents/: cada archivo cuenta, y ninguna
+// marca se escribe a mano. El recorrido de la decisión de Banxico marca y nombra las mismas disciplinas que la página.
+// Palabras: «agente de IA» (en banca, un agente es una persona) y nunca «vertical» ni «skill».
+{
+  const { FASES, TRONCO, TOTAL_DISCIPLINAS, CON_AGENTE, disciplinasDe } = await import('../src/marco.mjs');
+  const agentes = (await readdir(join(ROOT, '.claude', 'agents'))).filter((f) => f.endsWith('.md'));
+  if (CON_AGENTE !== agentes.length) falla('Árbol de fases', `hay ${agentes.length} agentes en .claude/agents/ y ${CON_AGENTE} fases marcadas con agente de IA`);
+  const marcadas = FASES.flatMap(disciplinasDe).filter((d) => d.d);
+  const palabras = (ruta, texto) => {
+    if (ruta.startsWith('/en/')) {
+      const suelto = texto.match(/.{0,30}(?<!\bAI )\bagents?\b.{0,20}/i);
+      if (suelto) falla(ruta, `dice «agent» sin «AI» («${suelto[0].trim()}»)`);
+    } else {
+      const suelto = texto.match(/.{0,30}\bagentes?\b(?! de IA).{0,20}/i);
+      if (suelto) falla(ruta, `dice «agente» sin «de IA» («${suelto[0].trim()}»): en banca, un agente es una persona`);
+    }
+    const prohibida = texto.match(/.{0,30}\b(verticales?|skills?)\b.{0,20}/i);
+    if (prohibida) falla(ruta, `el marco dice «${prohibida[1]}» («${prohibida[0].trim()}»): en el sitio son fases y disciplinas`);
+  };
+  for (const ruta of ['/', '/en/', '/como-pienso/']) {
+    const h = html.get(ruta) ?? '';
+    const arbol = (h.match(/<details class="arbol-rec">[\s\S]*?<p class="arbol-nota">[\s\S]*?<\/p>/) || [])[0] ?? '';
+    if (!arbol) { falla(ruta, 'no tiene el árbol de fases'); continue; }
+    const fases = (arbol.match(/<h3>/g) || []).length;
+    if (fases !== FASES.length) falla(ruta, `el árbol tiene ${fases} fases; deben ser ${FASES.length}`);
+    if ((arbol.match(/<li class="fase[ "]/g) || []).length !== TRONCO.length || !/<ol class="tronco" role="list"/.test(arbol)) falla(ruta, `el tronco del árbol no es una lista ordenada de ${TRONCO.length} fases`);
+    const hojas = (arbol.match(/<li(?: class="d")?>(?!<h3>)/g) || []).length;
+    if (hojas !== TOTAL_DISCIPLINAS) falla(ruta, `el árbol tiene ${hojas} disciplinas; deben ser ${TOTAL_DISCIPLINAS}`);
+    const conAgente = (arbol.match(/class="(?:fase |capa \S+ )?con-agente"/g) || []).length;
+    const etiquetas = (arbol.match(/class="tag agente"/g) || []).length;
+    if (conAgente !== CON_AGENTE || etiquetas !== CON_AGENTE) falla(ruta, `el árbol marca ${conAgente} fases con agente de IA (${etiquetas} etiquetas); en .claude/agents/ hay ${CON_AGENTE}`);
+    const d = (arbol.match(/<li class="d">/g) || []).length;
+    if (d !== marcadas.length) falla(ruta, `el recorrido marca ${d} disciplinas en el árbol; la decisión tocó ${marcadas.length}`);
+    const cuenta = textoPlano((arbol.match(/<div class="arbol-rec-c">([\s\S]*?)<\/div>/) || [])[1] ?? '');
+    for (const m of marcadas) if (!cuenta.includes(m[ruta.startsWith('/en/') ? 'en' : 'es'])) falla(ruta, `el recorrido no nombra «${m.es}» en su texto: sin él, quien no ve el resaltado no sabe cuáles son`);
+    if (!/<details class="arbol-rec">\s*<summary>[^<]+<\/summary>/.test(arbol)) falla(ruta, 'el recorrido no abre con un <summary> nativo');
+    palabras(ruta, textoPlano(arbol));
+  }
+  const cp = html.get('/como-pienso/') ?? '';
+  for (const f of FASES) {
+    const sec = (cp.match(new RegExp(`<section[^>]*class="sec" id="${f.id}">[\\s\\S]*?</section>`)) || [])[0] ?? '';
+    if (!sec) { falla('/como-pienso/', `falta la sección de la fase «${f.es}» (#${f.id})`); continue; }
+    const tarjetas = [...sec.matchAll(/<p class="autores"><span class="org">[^<]+<\/span> · ([^<]+)<\/p>\s*<p>[^<]+<\/p>\s*<p class="aplico"><b>La pregunta:<\/b> ¿?[^<]+\?<\/p>/g)];
+    if (tarjetas.length !== disciplinasDe(f).length) falla('/como-pienso/', `#${f.id}: ${tarjetas.length} de ${disciplinasDe(f).length} disciplinas traen su organización, sus autores y su pregunta`);
+    for (const t of tarjetas) if (t[1].split(', ').length !== 5) falla('/como-pienso/', `#${f.id}: una disciplina no trae cinco autores («${t[1]}»)`);
+    const enlaceAgente = (sec.match(new RegExp(`href="${site.repo}/blob/main/\\.claude/agents/([^"]+)"`)) || [])[1];
+    if (Boolean(f.agente) !== Boolean(enlaceAgente)) falla('/como-pienso/', `#${f.id}: ${f.agente ? 'falta el enlace a su agente de IA' : 'enlaza a un agente que no existe'}`);
+    else if (enlaceAgente && !agentes.includes(enlaceAgente)) falla('/como-pienso/', `#${f.id}: enlaza a .claude/agents/${enlaceAgente}, que no existe`);
+  }
+  const miradas = ((cp.match(/<ol class="miradas"[^>]*>([\s\S]*?)<\/ol>/) || [])[1]?.match(/<li>/g) || []).length;
+  if (miradas !== marcadas.length) falla('/como-pienso/', `la decisión recorrida tiene ${miradas} miradas; el árbol marca ${marcadas.length}`);
+  palabras('/como-pienso/', textoPlano((cp.match(/<main[\s\S]*<\/main>/) || [])[0] ?? cp));
+}
+
 // Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
 // nombres propios: el método Atomic Research y los cargos tal como se llamaban (UX Researcher, Lead UX Researcher,
 // UX & Marketing Researcher). Revisa el texto visible y las descripciones (meta, alt, aria-label, title).
@@ -1276,6 +1332,60 @@ if (BROWSER) {
     await pq.click('[data-buscar-abrir]');
     if ((await pq.evaluate(() => getComputedStyle(document.querySelector('[data-buscar-dialogo]')).animationName)) !== 'none') falla('Reducir movimiento', 'la ventana del buscador se anima');
     await ctxBQ.close();
+
+    // Árbol de fases: en escritorio el tronco va de izquierda a derecha y en una columna angosta, de arriba abajo, sin
+    // salirse de su caja. El recorrido se abre con teclado y resalta sus disciplinas con algo más que color (peso y
+    // borde); el lector de pantalla oye la marca. Con el recorrido abierto, axe revisa el contraste en claro y oscuro.
+    for (const [ruta, sel] of [['/', '#como-pienso'], ['/en/', '#como-pienso'], ['/como-pienso/', '#en-una-vista']]) {
+      for (const combo of [{ ancho: 1280, scheme: 'light', fila: true }, { ancho: 1366, scheme: 'dark', fila: true }, { ancho: 390, scheme: 'light', fila: false }, { ancho: 320, scheme: 'dark', fila: false }]) {
+        const donde = `Árbol de fases, ${ruta} en ${combo.ancho} px ${combo.scheme === 'dark' ? 'oscuro' : 'claro'}`;
+        const ctxA = await browser.newContext({ viewport: { width: combo.ancho, height: 900 }, colorScheme: combo.scheme, reducedMotion: 'reduce' });
+        const pa = await ctxA.newPage();
+        try {
+          await pa.goto(base + ruta);
+          const forma = await pa.evaluate((s) => {
+            const sec = document.querySelector(s);
+            const caja = sec.querySelector('.arbol').getBoundingClientRect();
+            const tops = [...sec.querySelectorAll('.tronco > .fase')].map((f) => Math.round(f.getBoundingClientRect().top));
+            const fuera = [...sec.querySelectorAll('.arbol *')].filter((e) => e.getBoundingClientRect().right > caja.right + 1).length;
+            return { tops, fuera };
+          }, sel);
+          const enFila = forma.tops.every((t) => Math.abs(t - forma.tops[0]) <= 2);
+          const enColumna = forma.tops.every((t, n) => n === 0 || t > forma.tops[n - 1]);
+          if (combo.fila && !enFila) falla(donde, 'el tronco no va en una fila de izquierda a derecha');
+          if (!combo.fila && !enColumna) falla(donde, 'el tronco no va de arriba abajo en una columna angosta');
+          if (forma.fuera) falla(donde, `${forma.fuera} elementos se salen de la caja del árbol`);
+          await pa.focus(`${sel} .arbol-rec summary`);
+          await pa.keyboard.press('Enter');
+          const rec = await pa.evaluate((s) => {
+            const sec = document.querySelector(s);
+            const peso = (e) => Number(getComputedStyle(e).fontWeight);
+            const d = [...sec.querySelectorAll('.arbol li.d')];
+            const otra = sec.querySelector('.arbol .hojas li:not(.d)');
+            return {
+              abierto: sec.querySelector('.arbol-rec').open,
+              resaltadas: d.filter((e) => peso(e) >= 700 && (getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e, '::before').borderTopWidth === '3px' || getComputedStyle(e).backgroundImage !== 'none')).length,
+              total: d.length,
+              otraIgual: peso(otra) < 700,
+              oye: d.every((e) => getComputedStyle(e.querySelector('.rec-sr')).display !== 'none'),
+            };
+          }, sel);
+          if (!rec.abierto) falla(donde, 'el recorrido no se abre con Enter desde el teclado');
+          else {
+            if (rec.resaltadas !== rec.total) falla(donde, `con el recorrido abierto, ${rec.total - rec.resaltadas} de ${rec.total} disciplinas no se resaltan con peso y borde`);
+            if (!rec.otraIgual) falla(donde, 'con el recorrido abierto, también se resaltan disciplinas que no tocó la decisión');
+            if (!rec.oye) falla(donde, 'con el recorrido abierto, el lector de pantalla no oye qué disciplinas tocó la decisión');
+            if (combo.ancho >= 1280 || combo.ancho === 320) {
+              const axeA = await new AxeBuilder({ page: pa }).include(sel).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+              for (const v of axeA.violations) falla(donde, `con el recorrido abierto, axe: ${v.id} (${v.nodes.length})`);
+            }
+          }
+        } catch (e) {
+          falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+        }
+        await ctxA.close();
+      }
+    }
 
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
