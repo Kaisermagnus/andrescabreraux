@@ -77,6 +77,10 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 //   resumido»): 3 pasos cortos y numerados, cada uno en un renglón, que se leen como historia (primero hablo con ellos,
 //   luego analizo, luego pruebo). Solo acciones: una cifra o un resultado («600+ entrevistas», «94 % de satisfacción»)
 //   rompe el flujo; esas cifras viven en el CV, el Resume y Preguntas rápidas.
+// · Rótulo «Cómo lo hago» arriba de los pasos (20 de diciembre: «arriba de cada proceso… con el estilo de métodos y
+//   herramientas… que no invada al título»): el título ocupa su propio renglón y el rótulo queda a la altura de
+//   «¿Cuándo lo necesitas?», no del título. Dice «Cómo lo hago» y no «Mi proceso»: repite la bajada de la sección y no
+//   choca con el cierre («Cómo llegué aquí, mi proceso y mis herramientas», que lleva a Sobre mí).
 // · Qué obtienes (17 de diciembre: la bajada debe cerrar con lo que obtiene quien visita): una frase que responde al
 //   dolor de «¿Cuándo lo necesitas?». Es una promesa de servicio, no un resultado medido: nada de cifras inventadas.
 // · Chips (17 de diciembre: «¿esto cómo se clasifica?»): en dos grupos con su nombre, Métodos (métodos, metodologías,
@@ -141,20 +145,20 @@ const PILARES = [
       ejemplo: 'This site' } },
 ];
 
-/** Un pilar de «Lo que hago»: ícono y título, cuándo lo necesitas, cómo lo hago en pasos, qué obtienes, métodos y
- *  herramientas, y el caso donde se ve. role="list": Safari quita la semántica de lista a un <ol> sin viñetas. */
+/** Un pilar de «Lo que hago»: ícono y título (renglón propio), cuándo lo necesitas, cómo lo hago en pasos, qué obtienes,
+ *  métodos y herramientas, y el caso donde se ve. Cada lista se nombra con su rótulo visible (aria-labelledby).
+ *  role="list": Safari quita la semántica de lista a un <ol> sin viñetas. */
 function pilar(i, p) {
   const t = (es, en) => (i === 'en' ? en : es);
   const { titulo, cuando, hacer, obtienes, metodos, herramientas, ejemplo } = p[i];
   const grupo = (k, nombre, lista) => `<div class="hago-grupo"><p class="hago-k" id="${k}">${nombre}</p><ul aria-labelledby="${k}" class="chips">${lista.map((m) => `<li class="chip">${m}</li>`).join('')}</ul></div>`;
   const id = `${i}-${p.icono}`;
   return `<article>
-      <div class="hago-para">
-        <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
-        <p class="hago-cuando"><span class="hago-k">${t('¿Cuándo lo necesitas?', 'When do you need it?')}</span> <span class="hago-cuando-t">${cuando}</span></p>
-      </div>
+      <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
+      <p class="hago-cuando"><span class="hago-k">${t('¿Cuándo lo necesitas?', 'When do you need it?')}</span> <span class="hago-cuando-t">${cuando}</span></p>
       <div class="hago-como">
-        <ol aria-label="${t('Cómo lo hago', 'How I do it')}: ${titulo}" class="hago-hacer" role="list">${hacer.map((h) => `<li>${h}</li>`).join('')}</ol>
+        <p class="hago-k" id="como-${id}">${t('Cómo lo hago', 'How I do it')}</p>
+        <ol aria-labelledby="como-${id}" class="hago-hacer" role="list">${hacer.map((h) => `<li>${h}</li>`).join('')}</ol>
         <p class="hago-obtienes"><b>${t('Qué obtienes:', 'What you get:')}</b> ${obtienes}</p>
         ${grupo(`metodos-${id}`, t('Métodos', 'Methods'), metodos)}
         ${grupo(`herramientas-${id}`, t('Herramientas', 'Tools'), herramientas)}
