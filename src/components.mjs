@@ -61,7 +61,7 @@ const RC = {
  * servicios financieros es un sector que las cruza, por eso va separado por una línea fina y en la lista que sigue.
  * «Servicios financieros», no «finanzas»: «finanzas» se lee como el área de finanzas de una empresa (contabilidad).
  * Las cifras viven en site.anios. La fila «Experiencia» salió: su dato es el total. El lector oye «Más de 4», no «4 más».
- * Los 4+ suman el agregador de pagos, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
+ * Los 4+ suman el agregador bancario, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
  * diciembre de 2026). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
 export function comprobante(i = 'es') {

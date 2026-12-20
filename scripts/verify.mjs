@@ -151,7 +151,7 @@ for (const portada of ['/', '/en/']) {
   if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
   if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
   const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
-  if (recorridos.length !== 8) falla(portada, `el Mapa debe tener 8 rieles e hilos y tiene ${recorridos.length}`);
+  if (recorridos.length !== 9) falla(portada, `el Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${recorridos.length}`);
   const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
   const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
   if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);

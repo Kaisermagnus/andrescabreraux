@@ -17,6 +17,9 @@ export const HILOS = [
   { id: 'rech', tipo: 'hilo', nombre: 'Rechazos y disputas' },
   { id: 'qre', tipo: 'hilo', nombre: 'Efectivo y QR' },
   { id: 'datos', tipo: 'hilo', nombre: 'Datos e integración' },
+  // Andrés, 20 de diciembre de 2026: suma su proyecto de crédito personal, anterior a su empleo actual. No es un riel de pago
+  // ni cruza los demás: va como producto, con su propio botón.
+  { id: 'credito', tipo: 'producto', nombre: 'Crédito personal' },
 ];
 
 const tap = { t: 'Tap to Pay: cobro sin contacto en el celular del comercio', h: [TAP_RIEL] };
@@ -86,6 +89,14 @@ export const PLATAFORMAS = [
       { t: 'Marketplace', h: [] },
     ],
   },
+  {
+    id: 'sitio-credito', canal: 'web', inst: 'financiera', nombre: 'Sitio de crédito personal', donde: 'Para una financiera, antes de mi empleo actual: de la calculadora a la solicitud.',
+    modulos: [
+      { t: 'Calculadora de pagos según la frecuencia', h: ['credito'] },
+      { t: 'Solicitud de crédito y registro', h: ['credito', 'id'] },
+      { t: 'Preguntas frecuentes', h: ['credito'] },
+    ],
+  },
 ];
 
 // Andrés, 20 de diciembre de 2026: el mapa muestra su espectro, no un flujo. Las estaciones unidas por una línea hacían
@@ -94,11 +105,13 @@ export const PLATAFORMAS = [
 // contradiga. Solo valores con trabajo real: un Banco, una Sofipo o un Cajero vacíos se leerían como huecos.
 // Tampoco lleva frase de remate («idea»): «varios usuarios me comentaron que no le encontraron valor a estos textos».
 export const CANALES = [['web', 'Web'], ['app', 'App'], ['terminal', 'Terminal']];
-export const INSTITUCIONES = [['agregador', 'Agregador de pagos'], ['coop', 'Cooperativa de consumo']];
+// «En mi trabajo nosotros somos un agregador bancario» (Andrés, 20 de diciembre de 2026). La financiera va sin nombre.
+export const INSTITUCIONES = [['agregador', 'Agregador bancario'], ['coop', 'Cooperativa de consumo'], ['financiera', 'Financiera']];
 
 /** Caso del portfolio donde se ve un riel o hilo, con el mismo rótulo que «Lo que hago». */
 const CASOS = {
   spei: ['/portfolio/guias-banxico/', 'Transferencias con las Guías de Banxico'],
+  credito: ['/portfolio/credito-personal/', 'Crédito personal en línea'],
 };
 
 // ---------- Inglés ----------
@@ -114,6 +127,7 @@ const EN = new Map([
   ['Rechazos y disputas', 'Declines and disputes'],
   ['Efectivo y QR', 'Cash and QR'],
   ['Datos e integración', 'Data and integration'],
+  ['Crédito personal', 'Personal loans'],
   // Plataformas
   ['Dashboard', 'Dashboard'],
   ['Web, en escritorio y celular. El centro de la operación del comercio.', 'Web, on desktop and mobile. The hub of the merchant’s operation.'],
@@ -124,6 +138,8 @@ const EN = new Map([
   ['Checkout y Link de cobro', 'Checkout and payment links'],
   ['Tarjeta no presente: la tienda en línea y el cobro a distancia.', 'Card not present: the online store and remote payments.'],
   ['Cooperativa de consumo', 'Consumer cooperative'],
+  ['Sitio de crédito personal', 'Personal loan website'],
+  ['Para una financiera, antes de mi empleo actual: de la calculadora a la solicitud.', 'For a lender, before my current job: from the calculator to the application.'],
   ['App para cooperativas: ingresan su dinero y gastan con su tarjeta asignada o en el marketplace.', 'An app for cooperatives: members add money and spend with their assigned card or in the marketplace.'],
   // Módulos
   ['Inicio', 'Home'],
@@ -164,10 +180,15 @@ const EN = new Map([
   ['Ingreso con tarjeta presente y no presente', 'Card-present and card-not-present deposits'],
   ['Gasto con tarjeta asignada', 'Spending with an assigned card'],
   ['Marketplace', 'Marketplace'],
+  ['Calculadora de pagos según la frecuencia', 'Payment calculator by frequency'],
+  ['Solicitud de crédito y registro', 'Loan application and sign-up'],
+  ['Preguntas frecuentes', 'FAQ'],
   // Canal, institución y caso de cada riel o hilo
   ['Web', 'Web'],
   ['Terminal', 'Terminal'],
-  ['Agregador de pagos', 'Payment aggregator'],
+  ['Agregador bancario', 'Bank aggregator'],
+  ['Financiera', 'Lender'],
+  ['Crédito personal en línea', 'Online personal loans'],
   ['App', 'App'],
   ['Transferencias con las Guías de Banxico', 'Transfers under Banxico’s Guidelines'],
 ]);
@@ -185,29 +206,29 @@ const UI = {
     titulo: 'Mapa del ecosistema',
     bajada: 'Lo que he llevado en investigación y producto.',
     // Andrés, 20 de diciembre de 2026: el aviso no va en la bajada («es irrelevante ahí»); queda como nota al pie del mapa.
-    nota: 'Sin pantallas ni datos de mi empleador.',
+    nota: 'Sin pantallas ni datos de ningún empleador ni cliente.',
     resumen: (p, m, r, h) => `<b>${p} plataformas y ${m} módulos</b>, cruzados por ${r} rieles de pago y ${h} hilos que ningún riel resuelve solo.`,
-    rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', vista: 'Vista', todo: 'Todo el mapa',
+    rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', productos: 'Otros productos', vista: 'Vista', todo: 'Todo el mapa',
     tabla: 'Ver el mapa como tabla', region: 'Canal e institución de cada riel o hilo, desplazable',
     caption: 'En qué canal y en qué tipo de institución apliqué cada riel de pago y cada hilo transversal',
-    th: 'Riel o hilo', si: 'Sí', no: 'No',
+    th: 'Capacidad', si: 'Sí', no: 'No',
     canal: 'En qué canal', institucion: 'En qué institución',
-    riel: 'Riel de pago', hilo: 'Hilo transversal',
-    modulos: (m, p) => `Aparece en ${m} módulos de ${p} plataformas.`,
+    riel: 'Riel de pago', hilo: 'Hilo transversal', producto: 'Producto',
+    modulos: (m, p) => `Aparece en ${m} ${m === 1 ? 'módulo' : 'módulos'} de ${p} ${p === 1 ? 'plataforma' : 'plataformas'}.`,
     caso: 'Míralo en el caso',
   },
   en: {
     titulo: 'Ecosystem map',
     bajada: 'What I’ve led in research and product.',
-    nota: 'No screens or data from my employer.',
+    nota: 'No screens or data from any employer or client.',
     resumen: (p, m, r, h) => `<b>${p} platforms and ${m} modules</b>, crossed by ${r} payment rails and ${h} threads no single rail solves alone.`,
-    rieles: 'Payment rails', hilos: 'Threads that cross them', vista: 'View', todo: 'Whole map',
+    rieles: 'Payment rails', hilos: 'Threads that cross them', productos: 'Other products', vista: 'View', todo: 'Whole map',
     tabla: 'See the map as a table', region: 'Channel and institution for each rail or thread, scrollable',
     caption: 'Which channel and which kind of institution I applied each payment rail and cross-cutting thread in',
-    th: 'Rail or thread', si: 'Yes', no: 'No',
+    th: 'Capability', si: 'Yes', no: 'No',
     canal: 'Channel', institucion: 'Institution',
-    riel: 'Payment rail', hilo: 'Cross-cutting thread',
-    modulos: (m, p) => `Shows up in ${m} modules across ${p} platforms.`,
+    riel: 'Payment rail', hilo: 'Cross-cutting thread', producto: 'Product',
+    modulos: (m, p) => `Shows up in ${m} ${m === 1 ? 'module' : 'modules'} across ${p} ${p === 1 ? 'platform' : 'platforms'}.`,
     caso: 'See it in the case study',
   },
 };
@@ -224,6 +245,8 @@ function alcance(id) {
 const totalModulos = PLATAFORMAS.reduce((n, p) => n + p.modulos.length, 0);
 const rieles = HILOS.filter((h) => h.tipo === 'riel');
 const hilos = HILOS.filter((h) => h.tipo === 'hilo');
+const productos = HILOS.filter((h) => h.tipo === 'producto');
+const TAG = { riel: 'norma', hilo: 'mia', producto: 'dato' };
 
 const boton = (i) => (h) => `<button type="button" data-hilo="${h.id}" aria-pressed="false">${esc(tr(i, h.nombre))}</button>`;
 
@@ -231,11 +254,11 @@ function recorrido(h, i) {
   const a = alcance(h.id);
   const caso = CASOS[h.id];
   const t = UI[i];
-  const tipo = h.tipo === 'riel' ? t.riel : t.hilo;
+  const tipo = t[h.tipo];
   const fila = (k, lista) => `<div><dt>${k}</dt><dd><ul class="chips">${lista.map(([, v]) => `<li class="chip">${tr(i, v)}</li>`).join('')}</ul></dd></div>`;
   return `
       <article class="recorrido" data-recorrido="${h.id}" aria-labelledby="rec-${h.id}">
-        <h3 class="recorrido-t" id="rec-${h.id}"><span class="tag ${h.tipo === 'riel' ? 'norma' : 'mia'}">${tipo}</span> ${esc(tr(i, h.nombre))}</h3>
+        <h3 class="recorrido-t" id="rec-${h.id}"><span class="tag ${TAG[h.tipo]}">${tipo}</span> ${esc(tr(i, h.nombre))}</h3>
         <dl class="recorrido-donde">
           ${fila(t.canal, a.canales)}
           ${fila(t.institucion, a.instituciones)}
@@ -274,6 +297,12 @@ export function mapa(i = 'es') {
         <span class="mapa-grupo-l" id="mapa-hilos">${t.hilos}</span>
         <div class="seg" role="group" aria-labelledby="mapa-hilos">
           ${hilos.map(boton(i)).join('\n          ')}
+        </div>
+      </div>
+      <div class="mapa-grupo">
+        <span class="mapa-grupo-l" id="mapa-productos">${t.productos}</span>
+        <div class="seg" role="group" aria-labelledby="mapa-productos">
+          ${productos.map(boton(i)).join('\n          ')}
         </div>
       </div>
       <div class="mapa-grupo">
