@@ -30,7 +30,7 @@ const body = `
 
   <h2>Si algo no funciona para ti</h2>
   <p>Escríbeme por <a href="${site.linkedin}">LinkedIn</a> y dime en qué página y con qué herramienta. Lo corrijo y te aviso.</p>
-  <p class="small mute">Declaración actualizada el ${fechaLarga(site.actualizado)}.</p>
+  <p class="small mute">Declaración actualizada el ${fechaLarga(site.accesibilidadActualizado)}.</p>
 </article>
 </div>`;
 

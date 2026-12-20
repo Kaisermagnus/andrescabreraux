@@ -43,7 +43,8 @@ const T = {
     codigo: 'Código del sitio',
     ficticio: 'Los casos usan un agregador bancario ficticio y datos simulados: ninguna institución, socio o dato corresponde a una organización real. Las referencias regulatorias son reales y llevan fecha de verificación.',
     opiniones: 'Opiniones personales. No representan a mi empleador ni a sus socios.',
-    actualizado: (f) => `Actualizado el ${f}.`,
+    // La fecha es la de esta página (src/fechas.mjs), no la del sitio: «Página actualizada» lo dice sin ambigüedad.
+    actualizado: (f) => `Página actualizada el ${f}.`,
     apariencia: 'Apariencia',
     temas: ['Sistema', 'Claro', 'Oscuro'],
   },
@@ -59,7 +60,7 @@ const T = {
     codigo: 'Site source code',
     ficticio: 'Case studies use a fictional bank aggregator and simulated data: no institution, partner or data point belongs to a real organization. Regulatory references are real and carry the date they were verified.',
     opiniones: 'Personal views. They do not represent my employer or its partners.',
-    actualizado: (f) => `Updated ${f}.`,
+    actualizado: (f) => `Page updated ${f}.`,
     apariencia: 'Appearance',
     temas: ['System', 'Light', 'Dark'],
   },
@@ -111,7 +112,7 @@ function encabezado(path, i, cambio) {
 </header>`;
 }
 
-function pie(i) {
+function pie(i, actualizado) {
   const t = T[i];
   const links = t.pie.map(([ruta, texto]) => `<li>${enlace(i, ruta, texto)}</li>`).join('\n      ');
   return `<footer class="site-foot" lang="${IDIOMAS[i].lang}">
@@ -127,7 +128,7 @@ function pie(i) {
     </ul>
     <p>${t.ficticio}</p>
     <p>${t.opiniones}</p>
-    <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, site.actualizado))}</p>
+    <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, actualizado))}</p>
     <div class="apariencia" data-apariencia hidden>
       <span class="apariencia-l" id="apariencia-l">${t.apariencia}</span>
       <div class="toggle" role="group" aria-labelledby="apariencia-l">
@@ -162,8 +163,9 @@ export function tituloPestana({ path, title }) {
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} [p.imagen] tarjeta para compartir (src/compartir.mjs): la imagen que muestran LinkedIn, WhatsApp, X…
  * @param {object} p.assets rutas con huella de CSS y JS
+ * @param {string} p.actualizado fecha de la última actualización de la página (AAAA-MM-DD, src/fechas.mjs)
  */
-export function layout({ path, title, description, body, lang, jsonld, assets, imagen, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+export function layout({ path, title, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
   const i = idiomaDeRuta(path);
   const idioma = IDIOMAS[i];
   lang ??= idioma.lang;
@@ -231,7 +233,7 @@ ${bilingue ? '' : avisoIdioma(i, par) + '\n'}${encabezado(path, i, cambio)}
 <main id="contenido" tabindex="-1">
 ${body}
 </main>
-${pie(i)}
+${pie(i, actualizado)}
 ${dialogoBusqueda(i)}
 ${dialogoPreguntas(i)}
 </body>

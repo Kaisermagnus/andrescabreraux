@@ -6,10 +6,12 @@
 //   · datos estructurados (JSON-LD): válidos; la portada declara ProfilePage con la persona (titular de la portada) y el
 //     WebSite; cada caso y nota, su Article o BlogPosting con autor, imagen y fechas; las demás, sus migas de pan; toda
 //     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
-//   · el título de la portada dice «Product Designer» y «México», como se busca.
+//   · el título de la portada dice «Product Designer» y «México», como se busca;
+//   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { site } from '../src/site.mjs';
+import { fecha, idiomaDeRuta } from '../src/i18n.mjs';
 
 const NUNCA = new Set(['/buscar/', '/en/search/', '/404.html']);
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -36,7 +38,9 @@ export function estatico({ html, falla, DIST, SITE }) {
   if (enBorrador && !/User-agent: LinkedInBot[\s\S]*?Allow: \//.test(robots)) falla('robots.txt', 'en borrador debe dejar entrar a los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack)');
   if (!enBorrador && !robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) falla('robots.txt', 'debe apuntar al mapa del sitio');
 
-  const sitemap = new Set([...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length)));
+  const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  const sitemap = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length)));
+  const lastmod = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1].slice(SITE.length), m[2]]));
   for (const [ruta, h] of html) {
     const cabeza = h.slice(0, h.indexOf('</head>'));
     const robotsMeta = (cabeza.match(/<meta name="robots" content="([^"]+)">/) || [])[1] ?? '';
@@ -45,6 +49,14 @@ export function estatico({ html, falla, DIST, SITE }) {
     else if (robotsMeta) falla(ruta, `dice «${robotsMeta}» sin estar en borrador: Google no la vería`);
     const indexable = !NUNCA.has(ruta) && canonica === ruta;
     if (indexable !== sitemap.has(ruta)) falla(ruta, indexable ? 'se podrá indexar y no está en el mapa del sitio' : 'está en el mapa del sitio y no se podrá indexar');
+    const f = lastmod.get(ruta);
+    if (sitemap.has(ruta)) {
+      if (!FECHA.test(f ?? '')) falla(ruta, 'el mapa del sitio debe dar su fecha de actualización (<lastmod> AAAA-MM-DD)');
+      else {
+        const pie = idiomaDeRuta(ruta) === 'en' ? `Page updated ${fecha('en', f)}.` : `Página actualizada el ${fecha('es', f)}.`;
+        if (!h.includes(pie)) falla(ruta, `el pie no dice la fecha del mapa del sitio: «${pie}»`);
+      }
+    }
 
     // Datos estructurados
     const bloques = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -59,6 +71,12 @@ export function estatico({ html, falla, DIST, SITE }) {
       if (/^https?:\/\//.test(t) && !t.startsWith(SITE) && t !== site.linkedin && t !== site.repo && t !== 'https://schema.org') falla(ruta, `dirección ajena al sitio en los datos estructurados: ${t}`);
       const prohibido = t.match(/product engineer|ingenier[oa]s?\b|fintech|@gmail\.com|Lead UX Researcher/i);
       if (prohibido) falla(ruta, `los datos estructurados dicen «${prohibido[0]}»`);
+    }
+    if (f) {
+      for (const n of todos.filter((x) => x.dateModified)) {
+        const esperada = n.datePublished && n.datePublished > f ? n.datePublished : f;
+        if (n.dateModified !== esperada) falla(ruta, `dateModified de ${n['@type']} dice ${n.dateModified} y la página cambió el ${esperada} (mapa del sitio)`);
+      }
     }
     const portada = ruta === '/' || ruta === '/en/';
     if (portada) {

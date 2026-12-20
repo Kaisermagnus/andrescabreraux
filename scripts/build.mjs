@@ -3,6 +3,7 @@
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
 //   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone
+//   --fechas  pone hoy como fecha de actualización de las páginas cuyo texto cambió (src/fechas.json); es `npm run fechas`
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
@@ -17,11 +18,13 @@ import { rellenarLecturas } from '../src/lectura.mjs';
 import { paginasFijas } from '../src/paginas.mjs';
 import { tarjetasDe } from '../src/compartir.mjs';
 import { grafoDe } from '../src/datos.mjs';
+import { fechasDe } from '../src/fechas.mjs';
 import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
+const FECHAS = process.argv.includes('--fechas');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
 const CSS = ['styles/fonts.css', 'styles/tokens.css', 'styles/comprobante.css', 'styles/site.css'];
 const DOMINIO = 'https://andrescabreraux.com';
@@ -89,6 +92,12 @@ const indiceEn = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) ===
 const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indiceEs));
 const rutaIndiceEn = await asset('busqueda-en', 'json', JSON.stringify(indiceEn));
 paginas.push(buscar(indiceEs, 'es'), buscar(indiceEn, 'en'));
+// Fecha real de cada página (src/fechas.mjs): la del pie, la del mapa del sitio y la de los datos estructurados. Si el
+// texto de una página cambió y su fecha no, el build se detiene y pide `npm run fechas`. La búsqueda y la página de error
+// nunca se indexan: no llevan fecha propia y su pie dice la más reciente del sitio.
+const { fechas, cambiadas } = fechasDe(paginas.filter((p) => !p.noindex), { actualizar: FECHAS, tolerar: VISTA_PREVIA });
+const masReciente = [...fechas.values()].sort().at(-1);
+const fechaDe = (p) => fechas.get(p.path) ?? masReciente;
 const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop())
   .replace('__INDICE_BUSQUEDA_EN__', rutaIndiceEn.split('/').pop())
@@ -125,8 +134,9 @@ const titulos = new Map(paginas.map((p) => [p.path, p.title]));
 const urls = [];
 for (const p of paginas) {
   const imagen = tarjetas.get(p.path);
-  const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p) });
-  let html = layout({ ...p, assets, imagen, jsonld, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  const actualizado = fechaDe(p);
+  const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p), actualizado });
+  let html = layout({ ...p, assets, imagen, jsonld, actualizado, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
   html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
@@ -138,10 +148,11 @@ for (const p of paginas) {
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${site.actualizado}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${fechas.get(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 
 const total = (await readdir(DIST, { recursive: true })).length;
+if (FECHAS) console.log(cambiadas.length ? `Fecha de hoy para: ${cambiadas.join(', ')}` : 'Ninguna página cambió de texto: src/fechas.json queda igual.');
 console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${paginas.filter(conMarcas).length} páginas con marcas)` : ''}`);

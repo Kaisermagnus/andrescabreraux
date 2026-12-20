@@ -42,8 +42,9 @@ function niveles(path) {
  * @param {object} ctx.imagen tarjeta para compartir de la página (src/compartir.mjs)
  * @param {Map<string,string>} ctx.titulos ruta → título de cada página del sitio
  * @param {string} ctx.titulo título completo de la pestaña (lo que ve Google como nombre de la página)
+ * @param {string} ctx.actualizado fecha del último cambio de texto de la página (src/fechas.mjs)
  */
-export function grafoDe(p, { imagen, titulos, titulo }) {
+export function grafoDe(p, { imagen, titulos, titulo, actualizado }) {
   if (p.noindex || p.path === '/404.html') return p.jsonld ?? null;
   const i = idiomaDeRuta(p.path);
   const lang = p.lang ?? (i === 'en' ? 'en-US' : 'es-MX');
@@ -56,7 +57,7 @@ export function grafoDe(p, { imagen, titulos, titulo }) {
     const { '@context': _c, ...persona } = p.jsonld;
     grafo.push({
       '@type': 'ProfilePage', '@id': `${url}#pagina`, url, name: titulo, description: p.description, inLanguage: lang,
-      dateModified: site.actualizado, isPartOf: { '@id': ID_SITIO },
+      dateModified: actualizado, isPartOf: { '@id': ID_SITIO },
       mainEntity: { ...persona, '@id': ID_PERSONA },
     });
     grafo.push({ ...sitio, inLanguage: ['es-MX', 'en-US'], author: { '@id': ID_PERSONA } });
@@ -74,7 +75,7 @@ export function grafoDe(p, { imagen, titulos, titulo }) {
       '@type': nota ? 'BlogPosting' : 'Article', '@id': `${url}#articulo`, mainEntityOfPage: url,
       headline: p.title.length <= 110 ? p.title : p.title.slice(0, 109) + '…', description: p.description,
       ...(imagen ? { image: [urlImagen(imagen)] } : {}),
-      author: autor(i), publisher: autor(i), datePublished: publicado, dateModified: site.actualizado > publicado ? site.actualizado : publicado,
+      author: autor(i), publisher: autor(i), datePublished: publicado, dateModified: actualizado > publicado ? actualizado : publicado,
       inLanguage: lang, isPartOf: sitio,
     });
   }
