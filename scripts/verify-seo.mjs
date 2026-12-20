@@ -7,7 +7,9 @@
 //     WebSite; cada caso y nota, su Article o BlogPosting con autor, imagen y fechas; las demás, sus migas de pan; toda
 //     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
 //   · el título de la portada dice «Product Designer» y «México», como se busca;
-//   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página.
+//   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página;
+//   · texto de interfaz fuera de los resultados de Google: el aviso de idioma (Googlebot lo ve en inglés en cada página
+//     en español) y las ventanas del buscador y de Preguntas rápidas llevan data-nosnippet en un div, desde el HTML.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { site } from '../src/site.mjs';
@@ -56,6 +58,11 @@ export function estatico({ html, falla, DIST, SITE }) {
         const pie = idiomaDeRuta(ruta) === 'en' ? `Page updated ${fecha('en', f)}.` : `Página actualizada el ${fecha('es', f)}.`;
         if (!h.includes(pie)) falla(ruta, `el pie no dice la fecha del mapa del sitio: «${pie}»`);
       }
+    }
+
+    for (const [nombre, abre] of [['el aviso de idioma', '<aside class="idioma-aviso"[^>]*><div class="wrap"'], ['la ventana del buscador', '<div class="bd-caja"'], ['la ventana de Preguntas rápidas', '<div class="pr-caja"']]) {
+      const m = h.match(new RegExp(`${abre}([^>]*)>`));
+      if (m && !/\sdata-nosnippet\b/.test(m[1])) falla(ruta, `${nombre} debe llevar data-nosnippet en su div (Google podría usar su texto como resultado)`);
     }
 
     // Datos estructurados

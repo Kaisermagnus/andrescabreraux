@@ -81,16 +81,19 @@ function selector(i, href) {
  * Aviso de una línea cuando el navegador prefiere el otro idioma. Está en el HTML de cada página y el CSS lo muestra
  * solo si el script marcó <html data-ofrecer-idioma> antes de pintar: sin salto de contenido y nada sin JavaScript.
  * Se escribe en el idioma que ofrece, para quien no lee el de la página.
+ * data-nosnippet (Posicionamiento, 20 de diciembre de 2026): Googlebot renderiza con el navegador en inglés, así que en
+ * cada página en español ve «This page is also in English»; sin esto, Google podría usarlo como texto del resultado.
+ * Google solo lo lee en div, span y section, y pide que venga en el HTML, no puesto con JavaScript.
  */
 function avisoIdioma(i, par) {
   if (i === 'es') {
     const cuerpo = par
       ? `<p>This page is also in English.</p><a class="idioma-si" href="${par}" hreflang="en" data-idioma-elegir="en">Read in English</a><button type="button" class="idioma-no" data-idioma-quedar="es">Stay in Spanish</button>`
       : `<p>This page is only in Spanish.</p><a class="idioma-si" href="/en/" hreflang="en" data-idioma-elegir="en">Go to the English site</a><button type="button" class="idioma-no" data-idioma-quedar="es">Read it in Spanish</button>`;
-    return `<aside class="idioma-aviso" lang="en" aria-label="Language"><div class="wrap">${cuerpo}</div></aside>`;
+    return `<aside class="idioma-aviso" lang="en" aria-label="Language"><div class="wrap" data-nosnippet>${cuerpo}</div></aside>`;
   }
   const cuerpo = `<p>Esta página también está en español.</p><a class="idioma-si" href="${par ?? '/'}" hreflang="es" data-idioma-elegir="es">Leer en español</a><button type="button" class="idioma-no" data-idioma-quedar="en">Seguir en inglés</button>`;
-  return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap">${cuerpo}</div></aside>`;
+  return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap" data-nosnippet>${cuerpo}</div></aside>`;
 }
 
 function encabezado(path, i, cambio) {

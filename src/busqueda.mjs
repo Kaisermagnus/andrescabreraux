@@ -288,9 +288,12 @@ export function buscador(pre, { limite = 0, etiqueta, clase = '', i = 'es' }) {
 </div>`;
 }
 
-/** Ventana del buscador, la misma en todas las páginas de un idioma. Se abre con el botón del encabezado o con «/». */
+/**
+ * Ventana del buscador, la misma en todas las páginas de un idioma. Se abre con el botón del encabezado o con «/».
+ * data-nosnippet: su texto es de interfaz, no de la página; Google no lo usa como texto del resultado.
+ */
 export const dialogoBusqueda = (i = 'es') => `<dialog class="buscar-dialogo" aria-labelledby="bd-l" data-buscar-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
-<div class="bd-caja">
+<div class="bd-caja" data-nosnippet>
   ${buscador('bd', { limite: 7, etiqueta: TB[i].etiqueta, i })}
   <div class="bd-pie">
     <label class="bd-atajo"><input type="checkbox" data-atajo checked> ${TB[i].atajo} <kbd>/</kbd>${i === 'en' ? ' key' : ''}</label>
