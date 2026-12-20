@@ -60,10 +60,11 @@ const MAX_PARTICIPACION = 45;
 
 export const CASOS = {
   '00': {
-    href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia', ilustracion: 'transferencias',
+    href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
+    ilustracion: 'transferencias',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['Documento de requisitos', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     participacion: 'Investigación UX y definición de requisitos',
@@ -80,6 +81,7 @@ export const CASOS = {
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'sitio',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     participacion: 'Diseño accesible y desarrollo asistido por IA',
     cta: 'Ver cómo se construye',
@@ -95,6 +97,7 @@ export const CASOS = {
     titulo: 'Cobro en restaurantes: zonas y meseros con PIN en la terminal',
     descripcion: 'Operar la terminal MPOS por zonas y que cada mesero cobre con su PIN, para saber quién cobró qué y dónde.',
     plataforma: 'Terminal MPOS', alcance: 'Módulo',
+    ilustracion: 'mpos',
     en: {
       titulo: 'Restaurant payments: zones and servers with PINs on the terminal',
       descripcion: 'Run the MPOS terminal by zones and let each server charge with their own PIN, so you know who charged what, and where.',
@@ -105,6 +108,7 @@ export const CASOS = {
     titulo: 'De la invitación al primer gasto: la app de una cooperativa de consumo',
     descripcion: 'Las personas socias entran por invitación, abren su cuenta con biométricos, ingresan dinero en efectivo o con tarjeta y gastan con su tarjeta o en el marketplace.',
     plataforma: 'App móvil', alcance: 'End-to-end',
+    ilustracion: 'cooperativa',
     en: {
       titulo: 'From invitation to first purchase: a consumer cooperative’s app',
       descripcion: 'Members join by invitation, open their account with biometrics, add money in cash or by card, and spend with their card or in the marketplace.',
@@ -115,6 +119,7 @@ export const CASOS = {
     titulo: 'Crédito personal en línea: la solicitud empieza en la calculadora',
     descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'credito',
     en: {
       titulo: 'Online personal loans: the application starts at the calculator',
       descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
@@ -127,6 +132,7 @@ export const CASOS = {
     titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
     descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
+    ilustracion: 'checador',
     en: {
       titulo: 'Time clock: listening to those who clock in and those who review',
       descripcion: 'I researched why an HR platform’s time clock frustrated employees and HR, prioritized their pain points and turned the research into decisions for Product, Sales and Marketing.',
@@ -309,17 +315,27 @@ export function tarjetaEstrella(id, i = 'es') {
         </a>`;
 }
 
-/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación. */
+/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación, con su portada ilustrada. */
 export function filaCaso(id, i = 'es') {
   const c = CASOS[id];
   const t = texto(id, 'titulo', i);
   const titulo = c.href ? enlace(i, c.href, t) : t;
-  return `<div class="proximo">
+  if (!c.ilustracion) return `<div class="proximo">
         ${encabezado(id, i)}
         <h3>${titulo}</h3>
         <p>${texto(id, 'descripcion', i)}</p>
         ${etiquetas(id, i)}
       </div>`;
+  // Con portada: a un lado del texto si la fila es ancha y arriba si es angosta (columna de la portada, celular).
+  return `<div class="proximo con-ilu"><div class="proximo-in">
+        ${ilustracion(c.ilustracion)}
+        <div>
+        ${encabezado(id, i)}
+        <h3>${titulo}</h3>
+        <p>${texto(id, 'descripcion', i)}</p>
+        ${etiquetas(id, i)}
+        </div>
+      </div></div>`;
 }
 
 /** Leyenda del portfolio: qué significa cada etiqueta. */

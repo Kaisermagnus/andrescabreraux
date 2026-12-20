@@ -824,6 +824,17 @@ html.salto-directo{scroll-behavior:auto}
 .ilu .palomita{fill:none;stroke:var(--slate-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .ilu .lente{fill:none;stroke:var(--ink);stroke-width:6}
 .ilu .mango{stroke:var(--ink);stroke-width:12;stroke-linecap:round}
+.ilu .b-tinta-s{fill:var(--ink-soft)}
+.ilu .s-dato{fill:var(--slate-soft)}
+.ilu .traza-dato{fill:none;stroke:var(--slate);stroke-width:2;stroke-dasharray:5 5}
+.ilu .palomita-s{fill:none;stroke:var(--slate-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ilu .codigo{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .pliegue{fill:none;stroke:var(--line-strong);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .cara{fill:none;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round}
+.ilu .marco{fill:none;stroke:var(--slate);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .campo{fill:var(--surface);stroke:var(--control);stroke-width:1.5}
+.ilu .linea-tinta{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ilu .aro{fill:none;stroke:var(--line-strong);stroke-width:2.5}
 /* En la tarjeta de un caso, la portada va arriba y de orilla a orilla */
 .caso-feature>.ilu{--pad:clamp(22px,3vw,32px);margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 24px;border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;border-bottom:1px solid var(--line)}
 /* En la tarjeta de una nota, a la derecha en 4:3; en celular, arriba */
@@ -832,4 +843,21 @@ html.salto-directo{scroll-behavior:auto}
 .nota-card.con-ilu>.ilu svg{height:auto;aspect-ratio:4/3}
 .nota-card.con-ilu>div{grid-column:1;grid-row:1}
 @media (max-width:620px){.nota-card.con-ilu{grid-template-columns:1fr;gap:16px}.nota-card.con-ilu>.ilu{grid-column:1}.nota-card.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}.nota-card.con-ilu>div{grid-row:2}}
+/* En una fila compacta de caso: a la derecha en 4:3 si la fila es ancha; arriba si es angosta */
+.proximo.con-ilu{container:fila/inline-size}
+.proximo-in>.ilu{border-radius:var(--r-m);margin:0 0 14px}
+/* Angosta, en 3:1: la fila es secundaria y no compite con la portada grande del caso de al lado */
+.proximo-in>.ilu svg{height:clamp(100px,33cqi,300px)}
+@container fila (min-width:560px){
+  .proximo-in{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:start}
+  .proximo-in>.ilu{grid-column:2;grid-row:1;margin:0}
+  .proximo-in>.ilu svg{height:auto;aspect-ratio:4/3}
+  .proximo-in>div{grid-column:1;grid-row:1}
+}
+/* En la lista de notas: tercera columna en 4:3; en celular, arriba */
+.lista a.con-ilu{grid-template-columns:170px minmax(0,1fr) 200px}
+.lista a.con-ilu>.ilu{grid-column:3;grid-row:1;align-self:start;border-radius:var(--r-m)}
+.lista a.con-ilu>.ilu svg{height:auto;aspect-ratio:4/3}
+@media (max-width:860px){.lista a.con-ilu{grid-template-columns:170px minmax(0,1fr)}.lista a.con-ilu>.ilu{grid-column:1/-1;grid-row:auto;margin-bottom:6px}.lista a.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}}
+@media (max-width:640px){.lista a.con-ilu{grid-template-columns:1fr}}
 @media (forced-colors:active){.ilu{display:none}}
