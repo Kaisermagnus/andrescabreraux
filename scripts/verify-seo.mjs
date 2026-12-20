@@ -8,6 +8,7 @@
 //     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
 //   · el título de la portada dice «Product Designer» y «México», como se busca;
 //   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página;
+//   · llms.txt (src/llms.mjs): lista exactamente las páginas del mapa del sitio, más el código del sitio;
 //   · marcar solo lo visible (Schema.org): cada dato de la persona (oficio, temas, escuela, ciudad) se lee en esa página,
 //     y sameAs solo lleva perfiles que la identifican (no el repositorio);
 //   · texto de interfaz fuera de los resultados de Google: el aviso de idioma (Googlebot lo ve en inglés en cada página
@@ -45,6 +46,10 @@ export function estatico({ html, falla, DIST, SITE }) {
   const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
   const sitemap = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length)));
   const lastmod = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1].slice(SITE.length), m[2]]));
+  const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
+  const enLlms = new Set([...llms.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map((m) => m[1]));
+  for (const u of enLlms) if (u !== site.repo && !sitemap.has(u.slice(SITE.length))) falla('llms.txt', `enlaza ${u}, que no está en el mapa del sitio`);
+  for (const r of sitemap) if (!enLlms.has(SITE + r)) falla('llms.txt', `falta ${r}, que sí está en el mapa del sitio`);
   for (const [ruta, h] of html) {
     const cabeza = h.slice(0, h.indexOf('</head>'));
     const robotsMeta = (cabeza.match(/<meta name="robots" content="([^"]+)">/) || [])[1] ?? '';

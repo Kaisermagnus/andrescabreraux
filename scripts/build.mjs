@@ -19,6 +19,7 @@ import { paginasFijas } from '../src/paginas.mjs';
 import { tarjetasDe } from '../src/compartir.mjs';
 import { grafoDe } from '../src/datos.mjs';
 import { fechasDe } from '../src/fechas.mjs';
+import { llmsTxt } from '../src/llms.mjs';
 import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
@@ -55,7 +56,7 @@ await mkdir(join(DIST, 'assets'), { recursive: true });
 await cp(join(ROOT, 'public'), DIST, { recursive: true });
 
 // Archivos de texto públicos: el dominio se reemplaza por la URL real de esta publicación.
-for (const f of ['robots.txt', 'llms.txt', '.well-known/security.txt']) {
+for (const f of ['robots.txt', '.well-known/security.txt']) {
   const ruta = join(DIST, f);
   await writeFile(ruta, (await readFile(ruta, 'utf8')).replaceAll(DOMINIO, site.url));
 }
@@ -152,6 +153,8 @@ ${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${fechas.get(u)}</l
 </urlset>
 `;
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
+// llms.txt se arma con el título y la descripción de las mismas páginas del mapa del sitio (src/llms.mjs).
+await writeFile(join(DIST, 'llms.txt'), llmsTxt(paginas, urls));
 
 const total = (await readdir(DIST, { recursive: true })).length;
 if (FECHAS) console.log(cambiadas.length ? `Fecha de hoy para: ${cambiadas.join(', ')}` : 'Ninguna página cambió de texto: src/fechas.json queda igual.');
