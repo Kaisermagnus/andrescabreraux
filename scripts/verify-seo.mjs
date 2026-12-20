@@ -54,14 +54,24 @@ export function estatico({ html, falla, DIST, SITE }) {
   const enLlms = new Set([...llms.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map((m) => m[1]));
   for (const u of enLlms) if (u !== site.repo && !sitemap.has(u.slice(SITE.length))) falla('llms.txt', `enlaza ${u}, que no está en el mapa del sitio`);
   for (const r of sitemap) if (!enLlms.has(SITE + r)) falla('llms.txt', `falta ${r}, que sí está en el mapa del sitio`);
+  const titulosVistos = new Map();
   for (const [ruta, h] of html) {
     const cabeza = h.slice(0, h.indexOf('</head>'));
     const robotsMeta = (cabeza.match(/<meta name="robots" content="([^"]+)">/) || [])[1] ?? '';
     const canonica = ((cabeza.match(/<link rel="canonical" href="([^"]+)">/) || [])[1] ?? '').slice(SITE.length);
     if (NUNCA.has(ruta) || enBorrador) { if (robotsMeta !== 'noindex, nofollow') falla(ruta, enBorrador ? 'el sitio está en borrador: toda página lleva «noindex, nofollow»' : 'la búsqueda y la página de error nunca se indexan: «noindex, nofollow»'); }
-    else if (robotsMeta) falla(ruta, `dice «${robotsMeta}» sin estar en borrador: Google no la vería`);
+    else if (robotsMeta !== 'max-image-preview:large') falla(ruta, `dice «${robotsMeta}» y debe decir «max-image-preview:large» (se indexa y Google puede mostrar su imagen en grande)`);
     const indexable = !NUNCA.has(ruta) && canonica === ruta;
     if (indexable !== sitemap.has(ruta)) falla(ruta, indexable ? 'se podrá indexar y no está en el mapa del sitio' : 'está en el mapa del sitio y no se podrá indexar');
+    // Título de la pestaña: Google lo corta al ancho de la pantalla (~60 caracteres en celular) y es lo primero que se lee
+    // en el resultado. La portada conserva el título que eligió Andrés el 12 de diciembre de 2026.
+    const tituloPestana = ((cabeza.match(/<title>([^<]+)<\/title>/) || [])[1] ?? '').replace(/&amp;/g, '&');
+    if (indexable) {
+      if (!/^\/(en\/)?$/.test(ruta) && tituloPestana.length > 60) falla(ruta, `título de ${tituloPestana.length} caracteres (máximo 60; Google lo cortaría): «${tituloPestana}». Dale un «pestana» corto a la página`);
+      const clave = `${idiomaDeRuta(ruta)} ${tituloPestana}`; // «Portfolio» se escribe igual en los dos idiomas
+      if (titulosVistos.has(clave)) falla(ruta, `mismo título que ${titulosVistos.get(clave)}: «${tituloPestana}»`);
+      titulosVistos.set(clave, ruta);
+    }
     const f = lastmod.get(ruta);
     if (sitemap.has(ruta)) {
       if (!FECHA.test(f ?? '')) falla(ruta, 'el mapa del sitio debe dar su fecha de actualización (<lastmod> AAAA-MM-DD)');
@@ -134,6 +144,10 @@ export function estatico({ html, falla, DIST, SITE }) {
       if (!a.image?.length) falla(ruta, 'el artículo debe llevar su imagen');
       if (a.author?.name !== site.nombre) falla(ruta, 'el autor del artículo debe ser la persona del sitio');
       if (!FECHA.test(a.datePublished ?? '') || !FECHA.test(a.dateModified ?? '') || a.dateModified < a.datePublished) falla(ruta, 'fechas del artículo: datePublished y dateModified en AAAA-MM-DD, y la de cambio no antes de la de publicación');
+      for (const [prop, valor] of [['article:published_time', a.datePublished], ['article:modified_time', a.dateModified]]) {
+        const og = (cabeza.match(new RegExp(`<meta property="${prop}" content="([^"]+)">`)) || [])[1];
+        if (og !== valor) falla(ruta, `${prop} de Open Graph dice «${og ?? 'nada'}» y los datos estructurados dicen ${valor}`);
+      }
     }
   }
 }

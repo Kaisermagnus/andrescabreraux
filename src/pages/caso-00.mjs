@@ -732,6 +732,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/banxico-guidelines/' : '/portfolio/guias-banxico/',
   lectura: true,
   title: i === 'en' ? CASOS['00'].en.titulo : CASOS['00'].titulo,
+  pestana: i === 'en' ? CASOS['00'].en.pestana : CASOS['00'].pestana,
   description: i === 'en'
     ? 'A mobile transfer flow adapted to Banxico’s Guidelines, traced from regulation to requirement, acceptance criterion and test. Simulated data.'
     : 'Flujo de transferencias móviles adaptado a las Guías de Banxico, trazado de la norma al requisito, al criterio de aceptación y a la prueba. Datos simulados.',

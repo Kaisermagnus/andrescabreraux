@@ -146,12 +146,14 @@ function pie(i, actualizado) {
 
 /**
  * Título de la pestaña, que Google usa como nombre del resultado. Portada (Andrés, 12 de diciembre de 2026): «Product
- * Designer» y «México» juntos, como se busca, seguidos de su especialidad; el resto, «Título · Andrés Cabrera».
+ * Designer» y «México» juntos, como se busca, seguidos de su especialidad; el resto, «Título · Andrés Cabrera», con el
+ * título corto de la pestaña cuando la página lo trae (casos).
  */
-export function tituloPestana({ path, title }) {
+export function tituloPestana({ path, title, pestana }) {
   if (path === '/') return `${site.nombre} · ${site.titular} en México, ${ESPECIALIDAD.es.replace(/^en /, '')}`;
   if (path === '/en/') return `${site.nombre} · ${site.titular} in Mexico, ${ESPECIALIDAD.en.replace(/^in /, '')}`;
-  return `${title} · ${site.nombre}`;
+  // Los casos traen un título corto para la pestaña (src/casos.mjs, pestana): el largo no cabe en el resultado de Google.
+  return `${pestana ?? title} · ${site.nombre}`;
 }
 
 /**
@@ -168,12 +170,12 @@ export function tituloPestana({ path, title }) {
  * @param {object} p.assets rutas con huella de CSS y JS
  * @param {string} p.actualizado fecha de la última actualización de la página (AAAA-MM-DD, src/fechas.mjs)
  */
-export function layout({ path, title, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+export function layout({ path, title, pestana, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
   const i = idiomaDeRuta(path);
   const idioma = IDIOMAS[i];
   lang ??= idioma.lang;
   const inicio = path === '/' || path === '/en/';
-  const full = tituloPestana({ path, title });
+  const full = tituloPestana({ path, title, pestana });
   const canonical = site.url + (principal ?? path);
   const par = principal ? null : parDe(path);
   // Selector: al par de la página; si no hay, a la portada del otro idioma (o a la principal, si esta repite otra).
@@ -205,6 +207,11 @@ export function layout({ path, title, description, body, lang, jsonld, assets, i
 <meta property="og:image:alt" content="${alt}">
 `
     : '';
+  // Fechas del artículo para Open Graph (LinkedIn las muestra): las mismas del nodo Article de los datos estructurados.
+  const articulo = (jsonld?.['@graph'] ?? []).find((n) => n['@type'] === 'Article' || n['@type'] === 'BlogPosting');
+  const ogFechas = ogTipo === 'article' && articulo
+    ? `<meta property="article:published_time" content="${articulo.datePublished}">\n<meta property="article:modified_time" content="${articulo.dateModified}">\n`
+    : '';
   const twitter = `<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">\n${imagen ? `<meta name="twitter:image:alt" content="${alt}">\n` : ''}`;
   return `<!doctype html>
 <html lang="${lang}" data-sitio="${i}">
@@ -217,10 +224,11 @@ ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : 
 <meta name="theme-color" content="#f0f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-${inicio && site.googleVerificacion ? `<meta name="google-site-verification" content="${esc(site.googleVerificacion)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${canonical}">
+${inicio && site.googleVerificacion ? `<meta name="google-site-verification" content="${esc(site.googleVerificacion)}">\n` : ''}<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'max-image-preview:large'}">
+<link rel="canonical" href="${canonical}">
 ${alternas}<meta property="og:site_name" content="${esc(site.nombre)}">
 <meta property="og:type" content="${ogTipo}">
-${perfil}<meta property="og:title" content="${esc(tituloParaCompartir({ path, title }, imagen))}">
+${perfil}${ogFechas}<meta property="og:title" content="${esc(tituloParaCompartir({ path, title }, imagen))}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="${lang.startsWith('en') ? 'en_US' : 'es_MX'}">

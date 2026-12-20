@@ -57,10 +57,15 @@ const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', '
  */
 const MAX_PARTICIPACION = 45;
 
+// pestana (Posicionamiento · etiquetas SEO, 20 de diciembre de 2026): el título corto de la pestaña y del resultado en
+// Google. Google corta el título al ancho del dispositivo y pide títulos concisos; con «· Andrés Cabrera» al final,
+// cada caso cabe en 60 caracteres y el nombre no se pierde. El título largo sigue en el h1, la tarjeta y al compartir.
+
 export const CASOS = {
   '00': {
     href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
+    pestana: 'Guías de Banxico: transferencias móviles',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
@@ -69,6 +74,7 @@ export const CASOS = {
     cta: 'Leer el caso',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
+      pestana: 'Banxico Guidelines: mobile transfers',
       descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a requirements document, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
       cta: 'Read the case study',
@@ -77,6 +83,7 @@ export const CASOS = {
   '01': {
     href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
+    pestana: 'Este sitio, diseñado y programado con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
@@ -84,6 +91,7 @@ export const CASOS = {
     cta: 'Ver cómo se construye',
     en: {
       titulo: 'This site, designed and coded end to end with AI',
+      pestana: 'This site, designed and coded with AI',
       descripcion: 'I took it from research to deployment with AI as a copilot: design, code, testing and security, each phase with its public proof in the repository.',
       participacion: 'Accessible design and AI-assisted development',
       cta: 'See how it’s built',
@@ -112,10 +120,12 @@ export const CASOS = {
   '04': {
     href: '/portfolio/credito-personal/', tema: 'credito', icono: 'moneda', retro: 2018,
     titulo: 'Crédito personal en línea: la solicitud empieza en la calculadora',
+    pestana: 'Crédito personal en línea',
     descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     en: {
       titulo: 'Online personal loans: the application starts at the calculator',
+      pestana: 'Online personal loans',
       descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
     },
   },
@@ -124,10 +134,12 @@ export const CASOS = {
   '05': {
     href: '/portfolio/checador-de-asistencia/', tema: 'rh', icono: 'reloj', retro: 2022,
     titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
+    pestana: 'Checador de asistencia: empleados y RH',
     descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
     en: {
       titulo: 'Time clock: listening to those who clock in and those who review',
+      pestana: 'Time clock: employees and HR',
       descripcion: 'I researched why an HR platform’s time clock frustrated employees and HR, prioritized their pain points and turned the research into decisions for Product, Sales and Marketing.',
     },
   },

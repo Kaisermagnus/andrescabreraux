@@ -115,6 +115,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/this-site/' : '/portfolio/este-sitio/',
   lectura: true,
   title: i === 'en' ? CASOS['01'].en.titulo : CASOS['01'].titulo,
+  pestana: i === 'en' ? CASOS['01'].en.pestana : CASOS['01'].pestana,
   description: i === 'en'
     ? 'How this site is built end to end with AI as a copilot: research, design, code, automated tests, deployment and security.'
     : 'Cómo se construye este sitio de punta a punta con IA como copiloto: investigación, diseño, código, pruebas automáticas, despliegue y seguridad.',

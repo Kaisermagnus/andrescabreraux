@@ -4,7 +4,7 @@
 //     src/pages/inicio.mjs (la portada es la verdad); aquí solo se le pone su @id para que las demás páginas la citen;
 //   · casos y notas: Article (BlogPosting en notas) con autor, imagen para compartir, fechas e idioma;
 //   · toda página menos la portada: migas de pan (Inicio › Portfolio › Caso);
-//   · la página que ya trae sus datos (Sobre mí: AboutPage) los conserva y se suma al grafo.
+//   · la página que ya trae sus datos (Sobre mí: AboutPage; CV y Resume: WebPage) los conserva, con su dateModified.
 // Solo se declara lo que la página muestra: Google pide que los datos estructurados coincidan con el contenido visible.
 import { site } from './site.mjs';
 import { PARES, idiomaDeRuta } from './i18n.mjs';
@@ -16,6 +16,8 @@ export const ID_SITIO = `${site.url}/#sitio`;
 
 // Fecha en que se publicó cada caso con página (primer commit de su archivo). Un caso nuevo sin fecha detiene el build.
 const PUBLICADO = { '00': '2026-12-04', '01': '2026-12-04', '04': '2026-12-09', '05': '2026-12-13' };
+// Cuándo se publicó cada portada (merge de los PR #1 y #27, hora de la Ciudad de México): dateCreated del ProfilePage.
+const CREADA = { '/': '2026-12-03T23:49:59-06:00', '/en/': '2026-12-09T17:38:49-06:00' };
 // Caso de cada ruta, en los dos idiomas (la de inglés es el par de la de español).
 const CASO_DE_RUTA = new Map();
 for (const [id, c] of Object.entries(CASOS)) {
@@ -57,14 +59,15 @@ export function grafoDe(p, { imagen, titulos, titulo, actualizado }) {
     const { '@context': _c, ...persona } = p.jsonld;
     grafo.push({
       '@type': 'ProfilePage', '@id': `${url}#pagina`, url, name: titulo, description: p.description, inLanguage: lang,
-      dateModified: actualizado, isPartOf: { '@id': ID_SITIO },
+      dateCreated: CREADA[p.path], dateModified: actualizado, isPartOf: { '@id': ID_SITIO },
       mainEntity: { ...persona, '@id': ID_PERSONA },
     });
     grafo.push({ ...sitio, inLanguage: ['es-MX', 'en-US'], author: { '@id': ID_PERSONA } });
   } else if (p.jsonld) {
     const { '@context': _c, ...propio } = p.jsonld;
     if (propio.mainEntity?.['@type'] === 'Person') propio.mainEntity = { ...propio.mainEntity, '@id': ID_PERSONA };
-    grafo.push({ ...propio, isPartOf: sitio });
+    // Sobre mí (AboutPage), CV y Resume (WebPage): la fecha de su último cambio de texto, la misma del pie y del mapa del sitio.
+    grafo.push({ ...propio, ...(/Page$/.test(propio['@type']) ? { dateModified: actualizado } : {}), isPartOf: sitio });
   }
 
   const nota = /^\/notas\/[^/]+\/$/.test(p.path);
