@@ -25,11 +25,21 @@
 /* Encabezado en pantallas angostas: tres enlaces sin desbordar */
 @media (max-width:480px){.brand{font-size:18px}.nav{gap:12px}.nav a{font-size:14px}}
 
-/* Pie */
-.foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
-.foot-links li{margin:0}
+/* Pie (20 de diciembre de 2026): quién soy y tres grupos de enlaces por tipo; debajo, separada por una línea, la letra
+   pequeña. Cuatro columnas en escritorio, dos en tableta y una en celular. Cada enlace mide 24 px de alto o más. */
+.site-foot .wrap{gap:0}
 .site-foot p{margin:0}
-.foot-contact{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.25;color:var(--ink);margin:0 0 4px}
+.foot-cols{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:28px 32px;padding-bottom:28px}
+.foot-nombre{font-family:var(--font-serif);font-weight:500;font-size:20px;line-height:1.25;color:var(--ink);margin:0 0 6px!important}
+.foot-marca p:not(.foot-nombre){max-width:30ch;color:var(--ink-soft)}
+.foot-t{font:600 12.5px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px!important}
+.foot-links{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.foot-links li{margin:0}
+.foot-links a{display:inline-block;padding:3px 0;line-height:1.4}
+.foot-legal{display:grid;gap:8px;padding-top:22px;border-top:1px solid var(--line);font-size:13.5px}
+.foot-legal p{max-width:96ch}
+@media (max-width:860px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-marca{grid-column:1/-1}}
+@media (max-width:360px){.foot-cols{grid-template-columns:minmax(0,1fr);gap:24px}}
 
 /* Portfolio: entregables de punta a punta */
 .estado{display:inline-block;font:600 12.5px/1 var(--font-sans);padding:5px 8px;border-radius:var(--r-xs);white-space:nowrap;border:1px solid var(--line-strong);color:var(--ink-soft)}
@@ -161,20 +171,16 @@ main:focus{outline:none}
 .recorrido-t{margin:0;font:500 22px/1.25 var(--font-serif)}
 .recorrido-t .tag{margin-right:6px}
 .recorrido-n{margin:4px 0 0;font-size:14.5px;color:var(--ink-mute)}
-.estaciones{list-style:none;padding:0;margin:18px 0 6px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.estaciones li{position:relative;padding:24px 16px 0 0}
-.estaciones li::before{content:"";position:absolute;top:4px;left:0;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:3px solid var(--slate);background:var(--paper);z-index:1}
-.estaciones li::after{content:"";position:absolute;top:10px;left:14px;right:0;height:2px;background:var(--slate)}
-.estaciones li:last-child::after{display:none}
-.estacion{display:block;font:600 15px/1.3 var(--font-sans);color:var(--ink)}
-.estacion-que{display:block;margin-top:3px;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
-@media (max-width:700px){
-  .estaciones{grid-auto-flow:row;grid-auto-columns:auto}
-  .estaciones li{padding:0 0 16px 28px}
-  .estaciones li::before{top:3px}
-  .estaciones li::after{top:17px;left:6px;right:auto;bottom:0;width:2px;height:auto}
-}
-.recorrido-idea{margin:12px 0 0;padding-left:14px;border-left:3px solid var(--copper);font:400 18px/1.45 var(--font-serif);color:var(--ink);max-width:var(--measure)}
+.recorrido-donde{display:grid;gap:10px;margin:16px 0 0}
+.recorrido-donde>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}
+.recorrido-donde dt{font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+.recorrido-donde dd{margin:0}
+.recorrido-donde .chip{color:var(--ink);background:var(--surface)}
+@media (max-width:600px){.recorrido-donde>div{grid-template-columns:1fr}}
+.recorrido .recorrido-n{margin-top:12px}
+.recorrido-caso{margin:10px 0 0;font-size:15px}
+.recorrido-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+.recorrido-caso .ev{font-weight:600}
 .plataformas{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .plataforma{border:1px solid var(--line-strong);border-radius:var(--r-m);padding:16px 18px;background:var(--surface);transition:border-color .2s}
 .plataforma.ancha{grid-column:span 2}
@@ -201,6 +207,11 @@ main:focus{outline:none}
 @media (prefers-reduced-motion:reduce){.plataforma{transition:none}}
 .mapa-tabla tbody th{font:600 15px/1.4 var(--font-sans);color:var(--ink);white-space:normal;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
 .mapa-tabla tbody tr:last-child th{border-bottom:0}
+.mapa-tabla td.si,.mapa-tabla td.no,.mapa-tabla thead th:not(:first-child){text-align:center}
+.mapa-tabla td.si{color:var(--slate);font-weight:700}
+.mapa-tabla td.no{color:var(--ink-mute)}
+.mapa-tabla thead tr:first-child th{border-bottom:1px solid var(--line);padding-bottom:6px}
+.mapa-tabla thead tr:first-child td{border-bottom:0}
 
 /* Etiquetas de cada caso: dónde vive (plataforma) y hasta dónde llega (alcance) */
 .etiquetas{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 14px;padding:0}
@@ -551,16 +562,14 @@ main:focus{outline:none}
   .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
   .ruta:is(:focus-visible,:active) .ruta-dest::after{transform:translateX(4px)}
 
-  /* Mapa: el recorrido se dibuja estación por estación y los módulos se encienden */
+  /* Mapa: el canal y la institución aparecen y los módulos se encienden */
   .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}
   .modulos li{transition:color var(--t-medio) ease}
   .modulos li::before{transition:background-color var(--t-medio) ease,box-shadow var(--t-medio) ease,transform var(--t-medio) var(--curva)}
   .mapa[data-activo] .modulos li.en-hilo::before{transform:scale(1.15)}
-  .estaciones li{animation:estacion 320ms var(--curva) both}
-  .estaciones li:nth-child(2){animation-delay:70ms}
-  .estaciones li:nth-child(3){animation-delay:140ms}
-  .estaciones li:nth-child(4){animation-delay:210ms}
-  .recorrido-idea{animation:aparece 360ms ease 220ms both}
+  .recorrido-donde .chip{animation:estacion 320ms var(--curva) both}
+  .recorrido-donde>div+div .chip{animation-delay:90ms}
+  .recorrido-caso{animation:aparece 360ms ease 220ms both}
   @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes aparece{from{opacity:0}to{opacity:1}}
 
@@ -667,7 +676,7 @@ main:focus{outline:none}
   .site-head .wrap{flex-wrap:wrap;row-gap:2px;min-height:0;height:var(--alto-cabecera);padding-top:8px;padding-bottom:6px}
   .buscar-abrir{order:2;box-sizing:border-box;height:42px;padding:0 11px;border-color:var(--line)}
   .buscar-abrir .buscar-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .nav{order:3;flex-basis:100%;gap:20px;height:36px}
+  .nav{order:3;flex:1 0 calc(100% - 60px);gap:20px;height:36px}
   .nav a{line-height:24px}
   html{scroll-padding-top:calc(var(--alto-cabecera) + 20px)}
 }
@@ -816,6 +825,35 @@ main:focus{outline:none}
   .idioma-cambio .idioma-ico,.buscar-abrir .atajo{display:none}
 }
 @media print{.idioma-cambio,.idioma-aviso{display:none!important}}
+
+/* Apariencia en el encabezado (20 de diciembre de 2026): un botón redondo con el ícono de la apariencia actual y un menú
+   corto. En escritorio va al final del renglón; en celular, al final del renglón del menú, con 36 px de alto. */
+.tema{position:relative;flex:none;display:flex}
+.tema[hidden]{display:none}
+.tema-abrir{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:transparent;color:var(--ink-soft);cursor:pointer}
+.tema-abrir:hover,.tema-abrir[aria-expanded="true"]{color:var(--ink);border-color:var(--control)}
+.tema-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tema-ico .lleno{fill:currentColor;stroke:none}
+.tema-abrir .tema-ico{display:none}
+.tema:not([data-actual]) .tema-abrir [data-icono="sistema"],.tema[data-actual="sistema"] .tema-abrir [data-icono="sistema"],
+.tema[data-actual="claro"] .tema-abrir [data-icono="claro"],.tema[data-actual="oscuro"] .tema-abrir [data-icono="oscuro"]{display:block}
+.tema-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:220px;box-sizing:border-box;padding:12px 8px 10px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:var(--ink);box-shadow:0 18px 40px -22px rgba(16,26,30,.5)}
+.tema-menu[hidden]{display:none}
+.tema-t{margin:0 8px 8px;font:600 12.5px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.tema-opciones{display:grid;gap:2px}
+.tema-opciones button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:var(--r-s);background:transparent;color:var(--ink-soft);font:500 15px/1.2 var(--font-sans);text-align:left;cursor:pointer}
+.tema-opciones button span{flex:1}
+.tema-opciones button[aria-pressed="true"]{color:var(--ink);font-weight:600;background:var(--surface-2)}
+.tema-si{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.tema-opciones button[aria-pressed="true"] .tema-si{visibility:visible}
+.tema-nota{margin:8px 10px 0;font-size:13px;line-height:1.4;color:var(--ink-mute)}
+@media (hover:hover){.tema-opciones button:hover{color:var(--ink);background:var(--surface-2)}}
+.tema-opciones button:active{color:var(--ink);background:var(--surface-3)}
+@media (max-width:560px){
+  .tema{order:4}
+  .tema-abrir{width:36px;height:36px;border-color:var(--line)}
+}
+@media print{.tema{display:none!important}}
 
 /* Aviso de idioma: solo aparece cuando el script marcó <html data-ofrecer-idioma> antes de pintar (nada se mueve).
    No tapa contenido ni sigue al scroll; se va al elegir. */
