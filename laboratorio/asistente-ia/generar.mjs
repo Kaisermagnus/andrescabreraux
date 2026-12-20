@@ -7,12 +7,13 @@
 //   · el banco y las reglas de la v1 (el mismo JSON que usa /preguntas/),
 //   · el índice del buscador (para armar el borrador de la «IA»),
 //   · la trayectoria, las herramientas y «Fuera del trabajo» de Sobre mí, y las cifras de site.anios.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../../src/site.mjs';
 import { TRAYECTORIA, FUERA, HERRAMIENTAS } from '../../src/pages/sobre-mi.mjs';
+import { RECOMENDACIONES } from '../../src/recomendaciones.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..', '..');
@@ -59,11 +60,14 @@ const precios = {
 //    Cuando llegue al sitio real, va en la configuración del sitio junto a site.linkedin.
 const AGENDA = 'https://calendar.app.google/KVWdoKKiS7SF3HxdA';
 
-// 5. Recomendaciones de LinkedIn elegidas (18 de diciembre de 2026). Viven en un archivo local que git ignora
-//    (recomendaciones.local.json): son textos de terceros y no entran al repo hasta que Andrés decida cuáles
-//    publica el sitio. Sin el archivo, la simulación responde sin ellas.
-const RECO = join(AQUI, 'recomendaciones.local.json');
-const recomendaciones = existsSync(RECO) ? JSON.parse(readFileSync(RECO, 'utf8')) : null;
+// 5. Las recomendaciones de LinkedIn que publica Sobre mí (las 18, decisión de Andrés del 20 de diciembre de 2026).
+const anioReco = (r) => Number(r.fecha.slice(0, 4));
+const recomendaciones = {
+  total: RECOMENDACIONES.length,
+  desde: Math.min(...RECOMENDACIONES.map(anioReco)),
+  hasta: Math.max(...RECOMENDACIONES.map(anioReco)),
+  seleccion: RECOMENDACIONES.map((r) => ({ nombre: r.nombre, cargo: r.cargo, empresa: r.empresa, anio: anioReco(r), idioma: r.idioma, publicos: r.publicos, frase: r.frase || r.texto.join(' '), texto: r.texto.join(' ') })),
+};
 
 writeFileSync(join(SALIDA, 'datos', 'sim.json'), JSON.stringify({
   v: 1,

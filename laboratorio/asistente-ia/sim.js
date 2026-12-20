@@ -298,24 +298,24 @@
   function recomendaciones(ctx) {
     const R = D.recomendaciones;
     if (!R || !RE_RECO.test(ctx.q) || /\bdisen|\bentreg|\bme recomiend|recomiendame|recomiendas\b/.test(ctx.q)) return null;
-    const es = R.seleccion.filter(function (x) { return x.idioma === 'es'; });
+    const todas = R.seleccion; // de la más reciente a la más antigua
     const q = ctx.q;
     const pub = /mentor|mentee|mentoria|aprend|crecer/.test(q) ? 'mentoria'
       : /proyecto|consultor|empresa|negocio|cliente/.test(q) ? 'consultoria'
       : /trabajar con|companero|colega|lider|jefe|equipo|contrat|reclut/.test(q) ? 'contratacion' : null;
     let lista;
-    if (pub) lista = es.filter(function (x) { return x.publicos.indexOf(pub) >= 0; });
+    if (pub) lista = todas.filter(function (x) { return x.publicos.indexOf(pub) >= 0; });
     else {
       lista = [];
       ['contratacion', 'consultoria', 'mentoria'].forEach(function (p) {
-        const x = es.find(function (y) { return y.publicos.indexOf(p) >= 0 && lista.indexOf(y) < 0; });
+        const x = todas.find(function (y) { return y.publicos.indexOf(p) >= 0 && lista.indexOf(y) < 0; });
         if (x) lista.push(x);
       });
     }
     const cuantas = 'Andrés tiene ' + R.total + ' recomendaciones en LinkedIn, de ' + R.desde + ' a ' + R.hasta + '. ';
     return { capa: 'componente', etiqueta: 'Componente «recomendaciones»' + (pub ? ' · ' + PUBLICO_RECO[pub] : ''),
-      texto: cuantas + (pub ? (lista.length === 1 ? 'Esta es la que eligió para ' : 'Estas son las que eligió para ') + PUBLICO_RECO[pub] + ':' : 'Una por cada público que atiende:'),
-      comp: { tipo: 'recomendaciones', lista: lista.slice(0, 3) }, ver: [{ t: 'Las ' + R.total + ' en LinkedIn', x: D.linkedin }] };
+      texto: cuantas + (pub ? (Math.min(lista.length, 3) === 1 ? 'La más reciente para ' : 'Las más recientes para ') + PUBLICO_RECO[pub] + ', tal como las escribieron:' : 'Una por cada público que atiende:'),
+      comp: { tipo: 'recomendaciones', lista: lista.slice(0, 3) }, ver: [{ t: 'Lo que dicen de mí, en Sobre mí', u: 'sobre-mi/#recomendaciones' }, { t: 'LinkedIn', x: D.linkedin }] };
   }
 
   function componente(ctx) {
@@ -688,7 +688,7 @@
     if (r.comp && r.comp.tipo === 'comparativo') d.appendChild(comparativo(r.comp));
     if (r.comp && r.comp.tipo === 'recomendaciones') {
       d.appendChild(recos(r.comp));
-      d.appendChild(el('p', 'borrador', 'En el sitio real saldrían de Sobre mí: el asistente solo cita lo que el sitio publica. Se muestran con permiso de cada persona.'));
+      d.appendChild(el('p', 'borrador', 'Salen de «Lo que dicen de mí», en Sobre mí: el asistente solo cita lo que el sitio publica, tal como lo escribió cada persona.'));
     }
     if (r.iaLigera) {
       const j = el('details', 's-json');
