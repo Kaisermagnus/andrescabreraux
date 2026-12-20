@@ -1584,26 +1584,72 @@
     });
   }
 
+  // Apariencia en el encabezado: un botón con el ícono de la apariencia actual abre un menú con Sistema, Claro y Oscuro.
+  // Al abrir, el foco va a la opción elegida; las flechas recorren las opciones; Escape, tocar fuera o salir con Tab lo
+  // cierran, y al elegir se cierra y el foco regresa al botón.
+  function iniciarApariencia(caja) {
+    var abrir = caja.querySelector('.tema-abrir');
+    var menu = caja.querySelector('.tema-menu');
+    var opciones = Array.prototype.slice.call(caja.querySelectorAll('button[data-valor]'));
+    if (!abrir || !menu || !opciones.length) return;
+    function marcar(v) {
+      opciones.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-valor') === v)); });
+      caja.setAttribute('data-actual', v);
+    }
+    function cerrar(devolverFoco) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      abrir.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) abrir.focus();
+    }
+    function mostrar() {
+      menu.hidden = false;
+      abrir.setAttribute('aria-expanded', 'true');
+      var elegida = caja.querySelector('button[data-valor][aria-pressed="true"]') || opciones[0];
+      elegida.focus();
+    }
+    marcar(leer());
+    abrir.addEventListener('click', function () {
+      if (menu.hidden) mostrar();
+      else cerrar(false);
+    });
+    opciones.forEach(function (b, n) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-valor');
+        if (!VALORES[v]) return;
+        guardar(v);
+        cambiarTema(v);
+        marcar(v);
+        cerrar(true);
+      });
+      b.addEventListener('keydown', function (e) {
+        var paso = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (e.key === 'Home') { e.preventDefault(); opciones[0].focus(); return; }
+        if (e.key === 'End') { e.preventDefault(); opciones[opciones.length - 1].focus(); return; }
+        if (!paso) return;
+        e.preventDefault();
+        opciones[(n + paso + opciones.length) % opciones.length].focus();
+      });
+    });
+    caja.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) {
+        e.preventDefault();
+        cerrar(true);
+      }
+    });
+    caja.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !caja.contains(e.relatedTarget)) cerrar(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!caja.contains(e.target)) cerrar(false);
+    });
+    caja.hidden = false;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (document.querySelector('[data-indice]')) iniciarIndice();
-    var caja = document.querySelector('[data-apariencia]');
-    if (caja) {
-      var actual = leer();
-      var botones = caja.querySelectorAll('button[data-valor]');
-      Array.prototype.forEach.call(botones, function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-valor') === actual));
-        b.addEventListener('click', function () {
-          var v = b.getAttribute('data-valor');
-          if (!VALORES[v]) return;
-          guardar(v);
-          cambiarTema(v);
-          Array.prototype.forEach.call(botones, function (x) {
-            x.setAttribute('aria-pressed', String(x === b));
-          });
-        });
-      });
-      caja.hidden = false;
-    }
+    var tema = document.querySelector('[data-tema]');
+    if (tema) iniciarApariencia(tema);
     var mapa = document.querySelector('[data-mapa]');
     if (mapa) iniciarMapa(mapa);
     var cifras = document.querySelectorAll('[data-contar]');

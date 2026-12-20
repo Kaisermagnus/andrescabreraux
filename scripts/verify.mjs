@@ -20,6 +20,12 @@ const BROWSER = !process.argv.includes('--sin-navegador');
 const errores = [];
 const falla = (donde, que) => errores.push(`${donde}: ${que}`);
 
+// Apariencia (desde el 20 de diciembre de 2026): el botón del encabezado abre un menú con Sistema, Claro y Oscuro.
+async function elegirTema(page, nombre) {
+  await page.locator('.site-head .tema-abrir').click();
+  await page.locator('.tema-menu').getByRole('button', { name: nombre, exact: true }).click();
+}
+
 async function archivos(dir, filtro = () => true) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -139,6 +145,35 @@ for (const portada of ['/', '/en/']) {
     if (!/<p class="ruta-ir"><a class="ruta" href="[^"]+"/.test(r)) falla(portada, `el público «${nombre}» no dice a dónde ir`);
   }
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
+}
+
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Cada riel o hilo dice en qué
+// canal y en qué tipo de institución lo aplicó; nada de estaciones unidas por una línea (hacían creer que la Cooperativa
+// era parte del checkout) ni frase de remate (los usuarios no la entendían). La tabla repite lo mismo como matriz y las dos
+// deben coincidir. El caso, si hay, lleva el rótulo de «Lo que hago».
+for (const portada of ['/', '/en/']) {
+  const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
+  if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
+  if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
+  const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  if (recorridos.length !== 9) falla(portada, `el Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${recorridos.length}`);
+  const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
+  const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
+  if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);
+  for (const r of recorridos) {
+    const id = (r.match(/data-recorrido="([^"]+)"/) || [])[1];
+    const filas = [...r.matchAll(/<div><dt>([^<]+)<\/dt><dd><ul class="chips">((?:<li class="chip">[^<]+<\/li>)+)<\/ul><\/dd><\/div>/g)];
+    if (!/<\/h3>\s*<dl class="recorrido-donde">/.test(r) || filas.length !== 2) falla(portada, `el riel ${id} del Mapa debe decir en qué canal y en qué institución, justo bajo su título`);
+    if (!/<\/dl>\s*<p class="recorrido-n">[^<]+<\/p>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
+      falla(portada, `el riel ${id} del Mapa lleva algo más que canal, institución, módulos y caso`);
+    }
+    const chips = filas.flatMap((f) => [...f[2].matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]));
+    const fila = (tabla.match(new RegExp(`<tr data-fila="${id}">[\\s\\S]*?<\\/tr>`)) || [])[0] ?? '';
+    const marcadas = [...fila.matchAll(/<td class="(si|no)">/g)].map((m, n) => (m[1] === 'si' ? columnas[n] : null)).filter(Boolean);
+    if (chips.join(' · ') !== marcadas.join(' · ')) falla(portada, `el riel ${id} dice «${chips.join(', ')}» y la tabla marca «${marcadas.join(', ')}»`);
+  }
+  if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
 }
 
 // «Lo que hago» (Andrés, 11 y 13 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve,
@@ -583,20 +618,57 @@ if (BROWSER) {
     if (r404.status() !== 404) falla('/no-existe/', `debería responder 404 y respondió ${r404.status()}`);
     // Apariencia: el interruptor cambia el tema y se recuerda
     await page.goto(base + '/');
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     await page.reload();
     if ((await page.getAttribute('html', 'data-theme')) !== 'dark') falla('Apariencia', 'el modo oscuro no se aplica o no se recuerda');
     // El cambio se funde en unos 260 ms: se espera a que termine antes de medir
     const temaEs = (t) => page.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, t, { timeout: 2000 }).then(() => true, () => false);
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     if (!(await temaEs('light'))) falla('Apariencia', 'el modo claro no se aplica');
     await page.waitForTimeout(400);
     const fondoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     if (!(await temaEs('dark'))) falla('Apariencia', 'el modo oscuro no se aplica al pulsarlo');
     await page.waitForTimeout(400);
     const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
+    // El menú de apariencia del encabezado: el botón muestra el ícono de lo elegido, abre con teclado en la opción
+    // elegida, las flechas recorren sin cambiar el tema, Escape cierra y regresa el foco, y tocar fuera también cierra.
+    {
+      const abrirTema = page.locator('.site-head .tema-abrir');
+      const menuTema = page.locator('.tema-menu');
+      const iconos = () => page.evaluate(() => [...document.querySelectorAll('.tema-abrir .tema-ico')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.dataset.icono).join(', '));
+      if ((await iconos()) !== 'oscuro') falla('Apariencia', `el botón del encabezado muestra «${await iconos()}» en lugar del ícono de oscuro`);
+      if (await menuTema.isVisible()) falla('Apariencia', 'el menú queda abierto después de elegir');
+      await abrirTema.focus();
+      await page.keyboard.press('Enter');
+      if ((await abrirTema.getAttribute('aria-expanded')) !== 'true' || !(await menuTema.isVisible())) falla('Apariencia', 'el botón del encabezado no abre el menú con Enter');
+      const enfocada = () => page.evaluate(() => document.activeElement?.getAttribute('data-valor') ?? document.activeElement?.className);
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', `al abrir, el foco no va a la opción elegida (va a ${await enfocada()})`);
+      for (const [tema, nombre] of [['dark', 'oscuro'], ['light', 'claro']]) {
+        if (tema === 'light') {
+          await page.keyboard.press('Escape');
+          await elegirTema(page, 'Claro');
+          await temaEs('light');
+          await page.waitForTimeout(400);
+          await abrirTema.click();
+        }
+        const axeTema = await new AxeBuilder({ page }).include('.tema').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axeTema.violations) falla(`Apariencia, menú abierto (${nombre})`, `accesibilidad ${v.id}: ${v.help}`);
+      }
+      await page.keyboard.press('ArrowDown');
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', 'la flecha hacia abajo no pasa a la siguiente opción');
+      if (!(await temaEs('light'))) falla('Apariencia', 'recorrer las opciones con flechas no debe cambiar el tema');
+      await page.keyboard.press('Escape');
+      if (await menuTema.isVisible()) falla('Apariencia', 'Escape no cierra el menú');
+      if (!(await abrirTema.evaluate((b) => b === document.activeElement))) falla('Apariencia', 'al cerrar con Escape, el foco no regresa al botón');
+      await abrirTema.click();
+      await page.mouse.click(5, 400);
+      if (await menuTema.isVisible()) falla('Apariencia', 'tocar fuera no cierra el menú');
+      await elegirTema(page, 'Oscuro');
+      await temaEs('dark');
+      await page.waitForTimeout(400);
+    }
     // Mapa del ecosistema: se maneja con teclado, anuncia el cambio y sigue accesible con un riel activo
     const riel = page.getByRole('button', { name: 'Tarjeta presente', exact: true });
     await riel.focus();
@@ -607,7 +679,7 @@ if (BROWSER) {
     if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
     if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
     for (const tema of ['Claro', 'Oscuro']) {
-      await page.getByRole('button', { name: tema }).click();
+      await elegirTema(page, tema);
       await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
@@ -824,7 +896,7 @@ if (BROWSER) {
       await ctxC.close();
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     await page.waitForTimeout(400);
     for (const [ruta, maximo, archivo] of [['/cv/resume/', 1, 'Andres-Cabrera-Resume'], ['/cv/', 3, 'Andres-Cabrera-CV']]) {
       await page.goto(base + ruta);
@@ -864,7 +936,7 @@ if (BROWSER) {
     const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
     const quieto = await ctxQuieto.newPage();
     await quieto.goto(base + '/');
-    await quieto.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };

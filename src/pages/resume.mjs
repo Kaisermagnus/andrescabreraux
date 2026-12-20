@@ -26,7 +26,7 @@ ${barraCv('en', i)}
   <section class="cv-sec" aria-labelledby="r-exp">
     <h2 id="r-exp" data-ancla-par="cv-exp">Experience</h2>
     <article class="job">
-      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, payment aggregator · Zapopan, Mexico (hybrid)</small></h3>
+      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, bank aggregator · Zapopan, Mexico (hybrid)</small></h3>
       <ul class="job-titles">
         <li><b>Lead UX Researcher</b>, <span class="when">Jan 2025 – present</span> · <b>UX Researcher</b>, <span class="when">Nov 2024 – Jan 2025</span></li>
       </ul>
