@@ -167,11 +167,22 @@ for (const portada of ['/', '/en/']) {
     if (!/^\s*<h3 /.test(a)) falla(portada, `en el pilar «${titulo}» el título debe ir primero, en su propio renglón`);
     for (const paso of (a.match(/<ol [^>]*class="hago-hacer"[^>]*>([\s\S]*?)<\/ol>/) || [])[1]?.match(/<li>[^<]+/g) ?? []) if (/\d/.test(paso)) falla(portada, `en «${titulo}», el paso «${paso.slice(4)}» lleva una cifra: los pasos son acciones; las cifras van en el CV`);
     if (!/<p class="hago-obtienes"><b>[^<]+<\/b> \S/.test(a)) falla(portada, `el pilar «${titulo}» no cierra con qué obtienes`);
-    const caso = (a.match(/<p class="hago-caso">[^<]*<a href="([^"]+)"/) || [])[1];
+    const caso = (a.match(/<p class="hago-caso"><span class="hago-k">[^<]+<\/span> <a href="([^"]+)"/) || [])[1];
     if (!caso || !/\/portfolio\/[^/]+\/$/.test(caso.replace(BASE, ''))) falla(portada, `el pilar «${titulo}» no enlaza al caso donde se ve aplicado`);
   }
   const sigla = textoPlano(sec).match(/\bPRDs?\b|trazabilidad|traceability/i);
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
+}
+
+// Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
+// nombres propios: el método Atomic Research y los cargos tal como se llamaban (UX Researcher, Lead UX Researcher,
+// UX & Marketing Researcher). Revisa el texto visible y las descripciones (meta, alt, aria-label, title).
+for (const [ruta, h] of html) {
+  if (!/<html lang="es/.test(h)) continue;
+  const atributos = [...h.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+  const texto = `${textoPlano(h)} ${atributos}`.replace(/&amp;/g, '&').replace(/Atomic Research|(?:Lead )?UX (?:& Marketing )?Researcher/g, '');
+  const resto = texto.match(/.{0,30}\bresearch\w*.{0,30}/i);
+  if (resto) falla(ruta, `dice «research» en español («${resto[0].trim()}»): usa «investigación»`);
 }
 
 // Sigla PRD (Andrés, 17 de diciembre de 2026): en cada página, la primera vez va completa, «documento de requisitos de

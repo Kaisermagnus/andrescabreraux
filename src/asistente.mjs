@@ -85,17 +85,17 @@ const V = {
  */
 export const BANCO = [
   // Perfil 1 · Reclutas talento
-  { id: 'R1', perfil: 'reclutador', p: '¿Qué rol busca?', r: 'Roles de Product Designer y UX Research en pagos y servicios financieros, remotos o híbridos.', ver: [V.cv],
+  { id: 'R1', perfil: 'reclutador', p: '¿Qué rol busca?', r: 'Roles de Product Designer y de investigación UX en pagos y servicios financieros, remotos o híbridos.', ver: [V.cv],
     claves: ['busca', 'buscando', 'vacante', 'disponible', 'remoto', 'híbrido', 'modalidad', 'home office', 'tipo de rol'], apoyo: ['rol', 'trabajo', 'empleo', 'oportunidad'] },
   { id: 'R2', perfil: 'reclutador', p: '¿Cuántos años de experiencia tiene?', r: `${site.anios.mas ? 'Más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en diseño de experiencia de usuario y ${site.anios.growth} en Growth Marketing. Más de ${site.anios.fin} de esos años, en servicios financieros.`, ver: [V.trayectoria],
     claves: ['años', 'años de experiencia', 'cuántos años', 'trayectoria', 'seniority', 'senior'], apoyo: ['experiencia', 'tiempo', 'carrera'] },
   { id: 'R3', perfil: 'reclutador', p: '¿Habla inglés?', r: 'Español nativo e inglés nivel B2. Su Resume en inglés ocupa una página.', ver: [V.cvIdiomas, V.resume],
     claves: ['inglés', 'english', 'idioma', 'idiomas', 'bilingüe'], apoyo: ['nivel', 'habla'] },
-  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador de pagos en Zapopan, Jalisco, desde enero de 2025. Lidera el research y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
+  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador de pagos en Zapopan, Jalisco, desde enero de 2025. Lidera la investigación y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
     claves: ['cargo', 'puesto', 'dónde trabaja', 'en qué empresa', 'empresa actual', 'trabaja actualmente', 'trabajo actual', 'empleo actual'], apoyo: ['actual', 'actualmente', 'empresa', 'trabaja'] },
   { id: 'R5', perfil: 'reclutador', p: '¿Tiene CV para ATS o en PDF?', r: 'Sí. El CV en español y el Resume en inglés van en una columna, legibles por ATS, y se guardan en PDF con «Imprimir o guardar PDF».', ver: [V.cv],
     claves: ['cv', 'pdf', 'ats', 'descargar', 'currículum', 'resume', 'imprimir', 'hoja de vida'], apoyo: ['documento', 'archivo'] },
-  { id: 'R6', perfil: 'reclutador', p: '¿Qué volumen de research tiene?', r: 'Más de 600 entrevistas y pruebas de usabilidad. En pagos: 70+ entrevistas, 100+ pruebas de usabilidad, 30+ estudios de card sorting y 10+ de tree testing.', ver: [V.cvPerfil, V.cvExp],
+  { id: 'R6', perfil: 'reclutador', p: '¿Qué volumen de investigación tiene?', r: 'Más de 600 entrevistas y pruebas de usabilidad. En pagos: 70+ entrevistas, 100+ pruebas de usabilidad, 30+ estudios de card sorting y 10+ de tree testing.', ver: [V.cvPerfil, V.cvExp],
     claves: ['entrevistas', 'pruebas de usabilidad', 'volumen', 'cuántas pruebas', 'card sorting', 'tree testing'], apoyo: ['pruebas', 'research', 'cuántas', 'estudios'] },
   { id: 'R7', perfil: 'reclutador', p: '¿En qué productos de pagos ha trabajado?', r: 'Cobros presenciales (mPOS y Tap to Pay), cobros en línea (checkout y links de cobro), tarjetas de crédito (gestión y control), cuentas CLABE (consulta y transferencias SPEI), crédito personal y micropréstamos, y cooperativas de consumo.', ver: [V.trayectoria],
     claves: ['productos de pagos', 'experiencia en pagos', 'mpos', 'tap to pay', 'checkout', 'spei', 'link de cobro', 'links de cobro', 'cobros presenciales', 'cobros en línea', 'tarjetas de crédito', 'cuentas clabe', 'clabe', 'bin sponsor', 'tarjeta presente', 'tarjeta no presente', 'micropréstamos', 'cooperativas'], apoyo: ['pagos', 'productos', 'tarjetas', 'verticales'] },
@@ -103,7 +103,7 @@ export const BANCO = [
     claves: ['estudios', 'estudió', 'universidad', 'título', 'certificación', 'certificaciones', 'educación', 'formación'], apoyo: ['carrera', 'scrum', 'python'] },
 
   // Perfil 2 · Contratas para tu equipo
-  { id: 'M1', perfil: 'manager', p: '¿Cómo trabaja con un equipo?', r: 'Adapta el proceso de research de Nielsen Norman Group (descubrir, explorar, probar y escuchar) a Scrum o Shape Up. El research va un ciclo adelante de desarrollo.', ver: [V.proceso],
+  { id: 'M1', perfil: 'manager', p: '¿Cómo trabaja con un equipo?', r: 'Adapta el proceso de investigación de Nielsen Norman Group (descubrir, explorar, probar y escuchar) a Scrum o Shape Up. La investigación va un ciclo adelante de desarrollo.', ver: [V.proceso],
     claves: ['cómo trabaja', 'equipo', 'proceso', 'scrum', 'shape up', 'ágil', 'agile', 'metodología'], apoyo: ['trabajar', 'colabora', 'desarrollo'] },
   { id: 'M2', perfil: 'manager', p: '¿Tiene un caso que pueda revisar a fondo?', r: 'Sí: el de transferencias móviles adaptadas a las Guías de Banxico, obligatorias el 14 de diciembre de 2026. Cada requisito se rastrea hasta su caso de prueba, sobre 670 transferencias simuladas.', ver: [V.caso00],
     claves: ['caso', 'casos', 'portfolio', 'portafolio', 'banxico', 'caso a fondo'], apoyo: ['ejemplo', 'revisar', 'evidencia'] },
@@ -115,7 +115,7 @@ export const BANCO = [
     claves: ['ia', 'inteligencia artificial', 'llm', 'chatbot', 'prompts', 'prompt', 'openai', 'asistente ia', 'gpt'], apoyo: ['asistente', 'experiencia'] },
   { id: 'M6', perfil: 'manager', p: '¿Sabe de accesibilidad?', r: 'Diseña con WCAG 2.1 AA y COGA del W3C, y fue Sr Usability & Accessibility Analyst en Coppel. Este sitio se revisa con axe-core en cada cambio.', ver: [V.accesibilidad, V.cvExp],
     claves: ['accesibilidad', 'wcag', 'coga', 'lector de pantalla', 'accesible', 'discapacidad'], apoyo: ['inclusivo', 'contraste'] },
-  { id: 'M7', perfil: 'manager', p: '¿Programa?', r: 'Prototipa en código: HTML, CSS, JavaScript, React y Python. Este sitio lo llevó del research al despliegue con IA como copiloto, y él revisa y aprueba cada cambio.', ver: [V.cvHab, V.casoIa],
+  { id: 'M7', perfil: 'manager', p: '¿Programa?', r: 'Prototipa en código: HTML, CSS, JavaScript, React y Python. Este sitio lo llevó de la investigación al despliegue con IA como copiloto, y él revisa y aprueba cada cambio.', ver: [V.cvHab, V.casoIa],
     claves: ['programa', 'programar', 'código', 'html', 'css', 'javascript', 'react', 'python', 'frontend', 'desarrollador', 'developer'], apoyo: ['desarrollo', 'git'] },
   { id: 'M8', perfil: 'manager', p: '¿Qué hace distinto?', r: 'Suma a Desarrollo y QA desde la primera sesión, prueba cada sesión con el equipo interno, entrega un reporte para toda la empresa y negocia el tiempo antes de recortar un método.', ver: [V.distinto],
     claves: ['distinto', 'diferente', 'diferencia', 'diferenciador', 'por qué contratarlo', 'qué lo hace'], apoyo: ['especial', 'único'] },
@@ -127,7 +127,7 @@ export const BANCO = [
     claves: ['cómo empezamos', 'cómo empezar', 'empezar', 'contratar', 'contratarlo', 'contratarte', 'propuesta', 'cotizar', 'cotización', 'trabajar juntos'], apoyo: ['iniciar', 'arrancar'] },
   { id: 'P3', perfil: 'proyectos', p: '¿Cómo se ve un proyecto terminado?', r: 'Como el caso de las Guías de Banxico y como este mismo sitio: cada fase con su comprobante.', ver: [V.proyectos],
     claves: ['proyecto terminado', 'cómo se ve', 'resultado final', 'ejemplos de proyectos'], apoyo: ['terminado', 'resultado', 'ejemplo'] },
-  { id: 'P4', perfil: 'proyectos', p: '¿Para qué productos?', r: 'Productos de pagos, banca digital o servicios financieros en México, de equipos o fundadores que quieren research, diseño y construcción en una sola persona, apegados desde el primer día a la regulación que les aplica.', ver: [V.proyectos],
+  { id: 'P4', perfil: 'proyectos', p: '¿Para qué productos?', r: 'Productos de pagos, banca digital o servicios financieros en México, de equipos o fundadores que quieren investigación, diseño y construcción en una sola persona, apegados desde el primer día a la regulación que les aplica.', ver: [V.proyectos],
     claves: ['para qué productos', 'qué tipo de productos', 'tipo de producto', 'para quién', 'startup', 'banca digital', 'fundadores'], apoyo: ['tipo', 'industria', 'sector'] },
   { id: 'P5', perfil: 'proyectos', p: '¿Qué no incluye?', r: 'No opera dinero de terceros ni sustituye a tus socios regulados o a tu equipo de cumplimiento. Tampoco da asesoría legal ni toma proyectos que compitan con su empleador.', ver: [V.proyectos, V.empezar], requiere: ['trabajemos-legal'],
     claves: ['qué no incluye', 'no incluye', 'límites', 'operar dinero', 'no hace'], apoyo: ['excluye'] },

@@ -16,21 +16,21 @@ const TRAYECTORIA = [
     cuando: '2024 – actualidad',
     etapa: 'Pagos y servicios financieros',
     donde: 'Un agregador de pagos en México',
-    hice: 'Llevo módulos del research al lanzamiento en terminal MPOS, app, dashboard, checkout y emisión de tarjetas.',
+    hice: 'Llevo módulos de la investigación al lanzamiento en terminal MPOS, app, dashboard, checkout y emisión de tarjetas.',
     aprendi: 'que, en un producto regulado, la norma es parte del diseño.',
   },
   {
     cuando: '2023 – 2024',
     etapa: 'Educación con IA y consultoría UX',
     donde: 'AMCO, Fairplay y BluePixel',
-    hice: 'Iteré prompts de apps basadas en OpenAI con lectores expertos y personas usuarias, y ayudé a otros equipos a meter el research en su proceso ágil.',
+    hice: 'Iteré prompts de apps basadas en OpenAI con lectores expertos y personas usuarias, y ayudé a otros equipos a meter la investigación en su proceso ágil.',
     aprendi: 'a evaluar la IA como cualquier otra experiencia: con personas, no con intuición.',
   },
   {
     cuando: '2020 – 2023',
     etapa: 'Comercio minorista, comercio electrónico y recursos humanos',
     donde: 'Coppel y Worky',
-    hice: 'Evalué la usabilidad y la accesibilidad de canales digitales, guié a especialistas UX y llevé el research a Shape Up, con desarrollo y QA como observadores.',
+    hice: 'Evalué la usabilidad y la accesibilidad de canales digitales, guié a especialistas UX y llevé la investigación a Shape Up, con desarrollo y QA como observadores.',
     aprendi: 'a priorizar las fricciones junto con producto, no después.',
   },
   {
@@ -38,7 +38,7 @@ const TRAYECTORIA = [
     etapa: 'Videojuegos y servicios de TI',
     donde: 'Create for Life Studio e Improving',
     hice: 'Investigué qué conecta con quien juega para diseñar personajes, y reestructuré un sitio corporativo según lo que busca quien contrata servicios de TI.',
-    aprendi: 'que el research también sirve para atraer, no solo para corregir.',
+    aprendi: 'que la investigación también sirve para atraer, no solo para corregir.',
   },
   {
     cuando: '2010 – 2019',
@@ -60,19 +60,19 @@ const FASES = [
 const LECCIONES = [
   ['Desarrollo y QA, desde la primera sesión', 'Como observadores entienden a quien usa el producto, y su mirada técnica llega cuando todavía es barato cambiar.'],
   ['Un piloto antes de los clientes', 'Pruebo cada sesión con el equipo interno antes de citar a personas usuarias reales.'],
-  ['Un reporte para toda la empresa', 'Producto, ventas, marketing y atención a clientes deciden con el mismo research, cada área con lo que le sirve.'],
+  ['Un reporte para toda la empresa', 'Producto, ventas, marketing y atención a clientes deciden con la misma investigación, cada área con lo que le sirve.'],
   ['Si un método no cabe, lo negocio', 'Una vez recorté un journey map por falta de tiempo y perdí precisión sobre en qué momento aparecía cada fricción. Ahora negocio el tiempo o pido ayuda antes de recortar, y ordeno las fricciones por componente y por dificultad.'],
 ];
 
 // Las mismas herramientas que el CV, agrupadas por lo que resuelven.
 const HERRAMIENTAS = [
-  ['Research y analítica', ['Maze', 'Optimal Workshop', 'Hotjar', 'UXCam', 'Google Analytics', 'Looker Studio']],
+  ['Investigación y analítica', ['Maze', 'Optimal Workshop', 'Hotjar', 'UXCam', 'Google Analytics', 'Looker Studio']],
   ['Diseño y prototipado', ['Figma', 'Miro', 'Adobe XD']],
-  ['Datos', ['Python con pandas, NumPy y Matplotlib', 'Google Colab', 'Diccionarios de eventos']],
+  ['Datos', ['Python', 'Google Colab', 'Diccionarios de eventos']],
   ['Construcción', ['HTML, CSS y JavaScript', 'React', 'Git y GitHub', 'Integración continua y pruebas automáticas']],
 ];
 const HERRAMIENTAS_EXTRA = [
-  ['IA', ['ChatGPT, Claude y Gemini como asistentes', 'Bibliotecas de OpenAI para iterar prompts']],
+  ['IA', ['OpenAI Codex, Claude Code y Google Antigravity para programar', 'Bibliotecas de OpenAI para iterar prompts']],
   ['Documentación y seguimiento', ['Confluence', 'Jira']],
   ['Métodos y marcos', ['Design Thinking y Design Sprint', 'Lean UX y Lean UX Canvas', 'Scrum, Kanban y Shape Up', 'Dual Track Agile']],
 ];
@@ -90,11 +90,11 @@ const body = `
 <header class="page-head">
   <p class="case-kicker">Sobre mí</p>
   <h1 class="display">Convierto lo que la gente necesita en decisiones de producto</h1>
-  <p class="dek">Soy ${site.nombre}, ${site.titular} guiado por research, en Guadalajara. Llevo ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en diseño de experiencia de usuario y ${site.anios.growth} en Growth Marketing. Más de ${site.anios.fin} de esos años han sido en servicios financieros. Hoy me dedico a cómo se cobra, se paga y se transfiere dinero en México.</p>
+  <p class="dek">Soy ${site.nombre}, ${site.titular} guiado por la investigación, en Guadalajara. Llevo ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en diseño de experiencia de usuario y ${site.anios.growth} en Growth Marketing. Más de ${site.anios.fin} de esos años han sido en servicios financieros. Hoy me dedico a cómo se cobra, se paga y se transfiere dinero en México.</p>
 </header>
 
 <section aria-labelledby="h-para-que" class="sec" id="para-que">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-para-que">Para qué sirve mi research</h2><p class="sec-bajada">Cuatro resultados que busco en cada proyecto.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-para-que">Para qué investigo</h2><p class="sec-bajada">Cuatro resultados que busco en cada proyecto.</p></hgroup>
   <div class="resumen">
     ${PARA_QUE.map(([t, p]) => `<div><h3>${t}</h3><p>${p}</p></div>`).join('\n    ')}
   </div>
@@ -120,7 +120,7 @@ const body = `
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-proceso">Mi proceso</h2><p class="sec-bajada">El plan y la realidad.</p></hgroup>
   <div>
     <div class="oferta">
-      <div><h3>En el plan</h3><p>Adapto el proceso de research de Nielsen Norman Group a Scrum o a Shape Up: descubrir, explorar, probar y escuchar. El research va un ciclo adelante, y así desarrollo construye lo que ya se validó mientras investigo lo siguiente.</p></div>
+      <div><h3>En el plan</h3><p>Adapto el proceso de investigación de Nielsen Norman Group a Scrum o a Shape Up: descubrir, explorar, probar y escuchar. La investigación va un ciclo adelante, y así desarrollo construye lo que ya se validó mientras investigo lo siguiente.</p></div>
       <div><h3>En la realidad</h3><p>El producto cambia por metas del negocio o por lo que aprende de quien lo usa, y el proceso deja de ser lineal: a veces vuelvo a descubrir a mitad del desarrollo. Lo que no cambia es saber en qué fase estoy y qué pregunta estoy respondiendo.</p></div>
     </div>
     <p class="lead-label sm-fases" id="l-fases">Métodos por fase</p>
@@ -182,7 +182,7 @@ const body = `
 export default () => ({
   path: '/sobre-mi/',
   title: 'Sobre mí',
-  description: 'Quién es Andrés Cabrera, Product Designer guiado por research en pagos y servicios financieros: trayectoria, proceso, métodos por fase y herramientas.',
+  description: 'Quién es Andrés Cabrera, Product Designer guiado por la investigación en pagos y servicios financieros: trayectoria, proceso, métodos por fase y herramientas.',
   body,
   jsonld: {
     '@context': 'https://schema.org',

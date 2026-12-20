@@ -44,19 +44,19 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-perfil">
     <h2 id="cv-perfil" data-ancla-par="r-sum">Perfil profesional</h2>
-    <p>${site.titular} guiado por research, con 600+ entrevistas y pruebas de usabilidad y ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
+    <p>${site.titular} guiado por la investigación, con 600+ entrevistas y pruebas de usabilidad y ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología: ${site.anios.ux} en UX y ${site.anios.growth} en Growth Marketing. En servicios financieros: agregación y aceptación de pagos; cuentas CLABE y emisión de tarjetas; crédito personal y micropréstamos, y cooperativas de consumo.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-hab">
     <h2 id="cv-hab" data-ancla-par="r-skills">Habilidades</h2>
     <dl class="skills">
       <div><dt>Pagos:</dt> <dd>adquirencia y emisión, tarjeta presente (TPV, MPOS y Tap to Pay) y no presente (pasarela de pagos, checkout y links de cobro), SPEI, contracargos y cargos no reconocidos, conciliación y liquidación, alta de comercios y KYC con mesa de control, tokenización de tarjetas en billeteras móviles como Google Wallet, roles y permisos.</dd></div>
-      <div><dt>Research:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
+      <div><dt>Investigación:</dt> <dd>entrevistas en profundidad, usabilidad moderada y no moderada, pruebas de guerrilla, card sorting, tree testing, evaluación heurística, encuestas, A/B testing, mapas de calor, mapas de empatía, benchmarking de usabilidad, Atomic Research y priorización MoSCoW.</dd></div>
       <div><dt>Producto:</dt> <dd>documento de requisitos de producto (PRD), historias de usuario con criterios de aceptación, casos de prueba, especificación funcional y diseño apegado a la normativa aplicable.</dd></div>
-      <div><dt>Prototipado y datos:</dt> <dd>Figma, Miro, Adobe XD, HTML, CSS y JavaScript, React, Python con pandas, NumPy, Matplotlib y bibliotecas de OpenAI en Google Colab, diccionarios de eventos, Looker Studio, Google Analytics, Hotjar, UXCam, Maze y Optimal Workshop.</dd></div>
+      <div><dt>Prototipado y datos:</dt> <dd>Figma, Miro, Adobe XD, HTML, CSS y JavaScript, React, Python y bibliotecas de OpenAI en Google Colab, diccionarios de eventos, Looker Studio, Google Analytics, Hotjar, UXCam, Maze y Optimal Workshop.</dd></div>
       <div><dt>Métodos y marcos:</dt> <dd>Design Thinking, Design Sprint, Lean UX, Dual Track Agile, Scrum, Kanban y Shape Up.</dd></div>
       <div><dt>Construcción y entrega:</dt> <dd>Git y GitHub, integración continua, pruebas automáticas de accesibilidad, cabeceras de seguridad y despliegue de sitios estáticos.</dd></div>
-      <div><dt>Experiencias con IA:</dt> <dd>diseño e iteración de prompts en apps basadas en OpenAI y desarrollo asistido por IA.</dd></div>
+      <div><dt>Experiencias con IA:</dt> <dd>diseño e iteración de prompts en apps basadas en OpenAI y desarrollo asistido por IA con OpenAI Codex, Claude Code y Google Antigravity.</dd></div>
     </dl>
   </section>
 
@@ -69,12 +69,12 @@ ${barraCv('es')}
         <li><b>UX Researcher</b>, <span class="when">noviembre de 2024 – enero de 2025</span></li>
       </ul>
       <ul class="bul">
-        <li>Lidero el research y la estrategia de usabilidad de las cuatro verticales: terminales MPOS, checkout <span class="nw">e-commerce</span>, tarjetas emitidas bajo esquema BIN sponsor y frontend SPEI para cuentas y transferencias; 20+ iniciativas en app, dashboard, MPOS, checkout y operación interna.</li>
-        <li><b>Dashboard web, en escritorio y celular:</b> llevé del research al lanzamiento los módulos de inicio, cuentas, tarjetas, terminales, inversiones y contracargos, además del alta de comercios para la mesa de control y la API de checkout.</li>
-        <li><b>App iOS y Android:</b> las tareas más rápidas del dashboard. Llevé del research al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual, y definí el flujo para agregar la tarjeta a Google Wallet.</li>
-        <li><b>Terminal MPOS:</b> llevé el proceso de producto completo, del research al lanzamiento, de cobros preautorizados, cobros divididos, cobros en efectivo y con QR, y la operación por zonas y meseros con PIN; también mejoré el flujo de cobro, los mensajes de rechazo de tarjeta y los roles y permisos.</li>
+        <li>Lidero la investigación y la estrategia de usabilidad de las cuatro verticales: terminales MPOS, checkout <span class="nw">e-commerce</span>, tarjetas emitidas bajo esquema BIN sponsor y frontend SPEI para cuentas y transferencias; 20+ iniciativas en app, dashboard, MPOS, checkout y operación interna.</li>
+        <li><b>Dashboard web, en escritorio y celular:</b> llevé de la investigación al lanzamiento los módulos de inicio, cuentas, tarjetas, terminales, inversiones y contracargos, además del alta de comercios para la mesa de control y la API de checkout.</li>
+        <li><b>App iOS y Android:</b> las tareas más rápidas del dashboard. Llevé de la investigación al lanzamiento tandas, transferencias SPEI y con QR, pago de servicios, cuentas y tarjetas; rediseñé el inicio de sesión, el primer registro y la tarjeta virtual, y definí el flujo para agregar la tarjeta a Google Wallet.</li>
+        <li><b>Terminal MPOS:</b> llevé el proceso de producto completo, de la investigación al lanzamiento, de cobros preautorizados, cobros divididos, cobros en efectivo y con QR, y la operación por zonas y meseros con PIN; también mejoré el flujo de cobro, los mensajes de rechazo de tarjeta y los roles y permisos.</li>
         <li><b>Checkout de <span class="nw">e-commerce</span> y link de cobro:</b> definí el flujo de pago, el diseño visual y la documentación para desarrolladores.</li>
-        <li><b>Cooperativa de consumo:</b> app donde las personas socias ingresan su dinero y gastan con su tarjeta asignada o en el marketplace. Llevé del research al lanzamiento la invitación por QR o código, la apertura de cuenta con biométricos, el ingreso de dinero en efectivo y con tarjeta presente y no presente, y el marketplace.</li>
+        <li><b>Cooperativa de consumo:</b> app donde las personas socias ingresan su dinero y gastan con su tarjeta asignada o en el marketplace. Llevé de la investigación al lanzamiento la invitación por QR o código, la apertura de cuenta con biométricos, el ingreso de dinero en efectivo y con tarjeta presente y no presente, y el marketplace.</li>
         <li>Documento especificaciones funcionales de herramientas internas: flujos, reglas de campos y bocetos por etapa para Diseño UI.</li>
         <li>Empecé con una auditoría de las verticales enfocada en la terminal: 25 pruebas de usabilidad y un recorrido heurístico, priorizados con MoSCoW en accesibilidad, usabilidad y ciberseguridad.</li>
       </ul>
@@ -97,7 +97,7 @@ ${barraCv('es')}
         <li><b>UX Strategist</b>, BluePixel, <span class="when">julio de 2023</span></li>
       </ul>
       <ul class="bul">
-        <li><b>Research dentro del proceso ágil:</b> entrevisté a líderes y equipos, mapeé cómo entraba el UX en su flujo de producto y propuse planes de research para evaluar la viabilidad de cada proyecto y prácticas para integrar research y diseño en sus ciclos.</li>
+        <li><b>Investigación dentro del proceso ágil:</b> entrevisté a líderes y equipos, mapeé cómo entraba el UX en su flujo de producto y propuse planes de investigación para evaluar la viabilidad de cada proyecto y prácticas para integrar investigación y diseño en sus ciclos.</li>
       </ul>
       <p class="fig">20+ entrevistas con líderes y equipos.</p>
     </article>
@@ -106,8 +106,8 @@ ${barraCv('es')}
       <ul class="job-titles"><li><b>UX Researcher</b>, <span class="when">mayo de 2022 – febrero de 2023</span></li></ul>
       <ul class="bul">
         <li><b>Psicología aplicada al diseño:</b> con pruebas de usabilidad y entrevistas analicé el comportamiento planificado de las personas al decidir y alineé los módulos del sistema con lo que esperaban; la cancelación de clientes bajó 5 %.</li>
-        <li><b>Reportes estratégicos:</b> reportes ejecutivos para Producto, Ventas y Marketing que convirtieron el research en decisiones entre áreas, documentados en Confluence con personas, fricciones priorizadas y soluciones propuestas por clientes.</li>
-        <li><b>Madurez UX:</b> integré el research de Nielsen Norman Group en Shape Up y sumé a Desarrollo y QA a las pruebas de usabilidad con Dual Track Agile, lo que elevó la empatía, el compromiso y la madurez UX del equipo.</li>
+        <li><b>Reportes estratégicos:</b> reportes ejecutivos para Producto, Ventas y Marketing que convirtieron la investigación en decisiones entre áreas, documentados en Confluence con personas, fricciones priorizadas y soluciones propuestas por clientes.</li>
+        <li><b>Madurez UX:</b> integré el proceso de investigación de Nielsen Norman Group en Shape Up y sumé a Desarrollo y QA a las pruebas de usabilidad con Dual Track Agile, lo que elevó la empatía, el compromiso y la madurez UX del equipo.</li>
       </ul>
       <p class="fig">50+ entrevistas y 20+ pruebas de usabilidad.</p>
     </article>
@@ -154,7 +154,7 @@ ${barraCv('es')}
       <ul class="bul">
         <li><b>Crédito personal y micropréstamos:</b> en Kubik Interactive diseñé el diagrama de flujo del registro en el sitio web y la calculadora de pagos según la frecuencia elegida, como semanal o quincenal; hice los wireframes y prototipos, y optimicé los embudos de solicitud con SEO, SEM y pruebas A/B.</li>
         <li><b>Embudos de conversión:</b> en equipos Scrum optimicé embudos en canales digitales con Design Thinking y pruebas A/B, alineando el producto con los modelos mentales de las personas; la generación de prospectos creció 60 %.</li>
-        <li><b>Research y arquitectura de información:</b> pruebas de usabilidad, card sorting y tree testing para guiar el desarrollo web; la conversión subió 35 % y mejoró la calidad de los prospectos.</li>
+        <li><b>Investigación y arquitectura de información:</b> pruebas de usabilidad, card sorting y tree testing para guiar el desarrollo web; la conversión subió 35 % y mejoró la calidad de los prospectos.</li>
         <li><b>SEO y contenido:</b> estrategias de SEO y contenido para varios sitios, con videos que superaron 200,000 reproducciones.</li>
       </ul>
       <p class="fig">80+ entrevistas y 35+ pruebas de usabilidad.</p>

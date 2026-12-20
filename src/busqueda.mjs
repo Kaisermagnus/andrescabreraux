@@ -29,7 +29,7 @@ export const SUGERIDAS = [
   { t: 'CONDUSEF', alias: ['usuarios de servicios financieros'] },
   { t: 'Ciberseguridad', alias: ['seguridad', 'nist'] },
   { t: 'Usabilidad', alias: ['usability', 'nielsen'] },
-  { t: 'UX Research', alias: ['investigacion', 'entrevistas', 'research'] },
+  { t: 'Investigación UX', alias: ['investigacion', 'entrevistas', 'research', 'ux research'] },
   { t: 'Mentoría', alias: ['mentor', 'laboratoria', 'adplist'] },
   { t: 'Resume', alias: ['english', 'ingles'] },
   { t: 'Cómo pienso', alias: ['marco', 'principios'] },

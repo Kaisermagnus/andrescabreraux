@@ -81,6 +81,12 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 //   herramientas… que no invada al título»): el título ocupa su propio renglón y el rótulo queda a la altura de
 //   «¿Cuándo lo necesitas?», no del título. Dice «Cómo lo hago» y no «Mi proceso»: repite la bajada de la sección y no
 //   choca con el cierre («Cómo llegué aquí, mi proceso y mis herramientas», que lleva a Sobre mí).
+// · El caso, en la columna izquierda bajo «¿Cuándo lo necesitas?» (20 de diciembre: «aquí mejor poner los casos de
+//   estudio»): llena el hueco junto a los pasos y pone la prueba junto al dolor. En celular sigue al final del pilar.
+// · Dolores en lenguaje universal (20 de diciembre): Investigación ya no nombra registro ni pago y conserva «abandonan»,
+//   que es lo que responde «Qué obtienes»; IA dice lo que pasa en general: no saber por dónde empezar ni si responde bien.
+// · IA (20 de diciembre): construir es de Producto; los pasos de IA terminan en comprobar sus respuestas con personas.
+//   Herramientas: sin pandas, NumPy ni Matplotlib («estoy desactualizado») y con las versiones para programar.
 // · Qué obtienes (17 de diciembre: la bajada debe cerrar con lo que obtiene quien visita): una frase que responde al
 //   dolor de «¿Cuándo lo necesitas?». Es una promesa de servicio, no un resultado medido: nada de cifras inventadas.
 // · Chips (17 de diciembre: «¿esto cómo se clasifica?»): en dos grupos con su nombre, Métodos (métodos, metodologías,
@@ -88,7 +94,7 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 // · Producto (17 de diciembre): «construir» se leía como código. Se aterriza la idea con base en los hallazgos y se arma
 //   un MVP para probarla; ya no dice «solo si es web»: el alcance se define al negociar («no me quiero limitar»).
 // · Medidas en escritorio (verify las revisa en 1366 y 1440, en español y en inglés): «¿Cuándo lo necesitas?» en 3
-//   renglones, 3 pasos de un renglón, «Qué obtienes» en un renglón y los chips en 4 filas. Si cambias un texto o un chip, ajusta para que no se salga.
+//   renglones, 3 pasos de un renglón, «Qué obtienes» en un renglón y cada grupo de chips en 3 filas como máximo (el orden de los chips lo ajusta). Si cambias un texto o un chip, ajusta para que no se salga.
 // · Métodos y herramientas: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
 // · Sin anglicismos en los títulos en español («Investigación», no «Research») ni siglas que se lean de otra forma:
 //   «documento de requisitos», no «PRD» (hay quien lo lee como un partido político).
@@ -100,48 +106,48 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 const PILARES = [
   { icono: 'lupa', caso: '/portfolio/credito-personal/',
     es: { titulo: 'Investigación para decidir',
-      cuando: 'Tus clientes abandonan el registro o el pago a la mitad, nadie sabe por qué y cada quien tiene su teoría.',
+      cuando: 'Tus clientes abandonan a la mitad del proceso, nadie sabe por qué y cada quien tiene su propia teoría.',
       hacer: ['Hablo con tus clientes para entender qué necesitan.', 'Analizo lo que dicen y hacen para decidir qué construir.', 'Pruebo la solución con ellos antes de construirla.'],
       obtienes: 'Sabes por qué abandonan y qué cambiar primero.',
-      metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Evaluación heurística', 'Card sorting', 'Tree testing', 'Encuestas', 'Pruebas A/B', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1'],
+      metodos: ['Entrevistas', 'Encuestas', 'Pruebas de usabilidad', 'Pruebas de guerrilla', 'Evaluación heurística', 'Card sorting', 'Tree testing', 'Pruebas A/B', 'Mapa de empatía', 'Journey mapping', 'Atomic Research', 'MoSCoW'],
       herramientas: ['Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
       ejemplo: 'Crédito personal en línea' },
     en: { titulo: 'Research that drives decisions',
-      cuando: 'Customers quit halfway through sign-up or payment, nobody knows why and everyone has a theory.',
+      cuando: 'Customers quit halfway through, nobody knows why and everyone has their own theory.',
       hacer: ['I talk to your customers to learn what they need.', 'I analyze what they say and do to decide what to build.', 'I test the solution with them before it gets built.'],
       obtienes: 'You know why they quit and what to fix first.',
-      metodos: ['Interviews', 'Usability testing', 'Heuristic evaluation', 'Card sorting', 'Tree testing', 'Surveys', 'A/B testing', 'Journey mapping', 'Atomic Research', 'MoSCoW', 'WCAG 2.1'],
+      metodos: ['Interviews', 'Surveys', 'Usability testing', 'Guerrilla testing', 'Heuristic evaluation', 'Card sorting', 'Tree testing', 'A/B testing', 'Empathy mapping', 'Journey mapping', 'Atomic Research', 'MoSCoW'],
       herramientas: ['Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
       ejemplo: 'Online personal loans' } },
   { icono: 'ruta', caso: '/portfolio/guias-banxico/',
     es: { titulo: 'Producto de punta a punta',
       cuando: 'Tienes una idea, pero no está claro para quién es, qué debe resolver ni cómo saber si funciona.',
       hacer: ['Aterrizo la idea con base en los hallazgos.', 'Defino flujos, historias, criterios y casos de prueba.', 'Armo un MVP para probar la idea y saber qué mejorar.'],
-      obtienes: 'Requisitos claros y un MVP para probarlos.',
-      metodos: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Integración continua', 'Pruebas automáticas'],
+      obtienes: 'Un MVP funcional que resuelve lo esencial.',
+      metodos: ['Scrum', 'Kanban', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Integración continua', 'Pruebas automáticas'],
       herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git y GitHub'],
       ejemplo: 'Transferencias con las Guías de Banxico' },
     en: { titulo: 'End-to-end product',
       cuando: 'You have an idea, but it’s unclear who it’s for, what it should solve or how to know it works.',
       hacer: ['I shape the idea based on the research findings.', 'I define flows, stories, criteria and test cases.', 'I scope an MVP to test the idea and see what to improve.'],
-      obtienes: 'Clear requirements and an MVP to test them.',
-      metodos: ['Scrum', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Kanban', 'Continuous integration', 'Automated tests'],
+      obtienes: 'A working MVP that solves the essentials.',
+      metodos: ['Scrum', 'Kanban', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Continuous integration', 'Automated tests'],
       herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git and GitHub'],
       ejemplo: 'Transfers under Banxico’s Guidelines' } },
   { icono: 'destello', caso: '/portfolio/este-sitio/',
     es: { titulo: 'Experiencias con IA',
-      cuando: 'Quieres sumar IA, pero no sabes dónde ponerla, cómo preguntará tu cliente ni qué debe responderle.',
-      hacer: ['Defino dónde suma la IA y cómo preguntará tu cliente.', 'Diseño prompts y pruebo sus respuestas con personas.', 'Construyo con IA como copiloto y reviso cada cambio.'],
-      obtienes: 'Sabes dónde va la IA y qué debe responder.',
+      cuando: 'Quieres sumar IA a tu producto, pero no sabes por dónde empezar ni cómo saber si responde bien.',
+      hacer: ['Defino dónde suma la IA y cómo preguntará tu cliente.', 'Diseño los prompts y qué debe responder en cada caso.', 'Pruebo sus respuestas con personas y corrijo lo que falle.'],
+      obtienes: 'Sabes por dónde empezar y que responde bien.',
       metodos: ['Diseño de prompts', 'Pruebas de contenido', 'Evaluación con especialistas', 'Journey mapping', 'Atomic Research', 'Desarrollo asistido por IA'],
-      herramientas: ['API de OpenAI', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'ChatGPT', 'Claude', 'Gemini'],
+      herramientas: ['API de OpenAI', 'Python', 'Google Colab', 'OpenAI Codex', 'Claude Code', 'Google Antigravity'],
       ejemplo: 'Este sitio' },
     en: { titulo: 'AI experiences',
-      cuando: 'You want to add AI, but don’t know where it fits, how your customers will ask or what it should answer.',
-      hacer: ['I find where AI fits and how your customers will ask.', 'I design prompts and test their answers with people.', 'I build with AI as a copilot and review every change.'],
-      obtienes: 'You know where AI fits and what it should answer.',
+      cuando: 'You want to add AI to your product, but don’t know where to start or how to tell if it answers well.',
+      hacer: ['I find where AI fits and how your customers will ask.', 'I design the prompts and what it should answer in each case.', 'I test its answers with people and fix what fails.'],
+      obtienes: 'You know where to start and that it answers well.',
       metodos: ['Prompt design', 'Content testing', 'Expert evaluation', 'Journey mapping', 'Atomic Research', 'AI-assisted development'],
-      herramientas: ['OpenAI API', 'Python', 'pandas', 'NumPy', 'Matplotlib', 'Google Colab', 'ChatGPT', 'Claude', 'Gemini'],
+      herramientas: ['OpenAI API', 'Python', 'Google Colab', 'OpenAI Codex', 'Claude Code', 'Google Antigravity'],
       ejemplo: 'This site' } },
 ];
 
@@ -162,8 +168,8 @@ function pilar(i, p) {
         <p class="hago-obtienes"><b>${t('Qué obtienes:', 'What you get:')}</b> ${obtienes}</p>
         ${grupo(`metodos-${id}`, t('Métodos', 'Methods'), metodos)}
         ${grupo(`herramientas-${id}`, t('Herramientas', 'Tools'), herramientas)}
-        <p class="hago-caso">${t('Míralo en el caso:', 'See it in the case study:')} ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
       </div>
+      <p class="hago-caso"><span class="hago-k">${t('Míralo en el caso', 'See it in the case study')}</span> ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
     </article>`;
 }
 
@@ -240,7 +246,7 @@ ${mapa(i)}
     </div>
     <ol class="miradas" aria-label="${t('Qué aportó cada disciplina', 'What each discipline contributed')}">
       <li><h3>${t('Regulación', 'Regulation')}<span class="tag norma">${t('Norma', 'Rule')}</span></h3><div><p>${t('Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.', 'Guidelines v1.1 say “<span lang="es-MX">podrá señalarse</span>” (may be indicated): it’s a permission, not an obligation. The decision belongs to product, not legal.')}</p>${enlace(i, '/notas/podra-no-es-debera/', t('Leer la nota', 'Read the note'), ' class="ev"')}</div></li>
-      <li><h3>Research<span class="tag sim">${t('Dato simulado', 'Simulated data')}</span></h3><div><p>${t('Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.', 'If it were always shown, the warning would appear in 91.9% of reviews: almost all of them.')}</p>${enlace(i, '/portfolio/guias-banxico/#datos', t('Ver los datos', 'See the data'), ' class="ev"')}</div></li>
+      <li><h3>${t('Investigación', 'Research')}<span class="tag sim">${t('Dato simulado', 'Simulated data')}</span></h3><div><p>${t('Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.', 'If it were always shown, the warning would appear in 91.9% of reviews: almost all of them.')}</p>${enlace(i, '/portfolio/guias-banxico/#datos', t('Ver los datos', 'See the data'), ' class="ev"')}</div></li>
       <li><h3>${t('Psicología cognitiva', 'Cognitive psychology')}</h3><div><p>${t('Una advertencia que aparece siempre se deja de leer. La habituación convierte la alerta en ruido justo cuando hace falta.', 'A warning that always appears stops being read. Habituation turns the alert into noise right when it’s needed.')}</p></div></li>
       <li><h3>${t('Usabilidad', 'Usability')}</h3><div><p>${t('La revisión se lee en segundos. Cada elemento de más compite con los siete datos que sí evitan mandar dinero a la cuenta equivocada.', 'The review screen is read in seconds. Every extra element competes with the seven details that actually prevent sending money to the wrong account.')}</p>${enlace(i, '/portfolio/guias-banxico/#norma-decision', t('Ver la pantalla de revisión', 'See the review screen'), ' class="ev"')}</div></li>
       <li><h3>${t('Accesibilidad', 'Accessibility')}</h3><div><p>${t('Un lector de pantalla anunciaría el aviso en cada envío. Interrumpir menos también es un patrón de accesibilidad cognitiva (COGA) del W3C.', 'A screen reader would announce the warning on every transfer. Interrupting less is also a W3C cognitive accessibility (COGA) pattern.')}</p>${enlace(i, '/accesibilidad/', t('Cómo verifico la accesibilidad', 'How I verify accessibility'), ' class="ev"')}</div></li>
@@ -327,7 +333,7 @@ export default (i = 'es') => {
       // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
       // dashboard no se lanzó).
       knowsAbout: t(
-        ['UX Research', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
+        ['Investigación UX', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
         ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],

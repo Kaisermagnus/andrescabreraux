@@ -268,7 +268,7 @@ export function tr(i, s) {
 const UI = {
   es: {
     titulo: 'Mapa del ecosistema',
-    bajada: 'Lo que he llevado en research y producto. Sin pantallas ni datos de mi empleador.',
+    bajada: 'Lo que he llevado en investigación y producto. Sin pantallas ni datos de mi empleador.',
     resumen: (p, m, r, h) => `<b>${p} plataformas y ${m} módulos</b>, cruzados por ${r} rieles de pago y ${h} hilos que ningún riel resuelve solo.`,
     rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', vista: 'Vista', todo: 'Todo el mapa',
     tabla: 'Ver el mapa como tabla', region: 'Rieles e hilos por plataforma, desplazable',

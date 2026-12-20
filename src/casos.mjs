@@ -77,7 +77,7 @@ export const CASOS = {
   '01': {
     href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
-    descripcion: 'Lo llevé del research al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
+    descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     participacion: 'Diseño accesible y desarrollo asistido por IA',
@@ -124,7 +124,7 @@ export const CASOS = {
   '05': {
     href: '/portfolio/checador-de-asistencia/', tema: 'rh', icono: 'reloj', retro: 2022,
     titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
-    descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí el research en decisiones para Producto, Ventas y Marketing.',
+    descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
     en: {
       titulo: 'Time clock: listening to those who clock in and those who review',

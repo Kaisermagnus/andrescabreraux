@@ -310,7 +310,7 @@ const cuerpo = (i) => {
     <div><dt>${t('Obligatorias', 'Mandatory')}</dt><dd>${t('14 de diciembre de 2026', 'December 14, 2026')}</dd></div>
     <div><dt>${t('Verificadas', 'Verified')}</dt><dd>${conf('guias-verificacion', t('16 de noviembre de 2026', 'November 16, 2026'))}</dd></div>
     <div><dt>${t('Datos', 'Data')}</dt><dd>${t('670 transferencias simuladas en 19 meses', '670 simulated transfers over 19 months')}</dd></div>
-    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Research, producto, flujo, modelo de datos y prototipo', 'Research, product, flow, data model and prototype')}</dd></div>
+    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Investigación, producto, flujo, modelo de datos y prototipo', 'Research, product, flow, data model and prototype')}</dd></div>
   </dl>
   ${t('<p class="en-link" lang="en"><a href="#summary-en">English summary</a></p>\n', '')}</header>
 

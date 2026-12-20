@@ -153,14 +153,15 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
    el caso donde se ve aplicado.
    En tres columnas angostas los métodos quedaban uno por renglón y la sección casi duplicaba su alto. */
 .hago{border-top:1.5px solid var(--ink)}
-.hago article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px 36px;padding:24px 0;border-bottom:1px solid var(--line)}
+.hago article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 36px;padding:24px 0;border-bottom:1px solid var(--line)}
 /* El título va en su propio renglón; «Cómo lo hago» baja 13 px (borde + relleno del recuadro) para quedar a la altura de «¿Cuándo lo necesitas?», no del título. */
 .hago h3{grid-column:1/-1;margin:0}
-.hago-como{padding-top:13px}
+/* Izquierda: «¿Cuándo lo necesitas?» y, debajo, el caso. Derecha: los pasos, que ocupan las dos filas (la última es 1fr para que su alto no empuje el caso hacia abajo). */
+.hago-como{grid-column:2;grid-row:2/4;padding-top:13px}
 .hago-t{padding-left:34px;text-indent:-34px}
 .hago-ico{display:inline-block;width:22px;height:22px;margin-right:12px;vertical-align:-3px;text-indent:0;color:var(--slate)}
 .hago-ico svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.hago .hago-cuando{align-self:start;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-size:15.5px;line-height:1.5}
+.hago .hago-cuando{grid-column:1;grid-row:2;align-self:start;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-size:15.5px;line-height:1.5}
 .hago-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
 .hago p{color:var(--ink-soft);font-size:16px}
 /* Cómo lo hago: 3 pasos cortos (13 de diciembre de 2026: el párrafo se sentía pesado), numerados y unidos por una línea
@@ -179,10 +180,10 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago-grupo{margin:16px 0 0}
 .hago-grupo+.hago-grupo{margin-top:12px}
 .hago-grupo .hago-k,.hago-como>.hago-k{margin:0 0 6px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.hago .hago-caso{margin:14px 0 0;font-size:15px}
+.hago .hago-caso{grid-column:1;grid-row:3;align-self:start;margin:4px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}
 .hago+.cierre{margin-top:0;border-top:0}
-@media (max-width:760px){.hago article{grid-template-columns:1fr}.hago-como{padding-top:4px}}
+@media (max-width:760px){.hago article{grid-template-columns:1fr;grid-template-rows:none}.hago .hago-cuando,.hago-como,.hago .hago-caso{grid-column:auto;grid-row:auto}.hago-como{padding-top:4px}}
 
 /* Mapa de pagos */
 .rails{border-top:1.5px solid var(--ink);margin-bottom:22px}
