@@ -32,7 +32,7 @@ export const SUGERIDAS = [
   { t: 'Investigación UX', alias: ['investigacion', 'entrevistas', 'research', 'ux research'] },
   { t: 'Mentoría', alias: ['mentor', 'laboratoria', 'adplist'] },
   { t: 'Resume', alias: ['english', 'ingles'] },
-  { t: 'Cómo pienso', alias: ['marco', 'principios'] },
+  { t: 'Cómo pienso', alias: ['marco', 'principios', 'fases', 'arbol', 'agentes'] },
   { t: 'Sobre mí', alias: ['about', 'quien soy', 'trayectoria', 'acerca de'] },
   { t: 'Herramientas', alias: ['tools', 'figma', 'software'] },
   { t: 'Privacidad', alias: ['aviso de privacidad', 'datos personales', 'arco'] },
