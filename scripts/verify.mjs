@@ -141,23 +141,31 @@ for (const portada of ['/', '/en/']) {
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
-// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): los recorridos no llevan frase de remate. Varios usuarios le
-// dijeron que no le encontraban valor ni entendían a qué se referían. Cada recorrido termina en sus estaciones o en el
-// caso donde se ve, con el mismo rótulo que «Lo que hago».
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Cada riel o hilo dice en qué
+// canal y en qué tipo de institución lo aplicó; nada de estaciones unidas por una línea (hacían creer que la Cooperativa
+// era parte del checkout) ni frase de remate (los usuarios no la entendían). La tabla repite lo mismo como matriz y las dos
+// deben coincidir. El caso, si hay, lleva el rótulo de «Lo que hago».
 for (const portada of ['/', '/en/']) {
   const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
   if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
-  if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada recorrido (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
+  if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
+  if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
   const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
-  if (recorridos.length !== 8) falla(portada, `el Mapa debe tener 8 recorridos y tiene ${recorridos.length}`);
+  if (recorridos.length !== 8) falla(portada, `el Mapa debe tener 8 rieles e hilos y tiene ${recorridos.length}`);
+  const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
+  const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
+  if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);
   for (const r of recorridos) {
-    if (!/<\/ol>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
-      falla(portada, `un recorrido del Mapa (${(r.match(/data-recorrido="([^"]+)"/) || [])[1]}) lleva algo más que sus estaciones y su caso`);
+    const id = (r.match(/data-recorrido="([^"]+)"/) || [])[1];
+    const filas = [...r.matchAll(/<div><dt>([^<]+)<\/dt><dd><ul class="chips">((?:<li class="chip">[^<]+<\/li>)+)<\/ul><\/dd><\/div>/g)];
+    if (!/<\/h3>\s*<dl class="recorrido-donde">/.test(r) || filas.length !== 2) falla(portada, `el riel ${id} del Mapa debe decir en qué canal y en qué institución, justo bajo su título`);
+    if (!/<\/dl>\s*<p class="recorrido-n">[^<]+<\/p>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
+      falla(portada, `el riel ${id} del Mapa lleva algo más que canal, institución, módulos y caso`);
     }
-    // «Pasa por N plataformas» y las estaciones dibujadas deben coincidir (Tap to Pay pasó a la App y faltaba su estación)
-    const dice = Number((r.match(/<p class="recorrido-n">\D*(\d+)/) || [])[1]);
-    const estaciones = (r.match(/<span class="estacion">/g) || []).length;
-    if (dice !== estaciones) falla(portada, `el recorrido ${(r.match(/data-recorrido="([^"]+)"/) || [])[1]} del Mapa dice que pasa por ${dice} plataformas y dibuja ${estaciones} estaciones`);
+    const chips = filas.flatMap((f) => [...f[2].matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]));
+    const fila = (tabla.match(new RegExp(`<tr data-fila="${id}">[\\s\\S]*?<\\/tr>`)) || [])[0] ?? '';
+    const marcadas = [...fila.matchAll(/<td class="(si|no)">/g)].map((m, n) => (m[1] === 'si' ? columnas[n] : null)).filter(Boolean);
+    if (chips.join(' · ') !== marcadas.join(' · ')) falla(portada, `el riel ${id} dice «${chips.join(', ')}» y la tabla marca «${marcadas.join(', ')}»`);
   }
   if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
 }

@@ -1,6 +1,7 @@
-// Mapa del ecosistema: plataformas que llevé del research al lanzamiento, cruzadas por rieles de pago
-// e hilos transversales. Sin JavaScript se lee completo (recorridos en lista, plataformas y tabla).
-// Con JavaScript, los botones resaltan por dónde pasa cada riel o hilo. No muestra pantallas ni datos de ningún empleador.
+// Mapa del ecosistema: plataformas que llevé de la investigación al lanzamiento, cruzadas por rieles de pago
+// e hilos transversales. Cada riel o hilo dice en qué canal y en qué tipo de institución lo apliqué. Sin JavaScript
+// se lee completo (rieles en lista, plataformas y tabla). Con JavaScript, los botones resaltan sus módulos.
+// No muestra pantallas ni datos de ningún empleador.
 import { esc } from '../components.mjs';
 import { enlace } from '../i18n.mjs';
 
@@ -22,7 +23,7 @@ const tap = { t: 'Tap to Pay: cobro sin contacto en el celular del comercio', h:
 
 export const PLATAFORMAS = [
   {
-    id: 'dash', nombre: 'Dashboard', donde: 'Web, en escritorio y celular. El centro de la operación del comercio.', ancho: true,
+    id: 'dash', canal: 'web', inst: 'agregador', nombre: 'Dashboard', donde: 'Web, en escritorio y celular. El centro de la operación del comercio.', ancho: true,
     modulos: [
       { t: 'Inicio', h: [] },
       { t: 'Alta de comercios con mesa de control (KYC)', h: ['id'] },
@@ -35,7 +36,7 @@ export const PLATAFORMAS = [
     ],
   },
   {
-    id: 'app', nombre: 'App iOS y Android', donde: 'Las tareas más rápidas del dashboard, en el bolsillo.',
+    id: 'app', canal: 'app', inst: 'agregador', nombre: 'App iOS y Android', donde: 'Las tareas más rápidas del dashboard, en el bolsillo.',
     modulos: [
       { t: 'Inicio de sesión y primer registro', h: ['id'] },
       { t: 'Cuentas y tarjetas', h: ['spei', 'emi'] },
@@ -50,7 +51,7 @@ export const PLATAFORMAS = [
     ],
   },
   {
-    id: 'mpos', nombre: 'Terminal MPOS', donde: 'Tarjeta presente, en el mostrador o en la mesa.',
+    id: 'mpos', canal: 'terminal', inst: 'agregador', nombre: 'Terminal MPOS', donde: 'Tarjeta presente, en el mostrador o en la mesa.',
     modulos: [
       { t: 'Flujo de cobro con tarjeta', h: ['tp'] },
       { t: 'Cobros preautorizados', h: ['tp'] },
@@ -66,7 +67,7 @@ export const PLATAFORMAS = [
     ],
   },
   {
-    id: 'cnp', nombre: 'Checkout y Link de cobro', donde: 'Tarjeta no presente: la tienda en línea y el cobro a distancia.',
+    id: 'cnp', canal: 'web', inst: 'agregador', nombre: 'Checkout y Link de cobro', donde: 'Tarjeta no presente: la tienda en línea y el cobro a distancia.',
     modulos: [
       { t: 'Flujo de pago del checkout de <span class="nw">e-commerce</span>', h: ['cnp'] },
       { t: 'Diseño visual del checkout', h: ['cnp'] },
@@ -75,7 +76,7 @@ export const PLATAFORMAS = [
     ],
   },
   {
-    id: 'coop', nombre: 'Cooperativa de consumo', donde: 'App para cooperativas: ingresan su dinero y gastan con su tarjeta asignada o en el marketplace.',
+    id: 'coop', canal: 'app', inst: 'coop', nombre: 'Cooperativa de consumo', donde: 'App para cooperativas: ingresan su dinero y gastan con su tarjeta asignada o en el marketplace.',
     modulos: [
       { t: 'Invitación por QR o código', h: ['id', 'qre'] },
       { t: 'Apertura de cuenta con KYC biométrico', h: ['id', 'spei'] },
@@ -87,67 +88,17 @@ export const PLATAFORMAS = [
   },
 ];
 
-// Cada recorrido: estaciones y, si hay, el caso donde se ve. Sin frase de remate («idea»): Andrés, 20 de diciembre de 2026,
-// «varios usuarios me comentaron que no le encontraron valor a estos textos, no le entienden a qué se refiere».
-const RECORRIDOS = {
-  tp: {
-    estaciones: [
-      ['Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
-      ['App', 'Se cobra sin contacto en el celular del comercio con Tap to Pay.'],
-      ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
-      ['Cooperativa', 'Se ingresa dinero con tarjeta presente.'],
-    ],
-  },
-  cnp: {
-    estaciones: [
-      ['Checkout y Link de cobro', 'Se cobra a distancia: en la tienda en línea o con un enlace.'],
-      ['Dashboard', 'Se integra con la API de checkout y se atienden los contracargos.'],
-      ['Cooperativa', 'Se ingresa dinero con tarjeta no presente.'],
-    ],
-  },
-  emi: {
-    estaciones: [
-      ['App', 'Cuentas, tarjetas y tarjeta virtual; la tarjeta se agrega a Google Wallet.'],
-      ['Dashboard', 'Gestión de tarjetas.'],
-      ['Cooperativa', 'Cada persona gasta con su tarjeta asignada.'],
-    ],
-  },
-  spei: {
-    estaciones: [
-      ['Cooperativa', 'Se abre la cuenta con biométricos y se ingresa efectivo.'],
-      ['App', 'Se transfiere por SPEI o con QR, se pagan servicios y tandas.'],
-      ['Dashboard', 'Se gestionan las cuentas.'],
-    ],
-    caso: ['/portfolio/guias-banxico/', 'Transferencias con las Guías de Banxico'],
-  },
-  id: {
-    estaciones: [
-      ['App', 'Inicio de sesión y primer registro.'],
-      ['Cooperativa', 'Invitación y apertura con biométricos.'],
-      ['Terminal MPOS', 'Meseros con PIN, roles y permisos.'],
-      ['Dashboard', 'Alta de comercios con mesa de control.'],
-    ],
-  },
-  rech: {
-    estaciones: [
-      ['Terminal MPOS', 'El rechazo se explica en el momento.'],
-      ['Dashboard', 'El cargo que no se reconoce llega como contracargo.'],
-    ],
-  },
-  qre: {
-    estaciones: [
-      ['Terminal MPOS', 'Cobro en efectivo y con QR, y el efectivo cuadrado en cada corte.'],
-      ['App', 'Transferir con QR.'],
-      ['Cooperativa', 'Invitar con QR e ingresar efectivo.'],
-    ],
-  },
-  datos: {
-    estaciones: [
-      ['Terminal MPOS', 'Historial de transacciones.'],
-      ['Checkout', 'Documentación para desarrolladores.'],
-      ['Dashboard', 'API de checkout, terminales y tarjetas.'],
-    ],
-  },
+// Andrés, 20 de diciembre de 2026: el mapa muestra su espectro, no un flujo. Las estaciones unidas por una línea hacían
+// creer que la Cooperativa era parte del checkout («¿Cooperativa es parte del proceso de checkout y dashboard?»). Ahora
+// cada riel o hilo dice en qué canal y en qué tipo de institución lo apliqué, calculado de los módulos para que nunca se
+// contradiga. Solo valores con trabajo real: un Banco, una Sofipo o un Cajero vacíos se leerían como huecos.
+// Tampoco lleva frase de remate («idea»): «varios usuarios me comentaron que no le encontraron valor a estos textos».
+export const CANALES = [['web', 'Web'], ['app', 'App'], ['terminal', 'Terminal']];
+export const INSTITUCIONES = [['agregador', 'Agregador de pagos'], ['coop', 'Cooperativa de consumo']];
+
+/** Caso del portfolio donde se ve un riel o hilo, con el mismo rótulo que «Lo que hago». */
+const CASOS = {
+  spei: ['/portfolio/guias-banxico/', 'Transferencias con las Guías de Banxico'],
 };
 
 // ---------- Inglés ----------
@@ -213,37 +164,12 @@ const EN = new Map([
   ['Ingreso con tarjeta presente y no presente', 'Card-present and card-not-present deposits'],
   ['Gasto con tarjeta asignada', 'Spending with an assigned card'],
   ['Marketplace', 'Marketplace'],
-  // Estaciones de cada recorrido
-  ['Cooperativa', 'Cooperative'],
+  // Canal, institución y caso de cada riel o hilo
+  ['Web', 'Web'],
+  ['Terminal', 'Terminal'],
+  ['Agregador de pagos', 'Payment aggregator'],
   ['App', 'App'],
-  ['Checkout', 'Checkout'],
-  ['Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.', 'Payments in full, pre-authorized or split, and the day closes with the Z report.'],
-  ['Se cobra sin contacto en el celular del comercio con Tap to Pay.', 'Contactless payments on the merchant’s phone with Tap to Pay.'],
-  ['Se ven las terminales y se atienden los contracargos.', 'Terminals are monitored and chargebacks are handled.'],
-  ['Se ingresa dinero con tarjeta presente.', 'Money comes in by card present.'],
-  ['Se cobra a distancia: en la tienda en línea o con un enlace.', 'Remote payments: in the online store or through a link.'],
-  ['Se integra con la API de checkout y se atienden los contracargos.', 'Integration through the checkout API, and chargebacks are handled.'],
-  ['Se ingresa dinero con tarjeta no presente.', 'Money comes in by card not present.'],
-  ['Cuentas, tarjetas y tarjeta virtual; la tarjeta se agrega a Google Wallet.', 'Accounts, cards and a virtual card; the card goes into Google Wallet.'],
-  ['Gestión de tarjetas.', 'Card management.'],
-  ['Cada persona gasta con su tarjeta asignada.', 'Each member spends with their assigned card.'],
-  ['Se abre la cuenta con biométricos y se ingresa efectivo.', 'The account opens with biometrics and cash comes in.'],
-  ['Se transfiere por SPEI o con QR, se pagan servicios y tandas.', 'Transfers by SPEI or QR, bill payments and <span lang="es-MX">tandas</span>.'],
-  ['Se gestionan las cuentas.', 'Accounts are managed.'],
   ['Transferencias con las Guías de Banxico', 'Transfers under Banxico’s Guidelines'],
-  ['Inicio de sesión y primer registro.', 'Sign-in and first-time sign-up.'],
-  ['Invitación y apertura con biométricos.', 'Invitation and account opening with biometrics.'],
-  ['Meseros con PIN, roles y permisos.', 'Servers with PINs, roles and permissions.'],
-  ['Alta de comercios con mesa de control.', 'Merchant onboarding with a review desk.'],
-  ['El rechazo se explica en el momento.', 'The decline is explained on the spot.'],
-  ['El cargo que no se reconoce llega como contracargo.', 'A charge the cardholder doesn’t recognize arrives as a chargeback.'],
-  ['Cobro en efectivo y con QR, y el efectivo cuadrado en cada corte.', 'Cash and QR payments, with cash reconciled at every report.'],
-  ['Transferir con QR.', 'Transfer with QR.'],
-  ['Invitar con QR e ingresar efectivo.', 'Invite with QR and deposit cash.'],
-  ['Historial de transacciones.', 'Transaction history.'],
-  ['Documentación para desarrolladores.', 'Developer documentation.'],
-  ['API de checkout, terminales y tarjetas.', 'Checkout API, terminals and cards.'],
-  ['Preguntas en lenguaje natural, respuestas en tabla.', 'Plain-language questions, answers in tables.'],
 ]);
 
 /** El texto en el idioma pedido. En inglés, un texto sin traducción detiene el build. */
@@ -262,11 +188,12 @@ const UI = {
     nota: 'Sin pantallas ni datos de mi empleador.',
     resumen: (p, m, r, h) => `<b>${p} plataformas y ${m} módulos</b>, cruzados por ${r} rieles de pago y ${h} hilos que ningún riel resuelve solo.`,
     rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', vista: 'Vista', todo: 'Todo el mapa',
-    tabla: 'Ver el mapa como tabla', region: 'Rieles e hilos por plataforma, desplazable',
-    caption: 'Por qué plataformas pasa cada riel de pago y cada hilo transversal',
-    th: ['Riel o hilo', 'Pasa por', 'Módulos'],
+    tabla: 'Ver el mapa como tabla', region: 'Canal e institución de cada riel o hilo, desplazable',
+    caption: 'En qué canal y en qué tipo de institución apliqué cada riel de pago y cada hilo transversal',
+    th: 'Riel o hilo', si: 'Sí', no: 'No',
+    canal: 'En qué canal', institucion: 'En qué institución',
     riel: 'Riel de pago', hilo: 'Hilo transversal',
-    pasa: (p, m) => `Pasa por ${p} plataformas y ${m} módulos.`,
+    modulos: (m, p) => `Aparece en ${m} módulos de ${p} plataformas.`,
     caso: 'Míralo en el caso',
   },
   en: {
@@ -275,20 +202,23 @@ const UI = {
     nota: 'No screens or data from my employer.',
     resumen: (p, m, r, h) => `<b>${p} platforms and ${m} modules</b>, crossed by ${r} payment rails and ${h} threads no single rail solves alone.`,
     rieles: 'Payment rails', hilos: 'Threads that cross them', vista: 'View', todo: 'Whole map',
-    tabla: 'See the map as a table', region: 'Rails and threads by platform, scrollable',
-    caption: 'Which platforms each payment rail and cross-cutting thread runs through',
-    th: ['Rail or thread', 'Runs through', 'Modules'],
+    tabla: 'See the map as a table', region: 'Channel and institution for each rail or thread, scrollable',
+    caption: 'Which channel and which kind of institution I applied each payment rail and cross-cutting thread in',
+    th: 'Rail or thread', si: 'Yes', no: 'No',
+    canal: 'Channel', institucion: 'Institution',
     riel: 'Payment rail', hilo: 'Cross-cutting thread',
-    pasa: (p, m) => `Runs through ${p} platforms and ${m} modules.`,
+    modulos: (m, p) => `Shows up in ${m} modules across ${p} platforms.`,
     caso: 'See it in the case study',
   },
 };
 
-/** Plataformas y módulos por los que pasa un riel o hilo. */
+/** Plataformas, módulos, canales e instituciones donde aparece un riel o hilo. */
 function alcance(id) {
   const plataformas = PLATAFORMAS.filter((p) => p.modulos.some((m) => m.h.includes(id)));
   const modulos = PLATAFORMAS.reduce((n, p) => n + p.modulos.filter((m) => m.h.includes(id)).length, 0);
-  return { plataformas, modulos };
+  const canales = CANALES.filter(([c]) => plataformas.some((p) => p.canal === c));
+  const instituciones = INSTITUCIONES.filter(([c]) => plataformas.some((p) => p.inst === c));
+  return { plataformas, modulos, canales, instituciones };
 }
 
 const totalModulos = PLATAFORMAS.reduce((n, p) => n + p.modulos.length, 0);
@@ -298,18 +228,20 @@ const hilos = HILOS.filter((h) => h.tipo === 'hilo');
 const boton = (i) => (h) => `<button type="button" data-hilo="${h.id}" aria-pressed="false">${esc(tr(i, h.nombre))}</button>`;
 
 function recorrido(h, i) {
-  const r = RECORRIDOS[h.id];
   const a = alcance(h.id);
+  const caso = CASOS[h.id];
   const t = UI[i];
   const tipo = h.tipo === 'riel' ? t.riel : t.hilo;
+  const fila = (k, lista) => `<div><dt>${k}</dt><dd><ul class="chips">${lista.map(([, v]) => `<li class="chip">${tr(i, v)}</li>`).join('')}</ul></dd></div>`;
   return `
       <article class="recorrido" data-recorrido="${h.id}" aria-labelledby="rec-${h.id}">
         <h3 class="recorrido-t" id="rec-${h.id}"><span class="tag ${h.tipo === 'riel' ? 'norma' : 'mia'}">${tipo}</span> ${esc(tr(i, h.nombre))}</h3>
-        <p class="recorrido-n">${t.pasa(a.plataformas.length, a.modulos)}</p>
-        <ol class="estaciones">
-          ${r.estaciones.map(([donde, que]) => `<li><span class="estacion">${tr(i, donde)}</span><span class="estacion-que">${tr(i, que)}</span></li>`).join('\n          ')}
-        </ol>
-        ${r.caso ? `<p class="recorrido-caso"><span class="recorrido-k">${t.caso}</span> ${enlace(i, r.caso[0], tr(i, r.caso[1]), ' class="ev"')}</p>` : ''}
+        <dl class="recorrido-donde">
+          ${fila(t.canal, a.canales)}
+          ${fila(t.institucion, a.instituciones)}
+        </dl>
+        <p class="recorrido-n">${t.modulos(a.modulos, a.plataformas.length)}</p>
+        ${caso ? `<p class="recorrido-caso"><span class="recorrido-k">${t.caso}</span> ${enlace(i, caso[0], tr(i, caso[1]), ' class="ev"')}</p>` : ''}
       </article>`;
 }
 
@@ -363,11 +295,16 @@ export function mapa(i = 'es') {
       <div class="tabla-wrap" role="region" aria-label="${t.region}" tabindex="0">
         <table class="tabla">
           <caption class="vh">${t.caption}</caption>
-          <thead><tr><th scope="col">${t.th[0]}</th><th scope="col">${t.th[1]}</th><th scope="col">${t.th[2]}</th></tr></thead>
+          <colgroup><col><col span="${CANALES.length}"><col span="${INSTITUCIONES.length}"></colgroup>
+          <thead>
+            <tr><td></td><th colspan="${CANALES.length}" scope="colgroup">${t.canal}</th><th colspan="${INSTITUCIONES.length}" scope="colgroup">${t.institucion}</th></tr>
+            <tr><th scope="col">${t.th}</th>${[...CANALES, ...INSTITUCIONES].map(([, v]) => `<th scope="col">${tr(i, v)}</th>`).join('')}</tr>
+          </thead>
           <tbody>
             ${HILOS.map((h) => {
               const a = alcance(h.id);
-              return `<tr><th scope="row">${esc(tr(i, h.nombre))}</th><td>${a.plataformas.map((p) => tr(i, p.nombre)).join(', ')}</td><td>${a.modulos}</td></tr>`;
+              const celda = (si) => `<td class="${si ? 'si' : 'no'}"><span aria-hidden="true">${si ? '✓' : '—'}</span><span class="vh">${si ? t.si : t.no}</span></td>`;
+              return `<tr data-fila="${h.id}"><th scope="row">${esc(tr(i, h.nombre))}</th>${CANALES.map((c) => celda(a.canales.includes(c))).join('')}${INSTITUCIONES.map((c) => celda(a.instituciones.includes(c))).join('')}</tr>`;
             }).join('\n            ')}
           </tbody>
         </table>
