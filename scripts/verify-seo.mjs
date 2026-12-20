@@ -8,6 +8,8 @@
 //     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
 //   · el título de la portada dice «Product Designer» y «México», como se busca;
 //   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página;
+//   · marcar solo lo visible (Schema.org): cada dato de la persona (oficio, temas, escuela, ciudad) se lee en esa página,
+//     y sameAs solo lleva perfiles que la identifican (no el repositorio);
 //   · texto de interfaz fuera de los resultados de Google: el aviso de idioma (Googlebot lo ve en inglés en cada página
 //     en español) y las ventanas del buscador y de Preguntas rápidas llevan data-nosnippet en un div, desde el HTML.
 import { readFileSync } from 'node:fs';
@@ -78,6 +80,12 @@ export function estatico({ html, falla, DIST, SITE }) {
       if (/^https?:\/\//.test(t) && !t.startsWith(SITE) && t !== site.linkedin && t !== site.repo && t !== 'https://schema.org') falla(ruta, `dirección ajena al sitio en los datos estructurados: ${t}`);
       const prohibido = t.match(/product engineer|ingenier[oa]s?\b|fintech|@gmail\.com|Lead UX Researcher/i);
       if (prohibido) falla(ruta, `los datos estructurados dicen «${prohibido[0]}»`);
+    }
+    const visible = h.slice(h.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    for (const persona of de('Person')) {
+      const hechos = [...[].concat(persona.knowsAbout ?? []), persona.jobTitle, persona.alumniOf?.name, persona.address?.addressLocality].filter(Boolean);
+      for (const x of hechos) if (!visible.includes(String(x).toLowerCase())) falla(ruta, `los datos estructurados dicen «${x}» de la persona y la página no lo muestra`);
+      if ([].concat(persona.sameAs ?? []).includes(site.repo)) falla(ruta, 'sameAs es para perfiles que identifican a la persona, no para el repositorio del sitio');
     }
     if (f) {
       for (const n of todos.filter((x) => x.dateModified)) {

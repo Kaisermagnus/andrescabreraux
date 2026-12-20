@@ -233,7 +233,7 @@ export default () => ({
       name: site.nombre,
       jobTitle: site.titular,
       url: site.url + '/',
-      sameAs: [site.linkedin, site.repo],
+      sameAs: [site.linkedin],
     },
   },
 });

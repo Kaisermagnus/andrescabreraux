@@ -1,5 +1,5 @@
 import { site, longDate } from '../site.mjs';
-import { barraCv } from './cv.mjs';
+import { barraCv, personaDelCv } from './cv.mjs';
 
 
 const cuerpo = (i) => `
@@ -101,5 +101,6 @@ export default (i = 'es') => ({
   lang: 'en-US',
   description: 'One-page resume of Andrés Cabrera, research-led Product Designer in payments and financial services in Mexico.',
   body: cuerpo(i),
+  jsonld: personaDelCv('en'),
   ...(i === 'en' ? {} : { canonical: '/en/resume/' }),
 });
