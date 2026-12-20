@@ -15,6 +15,10 @@
 // · Cumplimiento manda sobre todas las fases y Seguridad las atraviesa: son capas, no pasos (así lo dicen las skills);
 // · Datos, IA y Posicionamiento se suman solo cuando el proyecto los necesita.
 //
+// Cada fase trae dos textos (Andrés, 20 de diciembre de 2026: «en cada fase una descripción corta de 30 palabras»):
+// · desc: qué hacen sus disciplinas, en 30 palabras o menos; va en el árbol (portada y Cómo pienso). verify lo cuenta;
+// · bajada: cómo se ordenan y qué gana si chocan; abre la sección de la fase en Cómo pienso.
+//
 // Qué fase tiene agente de IA no se escribe a mano: se lee de .claude/agents/ al compilar. Cada agente dice en su
 // descripción «Especialista en la fase X del marco»; X debe ser el nombre de una fase (campo `skill`). Si un agente
 // nombra una fase que no existe, el build se detiene. Al sumar un agente, el árbol se actualiza solo.
@@ -28,7 +32,7 @@ export const CAPAS = [
   {
     id: 'cumplimiento', skill: 'Cumplimiento', clase: 'cumple',
     es: 'Cumplimiento', en: 'Compliance',
-    que: { es: 'Manda sobre todas las fases: la ley de cada proyecto va primero.', en: 'Governs every phase: each project’s law comes first.' },
+    desc: { es: 'Manda sobre todas las fases: cada obligación legal vive en una pantalla y una prueba, lo que cambia una decisión se ve a tiempo y el cumplimiento deja evidencia.', en: 'Governs every phase: each legal obligation lives in a screen and a test, whatever changes a decision is shown in time, and compliance leaves evidence.' },
     bajada: 'Manda sobre todas las fases y no compite por orden: es el método para saber qué ley aplica, mostrar a tiempo lo que cambia una decisión y demostrar que se cumple.',
     disciplinas: [
       D('Obligaciones trazables', 'Traceable obligations', 'ISO 37301', 'Travis Breaux, Annie Antón, Guido Governatori, Shazia Sadiq, Hui Chen',
@@ -45,7 +49,7 @@ export const CAPAS = [
   {
     id: 'seguridad', skill: 'Seguridad', clase: 'segura',
     es: 'Seguridad', en: 'Security',
-    que: { es: 'Atraviesa todas las fases: todo lo que toca datos o accesos.', en: 'Runs through every phase: anything that touches data or access.' },
+    desc: { es: 'Atraviesa todas las fases: solo los datos necesarios, amenazas pensadas desde el diseño, accesos con el permiso justo, y aplicación e IA probadas contra ataques.', en: 'Runs through every phase: only the data needed, threats modeled from the design, access with the least permission, and an app and AI tested against attacks.' },
     bajada: 'Atraviesa todas las fases con NIST CSF 2.0: gobernar, identificar, proteger, detectar, responder y recuperar. El dato que no se recopila no se puede filtrar.',
     disciplinas: [
       D('Privacidad', 'Privacy', 'ISO 31700-1, privacidad desde el diseño', 'Ann Cavoukian, Daniel Solove, Helen Nissenbaum, Woodrow Hartzog, R. Jason Cronk',
@@ -71,6 +75,7 @@ export const TRONCO = [
   {
     id: 'investigacion', skill: 'Investigación', tramo: 'construir',
     es: 'Investigación', en: 'Research',
+    desc: { es: 'La ética va primero: cada participante sabe qué se registra. Luego se escucha a las personas, se mide lo que hacen y el hallazgo cabe en una frase.', en: 'Ethics first: every participant knows what is recorded. Then listening to people, measuring what they do and boiling it down to one-sentence findings.' },
     bajada: 'La ética va primero. Lo cualitativo y lo cuantitativo se combinan; si se contradicen, la contradicción se investiga antes de decidir.',
     disciplinas: [
       D('Operación de la investigación', 'Research operations', 'ICC/ESOMAR', 'Kate Towsey, Emma Boulton, Tomer Sharon, Jake Burghardt, Leisa Reichelt',
@@ -90,6 +95,7 @@ export const TRONCO = [
   {
     id: 'producto', skill: 'Producto', tramo: 'construir',
     es: 'Producto', en: 'Product',
+    desc: { es: 'En cadena: se decide qué no hacer, se prueba primero el supuesto más riesgoso, se prioriza, se define cuándo está terminado y se mide el valor para el cliente.', en: 'In a chain: deciding what not to do, testing the riskiest assumption first, prioritizing, defining when it is done and measuring the value for the customer.' },
     bajada: 'Van en cadena, de la estrategia a las métricas, y lo que muestran las métricas regresa a la estrategia.',
     disciplinas: [
       D('Estrategia', 'Strategy', 'PDMA', 'Richard Rumelt, Roger Martin, Clayton Christensen, Melissa Perri, April Dunford',
@@ -112,6 +118,7 @@ export const TRONCO = [
   {
     id: 'diseno', skill: 'Diseño de experiencia de usuario', tramo: 'construir',
     es: 'Diseño de experiencia', en: 'Experience design',
+    desc: { es: 'Primero se protege a la persona del riesgo, la exclusión y el engaño; después se le facilita entender y actuar, y al final se pulen la interfaz y el movimiento.', en: 'First, protecting people from risk, exclusion and deception; then making it easy to understand and act; and last, polishing the interface and the motion.' },
     bajada: 'Van en orden de prioridad: primero se protege, después se facilita y al final se pule. La fricción que protege le gana a «no me hagas pensar».',
     grupos: [
       { es: 'Proteger', en: 'Protect', disciplinas: [
@@ -158,6 +165,7 @@ export const TRONCO = [
   {
     id: 'codigo', skill: 'Código', tramo: 'construir',
     es: 'Código', en: 'Code',
+    desc: { es: 'De lo grande a lo pequeño: una arquitectura con decisiones registradas, código que alguien nuevo entiende, cambios pequeños que otra persona revisa y deuda técnica que se paga a tiempo.', en: 'From big to small: an architecture with recorded decisions, code a newcomer can understand, small changes someone else reviews, and technical debt paid down in time.' },
     bajada: 'De lo grande a lo pequeño: la arquitectura fija los límites, el diseño de código los respeta, la revisión los verifica y la evolución los mantiene sanos.',
     disciplinas: [
       D('Arquitectura', 'Architecture', 'SEI, Carnegie Mellon', 'Len Bass, Eric Evans, Neal Ford, Simon Brown, Sam Newman',
@@ -177,6 +185,7 @@ export const TRONCO = [
   {
     id: 'pruebas', skill: 'Pruebas', tramo: 'verificar',
     es: 'Pruebas', en: 'Testing',
+    desc: { es: 'Se prueba primero lo que más daño haría si falla: pruebas automáticas rápidas, personas que buscan lo inesperado, lo construido contra lo diseñado y la velocidad con carga real.', en: 'What would hurt most if it failed gets tested first: fast automated tests, people hunting for the unexpected, what was built checked against the design, and speed under real load.' },
     bajada: 'Probar no demuestra que no haya errores: reduce el riesgo de los que importan. Los criterios de aceptación son el punto de partida.',
     disciplinas: [
       D('Estrategia de pruebas', 'Test strategy', 'ISTQB', 'Glenford Myers, Boris Beizer, Rex Black, Lisa Crispin, Janet Gregory',
@@ -199,6 +208,7 @@ export const TRONCO = [
   {
     id: 'despliegue', skill: 'Despliegue', tramo: 'verificar',
     es: 'Despliegue', en: 'Deployment',
+    desc: { es: 'En cadena: se ve lo que pasa en producción, se promete un nivel de servicio, se liberan cambios pequeños y reversibles, y cada falla se revisa sin buscar culpables.', en: 'In a chain: seeing what happens in production, promising a service level, shipping small reversible changes, and reviewing every failure without looking for someone to blame.' },
     bajada: 'Primero se ve lo que pasa en producción, con eso se promete un nivel de servicio, dentro de él se acelera la entrega y lo que falla se convierte en aprendizaje.',
     disciplinas: [
       D('Observabilidad', 'Observability', 'CNCF, OpenTelemetry', 'Charity Majors, Liz Fong-Jones, Cindy Sridharan, Tom Wilkie, Rob Ewaschuk',
@@ -221,6 +231,7 @@ export const SEGUN_PROYECTO = [
   {
     id: 'datos', skill: 'Datos',
     es: 'Datos', en: 'Data',
+    desc: { es: 'Primero, que cada dato tenga dueño, definición y reglas de calidad; después, un análisis que otra persona puede repetir y que separa lo explorado de lo probado.', en: 'First, every piece of data has an owner, a definition and quality rules; then, an analysis someone else can repeat that separates what was explored from what was tested.' },
     bajada: 'Primero que el dato sea confiable y tenga dueño; después, que el análisis sea correcto y repetible. Un análisis sobre datos sucios es una opinión con decimales.',
     disciplinas: [
       D('Calidad y gobierno de datos', 'Data quality and governance', 'DAMA International, DMBOK', 'Thomas C. Redman, Danette McGilvray, Richard Y. Wang, John Ladley, Barr Moses',
@@ -234,7 +245,8 @@ export const SEGUN_PROYECTO = [
   {
     id: 'ia', skill: 'IA',
     es: 'IA', en: 'AI',
-    bajada: 'Primero qué puede hacer la IA, con qué datos y quién responde; después cómo lo vive la persona y al final si funciona de verdad.',
+    desc: { es: 'Se decide qué puede hacer la IA y quién rinde cuentas; la persona ve de dónde sale cada respuesta y puede corregirla, y cada cambio se prueba con casos reales.', en: 'Deciding what the AI may do and who is accountable; people see where each answer comes from and can correct it, and every change is tested with real cases.' },
+    bajada: 'Primero qué puede hacer la IA, con qué datos y quién rinde cuentas; después cómo lo vive la persona y al final si funciona de verdad.',
     disciplinas: [
       D('Gobernanza de IA', 'AI governance', 'ISO/IEC 42001', 'Margaret Mitchell, Timnit Gebru, Cathy O’Neil, Joy Buolamwini, Rumman Chowdhury',
         'Cada uso de IA tiene propósito, responsable, evaluación de impacto y registro. La persona sabe cuándo habla con una IA.',
@@ -250,6 +262,7 @@ export const SEGUN_PROYECTO = [
   {
     id: 'posicionamiento', skill: 'Posicionamiento',
     es: 'Posicionamiento', en: 'Discoverability',
+    desc: { es: 'La parte técnica: un sitio que el buscador puede leer, una ficha de app que se entiende, páginas que le dicen al buscador qué son y anuncios medidos con consentimiento.', en: 'The technical side: a site search engines can read, an app listing that makes sense, pages that tell search engines what they are, and ads measured with consent.' },
     bajada: 'Solo la preparación técnica: que la web o la app se pueda encontrar, entender y medir, de forma orgánica o de pago.',
     disciplinas: [
       D('SEO técnico', 'Technical SEO', 'Google Search Central', 'Martin Splitt, John Mueller, Aleyda Solis, Rand Fishkin, Mike King',

@@ -179,8 +179,17 @@ for (const portada of ['/', '/en/']) {
 // 50 disciplinas, en listas HTML. Qué fase tiene agente de IA sale de .claude/agents/: cada archivo cuenta, y ninguna
 // marca se escribe a mano. El recorrido de la decisión de Banxico marca y nombra las mismas disciplinas que la página.
 // Palabras: «agente de IA» (en banca, un agente es una persona) y nunca «vertical» ni «skill».
+// Cada fase trae su descripción corta, de 30 palabras o menos (Andrés, 20 de diciembre de 2026), y el tronco va en dos
+// tramos rotulados: Construir (fases 1 a 4) y Verificar (5 y 6).
 {
   const { FASES, TRONCO, TOTAL_DISCIPLINAS, CON_AGENTE, disciplinasDe } = await import('../src/marco.mjs');
+  for (const f of FASES) {
+    for (const i of ['es', 'en']) {
+      const n = (f.desc?.[i] ?? '').trim().split(/\s+/).filter(Boolean).length;
+      if (!n) falla('Árbol de fases', `la fase «${f.es}» no tiene descripción corta en ${i === 'en' ? 'inglés' : 'español'}`);
+      else if (n > 30) falla('Árbol de fases', `la descripción de «${f.es}» en ${i === 'en' ? 'inglés' : 'español'} tiene ${n} palabras; el máximo es 30`);
+    }
+  }
   const agentes = (await readdir(join(ROOT, '.claude', 'agents'))).filter((f) => f.endsWith('.md'));
   if (CON_AGENTE !== agentes.length) falla('Árbol de fases', `hay ${agentes.length} agentes en .claude/agents/ y ${CON_AGENTE} fases marcadas con agente de IA`);
   const marcadas = FASES.flatMap(disciplinasDe).filter((d) => d.d);
@@ -202,9 +211,16 @@ for (const portada of ['/', '/en/']) {
     const fases = (arbol.match(/<h3>/g) || []).length;
     if (fases !== FASES.length) falla(ruta, `el árbol tiene ${fases} fases; deben ser ${FASES.length}`);
     if ((arbol.match(/<li class="fase[ "]/g) || []).length !== TRONCO.length || !/<ol class="tronco" role="list"/.test(arbol)) falla(ruta, `el tronco del árbol no es una lista ordenada de ${TRONCO.length} fases`);
+    const en = ruta.startsWith('/en/');
+    const tramos = [...arbol.matchAll(/<p class="tramo"><span>([^<]+)<\/span><\/p>\s*<ol class="tronco"[^>]*>([\s\S]*?)<\/ol>/g)].map((m) => [m[1], (m[2].match(/<li class="fase[ "]/g) || []).length]);
+    const esperados = [[en ? 'Build' : 'Construir', TRONCO.filter((f) => f.tramo === 'construir').length], [en ? 'Verify' : 'Verificar', TRONCO.filter((f) => f.tramo === 'verificar').length]];
+    if (JSON.stringify(tramos) !== JSON.stringify(esperados)) falla(ruta, `el tronco no va en sus dos tramos rotulados (${esperados.map(([t, n]) => `${t}: ${n} fases`).join(', ')})`);
+    const descs = [...arbol.matchAll(/<p class="nodo-desc">([^<]+)<\/p>/g)].map((m) => m[1]);
+    const faltan = FASES.filter((f) => !descs.includes(f.desc[en ? 'en' : 'es'].replace(/&/g, '&amp;')));
+    if (descs.length !== FASES.length || faltan.length) falla(ruta, `el árbol no muestra la descripción corta de cada fase (${faltan.map((f) => f.es).join(', ') || `${descs.length} de ${FASES.length}`})`);
     const hojas = (arbol.match(/<li(?: class="d")?>(?!<h3>)/g) || []).length;
     if (hojas !== TOTAL_DISCIPLINAS) falla(ruta, `el árbol tiene ${hojas} disciplinas; deben ser ${TOTAL_DISCIPLINAS}`);
-    const conAgente = (arbol.match(/class="(?:fase |capa \S+ )?con-agente"/g) || []).length;
+    const conAgente = (arbol.match(/class="(?:fase |rama |capa \S+ )?con-agente"/g) || []).length;
     const etiquetas = (arbol.match(/class="tag agente"/g) || []).length;
     if (conAgente !== CON_AGENTE || etiquetas !== CON_AGENTE) falla(ruta, `el árbol marca ${conAgente} fases con agente de IA (${etiquetas} etiquetas); en .claude/agents/ hay ${CON_AGENTE}`);
     const d = (arbol.match(/<li class="d">/g) || []).length;
@@ -1333,11 +1349,11 @@ if (BROWSER) {
     if ((await pq.evaluate(() => getComputedStyle(document.querySelector('[data-buscar-dialogo]')).animationName)) !== 'none') falla('Reducir movimiento', 'la ventana del buscador se anima');
     await ctxBQ.close();
 
-    // Árbol de fases: en escritorio el tronco va de izquierda a derecha y en una columna angosta, de arriba abajo, sin
-    // salirse de su caja. El recorrido se abre con teclado y resalta sus disciplinas con algo más que color (peso y
+    // Árbol de fases: de arriba abajo en cualquier ancho (Andrés, 20 de diciembre de 2026: «en desktop y obvio mobile,
+    // vertical»), sin salirse de su caja; en escritorio, la descripción va al lado del nombre de la fase, no debajo. El recorrido se abre con teclado y resalta sus disciplinas con algo más que color (peso y
     // borde); el lector de pantalla oye la marca. Con el recorrido abierto, axe revisa el contraste en claro y oscuro.
     for (const [ruta, sel] of [['/', '#como-pienso'], ['/en/', '#como-pienso'], ['/como-pienso/', '#en-una-vista']]) {
-      for (const combo of [{ ancho: 1280, scheme: 'light', fila: true }, { ancho: 1366, scheme: 'dark', fila: true }, { ancho: 390, scheme: 'light', fila: false }, { ancho: 320, scheme: 'dark', fila: false }]) {
+      for (const combo of [{ ancho: 1280, scheme: 'light', lado: true }, { ancho: 1366, scheme: 'dark', lado: true }, { ancho: 390, scheme: 'light', lado: false }, { ancho: 320, scheme: 'dark', lado: false }]) {
         const donde = `Árbol de fases, ${ruta} en ${combo.ancho} px ${combo.scheme === 'dark' ? 'oscuro' : 'claro'}`;
         const ctxA = await browser.newContext({ viewport: { width: combo.ancho, height: 900 }, colorScheme: combo.scheme, reducedMotion: 'reduce' });
         const pa = await ctxA.newPage();
@@ -1348,12 +1364,19 @@ if (BROWSER) {
             const caja = sec.querySelector('.arbol').getBoundingClientRect();
             const tops = [...sec.querySelectorAll('.tronco > .fase')].map((f) => Math.round(f.getBoundingClientRect().top));
             const fuera = [...sec.querySelectorAll('.arbol *')].filter((e) => e.getBoundingClientRect().right > caja.right + 1).length;
-            return { tops, fuera };
+            const alLado = [...sec.querySelectorAll('.arbol .fase, .arbol .capa, .arbol .rama')].every((n) => {
+              const c = n.querySelector('.nodo-cab').getBoundingClientRect();
+              const d = n.querySelector('.nodo-desc').getBoundingClientRect();
+              return d.left >= c.right && Math.abs(d.top - c.top) <= 8;
+            });
+            const tramos = [...sec.querySelectorAll('.tramo')].map((p) => Math.round(p.getBoundingClientRect().top));
+            const primeras = [...sec.querySelectorAll('.tronco > .fase:first-child')].map((f) => Math.round(f.getBoundingClientRect().top));
+            return { tops, fuera, alLado, tramosArriba: tramos.length === 2 && tramos.every((t, n) => t < primeras[n]) };
           }, sel);
-          const enFila = forma.tops.every((t) => Math.abs(t - forma.tops[0]) <= 2);
-          const enColumna = forma.tops.every((t, n) => n === 0 || t > forma.tops[n - 1]);
-          if (combo.fila && !enFila) falla(donde, 'el tronco no va en una fila de izquierda a derecha');
-          if (!combo.fila && !enColumna) falla(donde, 'el tronco no va de arriba abajo en una columna angosta');
+          const enColumna = forma.tops.length === 6 && forma.tops.every((t, n) => n === 0 || t > forma.tops[n - 1]);
+          if (!enColumna) falla(donde, 'el tronco no va de arriba abajo');
+          if (!forma.tramosArriba) falla(donde, 'los rótulos Construir y Verificar no quedan arriba de su primera fase');
+          if (combo.lado && !forma.alLado) falla(donde, 'en escritorio, la descripción de alguna fase no queda al lado de su nombre');
           if (forma.fuera) falla(donde, `${forma.fuera} elementos se salen de la caja del árbol`);
           await pa.focus(`${sel} .arbol-rec summary`);
           await pa.keyboard.press('Enter');
