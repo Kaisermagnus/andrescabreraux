@@ -52,7 +52,7 @@ export const TRAYECTORIA = [
 ];
 
 // Fases del proceso de research de Nielsen Norman Group.
-const FASES = [
+export const FASES = [
   ['Descubrir', '¿Qué necesita la gente y por qué?', 'Entrevistas con personas usuarias y con stakeholders, grupos focales y benchmarking de usabilidad'],
   ['Explorar', '¿Cómo lo resolvemos bien?', 'Card sorting, tree testing, journey mapping y personas'],
   ['Probar', '¿Funciona antes de construirlo?', 'Pruebas de usabilidad moderadas y no moderadas, evaluación heurística y A/B testing'],
