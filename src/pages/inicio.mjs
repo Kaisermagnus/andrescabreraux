@@ -3,6 +3,7 @@ import { comprobante, cierre } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
+import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
 
@@ -279,10 +280,13 @@ ${t(`
 <section aria-labelledby="h-notas" class="sec" id="notas" data-sin-par>
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
   <div>
-    <a class="nota-card" href="/notas/podra-no-es-debera/">
+    <a class="nota-card con-ilu" href="/notas/podra-no-es-debera/">
+      ${ilustracion('podra')}
+      <div>
       <p class="nota-meta"><span class="tag norma">Regulación</span><time datetime="2026-11-16">16 de noviembre de 2026</time></p>
       <h3>«Podrá» no es «deberá»</h3>
       <p>En las Guías de Banxico, obligatorias el 14 de diciembre de 2026, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
+      </div>
     </a>
     ${cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])}
   </div>

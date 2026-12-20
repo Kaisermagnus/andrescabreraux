@@ -802,3 +802,34 @@ html.salto-directo{scroll-behavior:auto}
 /* 404 en los dos idiomas */
 .no-encontrada .sep{color:var(--ink-mute)}
 .no-encontrada [lang="en"] .dek{margin-top:28px}
+
+/* Portadas ilustradas de casos y notas (src/ilustraciones.mjs, Andrés, 20 de diciembre de 2026). Decorativas: el título
+   de la tarjeta dice qué es. El color sigue la procedencia del sistema y cambia solo con el tema. */
+.ilu{display:block;overflow:clip;background:var(--surface-2);container-type:inline-size}
+/* Alto según el ancho de la portada: 12:5 en tarjetas angostas y hasta 300 px en las anchas (recorta arriba y abajo) */
+.ilu svg{display:block;width:100%;height:clamp(140px,42cqi,300px)}
+.ilu .f,.ilu .muesca{fill:var(--surface-2)}
+.ilu .b-papel{fill:var(--surface)}
+.ilu .b-tinta{fill:var(--ink)}
+.ilu .b-linea{fill:var(--line-strong)}
+.ilu .b-suave{fill:var(--surface-3)}
+.ilu .b-norma{fill:var(--pine)}
+.ilu .s-norma{fill:var(--pine-soft)}
+.ilu .b-mia{fill:var(--copper)}
+.ilu .s-mia{fill:var(--copper-soft)}
+.ilu .b-dato{fill:var(--slate)}
+.ilu .corte{fill:none;stroke:var(--surface-2);stroke-width:2;stroke-dasharray:6 5}
+.ilu .traza{fill:none;stroke:var(--pine);stroke-width:2;stroke-dasharray:5 5}
+.ilu .trazo{fill:none;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .palomita{fill:none;stroke:var(--slate-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ilu .lente{fill:none;stroke:var(--ink);stroke-width:6}
+.ilu .mango{stroke:var(--ink);stroke-width:12;stroke-linecap:round}
+/* En la tarjeta de un caso, la portada va arriba y de orilla a orilla */
+.caso-feature>.ilu{--pad:clamp(22px,3vw,32px);margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 24px;border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;border-bottom:1px solid var(--line)}
+/* En la tarjeta de una nota, a la derecha en 4:3; en celular, arriba */
+.nota-card.con-ilu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,232px);gap:24px;align-items:center}
+.nota-card.con-ilu>.ilu{grid-column:2;grid-row:1;border-radius:var(--r-m)}
+.nota-card.con-ilu>.ilu svg{height:auto;aspect-ratio:4/3}
+.nota-card.con-ilu>div{grid-column:1;grid-row:1}
+@media (max-width:620px){.nota-card.con-ilu{grid-template-columns:1fr;gap:16px}.nota-card.con-ilu>.ilu{grid-column:1}.nota-card.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}.nota-card.con-ilu>div{grid-row:2}}
+@media (forced-colors:active){.ilu{display:none}}

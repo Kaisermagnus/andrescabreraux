@@ -15,6 +15,7 @@
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
+import { ilustracion, ILUSTRACIONES } from './ilustraciones.mjs';
 
 export const ALCANCES = [
   ['Módulo', 'Una función dentro de un producto.'],
@@ -59,7 +60,7 @@ const MAX_PARTICIPACION = 45;
 
 export const CASOS = {
   '00': {
-    href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
+    href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia', ilustracion: 'transferencias',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
@@ -141,6 +142,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
+    ...(c.ilustracion && !ILUSTRACIONES.includes(c.ilustracion) ? [`ilustración «${c.ilustracion}»`] : []),
     ...(c.participacion && !c.en?.participacion ? ['sin participación en inglés'] : []),
     ...[c.participacion, c.en?.participacion].filter((t) => t && t.length > MAX_PARTICIPACION).map((t) => `participación «${t}» de más de ${MAX_PARTICIPACION} caracteres`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
@@ -271,7 +273,8 @@ export function tarjetaCaso(id, i = 'es') {
   const l = L[i];
   const [nombre, partes] = c.entregable;
   const d = destino(i, c.href);
-  return `<a class="caso-feature" href="${d.href}"${hreflang(d)}>
+  return `<a class="caso-feature${c.ilustracion ? ' con-ilu' : ''}" href="${d.href}"${hreflang(d)}>
+      ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
       ${encabezado(id, i)}
       <h3 class="caso-t">${texto(id, 'titulo', i)}</h3>
       <p class="caso-d">${texto(id, 'descripcion', i)}</p>
