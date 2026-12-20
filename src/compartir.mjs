@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { site } from './site.mjs';
 import { esc } from './components.mjs';
-import { CASOS, nombreTema, trCasos } from './casos.mjs';
+import { CASOS, nombreTema } from './casos.mjs';
 import { ICONOS } from './iconos.mjs';
 import { PARES, idiomaDeRuta } from './i18n.mjs';
 
@@ -23,8 +23,8 @@ export const CARPETA = 'compartir';
 export const ESPECIALIDAD = { es: 'en pagos y servicios financieros', en: 'in payments and financial services' };
 const CIUDAD = { es: site.ciudad, en: 'Guadalajara, Jalisco, Mexico' };
 const L = {
-  es: { nota: 'Nota', participacion: 'Mi participación', simulado: 'Datos simulados', retro: 'Retrospectiva' },
-  en: { nota: 'Note', participacion: 'My role', simulado: 'Simulated data', retro: 'Retrospective' },
+  es: { nota: 'Nota', participacion: 'Mi participación', simulado: 'Datos simulados', retro: 'Retrospectiva', codigo: 'Código público' },
+  en: { nota: 'Note', participacion: 'My role', simulado: 'Simulated data', retro: 'Retrospective', codigo: 'Public code' },
 };
 
 /**
@@ -142,10 +142,11 @@ const conHuella = (t, base) => {
   return { ...t, base, huella, archivo: `${base}.${huella}.png` };
 };
 
-/** Tarjeta de un caso con página: «Portfolio · Tema», su etiqueta (simulado, en curso o retrospectiva), título y participación. */
+/** Tarjeta de un caso con página: «Portfolio · Tema», su etiqueta (simulado, código público o retrospectiva), título y participación.
+ *  Sin estado (Andrés, 20 de diciembre de 2026: «todavía no publico el sitio web en mi dominio personal»). */
 function tarjetaDeCaso(id, i) {
   const c = CASOS[id];
-  const etiqueta = c.retro ? `${L[i].retro} · ${c.retro}` : c.estado ? trCasos(i, c.estado) : L[i].simulado;
+  const etiqueta = c.retro ? `${L[i].retro} · ${c.retro}` : c.codigoPublico ? L[i].codigo : L[i].simulado;
   const participacion = i === 'en' ? c.en.participacion : c.participacion;
   return {
     i, tipo: 'pagina', caso: id, icono: c.icono,

@@ -20,6 +20,12 @@ const BROWSER = !process.argv.includes('--sin-navegador');
 const errores = [];
 const falla = (donde, que) => errores.push(`${donde}: ${que}`);
 
+// Apariencia (desde el 20 de diciembre de 2026): el botón del encabezado abre un menú con Sistema, Claro y Oscuro.
+async function elegirTema(page, nombre) {
+  await page.locator('.site-head .tema-abrir').click();
+  await page.locator('.tema-menu').getByRole('button', { name: nombre, exact: true }).click();
+}
+
 async function archivos(dir, filtro = () => true) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -537,20 +543,57 @@ if (BROWSER) {
     if (r404.status() !== 404) falla('/no-existe/', `debería responder 404 y respondió ${r404.status()}`);
     // Apariencia: el interruptor cambia el tema y se recuerda
     await page.goto(base + '/');
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     await page.reload();
     if ((await page.getAttribute('html', 'data-theme')) !== 'dark') falla('Apariencia', 'el modo oscuro no se aplica o no se recuerda');
     // El cambio se funde en unos 260 ms: se espera a que termine antes de medir
     const temaEs = (t) => page.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, t, { timeout: 2000 }).then(() => true, () => false);
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     if (!(await temaEs('light'))) falla('Apariencia', 'el modo claro no se aplica');
     await page.waitForTimeout(400);
     const fondoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     if (!(await temaEs('dark'))) falla('Apariencia', 'el modo oscuro no se aplica al pulsarlo');
     await page.waitForTimeout(400);
     const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
+    // El menú de apariencia del encabezado: el botón muestra el ícono de lo elegido, abre con teclado en la opción
+    // elegida, las flechas recorren sin cambiar el tema, Escape cierra y regresa el foco, y tocar fuera también cierra.
+    {
+      const abrirTema = page.locator('.site-head .tema-abrir');
+      const menuTema = page.locator('.tema-menu');
+      const iconos = () => page.evaluate(() => [...document.querySelectorAll('.tema-abrir .tema-ico')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.dataset.icono).join(', '));
+      if ((await iconos()) !== 'oscuro') falla('Apariencia', `el botón del encabezado muestra «${await iconos()}» en lugar del ícono de oscuro`);
+      if (await menuTema.isVisible()) falla('Apariencia', 'el menú queda abierto después de elegir');
+      await abrirTema.focus();
+      await page.keyboard.press('Enter');
+      if ((await abrirTema.getAttribute('aria-expanded')) !== 'true' || !(await menuTema.isVisible())) falla('Apariencia', 'el botón del encabezado no abre el menú con Enter');
+      const enfocada = () => page.evaluate(() => document.activeElement?.getAttribute('data-valor') ?? document.activeElement?.className);
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', `al abrir, el foco no va a la opción elegida (va a ${await enfocada()})`);
+      for (const [tema, nombre] of [['dark', 'oscuro'], ['light', 'claro']]) {
+        if (tema === 'light') {
+          await page.keyboard.press('Escape');
+          await elegirTema(page, 'Claro');
+          await temaEs('light');
+          await page.waitForTimeout(400);
+          await abrirTema.click();
+        }
+        const axeTema = await new AxeBuilder({ page }).include('.tema').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axeTema.violations) falla(`Apariencia, menú abierto (${nombre})`, `accesibilidad ${v.id}: ${v.help}`);
+      }
+      await page.keyboard.press('ArrowDown');
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', 'la flecha hacia abajo no pasa a la siguiente opción');
+      if (!(await temaEs('light'))) falla('Apariencia', 'recorrer las opciones con flechas no debe cambiar el tema');
+      await page.keyboard.press('Escape');
+      if (await menuTema.isVisible()) falla('Apariencia', 'Escape no cierra el menú');
+      if (!(await abrirTema.evaluate((b) => b === document.activeElement))) falla('Apariencia', 'al cerrar con Escape, el foco no regresa al botón');
+      await abrirTema.click();
+      await page.mouse.click(5, 400);
+      if (await menuTema.isVisible()) falla('Apariencia', 'tocar fuera no cierra el menú');
+      await elegirTema(page, 'Oscuro');
+      await temaEs('dark');
+      await page.waitForTimeout(400);
+    }
     // Mapa del ecosistema: se maneja con teclado, anuncia el cambio y sigue accesible con un riel activo
     const riel = page.getByRole('button', { name: 'Tarjeta presente', exact: true });
     await riel.focus();
@@ -561,7 +604,7 @@ if (BROWSER) {
     if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
     if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
     for (const tema of ['Claro', 'Oscuro']) {
-      await page.getByRole('button', { name: tema }).click();
+      await elegirTema(page, tema);
       await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
@@ -778,7 +821,7 @@ if (BROWSER) {
       await ctxC.close();
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     await page.waitForTimeout(400);
     for (const [ruta, maximo, archivo] of [['/cv/resume/', 1, 'Andres-Cabrera-Resume'], ['/cv/', 3, 'Andres-Cabrera-CV']]) {
       await page.goto(base + ruta);
@@ -818,7 +861,7 @@ if (BROWSER) {
     const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
     const quieto = await ctxQuieto.newPage();
     await quieto.goto(base + '/');
-    await quieto.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };

@@ -35,8 +35,9 @@ const T = {
     saltar: 'Ir al contenido',
     secciones: 'Secciones',
     cambiar: 'Idioma',
-    pieFrase: '¿Tu producto cobra, paga o transfiere dinero? Hablemos.',
-    pie: [['/sobre-mi/', 'Sobre mí'], ['/como-pienso/', 'Cómo pienso'], ['/trabajemos/', 'Trabajemos']],
+    grupos: ['Conóceme', 'Contáctame', 'Sobre el sitio'],
+    conoceme: [['/sobre-mi/', 'Sobre mí'], ['/como-pienso/', 'Cómo pienso']],
+    trabajemos: 'Trabajemos',
     linkedin: 'LinkedIn',
     privacidad: 'Aviso de privacidad',
     accesibilidad: 'Accesibilidad',
@@ -46,13 +47,15 @@ const T = {
     actualizado: (f) => `Actualizado el ${f}.`,
     apariencia: 'Apariencia',
     temas: ['Sistema', 'Claro', 'Oscuro'],
+    temaNota: 'Sistema sigue la configuración de tu dispositivo.',
   },
   en: {
     saltar: 'Skip to content',
     secciones: 'Sections',
     cambiar: 'Language',
-    pieFrase: 'Does your product collect, pay or move money? Let’s talk.',
-    pie: [['/sobre-mi/', 'About me'], ['/como-pienso/', 'How I think'], ['/trabajemos/', 'Work with me'], ['/notas/', 'Notes']],
+    grupos: ['Get to know me', 'Get in touch', 'About this site'],
+    conoceme: [['/sobre-mi/', 'About me'], ['/como-pienso/', 'How I think'], ['/notas/', 'Notes']],
+    trabajemos: 'Work with me',
     linkedin: 'LinkedIn',
     privacidad: 'Privacy notice',
     accesibilidad: 'Accessibility',
@@ -62,10 +65,39 @@ const T = {
     actualizado: (f) => `Updated ${f}.`,
     apariencia: 'Appearance',
     temas: ['System', 'Light', 'Dark'],
+    temaNota: 'System follows your device’s setting.',
   },
 };
 
 const ICO_IDIOMA = '<svg aria-hidden="true" class="idioma-ico" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg>';
+
+// Íconos de apariencia: medio círculo (sigue al sistema), sol (claro) y luna (oscuro). Decorativos: el nombre va en texto.
+const ICO_TEMA = {
+  sistema: '<svg aria-hidden="true" class="tema-ico" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.75"/><path class="lleno" d="M10 3.25a6.75 6.75 0 0 1 0 13.5z"/></svg>',
+  claro: '<svg aria-hidden="true" class="tema-ico" focusable="false" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.25"/><path d="M10 2.5v1.75M10 15.75v1.75M2.5 10h1.75M15.75 10h1.75M4.7 4.7l1.24 1.24M14.06 14.06l1.24 1.24M4.7 15.3l1.24-1.24M14.06 5.94l1.24-1.24"/></svg>',
+  oscuro: '<svg aria-hidden="true" class="tema-ico" focusable="false" viewBox="0 0 20 20"><path d="M15.9 12.6A6.75 6.75 0 0 1 7.4 4.1a6.75 6.75 0 1 0 8.5 8.5z"/></svg>',
+};
+const ICO_PALOMA = '<svg aria-hidden="true" class="tema-si" focusable="false" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg>';
+
+/**
+ * Apariencia en el encabezado (Andrés, 20 de diciembre de 2026: «¿no hay manera de ponerlo en la parte superior pero sin
+ * saturar?»). Un solo botón con el ícono de la apariencia actual abre un menú corto con las tres opciones. Sin
+ * JavaScript no se muestra: el tema sigue al sistema. En celular va al final del renglón del menú.
+ */
+function apariencia(i) {
+  const t = T[i];
+  const valores = ['sistema', 'claro', 'oscuro'];
+  return `<div class="tema" data-tema hidden>
+      <button type="button" class="tema-abrir" aria-expanded="false" aria-controls="tema-menu" aria-label="${t.apariencia}">${valores.map((v) => ICO_TEMA[v].replace('class="tema-ico"', `class="tema-ico" data-icono="${v}"`)).join('')}</button>
+      <div class="tema-menu" id="tema-menu" hidden>
+        <p class="tema-t" id="tema-t">${t.apariencia}</p>
+        <div class="tema-opciones" role="group" aria-labelledby="tema-t">
+          ${valores.map((v, n) => `<button type="button" data-valor="${v}" aria-pressed="${v === 'sistema'}">${ICO_TEMA[v]}<span>${t.temas[n]}</span>${ICO_PALOMA}</button>`).join('\n          ')}
+        </div>
+        <p class="tema-nota">${t.temaNota}</p>
+      </div>
+    </div>`;
+}
 
 /**
  * Selector de idioma: un enlace al par de la página, con el nombre del otro idioma escrito en ese idioma
@@ -107,34 +139,38 @@ function encabezado(path, i, cambio) {
     </nav>
     ${botonBuscar(path, i)}
     ${selector(i, cambio)}
+    ${apariencia(i)}
   </div>
 </header>`;
 }
 
+/**
+ * Pie (Andrés, 20 de diciembre de 2026): sin la frase de Contacto, que repetía la llamada a la acción de arriba, y con
+ * los enlaces separados por tipo: conocerme, contactarme y lo que rige el sitio. Debajo, la letra pequeña.
+ */
 function pie(i) {
   const t = T[i];
-  const links = t.pie.map(([ruta, texto]) => `<li>${enlace(i, ruta, texto)}</li>`).join('\n      ');
+  const grupo = (n, items) => `<div class="foot-grupo">
+        <p class="foot-t" id="pie-${n}">${t.grupos[n]}</p>
+        <ul class="foot-links" aria-labelledby="pie-${n}">
+          ${items.map((x) => `<li>${x}</li>`).join('\n          ')}
+        </ul>
+      </div>`;
   return `<footer class="site-foot" lang="${IDIOMAS[i].lang}">
   <div class="wrap">
-    <p class="foot-contact">${t.pieFrase}</p>
-    <ul class="foot-links">
-      ${links}
-      <li>${enlacePreguntas(undefined, i)}</li>
-      <li><a href="${site.linkedin}" rel="me">${t.linkedin}</a></li>
-      <li>${enlace(i, '/privacidad/', t.privacidad)}</li>
-      <li>${enlace(i, '/accesibilidad/', t.accesibilidad)}</li>
-      <li><a href="${site.repo}">${t.codigo}</a></li>
-    </ul>
-    <p>${t.ficticio}</p>
-    <p>${t.opiniones}</p>
-    <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, site.actualizado))}</p>
-    <div class="apariencia" data-apariencia hidden>
-      <span class="apariencia-l" id="apariencia-l">${t.apariencia}</span>
-      <div class="toggle" role="group" aria-labelledby="apariencia-l">
-        <button type="button" data-valor="sistema" aria-pressed="true">${t.temas[0]}</button>
-        <button type="button" data-valor="claro" aria-pressed="false">${t.temas[1]}</button>
-        <button type="button" data-valor="oscuro" aria-pressed="false">${t.temas[2]}</button>
+    <div class="foot-cols">
+      <div class="foot-marca">
+        <p class="foot-nombre">${site.nombre}</p>
+        <p>${site.titular} ${ESPECIALIDAD[i]}.</p>
       </div>
+      ${grupo(0, t.conoceme.map(([ruta, texto]) => enlace(i, ruta, texto)))}
+      ${grupo(1, [`<a href="${site.linkedin}" rel="me">${t.linkedin}</a>`, enlace(i, '/trabajemos/', t.trabajemos), enlacePreguntas(undefined, i)])}
+      ${grupo(2, [enlace(i, '/privacidad/', t.privacidad), enlace(i, '/accesibilidad/', t.accesibilidad), `<a href="${site.repo}">${t.codigo}</a>`])}
+    </div>
+    <div class="foot-legal">
+      <p>${t.ficticio}</p>
+      <p>${t.opiniones}</p>
+      <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, site.actualizado))}</p>
     </div>
   </div>
 </footer>`;

@@ -75,7 +75,7 @@ export const CASOS = {
     },
   },
   '01': {
-    href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', estado: 'En curso',
+    href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', codigoPublico: true,
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
@@ -169,7 +169,7 @@ const EN = new Map([
   ['Documento de requisitos', 'Requirements document'], ['El sitio en producción', 'The site in production'],
   // Plataformas, estados, etapas de la norma y temas
   ['App móvil', 'Mobile app'], ['Sitio web', 'Website'], ['Terminal MPOS', 'MPOS terminal'],
-  ['En curso', 'In progress'], ['En preparación', 'Coming soon'],
+  ['En preparación', 'Coming soon'],
   ['Inicio', 'Start'], ['Captura', 'Entry'], ['Revisión', 'Review'], ['Notificación', 'Notification'],
   ['Marca personal', 'Personal brand'], ['Crédito personal', 'Personal credit'], ['Recursos humanos', 'Human resources'],
   ['App móvil y web', 'Mobile app and web'],

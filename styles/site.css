@@ -25,11 +25,21 @@
 /* Encabezado en pantallas angostas: tres enlaces sin desbordar */
 @media (max-width:480px){.brand{font-size:18px}.nav{gap:12px}.nav a{font-size:14px}}
 
-/* Pie */
-.foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
-.foot-links li{margin:0}
+/* Pie (20 de diciembre de 2026): quién soy y tres grupos de enlaces por tipo; debajo, separada por una línea, la letra
+   pequeña. Cuatro columnas en escritorio, dos en tableta y una en celular. Cada enlace mide 24 px de alto o más. */
+.site-foot .wrap{gap:0}
 .site-foot p{margin:0}
-.foot-contact{font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.25;color:var(--ink);margin:0 0 4px}
+.foot-cols{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:28px 32px;padding-bottom:28px}
+.foot-nombre{font-family:var(--font-serif);font-weight:500;font-size:20px;line-height:1.25;color:var(--ink);margin:0 0 6px!important}
+.foot-marca p:not(.foot-nombre){max-width:30ch;color:var(--ink-soft)}
+.foot-t{font:600 12.5px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px!important}
+.foot-links{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.foot-links li{margin:0}
+.foot-links a{display:inline-block;padding:3px 0;line-height:1.4}
+.foot-legal{display:grid;gap:8px;padding-top:22px;border-top:1px solid var(--line);font-size:13.5px}
+.foot-legal p{max-width:96ch}
+@media (max-width:860px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-marca{grid-column:1/-1}}
+@media (max-width:360px){.foot-cols{grid-template-columns:minmax(0,1fr);gap:24px}}
 
 /* Portfolio: entregables de punta a punta */
 .estado{display:inline-block;font:600 12.5px/1 var(--font-sans);padding:5px 8px;border-radius:var(--r-xs);white-space:nowrap;border:1px solid var(--line-strong);color:var(--ink-soft)}
@@ -626,7 +636,7 @@ main:focus{outline:none}
   .site-head .wrap{flex-wrap:wrap;row-gap:2px;min-height:0;height:var(--alto-cabecera);padding-top:8px;padding-bottom:6px}
   .buscar-abrir{order:2;box-sizing:border-box;height:42px;padding:0 11px;border-color:var(--line)}
   .buscar-abrir .buscar-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .nav{order:3;flex-basis:100%;gap:20px;height:36px}
+  .nav{order:3;flex:1 0 calc(100% - 60px);gap:20px;height:36px}
   .nav a{line-height:24px}
   html{scroll-padding-top:calc(var(--alto-cabecera) + 20px)}
 }
@@ -775,6 +785,35 @@ main:focus{outline:none}
   .idioma-cambio .idioma-ico,.buscar-abrir .atajo{display:none}
 }
 @media print{.idioma-cambio,.idioma-aviso{display:none!important}}
+
+/* Apariencia en el encabezado (20 de diciembre de 2026): un botón redondo con el ícono de la apariencia actual y un menú
+   corto. En escritorio va al final del renglón; en celular, al final del renglón del menú, con 36 px de alto. */
+.tema{position:relative;flex:none;display:flex}
+.tema[hidden]{display:none}
+.tema-abrir{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:transparent;color:var(--ink-soft);cursor:pointer}
+.tema-abrir:hover,.tema-abrir[aria-expanded="true"]{color:var(--ink);border-color:var(--control)}
+.tema-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tema-ico .lleno{fill:currentColor;stroke:none}
+.tema-abrir .tema-ico{display:none}
+.tema:not([data-actual]) .tema-abrir [data-icono="sistema"],.tema[data-actual="sistema"] .tema-abrir [data-icono="sistema"],
+.tema[data-actual="claro"] .tema-abrir [data-icono="claro"],.tema[data-actual="oscuro"] .tema-abrir [data-icono="oscuro"]{display:block}
+.tema-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:220px;box-sizing:border-box;padding:12px 8px 10px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:var(--ink);box-shadow:0 18px 40px -22px rgba(16,26,30,.5)}
+.tema-menu[hidden]{display:none}
+.tema-t{margin:0 8px 8px;font:600 12.5px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.tema-opciones{display:grid;gap:2px}
+.tema-opciones button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:var(--r-s);background:transparent;color:var(--ink-soft);font:500 15px/1.2 var(--font-sans);text-align:left;cursor:pointer}
+.tema-opciones button span{flex:1}
+.tema-opciones button[aria-pressed="true"]{color:var(--ink);font-weight:600;background:var(--surface-2)}
+.tema-si{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.tema-opciones button[aria-pressed="true"] .tema-si{visibility:visible}
+.tema-nota{margin:8px 10px 0;font-size:13px;line-height:1.4;color:var(--ink-mute)}
+@media (hover:hover){.tema-opciones button:hover{color:var(--ink);background:var(--surface-2)}}
+.tema-opciones button:active{color:var(--ink);background:var(--surface-3)}
+@media (max-width:560px){
+  .tema{order:4}
+  .tema-abrir{width:36px;height:36px;border-color:var(--line)}
+}
+@media print{.tema{display:none!important}}
 
 /* Aviso de idioma: solo aparece cuando el script marcó <html data-ofrecer-idioma> antes de pintar (nada se mueve).
    No tapa contenido ni sigue al scroll; se va al elegir. */
