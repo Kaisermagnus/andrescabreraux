@@ -20,6 +20,12 @@ const BROWSER = !process.argv.includes('--sin-navegador');
 const errores = [];
 const falla = (donde, que) => errores.push(`${donde}: ${que}`);
 
+// Apariencia (desde el 20 de diciembre de 2026): el botón del encabezado abre un menú con Sistema, Claro y Oscuro.
+async function elegirTema(page, nombre) {
+  await page.locator('.site-head .tema-abrir').click();
+  await page.locator('.tema-menu').getByRole('button', { name: nombre, exact: true }).click();
+}
+
 async function archivos(dir, filtro = () => true) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -141,6 +147,35 @@ for (const portada of ['/', '/en/']) {
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Cada riel o hilo dice en qué
+// canal y en qué tipo de institución lo aplicó; nada de estaciones unidas por una línea (hacían creer que la Cooperativa
+// era parte del checkout) ni frase de remate (los usuarios no la entendían). La tabla repite lo mismo como matriz y las dos
+// deben coincidir. El caso, si hay, lleva el rótulo de «Lo que hago».
+for (const portada of ['/', '/en/']) {
+  const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
+  if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
+  if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
+  const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  if (recorridos.length !== 9) falla(portada, `el Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${recorridos.length}`);
+  const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
+  const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
+  if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);
+  for (const r of recorridos) {
+    const id = (r.match(/data-recorrido="([^"]+)"/) || [])[1];
+    const filas = [...r.matchAll(/<div><dt>([^<]+)<\/dt><dd><ul class="chips">((?:<li class="chip">[^<]+<\/li>)+)<\/ul><\/dd><\/div>/g)];
+    if (!/<\/h3>\s*<dl class="recorrido-donde">/.test(r) || filas.length !== 2) falla(portada, `el riel ${id} del Mapa debe decir en qué canal y en qué institución, justo bajo su título`);
+    if (!/<\/dl>\s*<p class="recorrido-n">[^<]+<\/p>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
+      falla(portada, `el riel ${id} del Mapa lleva algo más que canal, institución, módulos y caso`);
+    }
+    const chips = filas.flatMap((f) => [...f[2].matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]));
+    const fila = (tabla.match(new RegExp(`<tr data-fila="${id}">[\\s\\S]*?<\\/tr>`)) || [])[0] ?? '';
+    const marcadas = [...fila.matchAll(/<td class="(si|no)">/g)].map((m, n) => (m[1] === 'si' ? columnas[n] : null)).filter(Boolean);
+    if (chips.join(' · ') !== marcadas.join(' · ')) falla(portada, `el riel ${id} dice «${chips.join(', ')}» y la tabla marca «${marcadas.join(', ')}»`);
+  }
+  if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
+}
+
 // «Lo que hago» (Andrés, 11 y 13 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve,
 // lo que hago en 3 bullets, sus métodos y herramientas y el caso donde se ve aplicado (un enlace a una página de caso que existe). Sin siglas que se lean de otra forma
 // («PRD» se confunde con un partido político) ni «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
@@ -172,6 +207,78 @@ for (const portada of ['/', '/en/']) {
   }
   const sigla = textoPlano(sec).match(/\bPRDs?\b|trazabilidad|traceability/i);
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
+}
+
+// Árbol de fases (Andrés, 20 de diciembre de 2026: «verlo como un árbol, como mis skills»). La portada (/ y /en/) y
+// Cómo pienso dibujan el mismo árbol desde src/marco.mjs: 11 fases (6 en el tronco, 2 capas y 3 según el proyecto) y
+// 50 disciplinas, en listas HTML. Qué fase tiene agente de IA sale de .claude/agents/: cada archivo cuenta, y ninguna
+// marca se escribe a mano. El recorrido de la decisión de Banxico marca y nombra las mismas disciplinas que la página.
+// Palabras: «agente de IA» (en banca, un agente es una persona) y nunca «vertical» ni «skill».
+// Cada fase trae su descripción corta, de 30 palabras o menos (Andrés, 20 de diciembre de 2026), y el tronco va en dos
+// tramos rotulados: Construir (fases 1 a 4) y Verificar (5 y 6).
+{
+  const { FASES, TRONCO, TOTAL_DISCIPLINAS, CON_AGENTE, disciplinasDe } = await import('../src/marco.mjs');
+  for (const f of FASES) {
+    for (const i of ['es', 'en']) {
+      const n = (f.desc?.[i] ?? '').trim().split(/\s+/).filter(Boolean).length;
+      if (!n) falla('Árbol de fases', `la fase «${f.es}» no tiene descripción corta en ${i === 'en' ? 'inglés' : 'español'}`);
+      else if (n > 30) falla('Árbol de fases', `la descripción de «${f.es}» en ${i === 'en' ? 'inglés' : 'español'} tiene ${n} palabras; el máximo es 30`);
+    }
+  }
+  const agentes = (await readdir(join(ROOT, '.claude', 'agents'))).filter((f) => f.endsWith('.md'));
+  if (CON_AGENTE !== agentes.length) falla('Árbol de fases', `hay ${agentes.length} agentes en .claude/agents/ y ${CON_AGENTE} fases marcadas con agente de IA`);
+  const marcadas = FASES.flatMap(disciplinasDe).filter((d) => d.d);
+  const palabras = (ruta, texto) => {
+    if (ruta.startsWith('/en/')) {
+      const suelto = texto.match(/.{0,30}(?<!\bAI )\bagents?\b.{0,20}/i);
+      if (suelto) falla(ruta, `dice «agent» sin «AI» («${suelto[0].trim()}»)`);
+    } else {
+      const suelto = texto.match(/.{0,30}\bagentes?\b(?! de IA).{0,20}/i);
+      if (suelto) falla(ruta, `dice «agente» sin «de IA» («${suelto[0].trim()}»): en banca, un agente es una persona`);
+    }
+    const prohibida = texto.match(/.{0,30}\b(verticales?|skills?)\b.{0,20}/i);
+    if (prohibida) falla(ruta, `el marco dice «${prohibida[1]}» («${prohibida[0].trim()}»): en el sitio son fases y disciplinas`);
+  };
+  for (const ruta of ['/', '/en/', '/como-pienso/']) {
+    const h = html.get(ruta) ?? '';
+    const arbol = (h.match(/<details class="arbol-rec">[\s\S]*?<p class="arbol-nota">[\s\S]*?<\/p>/) || [])[0] ?? '';
+    if (!arbol) { falla(ruta, 'no tiene el árbol de fases'); continue; }
+    const fases = (arbol.match(/<h3>/g) || []).length;
+    if (fases !== FASES.length) falla(ruta, `el árbol tiene ${fases} fases; deben ser ${FASES.length}`);
+    if ((arbol.match(/<li class="fase[ "]/g) || []).length !== TRONCO.length || !/<ol class="tronco" role="list"/.test(arbol)) falla(ruta, `el tronco del árbol no es una lista ordenada de ${TRONCO.length} fases`);
+    const en = ruta.startsWith('/en/');
+    const tramos = [...arbol.matchAll(/<p class="tramo"><span>([^<]+)<\/span><\/p>\s*<ol class="tronco"[^>]*>([\s\S]*?)<\/ol>/g)].map((m) => [m[1], (m[2].match(/<li class="fase[ "]/g) || []).length]);
+    const esperados = [[en ? 'Build' : 'Construir', TRONCO.filter((f) => f.tramo === 'construir').length], [en ? 'Verify' : 'Verificar', TRONCO.filter((f) => f.tramo === 'verificar').length]];
+    if (JSON.stringify(tramos) !== JSON.stringify(esperados)) falla(ruta, `el tronco no va en sus dos tramos rotulados (${esperados.map(([t, n]) => `${t}: ${n} fases`).join(', ')})`);
+    const descs = [...arbol.matchAll(/<p class="nodo-desc">([^<]+)<\/p>/g)].map((m) => m[1]);
+    const faltan = FASES.filter((f) => !descs.includes(f.desc[en ? 'en' : 'es'].replace(/&/g, '&amp;')));
+    if (descs.length !== FASES.length || faltan.length) falla(ruta, `el árbol no muestra la descripción corta de cada fase (${faltan.map((f) => f.es).join(', ') || `${descs.length} de ${FASES.length}`})`);
+    const hojas = (arbol.match(/<li(?: class="d")?>(?!<h3>)/g) || []).length;
+    if (hojas !== TOTAL_DISCIPLINAS) falla(ruta, `el árbol tiene ${hojas} disciplinas; deben ser ${TOTAL_DISCIPLINAS}`);
+    const conAgente = (arbol.match(/class="(?:fase |rama |capa \S+ )?con-agente"/g) || []).length;
+    const etiquetas = (arbol.match(/class="tag agente"/g) || []).length;
+    if (conAgente !== CON_AGENTE || etiquetas !== CON_AGENTE) falla(ruta, `el árbol marca ${conAgente} fases con agente de IA (${etiquetas} etiquetas); en .claude/agents/ hay ${CON_AGENTE}`);
+    const d = (arbol.match(/<li class="d">/g) || []).length;
+    if (d !== marcadas.length) falla(ruta, `el recorrido marca ${d} disciplinas en el árbol; la decisión tocó ${marcadas.length}`);
+    const cuenta = textoPlano((arbol.match(/<div class="arbol-rec-c">([\s\S]*?)<\/div>/) || [])[1] ?? '');
+    for (const m of marcadas) if (!cuenta.includes(m[ruta.startsWith('/en/') ? 'en' : 'es'])) falla(ruta, `el recorrido no nombra «${m.es}» en su texto: sin él, quien no ve el resaltado no sabe cuáles son`);
+    if (!/<details class="arbol-rec">\s*<summary>[^<]+<\/summary>/.test(arbol)) falla(ruta, 'el recorrido no abre con un <summary> nativo');
+    palabras(ruta, textoPlano(arbol));
+  }
+  const cp = html.get('/como-pienso/') ?? '';
+  for (const f of FASES) {
+    const sec = (cp.match(new RegExp(`<section[^>]*class="sec" id="${f.id}">[\\s\\S]*?</section>`)) || [])[0] ?? '';
+    if (!sec) { falla('/como-pienso/', `falta la sección de la fase «${f.es}» (#${f.id})`); continue; }
+    const tarjetas = [...sec.matchAll(/<p class="autores"><span class="org">[^<]+<\/span> · ([^<]+)<\/p>\s*<p>[^<]+<\/p>\s*<p class="aplico"><b>La pregunta:<\/b> ¿?[^<]+\?<\/p>/g)];
+    if (tarjetas.length !== disciplinasDe(f).length) falla('/como-pienso/', `#${f.id}: ${tarjetas.length} de ${disciplinasDe(f).length} disciplinas traen su organización, sus autores y su pregunta`);
+    for (const t of tarjetas) if (t[1].split(', ').length !== 5) falla('/como-pienso/', `#${f.id}: una disciplina no trae cinco autores («${t[1]}»)`);
+    const enlaceAgente = (sec.match(new RegExp(`href="${site.repo}/blob/main/\\.claude/agents/([^"]+)"`)) || [])[1];
+    if (Boolean(f.agente) !== Boolean(enlaceAgente)) falla('/como-pienso/', `#${f.id}: ${f.agente ? 'falta el enlace a su agente de IA' : 'enlaza a un agente que no existe'}`);
+    else if (enlaceAgente && !agentes.includes(enlaceAgente)) falla('/como-pienso/', `#${f.id}: enlaza a .claude/agents/${enlaceAgente}, que no existe`);
+  }
+  const miradas = ((cp.match(/<ol class="miradas"[^>]*>([\s\S]*?)<\/ol>/) || [])[1]?.match(/<li>/g) || []).length;
+  if (miradas !== marcadas.length) falla('/como-pienso/', `la decisión recorrida tiene ${miradas} miradas; el árbol marca ${marcadas.length}`);
+  palabras('/como-pienso/', textoPlano((cp.match(/<main[\s\S]*<\/main>/) || [])[0] ?? cp));
 }
 
 // Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
@@ -511,20 +618,57 @@ if (BROWSER) {
     if (r404.status() !== 404) falla('/no-existe/', `debería responder 404 y respondió ${r404.status()}`);
     // Apariencia: el interruptor cambia el tema y se recuerda
     await page.goto(base + '/');
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     await page.reload();
     if ((await page.getAttribute('html', 'data-theme')) !== 'dark') falla('Apariencia', 'el modo oscuro no se aplica o no se recuerda');
     // El cambio se funde en unos 260 ms: se espera a que termine antes de medir
     const temaEs = (t) => page.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, t, { timeout: 2000 }).then(() => true, () => false);
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     if (!(await temaEs('light'))) falla('Apariencia', 'el modo claro no se aplica');
     await page.waitForTimeout(400);
     const fondoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    await page.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(page, 'Oscuro');
     if (!(await temaEs('dark'))) falla('Apariencia', 'el modo oscuro no se aplica al pulsarlo');
     await page.waitForTimeout(400);
     const fondoOscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (fondoClaro === fondoOscuro) falla('Apariencia', 'el fondo no cambia entre claro y oscuro');
+    // El menú de apariencia del encabezado: el botón muestra el ícono de lo elegido, abre con teclado en la opción
+    // elegida, las flechas recorren sin cambiar el tema, Escape cierra y regresa el foco, y tocar fuera también cierra.
+    {
+      const abrirTema = page.locator('.site-head .tema-abrir');
+      const menuTema = page.locator('.tema-menu');
+      const iconos = () => page.evaluate(() => [...document.querySelectorAll('.tema-abrir .tema-ico')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.dataset.icono).join(', '));
+      if ((await iconos()) !== 'oscuro') falla('Apariencia', `el botón del encabezado muestra «${await iconos()}» en lugar del ícono de oscuro`);
+      if (await menuTema.isVisible()) falla('Apariencia', 'el menú queda abierto después de elegir');
+      await abrirTema.focus();
+      await page.keyboard.press('Enter');
+      if ((await abrirTema.getAttribute('aria-expanded')) !== 'true' || !(await menuTema.isVisible())) falla('Apariencia', 'el botón del encabezado no abre el menú con Enter');
+      const enfocada = () => page.evaluate(() => document.activeElement?.getAttribute('data-valor') ?? document.activeElement?.className);
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', `al abrir, el foco no va a la opción elegida (va a ${await enfocada()})`);
+      for (const [tema, nombre] of [['dark', 'oscuro'], ['light', 'claro']]) {
+        if (tema === 'light') {
+          await page.keyboard.press('Escape');
+          await elegirTema(page, 'Claro');
+          await temaEs('light');
+          await page.waitForTimeout(400);
+          await abrirTema.click();
+        }
+        const axeTema = await new AxeBuilder({ page }).include('.tema').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        for (const v of axeTema.violations) falla(`Apariencia, menú abierto (${nombre})`, `accesibilidad ${v.id}: ${v.help}`);
+      }
+      await page.keyboard.press('ArrowDown');
+      if ((await enfocada()) !== 'oscuro') falla('Apariencia', 'la flecha hacia abajo no pasa a la siguiente opción');
+      if (!(await temaEs('light'))) falla('Apariencia', 'recorrer las opciones con flechas no debe cambiar el tema');
+      await page.keyboard.press('Escape');
+      if (await menuTema.isVisible()) falla('Apariencia', 'Escape no cierra el menú');
+      if (!(await abrirTema.evaluate((b) => b === document.activeElement))) falla('Apariencia', 'al cerrar con Escape, el foco no regresa al botón');
+      await abrirTema.click();
+      await page.mouse.click(5, 400);
+      if (await menuTema.isVisible()) falla('Apariencia', 'tocar fuera no cierra el menú');
+      await elegirTema(page, 'Oscuro');
+      await temaEs('dark');
+      await page.waitForTimeout(400);
+    }
     // Mapa del ecosistema: se maneja con teclado, anuncia el cambio y sigue accesible con un riel activo
     const riel = page.getByRole('button', { name: 'Tarjeta presente', exact: true });
     await riel.focus();
@@ -535,7 +679,7 @@ if (BROWSER) {
     if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
     if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
     for (const tema of ['Claro', 'Oscuro']) {
-      await page.getByRole('button', { name: tema }).click();
+      await elegirTema(page, tema);
       await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
@@ -752,7 +896,7 @@ if (BROWSER) {
       await ctxC.close();
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
-    await page.getByRole('button', { name: 'Claro' }).click();
+    await elegirTema(page, 'Claro');
     await page.waitForTimeout(400);
     for (const [ruta, maximo, archivo] of [['/cv/resume/', 1, 'Andres-Cabrera-Resume'], ['/cv/', 3, 'Andres-Cabrera-CV']]) {
       await page.goto(base + ruta);
@@ -792,7 +936,7 @@ if (BROWSER) {
     const ctxQuieto = await browser.newContext({ reducedMotion: 'reduce' });
     const quieto = await ctxQuieto.newPage();
     await quieto.goto(base + '/');
-    await quieto.getByRole('button', { name: 'Oscuro' }).click();
+    await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
@@ -1279,6 +1423,67 @@ if (BROWSER) {
     await pq.click('[data-buscar-abrir]');
     if ((await pq.evaluate(() => getComputedStyle(document.querySelector('[data-buscar-dialogo]')).animationName)) !== 'none') falla('Reducir movimiento', 'la ventana del buscador se anima');
     await ctxBQ.close();
+
+    // Árbol de fases: de arriba abajo en cualquier ancho (Andrés, 20 de diciembre de 2026: «en desktop y obvio mobile,
+    // vertical»), sin salirse de su caja; en escritorio, la descripción va al lado del nombre de la fase, no debajo. El recorrido se abre con teclado y resalta sus disciplinas con algo más que color (peso y
+    // borde); el lector de pantalla oye la marca. Con el recorrido abierto, axe revisa el contraste en claro y oscuro.
+    for (const [ruta, sel] of [['/', '#como-pienso'], ['/en/', '#como-pienso'], ['/como-pienso/', '#en-una-vista']]) {
+      for (const combo of [{ ancho: 1280, scheme: 'light', lado: true }, { ancho: 1366, scheme: 'dark', lado: true }, { ancho: 390, scheme: 'light', lado: false }, { ancho: 320, scheme: 'dark', lado: false }]) {
+        const donde = `Árbol de fases, ${ruta} en ${combo.ancho} px ${combo.scheme === 'dark' ? 'oscuro' : 'claro'}`;
+        const ctxA = await browser.newContext({ viewport: { width: combo.ancho, height: 900 }, colorScheme: combo.scheme, reducedMotion: 'reduce' });
+        const pa = await ctxA.newPage();
+        try {
+          await pa.goto(base + ruta);
+          const forma = await pa.evaluate((s) => {
+            const sec = document.querySelector(s);
+            const caja = sec.querySelector('.arbol').getBoundingClientRect();
+            const tops = [...sec.querySelectorAll('.tronco > .fase')].map((f) => Math.round(f.getBoundingClientRect().top));
+            const fuera = [...sec.querySelectorAll('.arbol *')].filter((e) => e.getBoundingClientRect().right > caja.right + 1).length;
+            const alLado = [...sec.querySelectorAll('.arbol .fase, .arbol .capa, .arbol .rama')].every((n) => {
+              const c = n.querySelector('.nodo-cab').getBoundingClientRect();
+              const d = n.querySelector('.nodo-desc').getBoundingClientRect();
+              return d.left >= c.right && Math.abs(d.top - c.top) <= 8;
+            });
+            const tramos = [...sec.querySelectorAll('.tramo')].map((p) => Math.round(p.getBoundingClientRect().top));
+            const primeras = [...sec.querySelectorAll('.tronco > .fase:first-child')].map((f) => Math.round(f.getBoundingClientRect().top));
+            return { tops, fuera, alLado, tramosArriba: tramos.length === 2 && tramos.every((t, n) => t < primeras[n]) };
+          }, sel);
+          const enColumna = forma.tops.length === 6 && forma.tops.every((t, n) => n === 0 || t > forma.tops[n - 1]);
+          if (!enColumna) falla(donde, 'el tronco no va de arriba abajo');
+          if (!forma.tramosArriba) falla(donde, 'los rótulos Construir y Verificar no quedan arriba de su primera fase');
+          if (combo.lado && !forma.alLado) falla(donde, 'en escritorio, la descripción de alguna fase no queda al lado de su nombre');
+          if (forma.fuera) falla(donde, `${forma.fuera} elementos se salen de la caja del árbol`);
+          await pa.focus(`${sel} .arbol-rec summary`);
+          await pa.keyboard.press('Enter');
+          const rec = await pa.evaluate((s) => {
+            const sec = document.querySelector(s);
+            const peso = (e) => Number(getComputedStyle(e).fontWeight);
+            const d = [...sec.querySelectorAll('.arbol li.d')];
+            const otra = sec.querySelector('.arbol .hojas li:not(.d)');
+            return {
+              abierto: sec.querySelector('.arbol-rec').open,
+              resaltadas: d.filter((e) => peso(e) >= 700 && (getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e, '::before').borderTopWidth === '3px' || getComputedStyle(e).backgroundImage !== 'none')).length,
+              total: d.length,
+              otraIgual: peso(otra) < 700,
+              oye: d.every((e) => getComputedStyle(e.querySelector('.rec-sr')).display !== 'none'),
+            };
+          }, sel);
+          if (!rec.abierto) falla(donde, 'el recorrido no se abre con Enter desde el teclado');
+          else {
+            if (rec.resaltadas !== rec.total) falla(donde, `con el recorrido abierto, ${rec.total - rec.resaltadas} de ${rec.total} disciplinas no se resaltan con peso y borde`);
+            if (!rec.otraIgual) falla(donde, 'con el recorrido abierto, también se resaltan disciplinas que no tocó la decisión');
+            if (!rec.oye) falla(donde, 'con el recorrido abierto, el lector de pantalla no oye qué disciplinas tocó la decisión');
+            if (combo.ancho >= 1280 || combo.ancho === 320) {
+              const axeA = await new AxeBuilder({ page: pa }).include(sel).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+              for (const v of axeA.violations) falla(donde, `con el recorrido abierto, axe: ${v.id} (${v.nodes.length})`);
+            }
+          }
+        } catch (e) {
+          falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+        }
+        await ctxA.close();
+      }
+    }
 
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });

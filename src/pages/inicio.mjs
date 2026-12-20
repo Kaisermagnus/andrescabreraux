@@ -1,6 +1,8 @@
 import { site } from '../site.mjs';
 import { comprobante, cierre } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
+import { arbol } from '../partials/arbol.mjs';
+import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
@@ -239,24 +241,10 @@ const cuerpo = (i) => {
 ${mapa(i)}
 
 <section aria-labelledby="h-sistema" class="sec" id="como-pienso">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('No trabajo por especialidad: trabajo por decisión. Esta es una del caso de las Guías de Banxico, vista desde todo lo que sé.', 'I don’t work by specialty; I work by decision. Here’s one from the Banxico Guidelines case study, seen through everything I know.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-sistema">${t('Cómo pienso', 'How I think')}</h2><p class="sec-bajada">${t('Así construyo: fases en orden, cada una con sus disciplinas.', 'How I build: phases in order, each with its disciplines.')} ${frasesAgentes(i)}</p></hgroup>
   <div>
-    <div class="decision">
-      <p class="hu-k">${t('La decisión', 'The decision')}</p>
-      <p class="decision-t">${t('Mostrar el aviso de «nombre no validado» completo solo la primera vez que alguien transfiere a un beneficiario.', 'Show the full “name not validated” warning only the first time someone transfers to a recipient.')}</p>
-    </div>
-    <ol class="miradas" aria-label="${t('Qué aportó cada disciplina', 'What each discipline contributed')}">
-      <li><h3>${t('Regulación', 'Regulation')}<span class="tag norma">${t('Norma', 'Rule')}</span></h3><div><p>${t('Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.', 'Guidelines v1.1 say “<span lang="es-MX">podrá señalarse</span>” (may be indicated): it’s a permission, not an obligation. The decision belongs to product, not legal.')}</p>${enlace(i, '/notas/podra-no-es-debera/', t('Leer la nota', 'Read the note'), ' class="ev"')}</div></li>
-      <li><h3>${t('Investigación', 'Research')}<span class="tag sim">${t('Dato simulado', 'Simulated data')}</span></h3><div><p>${t('Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.', 'If it were always shown, the warning would appear in 91.9% of reviews: almost all of them.')}</p>${enlace(i, '/portfolio/guias-banxico/#datos', t('Ver los datos', 'See the data'), ' class="ev"')}</div></li>
-      <li><h3>${t('Psicología cognitiva', 'Cognitive psychology')}</h3><div><p>${t('Una advertencia que aparece siempre se deja de leer. La habituación convierte la alerta en ruido justo cuando hace falta.', 'A warning that always appears stops being read. Habituation turns the alert into noise right when it’s needed.')}</p></div></li>
-      <li><h3>${t('Usabilidad', 'Usability')}</h3><div><p>${t('La revisión se lee en segundos. Cada elemento de más compite con los siete datos que sí evitan mandar dinero a la cuenta equivocada.', 'The review screen is read in seconds. Every extra element competes with the seven details that actually prevent sending money to the wrong account.')}</p>${enlace(i, '/portfolio/guias-banxico/#norma-decision', t('Ver la pantalla de revisión', 'See the review screen'), ' class="ev"')}</div></li>
-      <li><h3>${t('Accesibilidad', 'Accessibility')}</h3><div><p>${t('Un lector de pantalla anunciaría el aviso en cada envío. Interrumpir menos también es un patrón de accesibilidad cognitiva (COGA) del W3C.', 'A screen reader would announce the warning on every transfer. Interrupting less is also a W3C cognitive accessibility (COGA) pattern.')}</p>${enlace(i, '/accesibilidad/', t('Cómo verifico la accesibilidad', 'How I verify accessibility'), ' class="ev"')}</div></li>
-      <li><h3>${t('Ciberseguridad', 'Cybersecurity')}<span class="tag riesgo">${t('Riesgo', 'Risk')}</span></h3><div><p>${t('El primer envío a una cuenta nueva es el momento que aprovecha la suplantación de identidad. Ahí el aviso completo sí trabaja.', 'The first transfer to a new account is the moment impersonation fraud exploits. That’s where the full warning earns its place.')}</p></div></li>
-      <li><h3>${t('Ingeniería de software', 'Software engineering')}</h3><div><p>${t('«Beneficiario nuevo» tiene que ser un dato del sistema, no una suposición de la pantalla: el modelo guarda la primera transferencia a cada cuenta.', '“New recipient” has to be system data, not a guess made by the screen: the model stores the first transfer to each account.')}</p>${enlace(i, '/portfolio/guias-banxico/#trazabilidad', t('Ver la regla y su prueba', 'See the rule and its test'), ' class="ev"')}</div></li>
-      <li><h3>${t('Marketing y confianza', 'Marketing and trust')}</h3><div><p>${t('Un aviso que asusta en cada envío enseña que la app exagera. Uno que aparece cuando importa construye confianza en la marca.', 'A warning that alarms on every transfer teaches people the app overreacts. One that appears when it matters builds trust in the brand.')}</p></div></li>
-    </ol>
-    <p><span class="tag mia">${t('Decisión mía', 'My decision')}</span> ${t('Aviso completo la primera vez y una marca discreta después. Ocho miradas, una pantalla.', 'The full warning the first time, and a discreet marker after that. Eight lenses, one screen.')}</p>
-    ${cierre(t('El marco detrás de estas miradas: cumplimiento, cinco disciplinas e ingeniería de software.', 'The framework behind these lenses: compliance, five disciplines and software engineering.'), enlace(i, '/como-pienso/', t('Cómo pienso y cómo construyo', 'How I think and how I build')))}
+    ${arbol(i)}
+    ${cierre(t('El marco completo: cada disciplina con su organización de referencia, sus cinco autores y la pregunta que le hago a cada decisión.', 'The full framework: each discipline with its reference organization, its five authors and the question I ask of every decision.'), enlace(i, '/como-pienso/', t('Cómo pienso y cómo construyo', 'How I think and how I build')))}
   </div>
 </section>
 

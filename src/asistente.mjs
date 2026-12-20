@@ -3,7 +3,7 @@
 // Reglas de contenido:
 //   - Cada respuesta dice solo lo que ya dice la sección que enlaza. `npm run verify` falla si una cifra de la respuesta
 //     no aparece en esa sección, o si la sección tiene una marca de pendiente.
-//   - Tercera persona («Andrés lleva…»): nadie debe creer que chatea con él. El empleador va como «un agregador de pagos»;
+//   - Tercera persona («Andrés lleva…»): nadie debe creer que chatea con él. El empleador va como «un agregador bancario»;
 //     su nombre está en el CV enlazado.
 //   - Un tema o una respuesta con `requiere` no se publica mientras exista alguna de esas marcas de pendiente, y un
 //     público sin preguntas publicadas no aparece. Consultoría y Mentoría esperan a que se resuelva el contrato y el
@@ -65,8 +65,8 @@ const V = {
   casoSeg: ['Qué protege la seguridad, en el caso de este sitio', '/portfolio/este-sitio/#seguridad'],
   portfolio: ['Portfolio', '/portfolio/'],
   prd: ['Documento de requisitos, en Portfolio', '/portfolio/#prd'],
-  vista: ['En una vista, en Cómo pienso', '/como-pienso/#en-una-vista'],
-  cumplimiento: ['El pilar: cumplimiento, en Cómo pienso', '/como-pienso/#cumplimiento'],
+  vista: ['El árbol de fases, en Cómo pienso', '/como-pienso/#en-una-vista'],
+  cumplimiento: ['Cumplimiento y sus principios, en Cómo pienso', '/como-pienso/#cumplimiento'],
   accesibilidad: ['Accesibilidad', '/accesibilidad/'],
   proyectos: ['Proyectos, en Trabajemos', '/trabajemos/#proyectos'],
   empezar: ['Cómo empezamos, en Trabajemos', '/trabajemos/#empezar'],
@@ -91,7 +91,7 @@ export const BANCO = [
     claves: ['años', 'años de experiencia', 'cuántos años', 'trayectoria', 'seniority', 'senior'], apoyo: ['experiencia', 'tiempo', 'carrera'] },
   { id: 'R3', perfil: 'reclutador', p: '¿Habla inglés?', r: 'Español nativo e inglés nivel B2. Su Resume en inglés ocupa una página.', ver: [V.cvIdiomas, V.resume],
     claves: ['inglés', 'english', 'idioma', 'idiomas', 'bilingüe'], apoyo: ['nivel', 'habla'] },
-  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador de pagos en Zapopan, Jalisco, desde enero de 2025. Lidera la investigación y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
+  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador bancario en Zapopan, Jalisco, desde enero de 2025. Lidera la investigación y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
     claves: ['cargo', 'puesto', 'dónde trabaja', 'en qué empresa', 'empresa actual', 'trabaja actualmente', 'trabajo actual', 'empleo actual'], apoyo: ['actual', 'actualmente', 'empresa', 'trabaja'] },
   { id: 'R5', perfil: 'reclutador', p: '¿Tiene CV para ATS o en PDF?', r: 'Sí. El CV en español y el Resume en inglés van en una columna, legibles por ATS, y se guardan en PDF con «Imprimir o guardar PDF».', ver: [V.cv],
     claves: ['cv', 'pdf', 'ats', 'descargar', 'currículum', 'resume', 'imprimir', 'hoja de vida'], apoyo: ['documento', 'archivo'] },
@@ -107,7 +107,7 @@ export const BANCO = [
     claves: ['cómo trabaja', 'equipo', 'proceso', 'scrum', 'shape up', 'ágil', 'agile', 'metodología'], apoyo: ['trabajar', 'colabora', 'desarrollo'] },
   { id: 'M2', perfil: 'manager', p: '¿Tiene un caso que pueda revisar a fondo?', r: 'Sí: el de transferencias móviles adaptadas a las Guías de Banxico, obligatorias el 14 de diciembre de 2026. Cada requisito se rastrea hasta su caso de prueba, sobre 670 transferencias simuladas.', ver: [V.caso00],
     claves: ['caso', 'casos', 'portfolio', 'portafolio', 'banxico', 'caso a fondo'], apoyo: ['ejemplo', 'revisar', 'evidencia'] },
-  { id: 'M3', perfil: 'manager', p: '¿Cómo toma decisiones de diseño?', r: 'Primero pregunta si la norma lo permite. Luego pasa la decisión por cinco disciplinas: diseño persuasivo, influencia ética, usabilidad, comunicación de riesgo y accesibilidad cognitiva.', ver: [V.vista],
+  { id: 'M3', perfil: 'manager', p: '¿Cómo toma decisiones de diseño?', r: 'Por fases, en orden: investigación, producto, diseño de experiencia, código, pruebas y despliegue. Cumplimiento manda sobre todas y la seguridad las atraviesa. Cada fase agrupa sus disciplinas, y cada disciplina le hace una pregunta a la decisión.', ver: [V.vista],
     claves: ['decisiones', 'toma decisiones', 'criterio', 'marco', 'cómo piensa', 'principios', 'framework'], apoyo: ['decide', 'diseño'] },
   { id: 'M4', perfil: 'manager', p: '¿Qué entrega en un documento de requisitos?', r: 'Nueve partes, cada una para el rol al que más le sirve: resumen ejecutivo, diagramas de flujo, historias de usuario, bocetos, casos de uso, reglas de cada campo y del sistema, pantallas a Figma, y épicas y tareas a Jira.', ver: [V.prd],
     claves: ['prd', 'documento de requisitos', 'requisitos', 'historias de usuario', 'criterios de aceptación', 'documentación'], apoyo: ['entrega', 'documento'] },
@@ -222,8 +222,8 @@ const V_EN = {
   casoSeg: ['What security protects, in the case study about this site', '/portfolio/este-sitio/#seguridad'],
   portfolio: ['Portfolio', '/portfolio/'],
   prd: ['Requirements document, in Portfolio', '/portfolio/#prd'],
-  vista: ['At a glance, in How I think', '/como-pienso/#en-una-vista'],
-  cumplimiento: ['The pillar: compliance, in How I think', '/como-pienso/#cumplimiento'],
+  vista: ['The phase tree, in How I think', '/como-pienso/#en-una-vista'],
+  cumplimiento: ['Compliance and its principles, in How I think', '/como-pienso/#cumplimiento'],
   accesibilidad: ['Accessibility', '/accesibilidad/'],
   proyectos: ['Projects, in Work with me', '/trabajemos/#proyectos'],
   empezar: ['How we start, in Work with me', '/trabajemos/#empezar'],
@@ -244,7 +244,7 @@ const BANCO_EN = {
     claves: ['years', 'years of experience', 'how many years', 'seniority', 'senior', 'track record'], apoyo: ['experience', 'time', 'career'] },
   R3: { p: 'Does he speak English?', r: 'Native Spanish and B2 English. His Resume, in English, fits on one page.', ver: ['cvIdiomas'],
     claves: ['english', 'language', 'languages', 'bilingual', 'spanish'], apoyo: ['level', 'speak', 'fluent'] },
-  R4: { p: 'What’s his current role?', r: 'Lead UX Researcher at a payment aggregator in Zapopan, Jalisco, since January 2025. He leads research and usability strategy across its four verticals.',
+  R4: { p: 'What’s his current role?', r: 'Lead UX Researcher at a bank aggregator in Zapopan, Jalisco, since January 2025. He leads research and usability strategy across its four verticals.',
     claves: ['current role', 'current position', 'current job', 'current company', 'where does he work', 'where he works', 'which company', 'what company', 'job title', 'works at'], apoyo: ['current', 'currently', 'company', 'works', 'now'] },
   R5: { p: 'Does he have an ATS-ready or PDF resume?', r: 'Yes. The CV in Spanish and the Resume in English are single-column and ATS-readable, and they save as PDF with “Print or save as PDF.”',
     claves: ['resume', 'cv', 'pdf', 'ats', 'download', 'curriculum', 'print', 'applicant tracking'], apoyo: ['document', 'file'] },
@@ -260,7 +260,7 @@ const BANCO_EN = {
     claves: ['work with a team', 'how does he work', 'team', 'process', 'scrum', 'shape up', 'agile', 'methodology'], apoyo: ['collaborate', 'development', 'teams'] },
   M2: { p: 'Is there a case I can review in depth?', r: 'Yes: the one on mobile transfers adapted to Banxico’s Guidelines, mandatory on December 14, 2026. Every requirement traces to its test case, over 670 simulated transfers.',
     claves: ['case', 'cases', 'case study', 'case studies', 'portfolio', 'banxico', 'in depth'], apoyo: ['example', 'review', 'evidence', 'work samples'] },
-  M3: { p: 'How does he make design decisions?', r: 'First he asks whether the regulation allows it. Then he runs the decision through five disciplines: persuasive design, ethical influence, usability, risk communication and cognitive accessibility.',
+  M3: { p: 'How does he make design decisions?', r: 'In phases, in order: research, product, experience design, code, testing and deployment. Compliance governs them all and security runs through every one. Each phase groups its disciplines, and each discipline asks the decision one question.',
     claves: ['decisions', 'design decisions', 'make decisions', 'criteria', 'framework', 'how does he think', 'principles'], apoyo: ['decide', 'design'] },
   M4: { p: 'What does he deliver in a requirements document?', r: 'Nine parts, each for the role it serves best: executive summary, flow diagrams, user stories, wireframes, use cases, field and system rules, screens to Figma, and epics and tasks to Jira.',
     claves: ['prd', 'requirements document', 'requirements', 'user stories', 'acceptance criteria', 'documentation', 'specs', 'specifications'], apoyo: ['deliver', 'document'] },
