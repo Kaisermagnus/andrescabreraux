@@ -688,6 +688,34 @@
       a.addEventListener('pointerenter', function () { cargar().catch(function () {}); });
       a.addEventListener('focus', function () { cargar().catch(function () {}); });
     });
+    // Botón flotante (propuesta del 20 de diciembre de 2026). Solo con JS y donde hay ventana: sin JS sigue el enlace
+    // del pie a /preguntas/, y en /preguntas/ no sale porque el panel ya está en la página.
+    if (enDialogo && !enPagina) {
+      const fl = document.createElement('button');
+      fl.type = 'button';
+      fl.className = 'pp-flotante';
+      fl.setAttribute('aria-haspopup', 'dialog');
+      fl.setAttribute('aria-label', LANG === 'en' ? 'Quick questions' : 'Preguntas rápidas');
+      fl.innerHTML = '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 3.5h12a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9.5L5.5 17.5v-3H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 7.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="12.2" r="1" fill="currentColor"/></svg>'
+        + '<span>' + (LANG === 'en' ? 'Questions' : 'Preguntas') + '</span>';
+      fl.addEventListener('click', function () { abrir(fl); });
+      fl.addEventListener('pointerenter', function () { cargar().catch(function () {}); });
+      fl.addEventListener('focus', function () { cargar().catch(function () {}); });
+      // Aparece al pasar la primera pantalla (sin animación), para no tapar lo que se ve al llegar. En páginas cortas, siempre.
+      let pendienteFl = false;
+      function mostrarFl() {
+        pendienteFl = false;
+        const corta = document.documentElement.scrollHeight <= window.innerHeight * 1.6;
+        const ver = corta || window.scrollY > window.innerHeight * 0.6;
+        if (fl.hidden === ver) fl.hidden = !ver;
+      }
+      window.addEventListener('scroll', function () { if (!pendienteFl) { pendienteFl = true; requestAnimationFrame(mostrarFl); } }, { passive: true });
+      window.addEventListener('resize', mostrarFl);
+      fl.hidden = true;
+      document.body.appendChild(fl);
+      mostrarFl();
+      document.documentElement.classList.add('pp-con-flotante');
+    }
     document.addEventListener('keydown', function (e) {
       if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm' || e.code === 'KeyM')) {
         e.preventDefault();
