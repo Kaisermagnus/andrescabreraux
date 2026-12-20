@@ -300,8 +300,8 @@ const cuerpo = (i) => {
   ${encabezadoPagina('00', i)}
   <h1 class="display">${caso.titulo}</h1>
   <p class="dek">${t(
-    'Rediseño del flujo de transferencias móviles conforme a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.',
-    `A redesign of the mobile transfer flow under ${BDM}’s Guidelines, mandatory on December 14, 2026. Built on 670 simulated transfers, with every design decision kept apart from every requirement, and every requirement traced to the test case that verifies it.`)}</p>
+    'Rediseño del flujo de transferencias móviles adaptado a las Guías de Banco de México, obligatorias el 14 de diciembre de 2026. Construido sobre 670 transferencias simuladas, con cada decisión de diseño separada de cada requisito y cada requisito rastreado hasta el caso de prueba que lo verifica.',
+    `A redesign of the mobile transfer flow adapted to ${BDM}’s Guidelines, mandatory on December 14, 2026. Built on 670 simulated transfers, with every design decision kept apart from every requirement, and every requirement traced to the test case that verifies it.`)}</p>
   <dl class="facts">
     ${hechosEtiquetas('00', i)}
     <div><dt>${t('Tipo de caso', 'Case type')}</dt><dd>${t('Propuesta de autor con datos simulados', 'Author proposal with simulated data')}</dd></div>
@@ -372,7 +372,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
   <h2 class="h2" id="h-prd">${t('Antes de dibujar una pantalla, un documento que seis personas leen igual', 'Before drawing a screen, a document six people read the same way')}</h2>
   <p class="intro">${t('Convertí las Guías en un PRD con mi plantilla. Empieza con cinco preguntas que cualquiera responde en un minuto.', 'I turned the Guidelines into a PRD with my template. It starts with five questions anyone can answer in a minute.')}</p>
   <dl class="cinco">
-    <div><dt>${t('Qué es', 'What it is')}</dt><dd>${t('El flujo para transferir por SPEI desde la app del Agregador Bancario, rediseñado conforme a las Guías.', `The flow for transferring via SPEI from the ${AGREGADOR} app, redesigned under the Guidelines.`)}</dd></div>
+    <div><dt>${t('Qué es', 'What it is')}</dt><dd>${t('El flujo para transferir por SPEI desde la app del Agregador Bancario, rediseñado y adaptado a las Guías.', `The flow for transferring via SPEI from the ${AGREGADOR} app, redesigned and adapted to the Guidelines.`)}</dd></div>
     <div><dt>${t('Para quién', 'Who it’s for')}</dt><dd>${t('Comerciantes persona física que transfieren desde su celular, como el ficticio «Comercio Unicuenta».', `Sole-proprietor merchants who transfer from their phones, like the fictional “${UNICUENTA}”.`)}</dd></div>
     <div><dt>${t('Qué problema resuelve', 'What problem it solves')}</dt><dd>${t('Cumplir a tiempo un flujo obligatorio sin sumar pasos que nadie lee ni avisos que se vuelven ruido.', 'Meeting a mandatory flow on time without adding steps nobody reads or warnings that turn into noise.')}</dd></div>
     <div><dt>${t('Cómo funciona', 'How it works')}</dt><dd><ol class="cinco-pasos">${CASOS['00'].etapas.map((e) => `<li>${trCasos(i, e)}</li>`).join('')}</ol></dd></div>
