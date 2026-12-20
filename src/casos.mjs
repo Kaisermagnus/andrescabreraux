@@ -61,15 +61,15 @@ export const CASOS = {
   '00': {
     href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
-    descripcion: 'Son obligatorias a partir del 14 de diciembre de 2026. Las convertí en un PRD, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
+    descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
-    entregable: ['PRD', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
+    entregable: ['Documento de requisitos', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     participacion: 'Investigación UX y definición de requisitos',
     cta: 'Leer el caso',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
-      descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a PRD, tested the flow before writing stories and traced every requirement to its test.',
+      descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a requirements document, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
       cta: 'Read the case study',
     },
@@ -166,7 +166,7 @@ const EN = new Map([
   ['Bocetos', 'Wireframes'], ['Casos de uso', 'Use cases'], ['Reglas de cada campo', 'Field rules'], ['Reglas del sistema', 'System rules'],
   ['Pantallas a Figma', 'Screens to Figma'], ['Épicas y tareas a Jira', 'Epics and tasks to Jira'],
   ['Sistema de diseño', 'Design system'], ['Código', 'Code'], ['Pruebas automáticas', 'Automated tests'], ['Despliegue', 'Deployment'], ['Seguridad', 'Security'],
-  ['PRD', 'PRD'], ['El sitio en producción', 'The site in production'],
+  ['Documento de requisitos', 'Requirements document'], ['El sitio en producción', 'The site in production'],
   // Plataformas, estados, etapas de la norma y temas
   ['App móvil', 'Mobile app'], ['Sitio web', 'Website'], ['Terminal MPOS', 'MPOS terminal'],
   ['En curso', 'In progress'], ['En preparación', 'Coming soon'],

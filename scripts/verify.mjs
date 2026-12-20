@@ -151,14 +151,37 @@ for (const portada of ['/', '/en/']) {
   for (const a of pilares) {
     const titulo = textoPlano((a.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="h3 hago-t"><span class="hago-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(a)) falla(portada, `el pilar «${titulo}» no lleva su ícono decorativo (aria-hidden)`);
-    if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo te sirve`);
-    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos`);
-    if (!/<ul [^>]*class="hago-hacer">(?:<li>[^<]+<\/li>){3}<\/ul>/.test(a)) falla(portada, `el pilar «${titulo}» no dice lo que hago en 3 bullets`);
+    if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo lo necesitas`);
+    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
+    // Andrés, 17 de diciembre de 2026: «¿esto cómo se clasifica?». Los chips van en dos grupos con nombre, cada lista
+    // nombrada por su rótulo visible: primero Métodos, luego Herramientas.
+    const grupos = [...a.matchAll(/<div class="hago-grupo"><p class="hago-k" id="([^"]+)">([^<]+)<\/p><ul aria-labelledby="([^"]+)" class="chips">/g)];
+    if (grupos.length !== 2 || grupos.some((g) => g[1] !== g[3])) falla(portada, `el pilar «${titulo}» no separa sus chips en Métodos y Herramientas, cada lista nombrada por su rótulo`);
+    // Cómo lo hago: 3 pasos en una lista numerada (Andrés, 17 de diciembre de 2026: «que se entienda que es un flujo»),
+    // con role="list" porque Safari quita la semántica de lista a un <ol> sin viñetas; y cada paso es una acción, sin cifras.
+    if (!/<ol [^>]*class="hago-hacer" role="list">(?:<li>[^<]+<\/li>){3}<\/ol>/.test(a)) falla(portada, `el pilar «${titulo}» no dice cómo lo hago en 3 pasos numerados`);
+    for (const paso of (a.match(/<ol [^>]*class="hago-hacer"[^>]*>([\s\S]*?)<\/ol>/) || [])[1]?.match(/<li>[^<]+/g) ?? []) if (/\d/.test(paso)) falla(portada, `en «${titulo}», el paso «${paso.slice(4)}» lleva una cifra: los pasos son acciones; las cifras van en el CV`);
+    if (!/<p class="hago-obtienes"><b>[^<]+<\/b> \S/.test(a)) falla(portada, `el pilar «${titulo}» no cierra con qué obtienes`);
     const caso = (a.match(/<p class="hago-caso">[^<]*<a href="([^"]+)"/) || [])[1];
     if (!caso || !/\/portfolio\/[^/]+\/$/.test(caso.replace(BASE, ''))) falla(portada, `el pilar «${titulo}» no enlaza al caso donde se ve aplicado`);
   }
   const sigla = textoPlano(sec).match(/\bPRDs?\b|trazabilidad|traceability/i);
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
+}
+
+// Sigla PRD (Andrés, 17 de diciembre de 2026): en cada página, la primera vez va completa, «documento de requisitos de
+// producto (PRD)» o «product requirements document (PRD)», y luego basta la sigla: quien no la conoce no la lee como
+// partido político, y reclutadores y sistemas de vacantes (ATS) la siguen encontrando (WCAG 3.1.4). La portada no la
+// usa, ni en el ejemplo del buscador, que sale en todas las páginas.
+for (const [ruta, h] of html) {
+  if (/placeholder="[^"]*\bPRD/.test(h)) falla(ruta, 'el ejemplo del buscador dice «PRD»: la portada no usa la sigla');
+  const t = textoPlano(h);
+  const m = t.match(/\bPRDs?\b/);
+  if (!m) continue;
+  if (ruta === '/' || ruta === '/en/') falla(ruta, `la portada dice «${m[0]}»: en lenguaje llano, «documento de requisitos»`);
+  else if (!/(documento de requisitos de producto|product requirements documents?) \($/i.test(t.slice(0, m.index))) {
+    falla(ruta, `la primera «${m[0]}» de la página va sin desarrollar («…${t.slice(Math.max(0, m.index - 50), m.index + 4).trim()}»): escribe antes «documento de requisitos de producto (PRD)» o «product requirements document (PRD)»`);
+  }
 }
 
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
@@ -412,6 +435,14 @@ if (BROWSER) {
           scrollTo(0, document.documentElement.scrollHeight);
         });
         await page.waitForTimeout(1200); // la cifra que más tarda en contar dura 900 ms
+        // Estado final de verdad: lo que se anima por tiempo y una sola vez (el verbo de la portada dura 4.75 s) termina
+        // antes de medir. Si axe mide a la mitad del fundido del verbo, marca un contraste que nadie ve quieto; en GitHub
+        // Actions pasó el 18 de diciembre de 2026 al sumar alto a la portada. Lo que sigue al desplazamiento («revela»)
+        // no tiene fin por tiempo y se deja como está.
+        await page.evaluate(() => Promise.race([
+          Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))),
+          new Promise((r) => setTimeout(r, 8000)),
+        ]));
         const pendientes = await page.evaluate(() => {
           const malos = [];
           for (const el of document.querySelectorAll('main *')) {
@@ -807,7 +838,8 @@ if (BROWSER) {
               titulo: a.querySelector('h3')?.textContent.trim(),
               cuando: renglones(a.querySelector('.hago-cuando-t')),
               bullets: [...a.querySelectorAll('.hago-hacer > li')].map((li) => renglones(li)),
-              chips: new Set([...a.querySelectorAll('.chips .chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size,
+              obtienes: renglones(a.querySelector('.hago-obtienes')),
+              grupos: [...a.querySelectorAll('.hago-grupo')].map((g) => ({ nombre: g.querySelector('.hago-k')?.textContent.trim(), filas: new Set([...g.querySelectorAll('.chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size })),
             };
           }),
         };
@@ -852,14 +884,15 @@ if (BROWSER) {
       // Andrés, 10 de diciembre de 2026: cada descripción de «¿Qué te trae por aquí?» cabe en dos renglones en escritorio,
       // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
       if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
-      // Andrés, 12 y 13 de diciembre de 2026: en «Lo que hago», en escritorio, cada «Cuándo te sirve» ocupa 3 renglones,
-      // lo que hago son 3 bullets de un renglón cada uno y los métodos y herramientas, 4 filas de chips. Así los tres
-      // pilares se leen parejos y ligeros.
+      // Andrés, 12, 13 y 17 de diciembre de 2026: en «Lo que hago», en escritorio, cada «¿Cuándo lo necesitas?» ocupa 3
+      // renglones, cómo lo hago son 3 pasos de un renglón cada uno, «Qué obtienes» cabe en uno y los métodos y las
+      // herramientas ocupan, cada grupo, 3 filas de chips como máximo. Así los tres pilares se leen parejos y ligeros.
       if (width >= 1280) for (const pl of hero.pilares) {
-        if (pl.cuando !== 3) falla('Portada', `en ${nombre}, «Cuándo te sirve» de «${pl.titulo}» ocupa ${pl.cuando} renglones; deben ser 3`);
-        if (pl.bullets.length !== 3) falla('Portada', `«${pl.titulo}» tiene ${pl.bullets.length} bullets de lo que hago; deben ser 3`);
-        pl.bullets.forEach((n, k) => { if (n !== 1) falla('Portada', `en ${nombre}, el bullet ${k + 1} de «${pl.titulo}» ocupa ${n} renglones; debe caber en uno`); });
-        if (pl.chips !== 4) falla('Portada', `en ${nombre}, los métodos y herramientas de «${pl.titulo}» ocupan ${pl.chips} filas de chips; deben ser 4`);
+        if (pl.cuando !== 3) falla('Portada', `en ${nombre}, «¿Cuándo lo necesitas?» de «${pl.titulo}» ocupa ${pl.cuando} renglones; deben ser 3`);
+        if (pl.bullets.length !== 3) falla('Portada', `«${pl.titulo}» tiene ${pl.bullets.length} pasos de cómo lo hago; deben ser 3`);
+        pl.bullets.forEach((n, k) => { if (n !== 1) falla('Portada', `en ${nombre}, el paso ${k + 1} de «${pl.titulo}» ocupa ${n} renglones; debe caber en uno`); });
+        if (pl.obtienes !== 1) falla('Portada', `en ${nombre}, «Qué obtienes» de «${pl.titulo}» ocupa ${pl.obtienes} renglones; debe caber en uno`);
+        for (const g of pl.grupos) if (g.filas > 3) falla('Portada', `en ${nombre}, ${g.nombre} de «${pl.titulo}» ocupa ${g.filas} filas de chips; el máximo es 3`);
       }
       await ctxP.close();
     }
