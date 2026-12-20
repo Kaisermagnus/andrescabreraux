@@ -111,7 +111,7 @@ const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio',
 // marca de borrador, nadie indexa el sitio. Al cerrar la última, el sitio entra a Google solo, sin otro cambio.
 // Con --release no se acepta ninguna marca (verify:release).
 const conMarcas = (p) => /data-(pendiente|confirmar)="/.test(p.body);
-// Dominio propio primero (Posicionamiento, 20 de diciembre de 2026, recomendado y en espera del OK de Andrés): Google da
+// Dominio propio primero (Andrés eligió «Esperar al dominio» en tarjeta, 20 de diciembre de 2026): Google da
 // nombre de sitio y favicon por dominio o subdominio, nunca a una subcarpeta como kaisermagnus.github.io/andrescabreraux,
 // y abrir ahí obligaría a mudar después direcciones ya indexadas. En *.github.io el sitio no se indexa, con o sin marcas.
 const enGithubIo = new URL(site.url).hostname.endsWith('.github.io');

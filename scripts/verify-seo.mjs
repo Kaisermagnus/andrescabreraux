@@ -1,5 +1,5 @@
 // Posicionamiento en Google (Andrés, 12 de diciembre de 2026). Revisa en el sitio construido:
-//   · indexación (Andrés eligió «Esperar a cerrar las marcas»; en github.io, además, se espera al dominio propio): mientras
+//   · indexación (Andrés eligió «Esperar a cerrar las marcas» y, el 20 de diciembre de 2026, «Esperar al dominio»): mientras
 //     el sitio viva en *.github.io o alguna página tenga una marca de borrador, todas
 //     llevan noindex y robots.txt bloquea a los buscadores (no a los lectores de vista previa); sin marcas, ninguna lleva
 //     noindex salvo la búsqueda y la página de error, y robots.txt no bloquea nada;
