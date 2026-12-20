@@ -3,7 +3,7 @@
 // Reglas de contenido:
 //   - Cada respuesta dice solo lo que ya dice la sección que enlaza. `npm run verify` falla si una cifra de la respuesta
 //     no aparece en esa sección, o si la sección tiene una marca de pendiente.
-//   - Tercera persona («Andrés lleva…»): nadie debe creer que chatea con él. El empleador va como «un agregador de pagos»;
+//   - Tercera persona («Andrés lleva…»): nadie debe creer que chatea con él. El empleador va como «un agregador bancario»;
 //     su nombre está en el CV enlazado.
 //   - Un tema o una respuesta con `requiere` no se publica mientras exista alguna de esas marcas de pendiente, y un
 //     público sin preguntas publicadas no aparece. Consultoría y Mentoría esperan a que se resuelva el contrato y el
@@ -91,7 +91,7 @@ export const BANCO = [
     claves: ['años', 'años de experiencia', 'cuántos años', 'trayectoria', 'seniority', 'senior'], apoyo: ['experiencia', 'tiempo', 'carrera'] },
   { id: 'R3', perfil: 'reclutador', p: '¿Habla inglés?', r: 'Español nativo e inglés nivel B2. Su Resume en inglés ocupa una página.', ver: [V.cvIdiomas, V.resume],
     claves: ['inglés', 'english', 'idioma', 'idiomas', 'bilingüe'], apoyo: ['nivel', 'habla'] },
-  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador de pagos en Zapopan, Jalisco, desde enero de 2025. Lidera la investigación y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
+  { id: 'R4', perfil: 'reclutador', p: '¿Cuál es su cargo actual?', r: 'Lead UX Researcher en un agregador bancario en Zapopan, Jalisco, desde enero de 2025. Lidera la investigación y la estrategia de usabilidad de sus cuatro verticales.', ver: [V.cvExp],
     claves: ['cargo', 'puesto', 'dónde trabaja', 'en qué empresa', 'empresa actual', 'trabaja actualmente', 'trabajo actual', 'empleo actual'], apoyo: ['actual', 'actualmente', 'empresa', 'trabaja'] },
   { id: 'R5', perfil: 'reclutador', p: '¿Tiene CV para ATS o en PDF?', r: 'Sí. El CV en español y el Resume en inglés van en una columna, legibles por ATS, y se guardan en PDF con «Imprimir o guardar PDF».', ver: [V.cv],
     claves: ['cv', 'pdf', 'ats', 'descargar', 'currículum', 'resume', 'imprimir', 'hoja de vida'], apoyo: ['documento', 'archivo'] },
@@ -244,7 +244,7 @@ const BANCO_EN = {
     claves: ['years', 'years of experience', 'how many years', 'seniority', 'senior', 'track record'], apoyo: ['experience', 'time', 'career'] },
   R3: { p: 'Does he speak English?', r: 'Native Spanish and B2 English. His Resume, in English, fits on one page.', ver: ['cvIdiomas'],
     claves: ['english', 'language', 'languages', 'bilingual', 'spanish'], apoyo: ['level', 'speak', 'fluent'] },
-  R4: { p: 'What’s his current role?', r: 'Lead UX Researcher at a payment aggregator in Zapopan, Jalisco, since January 2025. He leads research and usability strategy across its four verticals.',
+  R4: { p: 'What’s his current role?', r: 'Lead UX Researcher at a bank aggregator in Zapopan, Jalisco, since January 2025. He leads research and usability strategy across its four verticals.',
     claves: ['current role', 'current position', 'current job', 'current company', 'where does he work', 'where he works', 'which company', 'what company', 'job title', 'works at'], apoyo: ['current', 'currently', 'company', 'works', 'now'] },
   R5: { p: 'Does he have an ATS-ready or PDF resume?', r: 'Yes. The CV in Spanish and the Resume in English are single-column and ATS-readable, and they save as PDF with “Print or save as PDF.”',
     claves: ['resume', 'cv', 'pdf', 'ats', 'download', 'curriculum', 'print', 'applicant tracking'], apoyo: ['document', 'file'] },

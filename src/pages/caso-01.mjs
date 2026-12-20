@@ -44,7 +44,6 @@ const cuerpo = (i) => {
   <dl class="facts">
     ${hechosEtiquetas('01', i)}
     <div><dt>${t('Inicio', 'Started')}</dt><dd>${fecha(i, '2026-12-03')}</dd></div>
-    <div><dt>${t('Estado', 'Status')}</dt><dd>${t('En curso', 'In progress')}</dd></div>
     <div><dt>${t('Código', 'Code')}</dt><dd><a href="${site.repo}">${t('Repositorio público', 'Public repository')}</a></dd></div>
     <div><dt>${t('Cómo se hace', 'How it’s made')}</dt><dd>${t('Con IA como copiloto; yo decido, reviso y apruebo', 'With AI as a copilot; I decide, review and approve')}</dd></div>
     <div><dt>${t('Accesibilidad', 'Accessibility')}</dt><dd>${t('WCAG 2.1 AA y COGA del W3C', 'WCAG 2.1 AA and W3C COGA')}</dd></div>

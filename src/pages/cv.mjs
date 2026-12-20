@@ -82,7 +82,7 @@ ${barraCv('es')}
   <section class="cv-sec" aria-labelledby="cv-exp">
     <h2 id="cv-exp" data-ancla-par="r-exp">Experiencia profesional</h2>
     <article class="job">
-      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, agregador de pagos en Zapopan, Jalisco (híbrido)</small></h3>
+      <h3 class="job-co" id="job-espiralapp">Espiralapp<small>, agregador bancario en Zapopan, Jalisco (híbrido)</small></h3>
       <ul class="job-titles">
         <li><b>Lead UX Researcher</b>, <span class="when">enero de 2025 – actualidad</span></li>
         <li><b>UX Researcher</b>, <span class="when">noviembre de 2024 – enero de 2025</span></li>

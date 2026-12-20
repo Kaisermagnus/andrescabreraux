@@ -115,7 +115,7 @@ function revisarBanco({ html, ids, falla, i }) {
   // Lo que dice: sin nombre del empleador, sin datos de contacto y sin llamarse IA
   for (const o of [...datos.preguntas, ...datos.reglas, ...Object.values(datos.textos).map((r) => ({ id: 'textos', r }))]) {
     const t = o.r + ' ' + (o.p ?? '');
-    if (/espiral/i.test(t)) falla(D, `${o.id} nombra al empleador; en el asistente es «un agregador de pagos»`);
+    if (/espiral/i.test(t)) falla(D, `${o.id} nombra al empleador; en el asistente es «un agregador bancario»`);
     if (/@|\b\d{2}[\s-]?\d{4}[\s-]?\d{4}\b/.test(t)) falla(D, `${o.id} trae algo que parece correo o teléfono`);
     if (/\b(chatbot|asistente (de|con) ia|inteligencia artificial que|ai assistant|ai-powered|powered by ai)\b/i.test(t)) falla(D, `${o.id} se presenta como IA; son respuestas fijas`);
     if (i === 'en' && /fintech|engineer\b/i.test(t)) falla(D, `${o.id} dice «fintech» o «Engineer»`);

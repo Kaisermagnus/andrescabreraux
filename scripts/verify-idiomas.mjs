@@ -337,15 +337,17 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     const ctx = await browser.newContext({ idiomaReal: true, locale: 'en-US', javaScriptEnabled: false });
     const p = await ctx.newPage();
     await p.goto(base + '/');
-    const r = await p.evaluate(() => ({ aviso: getComputedStyle(document.querySelector('.idioma-aviso')).display, selector: !!document.querySelector('.idioma-cambio') }));
+    const r = await p.evaluate(() => ({ aviso: getComputedStyle(document.querySelector('.idioma-aviso')).display, selector: !!document.querySelector('.idioma-cambio'), tema: getComputedStyle(document.querySelector('.tema')).display }));
     if (r.aviso !== 'none') falla(D, 'sin JavaScript el aviso de idioma no debe verse (sus botones no funcionarían)');
     if (!r.selector) falla(D, 'sin JavaScript falta el selector de idioma');
+    if (r.tema !== 'none') falla(D, 'sin JavaScript el botón de apariencia no debe verse (no funcionaría; el tema sigue al sistema)');
     await ctx.close();
   }
 
   // 6. Menú en celular (Andrés, 12 de diciembre de 2026): en 320 y 390 px, en los dos idiomas, claro y oscuro, con y sin
   //    el aviso de idioma arriba y después de bajar por la página, cada opción del menú se ve entera, dentro de la
-  //    pantalla y sin nada encima. Incluye la del CV («CV y Resume» / «CV and Resume»).
+  //    pantalla y sin nada encima. Incluye la del CV («CV y Resume» / «CV and Resume») y, desde el 20 de diciembre de
+  //    2026, el botón de apariencia, que en celular va al final de ese renglón.
   for (const [ancho, alto] of [[320, 640], [390, 844]]) {
     for (const colorScheme of ['light', 'dark']) {
       for (const [ruta, locale] of [['/', 'es-MX'], ['/en/', 'en-US'], ['/en/', 'es-MX'], ['/cv/', 'es-MX'], ['/en/resume/', 'en-US'], ['/en/portfolio/', 'en-US']]) {
@@ -356,10 +358,10 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
         for (const y of [0, 1200]) {
           await p.evaluate((y) => window.scrollTo(0, y), y);
           await p.waitForTimeout(80);
-          const malas = await p.evaluate(() => [...document.querySelectorAll('.site-head .nav a')].map((a) => {
+          const malas = await p.evaluate(() => [...document.querySelectorAll('.site-head .nav a, .site-head .tema-abrir')].map((a) => {
             const r = a.getBoundingClientRect();
             const cs = getComputedStyle(a);
-            const texto = a.textContent.trim();
+            const texto = a.textContent.trim() || a.getAttribute('aria-label');
             if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 1 || r.height < 1) return `«${texto}» no se ve`;
             if (r.left < 0 || r.right > window.innerWidth + 0.5 || r.top < 0) return `«${texto}» se sale de la pantalla`;
             if (a.scrollWidth > a.clientWidth + 1) return `«${texto}» se corta`;

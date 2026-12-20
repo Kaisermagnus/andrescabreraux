@@ -17,7 +17,7 @@ export const TRAYECTORIA = [
   {
     cuando: '2024 – actualidad',
     etapa: 'Pagos y servicios financieros',
-    donde: 'Un agregador de pagos en México',
+    donde: 'Un agregador bancario en México',
     hice: 'Llevo módulos de la investigación al lanzamiento en terminal MPOS, app, dashboard, checkout y emisión de tarjetas.',
     aprendi: 'que, en un producto regulado, la norma es parte del diseño.',
   },
