@@ -141,6 +141,27 @@ for (const portada of ['/', '/en/']) {
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): los recorridos no llevan frase de remate. Varios usuarios le
+// dijeron que no le encontraban valor ni entendían a qué se referían. Cada recorrido termina en sus estaciones o en el
+// caso donde se ve, con el mismo rótulo que «Lo que hago».
+for (const portada of ['/', '/en/']) {
+  const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
+  if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
+  if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada recorrido (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
+  const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  if (recorridos.length !== 8) falla(portada, `el Mapa debe tener 8 recorridos y tiene ${recorridos.length}`);
+  for (const r of recorridos) {
+    if (!/<\/ol>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
+      falla(portada, `un recorrido del Mapa (${(r.match(/data-recorrido="([^"]+)"/) || [])[1]}) lleva algo más que sus estaciones y su caso`);
+    }
+    // «Pasa por N plataformas» y las estaciones dibujadas deben coincidir (Tap to Pay pasó a la App y faltaba su estación)
+    const dice = Number((r.match(/<p class="recorrido-n">\D*(\d+)/) || [])[1]);
+    const estaciones = (r.match(/<span class="estacion">/g) || []).length;
+    if (dice !== estaciones) falla(portada, `el recorrido ${(r.match(/data-recorrido="([^"]+)"/) || [])[1]} del Mapa dice que pasa por ${dice} plataformas y dibuja ${estaciones} estaciones`);
+  }
+  if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
+}
+
 // «Lo que hago» (Andrés, 11 y 13 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve,
 // lo que hago en 3 bullets, sus métodos y herramientas y el caso donde se ve aplicado (un enlace a una página de caso que existe). Sin siglas que se lean de otra forma
 // («PRD» se confunde con un partido político) ni «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.

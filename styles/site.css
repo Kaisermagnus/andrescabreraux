@@ -134,7 +134,9 @@ main:focus{outline:none}
   .estaciones li::before{top:3px}
   .estaciones li::after{top:17px;left:6px;right:auto;bottom:0;width:2px;height:auto}
 }
-.recorrido-idea{margin:12px 0 0;padding-left:14px;border-left:3px solid var(--copper);font:400 18px/1.45 var(--font-serif);color:var(--ink);max-width:var(--measure)}
+.recorrido-caso{margin:10px 0 0;font-size:15px}
+.recorrido-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+.recorrido-caso .ev{font-weight:600}
 .plataformas{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .plataforma{border:1px solid var(--line-strong);border-radius:var(--r-m);padding:16px 18px;background:var(--surface);transition:border-color .2s}
 .plataforma.ancha{grid-column:span 2}
@@ -520,7 +522,7 @@ main:focus{outline:none}
   .estaciones li:nth-child(2){animation-delay:70ms}
   .estaciones li:nth-child(3){animation-delay:140ms}
   .estaciones li:nth-child(4){animation-delay:210ms}
-  .recorrido-idea{animation:aparece 360ms ease 220ms both}
+  .recorrido-caso{animation:aparece 360ms ease 220ms both}
   @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes aparece{from{opacity:0}to{opacity:1}}
 

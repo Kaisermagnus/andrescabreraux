@@ -87,13 +87,16 @@ export const PLATAFORMAS = [
   },
 ];
 
+// Cada recorrido: estaciones y, si hay, el caso donde se ve. Sin frase de remate («idea»): Andrés, 20 de diciembre de 2026,
+// «varios usuarios me comentaron que no le encontraron valor a estos textos, no le entienden a qué se refiere».
 const RECORRIDOS = {
   tp: {
     estaciones: [
       ['Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
+      ['App', 'Se cobra sin contacto en el celular del comercio con Tap to Pay.'],
       ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
+      ['Cooperativa', 'Se ingresa dinero con tarjeta presente.'],
     ],
-    idea: 'Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.',
   },
   cnp: {
     estaciones: [
@@ -101,7 +104,6 @@ const RECORRIDOS = {
       ['Dashboard', 'Se integra con la API de checkout y se atienden los contracargos.'],
       ['Cooperativa', 'Se ingresa dinero con tarjeta no presente.'],
     ],
-    idea: 'A distancia nadie está para explicar: la pantalla lo hace sola, y la documentación deja que el desarrollador integre sin llamar a soporte.',
   },
   emi: {
     estaciones: [
@@ -109,7 +111,6 @@ const RECORRIDOS = {
       ['Dashboard', 'Gestión de tarjetas.'],
       ['Cooperativa', 'Cada persona gasta con su tarjeta asignada.'],
     ],
-    idea: 'Si por ley la tarjeta es de crédito, la interfaz no puede hablar como si fuera de débito: el lenguaje sigue a la figura legal.',
   },
   spei: {
     estaciones: [
@@ -117,8 +118,7 @@ const RECORRIDOS = {
       ['App', 'Se transfiere por SPEI o con QR, se pagan servicios y tandas.'],
       ['Dashboard', 'Se gestionan las cuentas.'],
     ],
-    idea: 'Abrir la cuenta es la promesa; la primera transferencia es la prueba.',
-    enlace: ['/portfolio/guias-banxico/', 'Por eso mi caso de las Guías de Banxico empieza ahí'],
+    caso: ['/portfolio/guias-banxico/', 'Transferencias con las Guías de Banxico'],
   },
   id: {
     estaciones: [
@@ -127,14 +127,12 @@ const RECORRIDOS = {
       ['Terminal MPOS', 'Meseros con PIN, roles y permisos.'],
       ['Dashboard', 'Alta de comercios con mesa de control.'],
     ],
-    idea: 'La seguridad que estorba se rodea; la que acompaña se usa. Un PIN por mesero da control sin frenar la fila.',
   },
   rech: {
     estaciones: [
       ['Terminal MPOS', 'El rechazo se explica en el momento.'],
       ['Dashboard', 'El cargo que no se reconoce llega como contracargo.'],
     ],
-    idea: 'Cada rechazo mal explicado es una llamada a soporte; cada cargo que no se reconoce, un contracargo.',
   },
   qre: {
     estaciones: [
@@ -142,7 +140,6 @@ const RECORRIDOS = {
       ['App', 'Transferir con QR.'],
       ['Cooperativa', 'Invitar con QR e ingresar efectivo.'],
     ],
-    idea: 'Llegan a quien no usa tarjeta. El QR tiene que decir qué va a pasar antes de escanearlo, y el efectivo, dejar el comprobante que el billete no da.',
   },
   datos: {
     estaciones: [
@@ -150,7 +147,6 @@ const RECORRIDOS = {
       ['Checkout', 'Documentación para desarrolladores.'],
       ['Dashboard', 'API de checkout, terminales y tarjetas.'],
     ],
-    idea: 'Un mismo cobro aparece en el historial de la terminal, en la API y en el dashboard: si cada módulo lo nombra distinto, el comercio no lo reconoce como el mismo. La arquitectura de información también es infraestructura.',
   },
 };
 
@@ -222,38 +218,32 @@ const EN = new Map([
   ['App', 'App'],
   ['Checkout', 'Checkout'],
   ['Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.', 'Payments in full, pre-authorized or split, and the day closes with the Z report.'],
+  ['Se cobra sin contacto en el celular del comercio con Tap to Pay.', 'Contactless payments on the merchant’s phone with Tap to Pay.'],
   ['Se ven las terminales y se atienden los contracargos.', 'Terminals are monitored and chargebacks are handled.'],
-  ['Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.', 'A split payment that the terminal explains poorly comes back as a customer claim in the dashboard.'],
+  ['Se ingresa dinero con tarjeta presente.', 'Money comes in by card present.'],
   ['Se cobra a distancia: en la tienda en línea o con un enlace.', 'Remote payments: in the online store or through a link.'],
   ['Se integra con la API de checkout y se atienden los contracargos.', 'Integration through the checkout API, and chargebacks are handled.'],
   ['Se ingresa dinero con tarjeta no presente.', 'Money comes in by card not present.'],
-  ['A distancia nadie está para explicar: la pantalla lo hace sola, y la documentación deja que el desarrollador integre sin llamar a soporte.', 'Remotely, nobody is there to explain: the screen has to do it alone, and the documentation lets developers integrate without calling support.'],
   ['Cuentas, tarjetas y tarjeta virtual; la tarjeta se agrega a Google Wallet.', 'Accounts, cards and a virtual card; the card goes into Google Wallet.'],
   ['Gestión de tarjetas.', 'Card management.'],
   ['Cada persona gasta con su tarjeta asignada.', 'Each member spends with their assigned card.'],
-  ['Si por ley la tarjeta es de crédito, la interfaz no puede hablar como si fuera de débito: el lenguaje sigue a la figura legal.', 'If the law says the card is a credit card, the interface can’t talk as if it were debit: the wording follows the legal classification.'],
   ['Se abre la cuenta con biométricos y se ingresa efectivo.', 'The account opens with biometrics and cash comes in.'],
   ['Se transfiere por SPEI o con QR, se pagan servicios y tandas.', 'Transfers by SPEI or QR, bill payments and <span lang="es-MX">tandas</span>.'],
   ['Se gestionan las cuentas.', 'Accounts are managed.'],
-  ['Abrir la cuenta es la promesa; la primera transferencia es la prueba.', 'Opening the account is the promise; the first transfer is the proof.'],
-  ['Por eso mi caso de las Guías de Banxico empieza ahí', 'That’s why my Banxico Guidelines case study starts there'],
+  ['Transferencias con las Guías de Banxico', 'Transfers under Banxico’s Guidelines'],
   ['Inicio de sesión y primer registro.', 'Sign-in and first-time sign-up.'],
   ['Invitación y apertura con biométricos.', 'Invitation and account opening with biometrics.'],
   ['Meseros con PIN, roles y permisos.', 'Servers with PINs, roles and permissions.'],
   ['Alta de comercios con mesa de control.', 'Merchant onboarding with a review desk.'],
-  ['La seguridad que estorba se rodea; la que acompaña se usa. Un PIN por mesero da control sin frenar la fila.', 'Security that gets in the way gets worked around; security that walks alongside gets used. One PIN per server gives control without slowing the line.'],
   ['El rechazo se explica en el momento.', 'The decline is explained on the spot.'],
   ['El cargo que no se reconoce llega como contracargo.', 'A charge the cardholder doesn’t recognize arrives as a chargeback.'],
-  ['Cada rechazo mal explicado es una llamada a soporte; cada cargo que no se reconoce, un contracargo.', 'Every poorly explained decline is a support call; every unrecognized charge, a chargeback.'],
   ['Cobro en efectivo y con QR, y el efectivo cuadrado en cada corte.', 'Cash and QR payments, with cash reconciled at every report.'],
   ['Transferir con QR.', 'Transfer with QR.'],
   ['Invitar con QR e ingresar efectivo.', 'Invite with QR and deposit cash.'],
-  ['Llegan a quien no usa tarjeta. El QR tiene que decir qué va a pasar antes de escanearlo, y el efectivo, dejar el comprobante que el billete no da.', 'They reach people who don’t use cards. A QR code has to say what will happen before it’s scanned, and cash has to leave the receipt a banknote can’t.'],
   ['Historial de transacciones.', 'Transaction history.'],
   ['Documentación para desarrolladores.', 'Developer documentation.'],
   ['API de checkout, terminales y tarjetas.', 'Checkout API, terminals and cards.'],
   ['Preguntas en lenguaje natural, respuestas en tabla.', 'Plain-language questions, answers in tables.'],
-  ['Un mismo cobro aparece en el historial de la terminal, en la API y en el dashboard: si cada módulo lo nombra distinto, el comercio no lo reconoce como el mismo. La arquitectura de información también es infraestructura.', 'The same payment shows up in the terminal history, in the API and in the dashboard: if each module names it differently, the merchant doesn’t recognize it as the same one. Information architecture is infrastructure too.'],
 ]);
 
 /** El texto en el idioma pedido. En inglés, un texto sin traducción detiene el build. */
@@ -277,6 +267,7 @@ const UI = {
     th: ['Riel o hilo', 'Pasa por', 'Módulos'],
     riel: 'Riel de pago', hilo: 'Hilo transversal',
     pasa: (p, m) => `Pasa por ${p} plataformas y ${m} módulos.`,
+    caso: 'Míralo en el caso',
   },
   en: {
     titulo: 'Ecosystem map',
@@ -289,6 +280,7 @@ const UI = {
     th: ['Rail or thread', 'Runs through', 'Modules'],
     riel: 'Payment rail', hilo: 'Cross-cutting thread',
     pasa: (p, m) => `Runs through ${p} platforms and ${m} modules.`,
+    caso: 'See it in the case study',
   },
 };
 
@@ -317,7 +309,7 @@ function recorrido(h, i) {
         <ol class="estaciones">
           ${r.estaciones.map(([donde, que]) => `<li><span class="estacion">${tr(i, donde)}</span><span class="estacion-que">${tr(i, que)}</span></li>`).join('\n          ')}
         </ol>
-        <p class="recorrido-idea">${tr(i, r.idea)}${r.enlace ? ` ${enlace(i, r.enlace[0], tr(i, r.enlace[1]))}.` : ''}</p>
+        ${r.caso ? `<p class="recorrido-caso"><span class="recorrido-k">${t.caso}</span> ${enlace(i, r.caso[0], tr(i, r.caso[1]), ' class="ev"')}</p>` : ''}
       </article>`;
 }
 
