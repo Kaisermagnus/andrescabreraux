@@ -183,6 +183,7 @@ for (const i of ['es', 'en']) {
 for (const f of ['motor.js', 'prototipo.js', 'prototipo.css']) cpSync(join(AQUI, f), join(SALIDA, 'proto', f));
 
 // ---------- 3. Cada página: el chat del prototipo en lugar del de la v1 ----------
+const BUSCAR = 'Prototipo para pruebas con usuarios de un asistente de preguntas en un portafolio personal de Product Designer: responde con un mapa de intenciones y reglas locales, sin IA, con fichas en texto, tarjeta, tabla o diagrama, una demo de ventas simuladas y avisos de contacto por turno. Parecido a un chatbot de preguntas frecuentes o un buscador por intención.';
 let cambiadas = 0;
 (function recorrer(dir) {
   for (const n of readdirSync(dir)) {
@@ -201,6 +202,8 @@ let cambiadas = 0;
       .replace(/(<p class="pr-aviso" id="pd-aviso">)([^<]*)(<\/p>)/, (m, a, t, c) => `${a}${t} ${/<html lang="en/.test(h) ? 'Prototype for user testing.' : 'Prototipo para pruebas con usuarios.'}${c}`)
       .replace('</head>', `<link rel="stylesheet" href="${base}proto/prototipo.css">\n</head>`)
       .replace('</body>', `<script src="${base}proto/motor.js" defer></script>\n<script src="${base}proto/prototipo.js" defer></script>\n</body>`);
+    // Solo en la portada de la vista previa: descripción para el buscador de artefactos
+    if (p === join(SALIDA, 'index.html')) h = h.replace(/(<\/title>)/, `$1\n<meta name="claude:search" content="${BUSCAR}">`);
     writeFileSync(p, h);
     cambiadas++;
   }
