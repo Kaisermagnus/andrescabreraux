@@ -177,8 +177,11 @@ for (const portada of ['/', '/en/']) {
 // Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
 // nombres propios: el método Atomic Research y los cargos tal como se llamaban (UX Researcher, Lead UX Researcher,
 // UX & Marketing Researcher). Revisa el texto visible y las descripciones (meta, alt, aria-label, title).
-for (const [ruta, h] of html) {
-  if (!/<html lang="es/.test(h)) continue;
+// Las recomendaciones de Sobre mí van tal como las escribieron sus autores (Andrés, 20 de diciembre de 2026): son
+// palabras de otras personas y no se corrigen, así que no cuentan para esta regla.
+for (const [ruta, pagina] of html) {
+  if (!/<html lang="es/.test(pagina)) continue;
+  const h = pagina.replace(/<figure class="reco">[\s\S]*?<\/figure>/g, ' ');
   const atributos = [...h.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]).join(' ');
   const texto = `${textoPlano(h)} ${atributos}`.replace(/&amp;/g, '&').replace(/Atomic Research|(?:Lead )?UX (?:& Marketing )?Researcher/g, '');
   const resto = texto.match(/.{0,30}\bresearch\w*.{0,30}/i);

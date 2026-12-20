@@ -1,0 +1,4 @@
+﻿"frases_es","frases_en","opciones","nota"
+"que hace | que hace andres | a que se dedica | a que se dedica andres | de que trabaja","what does he do | what does andres do | what is his job","R4 | QUE-HAGO","Puede ser su cargo actual o lo que ofrece."
+"que proyectos tiene | proyectos | sus proyectos | que proyectos ha hecho","what projects does he have | projects | his projects","CASOS-LISTA | P1","Puede ser lo que ya publicó o qué incluye trabajar con él en un proyecto."
+"experiencia | que experiencia tiene | su experiencia","experience | what experience does he have | his experience","R2 | TRAYECTO","Puede ser cuántos años o por dónde ha pasado."

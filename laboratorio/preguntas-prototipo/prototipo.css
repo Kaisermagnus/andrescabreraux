@@ -1,0 +1,101 @@
+/* Prototipo de «Preguntas rápidas»: solo lo que el chat del sitio no tenía (vistas, avisos y moderación).
+   Usa los tokens de «Comprobante» (styles/tokens.css): mismos colores en claro y oscuro, sin estilos en línea. */
+.pr-msg.pp-ancha{max-width:100%;width:100%;box-sizing:border-box}
+.pp-ancha > * + *{margin-top:10px}
+.pr-msg .pp-ops{margin-top:10px}
+
+/* Tarjeta: puntos y pares */
+.pp-puntos{margin:8px 0 0;padding-left:20px}
+.pp-puntos li{margin:3px 0}
+.pp-pares{margin:8px 0 0;display:grid;gap:8px}
+.pp-pares div{padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.pp-pares dt{font-weight:600;color:var(--ink)}
+.pp-pares dd{margin:2px 0 0;color:var(--ink-soft);font-size:14.5px}
+
+/* Cifras */
+.pp-cifras{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.pp-cifras li{padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.pp-cifras b{display:block;font:600 22px/1.15 var(--font-serif);color:var(--ink)}
+.pp-cifras span{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-soft)}
+
+/* Casos */
+.pp-casos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.pp-caso{padding:12px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface)}
+.pp-caso-prep{border-style:dashed}
+.pp-caso p{margin:0}
+.pp-caso-tema{font:600 12.5px/1.3 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-mute)}
+.pp-caso-t{margin-top:4px!important;font:600 16px/1.35 var(--font-sans);color:var(--ink)}
+.pp-caso-d{margin-top:4px!important;font-size:14.5px;color:var(--ink-soft)}
+.pp-caso-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:13.5px}
+.pp-caso-meta div{display:flex;gap:4px}
+.pp-caso-meta dt{color:var(--ink-mute)}
+.pp-caso-meta dd{margin:0;color:var(--ink);font-weight:500}
+.pp-caso-cta{margin-top:8px!important;font-size:14.5px}
+
+/* Recomendaciones */
+.pp-recos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.pp-reco{margin:0;padding:8px 12px;border-left:3px solid var(--pine);background:var(--surface);border-radius:0 var(--r-s) var(--r-s) 0}
+.pp-reco blockquote{margin:0}
+.pp-reco blockquote p{font:400 15.5px/1.45 var(--font-serif);color:var(--ink)}
+.pp-reco figcaption{margin-top:4px;font-size:13.5px;color:var(--ink-soft)}
+
+/* Tablas: tabla en escritorio; en celular, cada fila es una tarjeta con sus rótulos */
+.pp-tabla-caja{margin-top:8px;overflow-x:auto}
+.pp-tabla{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.4}
+.pp-tabla th,.pp-tabla td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pp-tabla thead th{font:600 13px/1.3 var(--font-sans);color:var(--ink-mute);border-bottom:1.5px solid var(--ink)}
+.pp-tabla tbody th{font-weight:600;color:var(--ink)}
+.pp-tabla .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp-tabla td.pp-no{color:var(--rust);font-weight:600}
+.pp-tabla td.pp-ok{color:var(--pine)}
+@media (max-width:560px){
+  .pp-apilable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .pp-apilable,.pp-apilable tbody,.pp-apilable tr,.pp-apilable td{display:block;width:100%;box-sizing:border-box}
+  .pp-apilable tr{margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+  .pp-apilable td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}
+  .pp-apilable td::before{content:attr(data-l);color:var(--ink-mute);font-weight:500;text-align:left}
+  .pp-apilable td.num{text-align:right}
+}
+
+/* Demo de ventas */
+.pp-demo > * + *{margin-top:8px}
+.pp-sello{display:inline-block;margin:0;padding:2px 8px;border:1px solid var(--copper);border-radius:var(--r-pill);font:600 12.5px/1.4 var(--font-sans);letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.pp-selector{display:flex;flex-wrap:wrap;gap:6px}
+.pp-suc[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pp-nota{margin:0;font-size:13.5px;color:var(--ink-soft)}
+.pp-cifras-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:420px){.pp-cifras-3{gap:6px}.pp-cifras-3 li{padding:6px 8px}.pp-cifras-3 b{font-size:18px}.pp-cifras-3 span{font-size:12.5px}}
+@media (max-width:330px){.pp-cifras-3{grid-template-columns:minmax(0,1fr)}}
+
+/* Diagramas: flujo con flechas (de lado en escritorio, hacia abajo en celular) y línea de tiempo */
+.pp-flujo{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 22px}
+.pp-flujo > li{position:relative;flex:1 1 120px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--r-s);background:var(--surface)}
+.pp-flujo > li + li::before{content:"→";position:absolute;left:-18px;top:50%;transform:translateY(-50%);color:var(--ink-mute);font-weight:600}
+.pp-flujo b{display:block;color:var(--ink)}
+.pp-flujo span{display:block;font-size:13.5px;color:var(--ink-soft)}
+.pp-flujo .pp-grupo{flex:2 1 220px}
+.pp-flujo .pp-grupo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pp-flujo .pp-grupo li{padding:3px 8px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:13.5px;color:var(--ink)}
+@media (max-width:560px){
+  .pp-flujo{flex-direction:column;gap:22px}
+  .pp-flujo > li{flex:none}
+  .pp-flujo > li + li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}
+}
+.pp-linea{list-style:none;margin:10px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line-strong)}
+.pp-linea li{position:relative;padding:0 0 12px 10px}
+.pp-linea li::before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--pine)}
+.pp-linea li:last-child{padding-bottom:0}
+.pp-linea li:last-child::before{background:var(--pine)}
+.pp-cuando{display:block;font:600 13px/1.3 var(--font-sans);color:var(--ink-mute)}
+.pp-linea b{display:block;color:var(--ink)}
+.pp-donde{display:block;font-size:13.5px;color:var(--ink-soft)}
+
+/* Avisos de contacto: debajo de la respuesta, con borde de acento */
+.pr-msg.pp-aviso{border-left:3px solid var(--copper)}
+
+/* Moderación (solo con Alt+Mayús+M) */
+.pp-mod{margin:8px 0 0!important;padding:4px 6px;border-radius:var(--r-xs);background:var(--slate-soft);font:400 12.5px/1.4 var(--font-mono);color:var(--ink)}
+.pp-moderacion{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 16px;border-top:1px dashed var(--line-strong);background:var(--slate-soft);font-size:13.5px;color:var(--ink)}
+.pp-moderacion[hidden]{display:none}
+.pp-mod-b{font:500 13.5px/1.2 var(--font-sans);padding:6px 10px;border:1px solid var(--control);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);cursor:pointer}
+.pp-mod-ayuda{color:var(--ink-soft)}

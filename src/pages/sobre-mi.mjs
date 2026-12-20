@@ -2,6 +2,8 @@
 // reescrito en español con su voz, más el CV del sitio. Sin cifras, pantallas ni datos de clientes o empleadores:
 // el detalle con cargos y cifras vive en el CV, y esta página enlaza ahí en vez de repetirlo.
 import { site } from '../site.mjs';
+import { esc } from '../components.mjs';
+import { RECOMENDACIONES } from '../recomendaciones.mjs';
 
 const PARA_QUE = [
   ['Menos rediseño', 'Investigo antes de diseñar: corregir una idea cuesta menos que corregir un producto ya construido.'],
@@ -11,7 +13,7 @@ const PARA_QUE = [
 ];
 
 // De la etapa más reciente a la más antigua. Mismos hechos que el CV, sin cifras: aquí cuenta qué aprendió en cada una.
-const TRAYECTORIA = [
+export const TRAYECTORIA = [
   {
     cuando: '2024 – actualidad',
     etapa: 'Pagos y servicios financieros',
@@ -50,7 +52,7 @@ const TRAYECTORIA = [
 ];
 
 // Fases del proceso de research de Nielsen Norman Group.
-const FASES = [
+export const FASES = [
   ['Descubrir', '¿Qué necesita la gente y por qué?', 'Entrevistas con personas usuarias y con stakeholders, grupos focales y benchmarking de usabilidad'],
   ['Explorar', '¿Cómo lo resolvemos bien?', 'Card sorting, tree testing, journey mapping y personas'],
   ['Probar', '¿Funciona antes de construirlo?', 'Pruebas de usabilidad moderadas y no moderadas, evaluación heurística y A/B testing'],
@@ -65,7 +67,7 @@ const LECCIONES = [
 ];
 
 // Las mismas herramientas que el CV, agrupadas por lo que resuelven.
-const HERRAMIENTAS = [
+export const HERRAMIENTAS = [
   ['Investigación y analítica', ['Maze', 'Optimal Workshop', 'Hotjar', 'UXCam', 'Google Analytics', 'Looker Studio']],
   ['Diseño y prototipado', ['Figma', 'Miro', 'Adobe XD']],
   ['Datos', ['Python', 'Google Colab', 'Diccionarios de eventos']],
@@ -77,11 +79,32 @@ const HERRAMIENTAS_EXTRA = [
   ['Métodos y marcos', ['Design Thinking y Design Sprint', 'Lean UX y Lean UX Canvas', 'Scrum, Kanban y Shape Up', 'Dual Track Agile']],
 ];
 
-const FUERA = [
+export const FUERA = [
   ['Mentoría', 'Desde 2018 comparto lo que sé en Laboratoria, ADPList, bootcamps y comunidades de TI.', ['/trabajemos/#mentoria', 'Cómo es la mentoría']],
   ['Videojuegos', 'Juego MMO, donde personalizo y equipo a mi personaje con datos para ser más competitivo.'],
   ['Ajustar lo que uso', 'Mejoro mi estación de trabajo, mi equipo de juego, mi bici y cualquier cosa que pueda seguir ajustando.'],
 ];
+
+// Recomendaciones de LinkedIn, tal como las escribieron (src/recomendaciones.mjs). Si el texto es corto va completo; si es
+// largo, se destaca una frase textual y la completa queda en «Leer la recomendación completa». Las de 2021 en adelante se
+// ven; las anteriores, en un desplegable, como los cargos antiguos del CV.
+const CORTA = 320;
+const anio = (r) => Number(r.fecha.slice(0, 4));
+const reco = (r) => {
+  const lang = r.idioma === 'en' ? 'en' : 'es-MX';
+  const completa = r.texto.join(' ');
+  const cita = completa.length <= CORTA || !r.frase ? r.texto : [r.frase + (/[.!?]$/.test(r.frase) ? '' : '…')];
+  const cargo = !r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`;
+  return `<li><figure class="reco">
+        <blockquote lang="${lang}">${cita.map((p, i, a) => `<p>${i === 0 ? '«' : ''}${esc(p)}${i === a.length - 1 ? '»' : ''}</p>`).join('')}</blockquote>
+        <figcaption><b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''} · ${anio(r)}</figcaption>${cita === r.texto ? '' : `
+        <details class="reco-mas"><summary>Leer la recomendación completa<span class="vh"> de ${esc(r.nombre)}</span></summary><div lang="${lang}">${r.texto.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`}
+      </figure></li>`;
+};
+const RECIENTES = RECOMENDACIONES.filter((r) => anio(r) >= 2021);
+const ANTERIORES = RECOMENDACIONES.filter((r) => anio(r) < 2021);
+const DESDE = Math.min(...RECOMENDACIONES.map(anio));
+const HASTA = Math.max(...RECOMENDACIONES.map(anio));
 
 const grupo = ([t, items]) => `<div><h3>${t}</h3><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
 
@@ -166,6 +189,21 @@ const body = `
   </div>
 </section>
 
+<section aria-labelledby="h-recomendaciones" class="sec" id="recomendaciones">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-recomendaciones">Lo que dicen de mí</h2><p class="sec-bajada">${RECOMENDACIONES.length} recomendaciones de LinkedIn, de ${DESDE} a ${HASTA}, tal como las escribieron: en español o en inglés.</p></hgroup>
+  <div>
+    <ul class="recos">
+      ${RECIENTES.map(reco).join('\n      ')}
+    </ul>
+    <details class="antes recos-antes"><summary>Ver ${ANTERIORES.length} más, de ${DESDE} a ${Math.max(...ANTERIORES.map(anio))}</summary>
+    <ul class="recos">
+      ${ANTERIORES.map(reco).join('\n      ')}
+    </ul>
+    </details>
+    <p class="ver-todos"><a href="${site.linkedin}">Verlas en LinkedIn</a></p>
+  </div>
+</section>
+
 <section aria-labelledby="h-siguiente" class="sec" id="siguiente">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-siguiente">Siguiente paso</h2></hgroup>
   <div>
@@ -182,7 +220,7 @@ const body = `
 export default () => ({
   path: '/sobre-mi/',
   title: 'Sobre mí',
-  description: 'Quién es Andrés Cabrera, Product Designer guiado por la investigación en pagos y servicios financieros: trayectoria, proceso, métodos por fase y herramientas.',
+  description: 'Quién es Andrés Cabrera, Product Designer guiado por la investigación en pagos y servicios financieros: trayectoria, proceso, herramientas y recomendaciones.',
   body,
   jsonld: {
     '@context': 'https://schema.org',

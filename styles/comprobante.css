@@ -510,6 +510,18 @@ details.conv[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px
 .n-sec p:last-child{margin:0}
 .quote{font-family:var(--font-serif);font-size:24px;line-height:1.3;margin:16px 0 18px;padding-left:18px;border-left:3px solid var(--pine)}
 .quote small{display:block;font:500 13.5px/1.4 var(--font-sans);color:var(--ink-mute);margin-top:8px}
+.recos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.reco{margin:0;display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--pine);border-radius:var(--r-m);background:var(--surface)}
+.reco blockquote{margin:0}
+.reco blockquote p{margin:0 0 8px;font:400 18px/1.45 var(--font-serif);color:var(--ink)}
+.reco blockquote p:last-child{margin-bottom:0}
+.reco figcaption{font-size:14px;line-height:1.4;color:var(--ink-mute)}
+.reco figcaption b{font-weight:600;color:var(--ink)}
+.reco-mas summary{cursor:pointer;padding:6px 0;font:600 14px/1.3 var(--font-sans);color:var(--ink-soft)}
+.reco-mas p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.recos-antes{margin-top:20px}
+.recos-antes>.recos{margin-top:16px}
+@media (max-width:760px){.recos{grid-template-columns:minmax(0,1fr)}}
 .moscow{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .moscow li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:baseline;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s)}
 .postura{background:var(--surface);border:1.5px solid var(--copper);border-radius:var(--r-s);padding:18px 20px}
