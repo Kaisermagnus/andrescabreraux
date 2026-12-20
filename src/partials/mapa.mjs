@@ -45,10 +45,12 @@ export const PLATAFORMAS = [
       { t: 'Transferir con QR', h: ['spei', 'qre'] },
       { t: 'Pago de servicios', h: ['spei'] },
       { t: 'Tandas', h: ['spei'] },
+      // Andrés, 20 de diciembre de 2026: Tap to Pay cobra desde el celular del comercio, así que va en la app.
+      tap,
     ],
   },
   {
-    id: 'mpos', nombre: TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', donde: 'Tarjeta presente, en el mostrador o en la mesa.',
+    id: 'mpos', nombre: 'Terminal MPOS', donde: 'Tarjeta presente, en el mostrador o en la mesa.',
     modulos: [
       { t: 'Flujo de cobro con tarjeta', h: ['tp'] },
       { t: 'Cobros preautorizados', h: ['tp'] },
@@ -61,24 +63,22 @@ export const PLATAFORMAS = [
       { t: 'Corte X y corte Z: el parcial y el cierre del día', h: ['tp', 'qre'] },
       { t: 'Zonas y meseros con PIN', h: ['id'] },
       { t: 'Roles y permisos', h: ['id'] },
-      ...(TAP_RIEL === 'tp' ? [tap] : []),
     ],
   },
   {
-    id: 'cnp', nombre: TAP_RIEL === 'tp' ? 'Checkout y Link de cobro' : 'Checkout, Link de cobro y Tap to Pay', donde: 'Tarjeta no presente: la tienda en línea y el cobro a distancia.',
+    id: 'cnp', nombre: 'Checkout y Link de cobro', donde: 'Tarjeta no presente: la tienda en línea y el cobro a distancia.',
     modulos: [
       { t: 'Flujo de pago del checkout de <span class="nw">e-commerce</span>', h: ['cnp'] },
       { t: 'Diseño visual del checkout', h: ['cnp'] },
       { t: 'Link de cobro', h: ['cnp'] },
       { t: 'Documentación para desarrolladores', h: ['cnp', 'datos'] },
-      ...(TAP_RIEL === 'cnp' ? [tap] : []),
     ],
   },
   {
     id: 'coop', nombre: 'Cooperativa de consumo', donde: 'App para cooperativas: ingresan su dinero y gastan con su tarjeta asignada o en el marketplace.',
     modulos: [
       { t: 'Invitación por QR o código', h: ['id', 'qre'] },
-      { t: 'Apertura de cuenta con biométricos', h: ['id', 'spei'] },
+      { t: 'Apertura de cuenta con KYC biométrico', h: ['id', 'spei'] },
       { t: 'Ingreso de dinero en efectivo', h: ['qre', 'spei'] },
       { t: 'Ingreso con tarjeta presente y no presente', h: ['tp', 'cnp'] },
       { t: 'Gasto con tarjeta asignada', h: ['emi'] },
@@ -90,7 +90,7 @@ export const PLATAFORMAS = [
 const RECORRIDOS = {
   tp: {
     estaciones: [
-      [TAP_RIEL === 'tp' ? 'Terminal MPOS y Tap to Pay' : 'Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
+      ['Terminal MPOS', 'Se cobra completo, preautorizado o dividido, y el día cierra con el corte Z.'],
       ['Dashboard', 'Se ven las terminales y se atienden los contracargos.'],
     ],
     idea: 'Un cobro dividido mal explicado en la terminal regresa como aclaración en el dashboard.',
@@ -172,7 +172,6 @@ const EN = new Map([
   ['Web, en escritorio y celular. El centro de la operación del comercio.', 'Web, on desktop and mobile. The hub of the merchant’s operation.'],
   ['App iOS y Android', 'iOS and Android app'],
   ['Las tareas más rápidas del dashboard, en el bolsillo.', 'The dashboard’s quickest tasks, in your pocket.'],
-  ['Terminal MPOS y Tap to Pay', 'MPOS terminal and Tap to Pay'],
   ['Terminal MPOS', 'MPOS terminal'],
   ['Tarjeta presente, en el mostrador o en la mesa.', 'Card present, at the counter or at the table.'],
   ['Checkout y Link de cobro', 'Checkout and payment links'],
@@ -213,7 +212,7 @@ const EN = new Map([
   ['Link de cobro', 'Payment link'],
   ['Documentación para desarrolladores', 'Developer documentation'],
   ['Invitación por QR o código', 'Invitation by QR or code'],
-  ['Apertura de cuenta con biométricos', 'Account opening with biometrics'],
+  ['Apertura de cuenta con KYC biométrico', 'Account opening with biometric KYC'],
   ['Ingreso de dinero en efectivo', 'Cash deposits'],
   ['Ingreso con tarjeta presente y no presente', 'Card-present and card-not-present deposits'],
   ['Gasto con tarjeta asignada', 'Spending with an assigned card'],
@@ -268,7 +267,9 @@ export function tr(i, s) {
 const UI = {
   es: {
     titulo: 'Mapa del ecosistema',
-    bajada: 'Lo que he llevado en investigación y producto. Sin pantallas ni datos de mi empleador.',
+    bajada: 'Lo que he llevado en investigación y producto.',
+    // Andrés, 20 de diciembre de 2026: el aviso no va en la bajada («es irrelevante ahí»); queda como nota al pie del mapa.
+    nota: 'Sin pantallas ni datos de mi empleador.',
     resumen: (p, m, r, h) => `<b>${p} plataformas y ${m} módulos</b>, cruzados por ${r} rieles de pago y ${h} hilos que ningún riel resuelve solo.`,
     rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', vista: 'Vista', todo: 'Todo el mapa',
     tabla: 'Ver el mapa como tabla', region: 'Rieles e hilos por plataforma, desplazable',
@@ -279,7 +280,8 @@ const UI = {
   },
   en: {
     titulo: 'Ecosystem map',
-    bajada: 'What I’ve led in research and product. No screens or data from my employer.',
+    bajada: 'What I’ve led in research and product.',
+    nota: 'No screens or data from my employer.',
     resumen: (p, m, r, h) => `<b>${p} platforms and ${m} modules</b>, crossed by ${r} payment rails and ${h} threads no single rail solves alone.`,
     rieles: 'Payment rails', hilos: 'Threads that cross them', vista: 'View', todo: 'Whole map',
     tabla: 'See the map as a table', region: 'Rails and threads by platform, scrollable',
@@ -379,6 +381,7 @@ export function mapa(i = 'es') {
         </table>
       </div>
     </details>
+    <p class="mapa-nota">${t.nota}</p>
   </div>
 </section>`;
 }
