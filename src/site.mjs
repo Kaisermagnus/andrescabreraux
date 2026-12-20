@@ -1,25 +1,4 @@
 // Datos del sitio en un solo lugar. Cambiar aquí, no en cada página.
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-
-/**
- * Fecha del último cambio del sitio (Andrés, 20 de diciembre de 2026: «hemos hecho cambios… esto debe verse
- * actualizado»). Sale del último commit al compilar, en hora de la Ciudad de México, así se mueve sola con cada cambio
- * que se publica. Sin historial de git (por ejemplo, un archivo comprimido del código) queda la fecha escrita aquí.
- */
-function ultimoCambio(respaldo) {
-  try {
-    const segundos = Number(execFileSync('git', ['log', '-1', '--format=%ct'], {
-      cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim());
-    if (!segundos) return respaldo;
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' })
-      .format(new Date(segundos * 1000));
-  } catch {
-    return respaldo;
-  }
-}
-
 const URL_SITIO = (process.env.SITE_URL ?? 'https://andrescabreraux.com').replace(/\/$/, '');
 
 export const site = {
@@ -50,10 +29,7 @@ export const site = {
   // Código de verificación de Google Search Console (método «Etiqueta HTML»): solo el valor de content. No es secreto.
   // Vacío: no se publica la etiqueta.
   googleVerificacion: '',
-  // Último cambio del sitio: pie de cada página, mapa del sitio y datos estructurados. Se calcula; no se escribe a mano.
-  actualizado: ultimoCambio('2026-12-20'),
-  // Fecha de la declaración de accesibilidad: cambia solo cuando cambia la declaración.
-  accesibilidadActualizado: '2026-12-09',
+  actualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
   // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).
