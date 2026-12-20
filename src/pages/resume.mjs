@@ -35,7 +35,7 @@ ${barraCv('en', i)}
         <li><b>iOS and Android app:</b> took tandas, SPEI and QR transfers, bill payments, accounts and cards from research to launch.</li>
         <li><b>MPOS terminal:</b> took pre-authorizations, split, cash and QR payments, and table-service zones with server PINs from research to launch; improved decline messages and roles.</li>
         <li><b>E-commerce checkout and payment links:</b> defined the payment flow, visual design and developer documentation.</li>
-        <li><b>Consumer cooperative app:</b> took invitations, biometric account opening, cash and card funding, and the marketplace from research to launch.</li>
+        <li><b>Consumer cooperative app:</b> took invitations, account opening with biometric KYC, cash and card funding, and the marketplace from research to launch.</li>
       </ul>
       <p class="fig">70+ interviews, 100+ usability tests, 30+ card sorts and 10+ tree tests.</p>
     </article>

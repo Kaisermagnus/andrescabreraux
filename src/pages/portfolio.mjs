@@ -70,7 +70,7 @@ const cuerpo = (i) => {
       <thead><tr><th scope="col">${t('Entregable', 'Deliverable')}</th><th scope="col">${t('Qué demuestra', 'What it shows')}</th><th scope="col">${t('Guías de Banxico', 'Banxico Guidelines')}</th></tr></thead>
       <tbody>
         ${fila(t('Lectura de la norma', 'Reading the regulation'), t('Requisitos tomados de la fuente oficial, con página y fecha de verificación.', 'Requirements taken from the official source, with page number and verification date.'), HECHO)}
-        ${fila('Research', t('Preguntas, método y hallazgos, separados de las decisiones.', 'Questions, method and findings, kept separate from decisions.'), HECHO)}
+        ${fila(t('Investigación', 'Research'), t('Preguntas, método y hallazgos, separados de las decisiones.', 'Questions, method and findings, kept separate from decisions.'), HECHO)}
         ${fila(t('PRD: resumen ejecutivo', 'PRD: executive summary'), t('Cinco preguntas, seis lectores, alcance con MoSCoW y lo que queda fuera.', 'Five questions, six readers, scope with MoSCoW and what’s left out.'), MUESTRA)}
         ${fila(t('PRD: diagramas de flujo', 'PRD: flow diagrams'), t('Quién actúa, qué decide y qué ve en cada etapa.', 'Who acts, what they decide and what they see at each stage.'), ETAPA_1)}
         ${fila(t('PRD: historias de usuario', 'PRD: user stories'), t('Qué necesita cada persona, con los criterios de aceptación que dicen cuándo queda resuelto.', 'What each person needs, with the acceptance criteria that say when it counts as solved.'), MUESTRA)}

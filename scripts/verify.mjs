@@ -160,13 +160,29 @@ for (const portada of ['/', '/en/']) {
     // Cómo lo hago: 3 pasos en una lista numerada (Andrés, 17 de diciembre de 2026: «que se entienda que es un flujo»),
     // con role="list" porque Safari quita la semántica de lista a un <ol> sin viñetas; y cada paso es una acción, sin cifras.
     if (!/<ol [^>]*class="hago-hacer" role="list">(?:<li>[^<]+<\/li>){3}<\/ol>/.test(a)) falla(portada, `el pilar «${titulo}» no dice cómo lo hago en 3 pasos numerados`);
+    // Andrés, 20 de diciembre de 2026: «arriba de cada proceso» un rótulo con el estilo de Métodos y Herramientas, que
+    // nombra la lista. El título va primero y fuera de las columnas, para que el rótulo no quede a su lado.
+    const como = a.match(/<div class="hago-como">\s*<p class="hago-k" id="([^"]+)">([^<]+)<\/p>\s*<ol aria-labelledby="([^"]+)" class="hago-hacer"/);
+    if (!como || como[1] !== como[3]) falla(portada, `el pilar «${titulo}» no lleva el rótulo «${portada === '/' ? 'Cómo lo hago' : 'How I do it'}» arriba de sus pasos, nombrando la lista`);
+    if (!/^\s*<h3 /.test(a)) falla(portada, `en el pilar «${titulo}» el título debe ir primero, en su propio renglón`);
     for (const paso of (a.match(/<ol [^>]*class="hago-hacer"[^>]*>([\s\S]*?)<\/ol>/) || [])[1]?.match(/<li>[^<]+/g) ?? []) if (/\d/.test(paso)) falla(portada, `en «${titulo}», el paso «${paso.slice(4)}» lleva una cifra: los pasos son acciones; las cifras van en el CV`);
     if (!/<p class="hago-obtienes"><b>[^<]+<\/b> \S/.test(a)) falla(portada, `el pilar «${titulo}» no cierra con qué obtienes`);
-    const caso = (a.match(/<p class="hago-caso">[^<]*<a href="([^"]+)"/) || [])[1];
+    const caso = (a.match(/<p class="hago-caso"><span class="hago-k">[^<]+<\/span> <a href="([^"]+)"/) || [])[1];
     if (!caso || !/\/portfolio\/[^/]+\/$/.test(caso.replace(BASE, ''))) falla(portada, `el pilar «${titulo}» no enlaza al caso donde se ve aplicado`);
   }
   const sigla = textoPlano(sec).match(/\bPRDs?\b|trazabilidad|traceability/i);
   if (sigla) falla(portada, `«Lo que hago» dice «${sigla[0]}»: en lenguaje llano, «documento de requisitos»`);
+}
+
+// Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
+// nombres propios: el método Atomic Research y los cargos tal como se llamaban (UX Researcher, Lead UX Researcher,
+// UX & Marketing Researcher). Revisa el texto visible y las descripciones (meta, alt, aria-label, title).
+for (const [ruta, h] of html) {
+  if (!/<html lang="es/.test(h)) continue;
+  const atributos = [...h.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+  const texto = `${textoPlano(h)} ${atributos}`.replace(/&amp;/g, '&').replace(/Atomic Research|(?:Lead )?UX (?:& Marketing )?Researcher/g, '');
+  const resto = texto.match(/.{0,30}\bresearch\w*.{0,30}/i);
+  if (resto) falla(ruta, `dice «research» en español («${resto[0].trim()}»): usa «investigación»`);
 }
 
 // Sigla PRD (Andrés, 17 de diciembre de 2026): en cada página, la primera vez va completa, «documento de requisitos de
@@ -839,6 +855,10 @@ if (BROWSER) {
               cuando: renglones(a.querySelector('.hago-cuando-t')),
               bullets: [...a.querySelectorAll('.hago-hacer > li')].map((li) => renglones(li)),
               obtienes: renglones(a.querySelector('.hago-obtienes')),
+              // El recuadro de «¿Cuándo lo necesitas?» mide lo que su texto: no se estira al alto de la columna de los pasos.
+              sobraCaja: (() => { const b = a.querySelector('.hago-cuando'), r = document.createRange(); r.selectNodeContents(b); const l = [...r.getClientRects()].pop(); return l ? Math.round(b.getBoundingClientRect().bottom - l.bottom) : 0; })(),
+              // Rótulo «Cómo lo hago»: abajo del título y a la altura del rótulo «¿Cuándo lo necesitas?».
+              rotulo: (() => { const r = a.querySelector('.hago-como > .hago-k'), c = a.querySelector('.hago-cuando .hago-k'), h = a.querySelector('h3'); return r && c && h ? { texto: r.textContent.trim(), bajoTitulo: r.getBoundingClientRect().top - h.getBoundingClientRect().bottom, desfase: r.getBoundingClientRect().top - c.getBoundingClientRect().top } : null; })(),
               grupos: [...a.querySelectorAll('.hago-grupo')].map((g) => ({ nombre: g.querySelector('.hago-k')?.textContent.trim(), filas: new Set([...g.querySelectorAll('.chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size })),
             };
           }),
@@ -893,7 +913,12 @@ if (BROWSER) {
         pl.bullets.forEach((n, k) => { if (n !== 1) falla('Portada', `en ${nombre}, el paso ${k + 1} de «${pl.titulo}» ocupa ${n} renglones; debe caber en uno`); });
         if (pl.obtienes !== 1) falla('Portada', `en ${nombre}, «Qué obtienes» de «${pl.titulo}» ocupa ${pl.obtienes} renglones; debe caber en uno`);
         for (const g of pl.grupos) if (g.filas > 3) falla('Portada', `en ${nombre}, ${g.nombre} de «${pl.titulo}» ocupa ${g.filas} filas de chips; el máximo es 3`);
+        if (!pl.rotulo) falla('Portada', `en ${nombre}, «${pl.titulo}» no tiene rótulo arriba de sus pasos`);
+        else if (Math.abs(pl.rotulo.desfase) > 1) falla('Portada', `en ${nombre}, «${pl.rotulo.texto}» de «${pl.titulo}» queda ${Math.round(pl.rotulo.desfase)} px fuera de la altura de «¿Cuándo lo necesitas?»`);
       }
+      // En cualquier ancho, el rótulo de los pasos queda abajo del título, nunca a su lado (Andrés, 20 de diciembre de 2026).
+      for (const pl of hero.pilares) if (pl.sobraCaja > 24) falla('Portada', `en ${nombre}, el recuadro «¿Cuándo lo necesitas?» de «${pl.titulo}» se estira ${pl.sobraCaja} px abajo de su texto`);
+      for (const pl of hero.pilares) if (pl.rotulo && pl.rotulo.bajoTitulo < 0) falla('Portada', `en ${nombre}, «${pl.rotulo.texto}» de «${pl.titulo}» queda a la altura del título`);
       await ctxP.close();
     }
 
