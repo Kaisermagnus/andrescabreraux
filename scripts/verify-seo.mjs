@@ -1,5 +1,6 @@
 // Posicionamiento en Google (Andrés, 12 de diciembre de 2026). Revisa en el sitio construido:
-//   · indexación (Andrés eligió «Esperar a cerrar las marcas»): mientras alguna página tenga una marca de borrador, todas
+//   · indexación (Andrés eligió «Esperar a cerrar las marcas»; en github.io, además, se espera al dominio propio): mientras
+//     el sitio viva en *.github.io o alguna página tenga una marca de borrador, todas
 //     llevan noindex y robots.txt bloquea a los buscadores (no a los lectores de vista previa); sin marcas, ninguna lleva
 //     noindex salvo la búsqueda y la página de error, y robots.txt no bloquea nada;
 //   · mapa del sitio: exactamente las páginas que Google podrá guardar al publicar (sin noindex propio y con canónica propia);
@@ -35,9 +36,12 @@ const textos = (x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMa
 export function estatico({ html, falla, DIST, SITE }) {
   const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
   const hayMarcas = [...html.values()].some((h) => /data-(pendiente|confirmar)="/.test(h));
+  // Sin dominio propio (*.github.io) el sitio tampoco se indexa: Google no da nombre de sitio ni favicon a una subcarpeta.
+  const sinDominio = new URL(SITE).hostname.endsWith('.github.io');
   const enBorrador = /<meta name="robots" content="noindex, nofollow">/.test(html.get('/') ?? '');
   if (hayMarcas && !enBorrador) falla('/', 'quedan marcas de borrador y la portada no dice noindex: el sitio entraría a Google antes de tiempo');
-  if (!hayMarcas && enBorrador) falla('/', 'ya no quedan marcas de borrador y el sitio sigue con noindex: Google no lo vería');
+  if (sinDominio && !enBorrador) falla('/', 'el sitio vive en github.io y la portada no dice noindex: entra a Google con su dominio propio, no antes');
+  if (!hayMarcas && !sinDominio && enBorrador) falla('/', 'ya no quedan marcas de borrador, el sitio tiene dominio propio y sigue con noindex: Google no lo vería');
   const bloquea = /^User-agent: \*\s*\nDisallow:\s*\/\s*$/m.test(robots);
   if (enBorrador !== bloquea) falla('robots.txt', enBorrador ? 'en borrador debe bloquear a los buscadores (User-agent: * / Disallow: /)' : 'bloquea el sitio y ya no está en borrador');
   if (enBorrador && !/User-agent: LinkedInBot[\s\S]*?Allow: \//.test(robots)) falla('robots.txt', 'en borrador debe dejar entrar a los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack)');

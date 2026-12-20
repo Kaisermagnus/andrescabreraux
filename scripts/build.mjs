@@ -2,7 +2,8 @@
 //   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
-//   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone
+//   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone.
+//              En *.github.io siempre hay noindex: el sitio entra a Google con su dominio propio
 //   --fechas  pone hoy como fecha de actualización de las páginas cuyo texto cambió (src/fechas.json); es `npm run fechas`
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -110,7 +111,11 @@ const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio',
 // marca de borrador, nadie indexa el sitio. Al cerrar la última, el sitio entra a Google solo, sin otro cambio.
 // Con --release no se acepta ninguna marca (verify:release).
 const conMarcas = (p) => /data-(pendiente|confirmar)="/.test(p.body);
-const borrador = !process.argv.includes('--release') && paginas.some(conMarcas);
+// Dominio propio primero (Posicionamiento, 20 de diciembre de 2026, recomendado y en espera del OK de Andrés): Google da
+// nombre de sitio y favicon por dominio o subdominio, nunca a una subcarpeta como kaisermagnus.github.io/andrescabreraux,
+// y abrir ahí obligaría a mudar después direcciones ya indexadas. En *.github.io el sitio no se indexa, con o sin marcas.
+const enGithubIo = new URL(site.url).hostname.endsWith('.github.io');
+const borrador = enGithubIo || (!process.argv.includes('--release') && paginas.some(conMarcas));
 // Los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack) sí entran: leen la página solo para armar la
 // tarjeta cuando alguien comparte un enlace, no la indexan. Sin esto, en un dominio propio el enlace se vería sin imagen.
 if (borrador) {
@@ -158,4 +163,4 @@ await writeFile(join(DIST, 'llms.txt'), llmsTxt(paginas, urls));
 
 const total = (await readdir(DIST, { recursive: true })).length;
 if (FECHAS) console.log(cambiadas.length ? `Fecha de hoy para: ${cambiadas.join(', ')}` : 'Ninguna página cambió de texto: src/fechas.json queda igual.');
-console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${paginas.filter(conMarcas).length} páginas con marcas)` : ''}`);
+console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${[enGithubIo && 'sin dominio propio', `${paginas.filter(conMarcas).length} páginas con marcas`].filter(Boolean).join(', ')})` : ''}`);
