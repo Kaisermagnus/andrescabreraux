@@ -26,7 +26,7 @@ const cuerpo = (i) => {
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos', 'Projects')}</h2><p class="sec-bajada">${t('De la idea al lanzamiento: hablo con tus clientes, diseño la solución y me encargo del resto.', 'From idea to launch: I talk to your customers, design the solution and handle the rest.')}</p></hgroup>
   <div class="oferta">
     <div><h3>${t('Para quién', 'Who it’s for')}</h3><p>${t(
-      'Equipos o fundadores con un producto de pagos, banca digital o servicios financieros en México que quieren research, diseño y construcción en una sola persona, apegados desde el primer día a la regulación que les aplica.',
+      'Equipos o fundadores con un producto de pagos, banca digital o servicios financieros en México que quieren investigación, diseño y construcción en una sola persona, apegados desde el primer día a la regulación que les aplica.',
       'Teams or founders with a payments, digital banking or financial services product in Mexico who want research, design and building in one person, following the regulation that applies to them from day one.')}</p></div>
     <div><h3>${t('Qué entrego', 'What I deliver')}</h3><ul><li>${t('Hablo con tus clientes para entender qué necesitan', 'I talk to your customers to learn what they need')}</li><li>${t('Un documento que todo el equipo entiende: qué se construye, para quién y cómo saber que funciona', 'One document the whole team understands: what gets built, for whom and how to know it works')}</li><li>${t('El diseño de la solución: flujo, prototipo y pantallas que cualquier persona puede usar', 'The design of the solution: flow, prototype and screens anyone can use')}</li><li>${t('Si es un proyecto web, la construcción, con pruebas, publicación y seguridad', 'If it’s a web project, the build, with tests, launch and security')}</li></ul></div>
     <div><h3>${t('Cómo se ve', 'What it looks like')}</h3><p>${t(
@@ -60,7 +60,7 @@ const cuerpo = (i) => {
       'Para quien empieza o quiere crecer en UX o en Growth Marketing. Mentoreo desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 ya consiguieron su primer trabajo en UX.',
       'For people starting out or growing in UX or Growth Marketing. I’ve mentored since 2018 at Laboratoria and ADPList: more than 150 people in more than 20 countries, and more than 15 have landed their first UX job.')}</p>
     <ul class="chips" aria-label="${t('Temas e industrias de la mentoría', 'Mentoring topics and industries')}">
-      <li class="chip">${t('Research y diseño UX', 'UX research and design')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
+      <li class="chip">${t('Investigación y diseño UX', 'UX research and design')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
     </ul>
     <p>${t(
       `Para pedirla, <a href="${site.linkedin}">escríbeme por LinkedIn</a> con lo que quieres trabajar.`,

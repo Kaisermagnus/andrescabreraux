@@ -8,7 +8,7 @@ import { fecha, destino } from '../i18n.mjs';
 
 /** [fase, qué se hace, comprobante público, clase del estado, estado] en el idioma de la página. */
 const fases = (t) => [
-  ['Research', t('Entrevistas cortas a reclutadores y hiring managers de pagos: qué buscan en 30 segundos.', 'Short interviews with recruiters and hiring managers in payments: what they look for in 30 seconds.'),
+  [t('Investigación', 'Research'), t('Entrevistas cortas a reclutadores y hiring managers de pagos: qué buscan en 30 segundos.', 'Short interviews with recruiters and hiring managers in payments: what they look for in 30 seconds.'),
     t('Guía de entrevista y hallazgos', 'Interview guide and findings'), 'pend-e', t('Pendiente', 'Pending')],
   [t('Diseño', 'Design'), t('Sistema «Comprobante»: tokens, 27 componentes, modo claro, oscuro y papel, guías de voz y de ATS.', 'The “<span lang="es-MX">Comprobante</span>” system (receipt): tokens, 27 components, light, dark and paper modes, voice and ATS guidelines.'),
     t('design/tokens.json en el repositorio', 'design/tokens.json in the repository'), 'hecho', t('Hecho', 'Done')],
@@ -39,7 +39,7 @@ const cuerpo = (i) => {
   ${encabezadoPagina('01', i)}
   <h1 class="display">${caso.titulo}</h1>
   <p class="dek">${t(
-    'Un diseño se pone a prueba cuando llega a producción. Este sitio lo llevé del research al despliegue con IA como copiloto, y cada fase deja un comprobante público en su repositorio.',
+    'Un diseño se pone a prueba cuando llega a producción. Este sitio lo llevé de la investigación al despliegue con IA como copiloto, y cada fase deja un comprobante público en su repositorio.',
     'A design is put to the test when it reaches production. I took this site from research to deployment with AI as a copilot, and every phase leaves public proof in its repository.')}</p>
   <dl class="facts">
     ${hechosEtiquetas('01', i)}
@@ -117,6 +117,6 @@ export default (i = 'es') => ({
   title: i === 'en' ? CASOS['01'].en.titulo : CASOS['01'].titulo,
   description: i === 'en'
     ? 'How this site is built end to end with AI as a copilot: research, design, code, automated tests, deployment and security.'
-    : 'Cómo se construye este sitio de punta a punta con IA como copiloto: research, diseño, código, pruebas automáticas, despliegue y seguridad.',
+    : 'Cómo se construye este sitio de punta a punta con IA como copiloto: investigación, diseño, código, pruebas automáticas, despliegue y seguridad.',
   body: cuerpo(i),
 });

@@ -23,7 +23,7 @@ const cuerpo = (i) => {
   const LFT = t('Ley Federal del Trabajo', `${es('Ley Federal del Trabajo')} (Federal Labor Law)`);
 
   const SEMANAS = [
-    t('Estrategia de research con el equipo y los stakeholders.', 'Research strategy with the team and stakeholders.'),
+    t('Estrategia de investigación con el equipo y los stakeholders.', 'Research strategy with the team and stakeholders.'),
     t('Reclutamiento de personas empleadas y de RH, de empresas con problemas recientes en el checador.', 'Recruiting employees and HR staff from companies with recent time clock problems.'),
     t('Entrevistas y envío de encuestas.', 'Interviews and surveys sent out.'),
     t('Hallazgos ordenados en un diagrama de afinidad.', 'Findings organized in an affinity diagram.'),
@@ -80,7 +80,7 @@ const cuerpo = (i) => {
     <div><dt>${t('Año', 'Year')}</dt><dd>2022</dd></div>
     <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una startup de software de RH y nómina, como UX Researcher', 'An HR and payroll software startup, as a UX Researcher')}</dd></div>
     <div><dt>${t('Equipo', 'Team')}</dt><dd>${t('UX Researcher (yo), UI Designer, desarrollo front y back, QA y Product Manager', 'UX Researcher (me), UI Designer, front-end and back-end development, QA and Product Manager')}</dd></div>
-    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Estrategia de research, entrevistas, encuestas, análisis y reportes', 'Research strategy, interviews, surveys, analysis and reports')}</dd></div>
+    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Estrategia de investigación, entrevistas, encuestas, análisis y reportes', 'Research strategy, interviews, surveys, analysis and reports')}</dd></div>
   </dl>
 </header>
 
@@ -95,7 +95,7 @@ const cuerpo = (i) => {
       'El módulo para registrar entrada y salida generaba quejas constantes. Las personas empleadas no siempre podían checar, y RH no veía con claridad las incidencias. Nadie tenía una lista común de qué fallaba ni qué arreglar primero.',
       'The module for clocking in and out drew constant complaints. Employees couldn’t always clock in, and HR couldn’t see incidents clearly. Nobody had a shared list of what was failing or what to fix first.')}</p></div>
     <div><h3>${t('Lo que hice', 'What I did')}</h3><p>${t(
-      'Adapté el research a un ciclo de Shape Up de seis semanas. Entrevisté a personas empleadas y de RH, envié encuestas y sumé a Desarrollo, QA y Producto como observadores de las sesiones.',
+      'Adapté la investigación a un ciclo de Shape Up de seis semanas. Entrevisté a personas empleadas y de RH, envié encuestas y sumé a Desarrollo, QA y Producto como observadores de las sesiones.',
       'I fit the research into a six-week Shape Up cycle. I interviewed employees and HR staff, sent out surveys and brought Development, QA and Product into the sessions as observers.')}</p></div>
     <div><h3>${t('Lo que encontré', 'What I found')}</h3><p>${t(
       'Los dos usuarios sufrían el mismo módulo por razones distintas. Parte del problema no era la interfaz: era el hábito de registrar y el teléfono o la experiencia digital de cada persona.',
@@ -125,10 +125,10 @@ const cuerpo = (i) => {
 </section>
 
 <section class="block" id="investigacion" aria-labelledby="h-inv">
-  <h2 class="h2" id="h-inv">${t('El research como primera fase del ciclo', 'Research as the first phase of the cycle')}</h2>
+  <h2 class="h2" id="h-inv">${t('La investigación como primera fase del ciclo', 'Research as the first phase of the cycle')}</h2>
   <div class="prose">
     <p>${t(
-      'Adapté el research a Shape Up, el método de ciclos de seis semanas que usaba el equipo, para que investigar fuera la fase previa de cada ciclo y no un extra. Antes de empezar alineé a todos con un Lean UX Canvas.',
+      'Adapté la investigación a Shape Up, el método de ciclos de seis semanas que usaba el equipo, para que investigar fuera la fase previa de cada ciclo y no un extra. Antes de empezar alineé a todos con un Lean UX Canvas.',
       'I fit the research into Shape Up, the six-week cycle method the team used, so that research would be the phase before each cycle and not an extra. Before starting, I aligned everyone with a Lean UX Canvas.')}</p>
     <ol>
       ${SEMANAS.map((s, n) => `<li><b>${t('Semana', 'Week')} ${n + 1}.</b> ${s}</li>`).join('\n      ')}
@@ -175,7 +175,7 @@ const cuerpo = (i) => {
   <div class="prose">
     <ul>
       <li>${t('<b>Quien observa, se compromete.</b> Desarrollo y QA vieron las entrevistas y las pruebas como observadores. Entendieron mejor a los usuarios, dieron su opinión técnica a tiempo y los acuerdos costaron menos, porque el proceso era transparente.', '<b>Whoever watches, commits.</b> Development and QA watched the interviews and tests as observers. They understood users better, gave their technical input on time, and agreements came easier because the process was transparent.')}</li>
-      <li>${t('<b>El research es de todas las áreas.</b> Cada ciclo debería empezar con su fase de research, y el reporte se lee entre todas las áreas para que cada una decida pensando en el usuario.', '<b>Research belongs to every team.</b> Each cycle should start with its research phase, and every team should read the report so each one decides with the user in mind.')}</li>
+      <li>${t('<b>La investigación es de todas las áreas.</b> Cada ciclo debería empezar con su fase de investigación, y el reporte se lee entre todas las áreas para que cada una decida pensando en el usuario.', '<b>Research belongs to every team.</b> Each cycle should start with its research phase, and every team should read the report so each one decides with the user in mind.')}</li>
       <li>${t('<b>Primero un piloto en casa.</b> Antes de probar con clientes reales, una sesión piloto con personal interno.', '<b>Pilot at home first.</b> Before testing with real clients, a pilot session with internal staff.')}</li>
       <li>${t('<b>Me faltaron un mapa del recorrido y una medición más precisa.</b> Sin un journey map no quedaba claro en qué momento ocurría cada fricción. Sin un tablero, costaba comparar cuáles ya estaban resueltas.', '<b>I was missing a journey map and more precise measurement.</b> Without a journey map, it wasn’t clear at which moment each pain point happened. Without a board, it was hard to compare which ones were already solved.')}</li>
     </ul>
@@ -224,6 +224,6 @@ export default (i = 'es') => ({
   title: i === 'en' ? CASOS['05'].en.titulo : CASOS['05'].titulo,
   description: i === 'en'
     ? 'A 2022 retrospective: time clock research with employees and HR, pain points ranked by urgency, and what I’d do today now that hours must be recorded.'
-    : 'Retrospectiva de 2022: research del checador con personas empleadas y de RH, fricciones por urgencia y qué haría hoy con el registro electrónico de la jornada.',
+    : 'Retrospectiva de 2022: investigación del checador con personas empleadas y de RH, fricciones por urgencia y qué haría hoy con el registro electrónico.',
   body: cuerpo(i),
 });

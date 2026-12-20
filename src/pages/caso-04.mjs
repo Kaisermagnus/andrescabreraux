@@ -83,7 +83,7 @@ const cuerpo = (i) => {
     <div><dt>${t('Año', 'Year')}</dt><dd>2018</dd></div>
     <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una agencia digital', 'A digital agency')}</dd></div>
     <div><dt>${t('Cliente', 'Client')}</dt><dd>${t('Una financiera de crédito personal en Guadalajara', 'A personal loan lender in Guadalajara')}</dd></div>
-    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Research, arquitectura de información, flujo de registro y wireframes', 'Research, information architecture, sign-up flow and wireframes')}</dd></div>
+    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Investigación, arquitectura de información, flujo de registro y wireframes', 'Research, information architecture, sign-up flow and wireframes')}</dd></div>
   </dl>
 </header>
 
@@ -237,6 +237,6 @@ export default (i = 'es') => ({
   title: i === 'en' ? CASOS['04'].en.titulo : CASOS['04'].titulo,
   description: i === 'en'
     ? 'A 2018 retrospective: research, information architecture and usability testing in personal lending, and what I’d do today under current regulation.'
-    : 'Retrospectiva de 2018: research, arquitectura de información y pruebas de usabilidad en crédito personal, y lo que haría hoy con la norma vigente.',
+    : 'Retrospectiva de 2018: investigación, arquitectura de información y pruebas de usabilidad en crédito personal, y lo que haría hoy con la norma vigente.',
   body: cuerpo(i),
 });

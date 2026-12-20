@@ -153,6 +153,7 @@ main:focus{outline:none}
 @media (max-width:1000px){.plataformas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.plataformas{grid-template-columns:1fr}.plataforma.ancha{grid-column:auto}.plataforma.ancha .modulos{columns:1}}
 .mapa-tabla{margin-top:18px}
+.mapa-nota{margin:18px 0 0;font-size:14px;color:var(--ink-mute)}
 .mapa-tabla summary{cursor:pointer;font-weight:600;color:var(--slate);padding:6px 0;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:3px}
 .mapa-tabla summary:is(:focus-visible,:active){text-decoration-color:currentColor}
 @media (hover:hover){.mapa-tabla summary:hover{text-decoration-color:currentColor}}
