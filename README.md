@@ -87,6 +87,14 @@ Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la 
 
 `npm run verify` revisa que nada siga animado al imprimir, que el anillo de foco de las tarjetas estrella quepa completo en el carrusel del celular sin mover el pliegue, que cursor y teclado den el mismo estado, que nada se quede pegado al tocar y que al presionar sí responda.
 
+### Árbol de fases
+
+«Cómo pienso» (portada y `/como-pienso/`) muestra el marco de trabajo como un árbol: 11 fases y 50 disciplinas, con una sola fuente en `src/marco.mjs` y el dibujo en `src/partials/arbol.mjs`. Va de arriba abajo en cualquier pantalla: arriba Cumplimiento y Seguridad, capas que mandan y atraviesan; luego el tronco en orden (de Investigación a Despliegue), en dos tramos rotulados, Construir y Verificar; y al final, aparte, Datos, IA y Posicionamiento, que se suman según el proyecto. Cada fase dice qué hacen sus disciplinas en 30 palabras o menos (`desc`) y las nombra en línea; `bajada` abre su sección en la página. Son listas HTML, no una imagen: lo leen el lector de pantalla y el buscador. En una caja ancha el nombre de la fase va en su columna y la descripción al lado; en una angosta, todo se apila (container queries).
+
+- **Agentes de IA**: la marca de cada fase sale de `.claude/agents/` al compilar. Para sumar un agente basta su archivo, con la descripción «Especialista en la fase X del marco», donde X es el campo `skill` de la fase. Si nombra una fase que no existe, el build se detiene.
+- **Recorrer una decisión**: un `<details>` nativo cuenta la decisión del caso de Banxico y nombra sus disciplinas (`d: true` en `src/marco.mjs`); abierto, el árbol las resalta con peso, borde y color. La página la cuenta completa en `#una-decision` y el build se detiene si las dos listas no coinciden.
+- **Palabras**: «disciplina», nunca «vertical»; «agente de IA», nunca «agente» solo ni «skill». `npm run verify` lo revisa, junto con las cuentas del árbol, los dos tramos, que cada descripción tenga 30 palabras o menos, el enlace a cada agente y la forma en escritorio y celular.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

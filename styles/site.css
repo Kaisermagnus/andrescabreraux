@@ -802,3 +802,85 @@ html.salto-directo{scroll-behavior:auto}
 /* 404 en los dos idiomas */
 .no-encontrada .sep{color:var(--ink-mute)}
 .no-encontrada [lang="en"] .dek{margin-top:28px}
+
+/* Árbol de fases (src/partials/arbol.mjs): portada y Cómo pienso. De arriba abajo en cualquier pantalla (Andrés, 20 de
+   diciembre de 2026: «en desktop y obvio mobile, vertical»): las capas arriba, el tronco con sus dos tramos rotulados
+   (Construir y Verificar) y la rama «Según el proyecto» en un recuadro punteado. Cada nodo es cabecera, descripción y
+   disciplinas en línea. Se acomoda al ancho de su caja, no al de la pantalla: en una caja ancha la cabecera va en su
+   propia columna; en una angosta (celular), todo se apila junto al punto. */
+.tag.agente{background:var(--slate-soft);color:var(--slate)}
+.arbol-rec{margin:0 0 18px}
+.arbol-rec summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px 8px 12px;border:1px solid var(--control);border-radius:var(--r-pill);font:600 15px/1.3 var(--font-sans);color:var(--ink);cursor:pointer;list-style:none}
+.arbol-rec summary::-webkit-details-marker{display:none}
+.arbol-rec summary::before{content:"+";content:"+" / "";display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--copper-soft);color:var(--copper);font:700 16px/1 var(--font-sans)}
+.arbol-rec[open] summary::before{content:"−";content:"−" / ""}
+.arbol-rec-c{margin-top:12px;padding:14px 18px;border-radius:var(--r-m);background:var(--copper-soft);max-width:78ch;font-size:15.5px}
+.arbol-rec-c p{margin:0}
+.arbol-rec-c p+p{margin-top:6px}
+.arbol-rec-c a{color:var(--copper);font-weight:600}
+.arbol{container-type:inline-size;display:grid;gap:12px;--pad:18px;--fila:22px}
+.arbol h3{font-family:var(--font-serif);font-weight:500;font-size:19px;line-height:1.2;margin:0;text-wrap:balance}
+.arbol h3 a{color:inherit}
+.arbol .cuenta{margin:0;font:500 13px/1.3 var(--font-sans);color:var(--ink-mute)}
+/* Nodo: punto (o hueco) · cabecera · descripción · disciplinas */
+.capa,.fase,.rama{display:grid;grid-template-columns:31px minmax(0,1fr);column-gap:14px;align-items:start}
+.nodo-cab,.nodo-desc,.nodo-hojas{grid-column:2}
+.nodo-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.nodo-cab .tag{align-self:center}
+.fase .nodo-cab,.rama .nodo-cab{padding-top:4px}
+.nodo-desc{margin:6px 0 0;max-width:68ch;font-size:15px;line-height:1.45;color:var(--ink)}
+.nodo-hojas{margin-top:6px}
+.hojas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 6px;font-size:14px;line-height:1.35;color:var(--ink-soft)}
+.hojas li{margin:0;padding:2px 0}
+.hojas li:not(:last-child)::after{content:"·";content:"·" / "";margin-left:6px;color:var(--ink-mute)}
+.grupo-h+.grupo-h{margin-top:4px}
+.grupo{margin:0;font:600 12.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+/* Capas: mandan (Cumplimiento) o atraviesan (Seguridad); en celular ocupan el ancho, sin hueco para el punto */
+.capa{grid-template-columns:minmax(0,1fr);padding:14px var(--pad);border-radius:var(--r-m)}
+.capa>*{grid-column:1}
+.capa.cumple{background:var(--pine-soft)}
+.capa.segura{background:var(--rust-soft)}
+/* Tronco: una línea continua de punto a punto que cruza los rótulos de cada tramo */
+.tronco-w{display:grid;gap:var(--fila);padding:10px var(--pad) 4px}
+.tronco{list-style:none;margin:0;padding:0;display:grid;gap:var(--fila)}
+.tramo{position:relative;display:flex;align-items:center;gap:12px;margin:0;font:700 13px/1 var(--font-sans);color:var(--ink)}
+.tramo span{padding:6px 12px;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--paper)}
+.tramo::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
+.fase{position:relative;margin:0}
+.tramo::before,.fase::before{content:"";position:absolute;left:14px;width:3px;bottom:calc(-1 * var(--fila));background:var(--ink)}
+.tramo::before{top:100%}
+.fase::before{top:31px}
+.tronco-w>.tronco:last-child>.fase:last-child::before{display:none}
+.punto{grid-column:1;grid-row:1/span 3;position:relative;z-index:1;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);font:700 13px/1 var(--font-sans);color:var(--ink)}
+.con-agente>.punto{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
+/* Según el proyecto: aparte del tronco porque no va en orden; punto hueco y punteado */
+.opcional{margin-top:6px;padding:14px calc(var(--pad) - 1.5px);border:1.5px dashed var(--line-strong);border-radius:var(--r-m)}
+.opcional-t{margin:0 0 14px;font-size:15px;color:var(--ink-soft)}
+.opcional-l{list-style:none;margin:0;padding:0;display:grid;gap:var(--fila)}
+.rama{margin:0}
+.rama>.punto{border:2px dashed var(--ink-mute);background:transparent}
+.rama.con-agente>.punto{border-style:solid}
+.arbol-nota{margin:14px 0 0;max-width:78ch;font-size:15px;color:var(--ink-soft)}
+.arbol-ley{display:inline-block;margin-left:4px;font-weight:600;color:var(--ink)}
+.punto-ley{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--slate);vertical-align:-1px;margin-right:6px}
+/* Recorrido abierto: la disciplina de la decisión cambia de peso, borde y color, y el lector de pantalla oye la marca */
+.rec-sr{display:none}
+.sec:has(.arbol-rec[open]) .arbol li.d{font-weight:700;color:var(--copper);background:var(--paper);outline:1.5px solid var(--copper);border-radius:var(--r-xs);padding:2px 6px}
+.sec:has(.arbol-rec[open]) .arbol .rec-sr{display:inline}
+.sec:has(.arbol-rec[open]) .arbol li.d::after{display:none}
+/* Caja ancha (escritorio): la cabecera en su columna, alineada en capas, tronco y rama; descripción y disciplinas al lado */
+@container (min-width:640px){
+  .capa,.fase,.rama{grid-template-columns:31px minmax(0,200px) minmax(0,1fr)}
+  .capa>*{grid-column:auto}
+  .nodo-cab{grid-column:2;grid-row:1/span 2;display:block}
+  .nodo-cab .cuenta{margin-top:3px}
+  .nodo-cab .tag{display:inline-block;margin-top:7px}
+  .nodo-desc,.nodo-hojas{grid-column:3;padding-left:10px}
+  .nodo-desc{margin-top:0}
+  .fase .nodo-desc,.rama .nodo-desc{padding-top:4px}
+  .punto{grid-row:1/span 2}
+}
+/* Cómo pienso: fundamento de cada disciplina, agente de la fase y la decisión recorrida */
+.marco .autores .org{font-weight:600;color:var(--ink-soft)}
+.fase-agente{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 26px;font-size:15px;font-weight:600}
+.miradas .ruta-f{display:block;margin-top:6px;font:500 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
