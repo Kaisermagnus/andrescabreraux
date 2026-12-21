@@ -436,6 +436,52 @@ compartir.estatico({ html, falla, DIST, SITE: site.url });
 const seo = await import('./verify-seo.mjs');
 seo.estatico({ html, falla, DIST, SITE: site.url });
 
+// Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados · Impacto y
+// resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas · Contacto. Las
+// Notas solo existen en español. La sección Portfolio salió: sus casos en preparación siguen en /portfolio/.
+const EMPRESAS = /\b(?:Kubik|Worky|Coppel|Espiralapp|AMCO|Bioma Digital|Estrasol|Grupo Insoft|Inteco|Fairplay|BluePixel|Create for Life|Ganabet)\b/i;
+for (const portada of ['/', '/en/']) {
+  const inicio = html.get(portada) ?? '';
+  const orden = [...inicio.matchAll(/<section\b[^>]*class="sec"[^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  const esperado = ['rutas', 'proyectos', 'impacto', 'que-hago', 'mapa', 'como-pienso', 'recomendaciones', ...(portada === '/' ? ['notas'] : []), 'contacto'];
+  if (orden.join() !== esperado.join()) falla(portada, `las secciones van en otro orden: ${orden.join(' · ')} (se esperaba ${esperado.join(' · ')})`);
+  const seccion = (id) => (inicio.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`)) || [])[0] ?? '';
+
+  // Proyectos destacados: los casos con página, cada uno con su tipo (que nadie lea una simulación como un resultado
+  // medido), el reto, mi participación y qué entregué; toda la tarjeta es un solo enlace a la página del caso.
+  const proyectos = seccion('proyectos');
+  const tarjetas = [...proyectos.matchAll(/<a class="caso-feature proyecto" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/li>/g)];
+  if (tarjetas.length !== 4) falla(portada, `«Proyectos destacados» debe tener los 4 casos con página y tiene ${tarjetas.length}`);
+  for (const [, href, a] of tarjetas) {
+    const titulo = textoPlano((a.match(/<h3 class="proyecto-t">([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
+    if (!/\/portfolio\/[^/]+\/$/.test(href.replace(BASE, ''))) falla(portada, `el proyecto «${titulo}» no lleva a la página de su caso`);
+    if (!/<p class="proyecto-tipo">[^<]+<\/p>/.test(a)) falla(portada, `el proyecto «${titulo}» no dice qué tipo de caso es (propuesta con datos simulados, proyecto propio o real)`);
+    if ((a.match(/<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>/g) || []).length < 3) falla(portada, `el proyecto «${titulo}» no cuenta el reto, mi participación y qué entregué`);
+    if (/<a\b/.test(a)) falla(portada, `el proyecto «${titulo}» tiene un enlace dentro de otro`);
+  }
+  const empresaP = textoPlano(proyectos).match(EMPRESAS);
+  if (empresaP) falla(portada, `«Proyectos destacados» nombra dónde trabajé («${empresaP[0]}»): el lugar se describe`);
+
+  // Impacto y resultados: tira de cifras del sistema Comprobante (de 3 a 5, sin relleno), cada una con qué mide, cómo se
+  // logró y dónde; el lugar se describe (las empresas viven en el CV) y cada cifra está en el CV, su fuente.
+  const impacto = seccion('impacto');
+  const cifras = [...impacto.matchAll(/<li><p class="imp-n">([\s\S]*?)<\/p><p class="imp-como">([^<]+)<\/p><p class="imp-donde">([^<]+ · [^<]+)<\/p><\/li>/g)];
+  if (cifras.length < 3 || cifras.length > 5) falla(portada, `«Impacto y resultados» debe tener de 3 a 5 cifras, cada una con qué mide, cómo y dónde (tiene ${cifras.length})`);
+  const cv = textoPlano(html.get('/cv/') ?? '').replace(/[\u00a0\u202f]/g, ' ');
+  for (const [, n, como] of cifras) {
+    const numeros = [...textoPlano(n + ' ' + como).matchAll(/\d+(?:\s?%|\+)?/g)].map((m) => m[0].replace(/\s?%/, ' %')).filter((x) => /%|\+/.test(x));
+    for (const x of numeros) if (!cv.includes(x) && !cv.includes(x.replace(/^\+/, ''))) falla(portada, `la cifra «${x}» de «Impacto y resultados» no está en el CV, su fuente`);
+  }
+  const empresaI = textoPlano(impacto).match(EMPRESAS);
+  if (empresaI) falla(portada, `«Impacto y resultados» nombra dónde trabajé («${empresaI[0]}»): el lugar se describe y la empresa vive en el CV`);
+  if (/mentor/i.test(textoPlano(impacto))) falla(portada, '«Impacto y resultados» lleva cifras de mentoría: en la portada no van (Andrés, 9 de diciembre de 2026)');
+
+  // Recomendaciones profesionales: una por público, en el orden de «¿Qué te trae por aquí?», textual y en su idioma.
+  const nombres = [...seccion('rutas').matchAll(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/g)].map((m) => textoPlano(m[1]).trim());
+  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption>(?:<span lang="(?:en|es-MX)">)?<b>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
+  if (recos.join('|') !== nombres.join('|')) falla(portada, `«Recomendaciones profesionales» debe llevar una por público, en el orden de «¿Qué te trae por aquí?» (${nombres.join(', ')}); lleva: ${recos.join(', ') || 'ninguna'}`);
+}
+
 // ---------- 4d. Idiomas: lang de cada página, pares hreflang, selector, enlaces a páginas sin traducción ----------
 const idiomas = await import('./verify-idiomas.mjs');
 idiomas.estatico({ html, falla, BASE, SITE: site.url });
@@ -989,6 +1035,8 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          // Renglón de perfil: cuántos renglones ocupa y su color frente al del lugar.
+          perfil: (() => { const r = document.querySelector('.hero-role'), d = r?.querySelectorAll('.hero-dato') ?? []; if (!r || d.length < 2) return null; const t = [...d].map((x) => Math.round(x.getBoundingClientRect().top)); return { renglones: new Set(t).size, color: getComputedStyle(d[0]).color, colorLugar: getComputedStyle(d[1]).color, peso: Number(getComputedStyle(d[0]).fontWeight), pesoLugar: Number(getComputedStyle(d[1]).fontWeight) }; })(),
           cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
             // Cada enlace de un público; el mensaje se mide una vez por público, con su primer enlace.
@@ -1016,6 +1064,13 @@ if (BROWSER) {
       const limite = height - 16;
       if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
       if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
+      // Perfil (Andrés, 21 de diciembre de 2026): «Product Designer en pagos y servicios financieros» pesa más que el lugar
+      // y, en escritorio, perfil y lugar van en un solo renglón (en dos, el botón sale del pliegue en 1366).
+      if (!hero.perfil) falla('Portada', `en ${nombre} falta el renglón de perfil y lugar arriba del titular`);
+      else {
+        if (width >= 1366 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
+        if (hero.perfil.color === hero.perfil.colorLugar || hero.perfil.peso <= hero.perfil.pesoLugar) falla('Portada', `en ${nombre} el perfil no pesa más que el lugar (color o grosor iguales)`);
+      }
       // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 618 desde el 12 de diciembre). Si un área del dominio se parte
       // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
       if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
