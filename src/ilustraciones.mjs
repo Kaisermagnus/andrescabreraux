@@ -13,6 +13,8 @@
 //     jalaría la vista lejos del dibujo.
 //   · Todo con variables del tema: cambia sola entre claro y oscuro. Con colores forzados (alto contraste) se oculta.
 //   · Nada se mueve.
+//   · Un caso nuevo declara `ilustracion` en src/casos.mjs; una nota nueva lleva su dibujo aquí y `ilustracion('clave')`
+//     en su <li> de src/pages/notas.mjs (y en la tarjeta de la portada si es la más reciente).
 //   · Lienzo de 720 × 300. Lo importante vive entre y = 30 y y = 270, porque la portada puede recortarse arriba y abajo
 //     (hasta 300 px de alto en las grandes y en 3:1 en las filas angostas). En las filas compactas y en las notas, además,
 //     entre x = 160 y x = 560, porque en escritorio se muestran en 4:3 a un lado del texto; centro() deja ese margen
