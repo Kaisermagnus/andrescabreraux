@@ -1,3 +1,5 @@
+import { esc } from './components.mjs';
+
 // Recomendaciones recibidas en LinkedIn (export de Andrés del 18 de diciembre de 2026; las 18 estaban visibles en su perfil).
 // Andrés decidió publicar las 18 (20 de diciembre de 2026) y dice que quienes las escribieron dieron permiso. Van tal como
 // las escribieron, en su idioma y sin corregir: citarlas es usar las palabras de otra persona. Única edición: a la de Kay
@@ -274,3 +276,17 @@ export const RECOMENDACIONES = [
 // Cargo y dónde trabaja quien recomienda, igual en el inicio, en «Recomendaciones profesionales» y en Sobre mí (Andrés,
 // 21 de diciembre de 2026: en el inicio «debe verse dónde trabajan»). Si el cargo ya nombra la empresa, va tal cual.
 export const cargoYEmpresa = (r) => (!r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`);
+
+// Pie de una recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular: «en vez del puntito en medio…
+// salto de línea y ya, lo que tiene escrito, su posición y de qué empresa»). En escritorio va en un renglón,
+// «Nombre · Cargo, Empresa»; en celular (≤560 px) el nombre va en su renglón y debajo el cargo y la empresa, sin el punto
+// medio: la hoja de estilos esconde .reco-sep y vuelve bloque el <b>. Si hay año, va después del cargo con su punto
+// medio; sin cargo, el año ocupa el lugar del cargo. verify revisa los tres lugares que lo usan (inicio,
+// «Recomendaciones profesionales» y Sobre mí).
+export const pieReco = (r, { anio, lang = '' } = {}) => {
+  const cargo = cargoYEmpresa(r);
+  const sep = '<span class="reco-sep"> · </span>';
+  const quien = `<b>${esc(r.nombre)}</b>${cargo ? `${sep}${esc(cargo)}` : ''}`;
+  const envuelto = lang ? `<span lang="${lang}">${quien}</span>` : quien;
+  return anio == null ? envuelto : `${envuelto}${cargo ? ' · ' : sep}${anio}`;
+};

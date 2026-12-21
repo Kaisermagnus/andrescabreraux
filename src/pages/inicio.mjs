@@ -5,7 +5,7 @@ import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaProyecto } from '../casos.mjs';
-import { RECOMENDACIONES, cargoYEmpresa } from '../recomendaciones.mjs';
+import { RECOMENDACIONES, pieReco } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
@@ -65,10 +65,9 @@ function recoInicio(i) {
     if (!r || !frase || r.idioma !== i) throw new Error(`Inicio: la recomendación de ${nombre} debe existir, tener frase y estar en ${i}`);
     if (!r.texto.some((p) => p.includes(frase))) throw new Error(`Inicio: la frase de ${nombre} no es textual`);
     if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
-    const cargo = cargoYEmpresa(r);
     return `<figure class="hero-reco-cita"${n ? ' hidden' : ''}>
           <blockquote><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-          <figcaption><b>${esc(r.nombre)}</b> · ${esc(cargo)}</figcaption>
+          <figcaption>${pieReco(r)}</figcaption>
         </figure>`;
   });
   const t = i === 'en'
@@ -202,14 +201,13 @@ function recoPortada(i, { publico, r, frase }) {
   const ruta = RUTAS.find((x) => x.clave === publico);
   const lang = r.idioma === 'en' ? 'en' : 'es-MX';
   const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
-  const cargo = cargoYEmpresa(r);
   // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
   // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
-  const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : ` lang="${lang}"`;
+  const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : lang;
   return `<li><figure class="reco reco-portada">
         <p class="reco-para">${svgIcono(ruta.icono, 'ruta-ico')}${ruta[i].quien}</p>
         <blockquote lang="${lang}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-        <figcaption>${otroLang ? `<span${otroLang}>` : ''}<b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''}${otroLang ? '</span>' : ''} · ${anio(r)}</figcaption>
+        <figcaption>${pieReco(r, { anio: anio(r), lang: otroLang })}</figcaption>
       </figure></li>`;
 }
 

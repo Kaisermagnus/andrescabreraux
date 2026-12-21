@@ -389,6 +389,10 @@ main:focus{outline:none}
   .hero-reco[data-rota] .hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden;transition:opacity var(--t-recos,450ms) ease,visibility 0s linear var(--t-recos,450ms)}
 }
 @media print{.hero-reco-cita[aria-hidden="true"],.hero-reco-pausa{display:none}}
+/* Pie de cada recomendación en celular (Andrés, 21 de diciembre de 2026): el nombre en su renglón y debajo el cargo y
+   la empresa, sin el punto medio, para leerlo más cómodo. En escritorio sigue en un renglón. Lo arma pieReco()
+   en src/recomendaciones.mjs para el inicio, «Recomendaciones profesionales» y Sobre mí. */
+@media (max-width:560px){.hero-reco figcaption b,.reco figcaption b{display:block}.reco-sep{display:none}}
 /* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
    para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
 @media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.hero-reco{margin-bottom:var(--s-5)}}

@@ -299,6 +299,15 @@ for (const [ruta, pagina] of html) {
   if (resto) falla(ruta, `dice «research» en español («${resto[0].trim()}»): usa «investigación»`);
 }
 
+// Pie de cada recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular): nombre y, separado por
+// .reco-sep, el cargo y la empresa. Así la hoja de estilos puede poner el nombre en su renglón y esconder el punto medio
+// en celular. Lo arma pieReco() de src/recomendaciones.mjs en el inicio, «Recomendaciones profesionales» y Sobre mí.
+for (const [ruta, pagina] of html) {
+  for (const m of pagina.matchAll(/<figure class="(?:hero-reco-cita|reco)\b[^"]*"[^>]*>[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>/g)) {
+    if (!/^(?:<span lang="[^"]+">)?<b>[^<]+<\/b><span class="reco-sep"> · <\/span>/.test(m[1])) { falla(ruta, `el pie de una recomendación no separa el nombre del cargo con .reco-sep («${textoPlano(m[1]).trim()}»): usa pieReco()`); break; }
+  }
+}
+
 // «Adaptado a», nunca «conforme a» las Guías (regla del PR #37, aplicada a todo el sitio el 20 de diciembre de 2026):
 // «conforme a» se lee como cumplimiento certificado, y el caso es una propuesta de autor con datos simulados.
 for (const [ruta, pagina] of html) {
@@ -1075,6 +1084,8 @@ if (BROWSER) {
             enlace: reco.querySelector('.hero-reco-ctl a')?.getAttribute('href'),
             rota: reco.hasAttribute('data-rota'), pausa: !!reco.querySelector('[data-recos-pausa]:not([hidden])'),
             profesionales: [...document.querySelectorAll('#recomendaciones figure.reco figcaption b')].map((b) => b.textContent.trim()),
+            // Pie de cada recomendación: el nombre como bloque y el punto medio a la vista, o no.
+            pies: [...document.querySelectorAll('.hero-reco figcaption, figure.reco figcaption')].map((c) => ({ b: getComputedStyle(c.querySelector('b')).display, sep: c.querySelector('.reco-sep') ? getComputedStyle(c.querySelector('.reco-sep')).display : null })),
           } : null,
           botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
           hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
@@ -1152,6 +1163,12 @@ if (BROWSER) {
         if (hero.reco.rota || hero.reco.pausa || hero.reco.citas.filter((c) => c.vista).length !== 1) falla('Portada', `con movimiento reducido, en ${nombre}, las recomendaciones del inicio deben quedarse quietas: una sola y sin botón de pausa`);
         if (!/\/sobre-mi\/#recomendaciones$/.test(hero.reco.enlace || '')) falla('Portada', `la recomendación del inicio debe llevar a las de Sobre mí (lleva a ${hero.reco.enlace})`);
         if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
+        // Andrés, 21 de diciembre de 2026, en celular: «en vez del puntito en medio… salto de línea y ya, lo que tiene
+        // escrito, su posición y de qué empresa». En celular el nombre va en su renglón y sin punto medio; en escritorio,
+        // «Nombre · Cargo, Empresa» en un renglón. Vale para el inicio y para «Recomendaciones profesionales».
+        const celular = width <= 560;
+        const malPie = hero.reco.pies.find((p) => p.sep !== null && (celular ? p.b !== 'block' || p.sep !== 'none' : p.b === 'block' || p.sep === 'none'));
+        if (malPie) falla('Portada', `en ${nombre} el pie de las recomendaciones debe ir ${celular ? 'con el nombre en su renglón y sin el punto medio' : 'en un renglón: «Nombre · Cargo, Empresa»'}`);
         if (hero.reco.right > width) falla('Portada', `en ${nombre} la recomendación se sale de la pantalla`);
       }
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);

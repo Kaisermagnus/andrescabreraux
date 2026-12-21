@@ -3,7 +3,7 @@
 // el detalle con cargos y cifras vive en el CV, y esta página enlaza ahí en vez de repetirlo.
 import { site } from '../site.mjs';
 import { esc } from '../components.mjs';
-import { RECOMENDACIONES, cargoYEmpresa } from '../recomendaciones.mjs';
+import { RECOMENDACIONES, pieReco } from '../recomendaciones.mjs';
 
 const PARA_QUE = [
   ['Menos rediseño', 'Investigo antes de diseñar: corregir una idea cuesta menos que corregir un producto ya construido.'],
@@ -94,10 +94,9 @@ const reco = (r) => {
   const lang = r.idioma === 'en' ? 'en' : 'es-MX';
   const completa = r.texto.join(' ');
   const cita = completa.length <= CORTA || !r.frase ? r.texto : [r.frase + (/[.!?]$/.test(r.frase) ? '' : '…')];
-  const cargo = cargoYEmpresa(r);
   return `<li><figure class="reco">
         <blockquote lang="${lang}">${cita.map((p, i, a) => `<p>${i === 0 ? '«' : ''}${esc(p)}${i === a.length - 1 ? '»' : ''}</p>`).join('')}</blockquote>
-        <figcaption><b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''} · ${anio(r)}</figcaption>${cita === r.texto ? '' : `
+        <figcaption>${pieReco(r, { anio: anio(r) })}</figcaption>${cita === r.texto ? '' : `
         <details class="reco-mas"><summary>Leer la recomendación completa<span class="vh"> de ${esc(r.nombre)}</span></summary><div lang="${lang}">${r.texto.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`}
       </figure></li>`;
 };
