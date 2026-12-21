@@ -447,9 +447,12 @@ export function panelPreguntas(pre, { enPagina = false, i = 'es' } = {}) {
 </div>`;
 }
 
-/** Ventana de «Preguntas rápidas», la misma en todas las páginas de un idioma. La abren los enlaces con data-preguntas-abrir. */
+/**
+ * Ventana de «Preguntas rápidas», la misma en todas las páginas de un idioma. La abren los enlaces con data-preguntas-abrir.
+ * data-nosnippet: su texto es de interfaz, no de la página; Google no lo usa como texto del resultado.
+ */
 export const dialogoPreguntas = (i = 'es') => `<dialog class="pr-dialogo" aria-labelledby="pd-t" aria-describedby="pd-aviso" data-preguntas-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
-<div class="pr-caja">
+<div class="pr-caja" data-nosnippet>
   <div class="pr-cab">
     <h2 class="pr-t" id="pd-t">${NOMBRES[i]}</h2>
     <p class="pr-aviso" id="pd-aviso">${esc(AVISOS[i])}</p>
