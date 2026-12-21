@@ -4,7 +4,7 @@ import { mapa } from '../partials/mapa.mjs';
 import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
-import { tarjetaProyecto, tarjetaEstrella } from '../casos.mjs';
+import { tarjetaProyecto } from '../casos.mjs';
 import { RECOMENDACIONES } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
@@ -30,13 +30,26 @@ const VERBS_READER = 'I research, define, design, test and simplify';
 const PHRASE = 'how money is collected, paid and transferred in Mexico.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
 const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
-// Casos estrella del inicio (Andrés, 8 de diciembre de 2026): en vez de una fila de habilidades sueltas, los casos que
-// las demuestran, cada uno con su participación al pie (desde el 10 de diciembre de 2026; antes, chips de habilidades).
-// Dos, porque son los que tienen página y porque con tres el botón sale del primer pliegue en una laptop de 1366×768
-// (verify lo mide). Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla
-// no había acceso a una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo
-// ni teléfono, como el resto del sitio.
-const ESTRELLAS = ['00', '01'];
+// Recomendación del inicio (Andrés, 20 de diciembre de 2026). Antes iban dos tarjetas de casos, pero quienes revisaron el
+// sitio «prefieren verlas en "Míralo en el caso"» de «Lo que hago»; en su lugar, la prueba la da otra persona: una frase
+// textual de una recomendación de LinkedIn (src/recomendaciones.mjs), en el idioma de la página, con nombre y cargo y
+// sin empresa (los empleadores solo se nombran en el CV, el Resume y Sobre mí). verify revisa que la frase sea textual.
+// Nunca la misma persona que en «Recomendaciones profesionales» (más abajo en la portada): el build se detiene si se repite.
+// Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla no había acceso a
+// una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo ni teléfono.
+export const RECO_INICIO = { es: 'Alejandra Velásquez', en: 'Kay Johnson' };
+function recoInicio(i) {
+  const r = RECOMENDACIONES.find((x) => x.nombre === RECO_INICIO[i]);
+  if (!r?.frase || r.idioma !== i) throw new Error(`Inicio: la recomendación de ${RECO_INICIO[i]} debe existir, tener frase y estar en ${i}`);
+  if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
+  const cargo = r.empresa ? r.cargo.replace(new RegExp(`\\s+(en|at)\\s+${r.empresa}$`), '') : r.cargo;
+  const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
+  const ver = i === 'en' ? `See all ${RECOMENDACIONES.length} recommendations` : `Ver las ${RECOMENDACIONES.length} recomendaciones`;
+  return `<figure class="hero-reco">
+        <blockquote><p>${abre}${esc(r.frase)}${cierra}</p></blockquote>
+        <figcaption><b>${esc(r.nombre)}</b> · ${esc(cargo)} · ${enlace(i, '/sobre-mi/#recomendaciones', ver)}</figcaption>
+      </figure>`;
+}
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
 // llega sepa de un vistazo cuál es el suyo. Cada uno lleva, en este orden:
 // · su ícono y su nombre; debajo, quiénes son;
@@ -284,9 +297,7 @@ const cuerpo = (i) => {
       <div class="titular">
         <h1 class="display" id="h-hero">${titular}</h1>
       </div>
-      <ul aria-label="${t('Casos estrella', 'Featured case studies')}" class="estrellas">
-        ${ESTRELLAS.map((id) => `<li>${tarjetaEstrella(id, i)}</li>`).join('\n        ')}
-      </ul>
+      ${recoInicio(i)}
       <div class="btn-row">
         <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver todo el portfolio', 'See the full portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
         <a class="hero-hablemos" href="#contacto">${t('Hablemos', 'Let’s talk')}</a>

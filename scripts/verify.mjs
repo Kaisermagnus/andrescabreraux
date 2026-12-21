@@ -9,6 +9,8 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../src/site.mjs';
 import { esExterno } from '../src/enlaces.mjs';
+import { RECOMENDACIONES } from '../src/recomendaciones.mjs';
+import { GUARDADO } from '../src/pages/privacidad.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -147,33 +149,31 @@ for (const portada of ['/', '/en/']) {
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
-// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Cada riel o hilo dice en qué
-// canal y en qué tipo de institución lo aplicó; nada de estaciones unidas por una línea (hacían creer que la Cooperativa
-// era parte del checkout) ni frase de remate (los usuarios no la entendían). La tabla repite lo mismo como matriz y las dos
-// deben coincidir. El caso, si hay, lleva el rótulo de «Lo que hago».
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Nada de estaciones unidas por
+// una línea (hacían creer que la Cooperativa era parte del checkout) ni frase de remate (los usuarios no la entendían).
+// Andrés, 21 de diciembre de 2026: tampoco el bloque que aparecía al elegir un riel (canal, institución, módulos y caso):
+// «es mejor que el usuario haga clic en los chips y en las tarjetas se vea lo filtrado». Canal e institución de cada
+// capacidad quedan en la tabla, con al menos un canal y una institución por fila.
 for (const portada of ['/', '/en/']) {
   const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
   if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
   if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
   if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
-  const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
-  if (recorridos.length !== 9) falla(portada, `el Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${recorridos.length}`);
+  if (/data-recorrido|class="recorridos?"/.test(sec)) falla(portada, 'el Mapa volvió a mostrar un bloque por riel: lo filtrado se ve en las tarjetas de plataforma (Andrés, 21 de diciembre de 2026)');
+  if (/class="mapa-resumen"/.test(sec)) falla(portada, 'el Mapa volvió a abrir con el conteo de plataformas y módulos: «eso es irrelevante» (Andrés, 21 de diciembre de 2026)');
   const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
-  const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
-  if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);
-  for (const r of recorridos) {
-    const id = (r.match(/data-recorrido="([^"]+)"/) || [])[1];
-    const filas = [...r.matchAll(/<div><dt>([^<]+)<\/dt><dd><ul class="chips">((?:<li class="chip">[^<]+<\/li>)+)<\/ul><\/dd><\/div>/g)];
-    if (!/<\/h3>\s*<dl class="recorrido-donde">/.test(r) || filas.length !== 2) falla(portada, `el riel ${id} del Mapa debe decir en qué canal y en qué institución, justo bajo su título`);
-    if (!/<\/dl>\s*<p class="recorrido-n">[^<]+<\/p>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
-      falla(portada, `el riel ${id} del Mapa lleva algo más que canal, institución, módulos y caso`);
-    }
-    const chips = filas.flatMap((f) => [...f[2].matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]));
-    const fila = (tabla.match(new RegExp(`<tr data-fila="${id}">[\\s\\S]*?<\\/tr>`)) || [])[0] ?? '';
-    const marcadas = [...fila.matchAll(/<td class="(si|no)">/g)].map((m, n) => (m[1] === 'si' ? columnas[n] : null)).filter(Boolean);
-    if (chips.join(' · ') !== marcadas.join(' · ')) falla(portada, `el riel ${id} dice «${chips.join(', ')}» y la tabla marca «${marcadas.join(', ')}»`);
+  const cabeza = (tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '';
+  const grupos = [...cabeza.matchAll(/<th colspan="(\d+)" scope="colgroup">/g)].map((m) => Number(m[1]));
+  const columnas = [...cabeza.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
+  if (grupos.length !== 2 || columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada capacidad con canal e institución y tiene ${columnas.length} columnas`);
+  const filas = [...tabla.matchAll(/<tr data-fila="([^"]+)">([\s\S]*?)<\/tr>/g)];
+  if (filas.length !== 9) falla(portada, `la tabla del Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${filas.length}`);
+  for (const [, id, fila] of filas) {
+    const si = [...fila.matchAll(/<td class="(si|no)">/g)].map((m) => m[1] === 'si');
+    if (!si.slice(0, grupos[0]).some(Boolean) || !si.slice(grupos[0]).some(Boolean)) falla(portada, `la capacidad ${id} del Mapa no dice en qué canal o en qué institución`);
   }
-  if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
+  const botones = [...sec.matchAll(/<button type="button" data-hilo="([^"]+)"/g)].map((m) => m[1]).filter((h) => h !== 'todo');
+  if (botones.join(' ') !== filas.map((f) => f[1]).join(' ')) falla(portada, 'los botones del Mapa no son las mismas capacidades que la tabla');
 }
 
 // «Lo que hago» (Andrés, 11 y 13 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve,
@@ -284,11 +284,11 @@ for (const portada of ['/', '/en/']) {
 // Andrés, 20 de diciembre de 2026: «cambia research por investigación en todo el portal en español». Se quedan los
 // nombres propios: el método Atomic Research y los cargos tal como se llamaban (UX Researcher, Lead UX Researcher,
 // UX & Marketing Researcher). Revisa el texto visible y las descripciones (meta, alt, aria-label, title).
-// Las recomendaciones de Sobre mí van tal como las escribieron sus autores (Andrés, 20 de diciembre de 2026): son
-// palabras de otras personas y no se corrigen, así que no cuentan para esta regla.
+// Las recomendaciones de Sobre mí (y la del inicio) van tal como las escribieron sus autores (Andrés, 20 de diciembre de
+// 2026): son palabras de otras personas y no se corrigen, así que no cuentan para esta regla.
 for (const [ruta, pagina] of html) {
   if (!/<html lang="es/.test(pagina)) continue;
-  const h = pagina.replace(/<figure class="reco">[\s\S]*?<\/figure>/g, ' ');
+  const h = pagina.replace(/<figure class="(?:hero-)?reco">[\s\S]*?<\/figure>/g, ' ');
   const atributos = [...h.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]).join(' ');
   const texto = `${textoPlano(h)} ${atributos}`.replace(/&amp;/g, '&').replace(/Atomic Research|(?:Lead )?UX (?:& Marketing )?Researcher/g, '');
   const resto = texto.match(/.{0,30}\bresearch\w*.{0,30}/i);
@@ -315,6 +315,33 @@ for (const [ruta, h] of html) {
   else if (!/(documento de requisitos de producto|product requirements documents?) \($/i.test(t.slice(0, m.index))) {
     falla(ruta, `la primera «${m[0]}» de la página va sin desarrollar («…${t.slice(Math.max(0, m.index - 50), m.index + 4).trim()}»): escribe antes «documento de requisitos de producto (PRD)» o «product requirements document (PRD)»`);
   }
+}
+
+// Aviso de privacidad al día (Andrés, 21 de diciembre de 2026: «si hubo un cambio relevante que haga en mi página, siempre
+// actualiza esta sección»). Lo que se puede revisar sin criterio: lo que el sitio guarda en el navegador es exactamente lo
+// que el aviso enumera (GUARDADO en src/pages/privacidad.mjs), no hay cookies ni otras bases del navegador, y la política
+// de contenido no deja hablar con otro servidor. Si algo de esto cambia, cambia el aviso y su fecha.
+{
+  const js = await readFile(join(ROOT, 'src', 'js', 'sitio.js'), 'utf8');
+  const constantes = new Map([...js.matchAll(/var (KEY\w*) = '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  const usadas = new Map();
+  for (const m of js.matchAll(/(localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(?:'([^']+)'|(\w+))/g)) {
+    const clave = m[2] ?? constantes.get(m[3]);
+    if (!clave) { falla('src/js/sitio.js', `no sé qué clave guarda «${m[0]}»: usa una constante var KEY_… = '…' para que el aviso de privacidad la nombre`); continue; }
+    usadas.set(clave, m[1] === 'localStorage' ? 'local' : 'sesion');
+  }
+  const avisadas = new Map(GUARDADO.map((g) => [g.clave, g.donde]));
+  for (const [clave, donde] of usadas) {
+    if (avisadas.get(clave) !== donde) falla('Aviso de privacidad', `el sitio guarda «${clave}» en el navegador (${donde}) y el aviso no lo dice así: agrégalo a GUARDADO y actualiza site.privacidadActualizado`);
+  }
+  for (const clave of avisadas.keys()) if (!usadas.has(clave)) falla('Aviso de privacidad', `el aviso dice que se guarda «${clave}» y el sitio ya no lo guarda: quítalo de GUARDADO y actualiza la fecha`);
+  if (/document\.cookie|indexedDB|caches\.open/.test(js)) falla('src/js/sitio.js', 'el sitio usa cookies u otra base del navegador: el aviso de privacidad dice que no; actualízalo antes de publicar');
+  const csp = ((await readFile(join(ROOT, 'public', '_headers'), 'utf8')).match(/Content-Security-Policy:([^\n]+)/) || [])[1] ?? '';
+  const fuera = csp.split(';').map((d) => d.trim()).filter((d) => /\b(https?:|wss?:|\*)/.test(d.replace(/^upgrade-insecure-requests$/, '')));
+  if (!csp) falla('public/_headers', 'no encontré la política de contenido');
+  for (const d of fuera) falla('Aviso de privacidad', `la política de contenido deja hablar con otro servidor («${d}»): ese tercero recibe datos de la visita; nómbralo en el aviso de privacidad y actualiza la fecha`);
+  const aviso = textoPlano(html.get('/privacidad/') ?? '');
+  for (const g of GUARDADO) if (!aviso.includes(g.texto)) falla('/privacidad/', `el aviso no menciona «${g.texto}»`);
 }
 
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
@@ -730,10 +757,13 @@ if (BROWSER) {
     if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== 'tp') falla('Mapa', 'el mapa no marca el riel activo');
     if (!(await page.textContent('[data-mapa-estado]')).includes('Tarjeta presente')) falla('Mapa', 'el lector de pantalla no recibe el cambio');
     if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
-    if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
+    // Lo filtrado se ve en las tarjetas (Andrés, 21 de diciembre de 2026): las plataformas por las que pasa el riel quedan
+    // marcadas y las demás se apagan; ninguna queda en medio.
+    const marcadas = await page.$$eval('[data-plataforma]', (ps) => ps.map((p) => (p.classList.contains('en-hilo') ? 1 : 0) + (p.classList.contains('fuera') ? 2 : 0)));
+    if (!marcadas.includes(1) || !marcadas.includes(2) || marcadas.some((m) => m !== 1 && m !== 2)) falla('Mapa', 'con un riel elegido, las tarjetas no separan las plataformas por las que pasa de las demás');
     for (const tema of ['Claro', 'Oscuro']) {
       await elegirTema(page, tema);
-      await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
+      await page.waitForTimeout(600); // que termine el fundido de las tarjetas antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
     }
@@ -1018,9 +1048,9 @@ if (BROWSER) {
     if (caso.conteos) falla('Reducir movimiento', 'las cifras cuentan desde cero');
     await ctxQuieto.close();
 
-    // Primer pliegue de la portada: titular, casos estrella y botón se ven sin bajar, también en una laptop con la barra
-    // del navegador y en celular. Cada tarjeta es un solo enlace a la página de su caso, sin enlaces ni botones dentro.
-    // En celular se deslizan de lado: la primera se ve completa, la segunda asoma y ninguna pasa de 320 px (WCAG 1.4.10).
+    // Primer pliegue de la portada: titular, recomendación y botón se ven sin bajar, también en una laptop con la barra
+    // del navegador y en celular. Desde el 20 de diciembre de 2026 el inicio no lleva tarjetas de casos (viven en «Lo que
+    // hago» y en Portfolio): lleva una frase textual de una recomendación, con nombre y cargo, sin empresa.
     // La misma regla para la portada en inglés (/en/): su tarjeta lateral lleva al Resume.
     for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]].map((v) => [r, ...v]))) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
@@ -1030,11 +1060,12 @@ if (BROWSER) {
       const falla = (donde, que) => errores.push(`${donde === 'Portada' ? PORTADA : donde}: ${que}`);
       const hero = await pp.evaluate(() => {
         const caja = (el) => el?.getBoundingClientRect() ?? { top: Infinity, bottom: Infinity, left: Infinity, right: Infinity, width: Infinity };
-        const tarjetas = [...document.querySelectorAll('.hero .estrellas > li > a.estrella')];
+        const reco = document.querySelector('.hero figure.hero-reco');
         return {
           boton: caja(document.querySelector('.hero .btn-row')).bottom,
           titular: caja(document.querySelector('.hero .titular')).bottom,
-          tarjetas: tarjetas.map((a) => { const b = caja(a); return { href: a.getAttribute('href'), top: b.top, bottom: b.bottom, left: b.left, right: b.right, ancho: b.width, dentro: a.querySelectorAll('a, button, input, select, textarea, [tabindex]').length }; }),
+          estrellas: document.querySelectorAll('.hero .estrellas, .hero a.estrella').length,
+          reco: reco ? { bottom: caja(reco).bottom, right: caja(reco).right, cita: reco.querySelector('blockquote')?.textContent.trim(), pie: reco.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim(), nombre: reco.querySelector('figcaption b')?.textContent.trim(), enlace: reco.querySelector('figcaption a')?.getAttribute('href') } : null,
           botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
           hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
           contacto: !!document.querySelector('main #contacto'),
@@ -1088,18 +1119,21 @@ if (BROWSER) {
           : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en UX`, `${A.growth} años en Growth`, `${A.fin}+Más de ${A.fin} años en servicios financieros`];
         if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
       }
-      if (hero.tarjetas.length < 2 || hero.tarjetas.length > 3) falla('Portada', `el inicio debe tener 2 o 3 casos estrella y tiene ${hero.tarjetas.length}`);
-      for (const t of hero.tarjetas) {
-        if (!/\/portfolio\/[^/]+\/$/.test(t.href || '')) falla('Portada', `una tarjeta estrella no lleva a la página de un caso (${t.href})`);
-        if (t.dentro) falla('Portada', `la tarjeta estrella de ${t.href} tiene enlaces o controles dentro de otro enlace`);
+      if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
+      if (!hero.reco) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
+      else {
+        const r = RECOMENDACIONES.find((x) => x.nombre === hero.reco.nombre);
+        const cita = hero.reco.cita?.replace(/^[«\u201c]|[»\u201d]$/g, '');
+        if (!r) falla('Portada', `la recomendación del inicio es de «${hero.reco.nombre}», que no está en src/recomendaciones.mjs`);
+        else {
+          if (cita !== r.frase) falla('Portada', `la recomendación del inicio no es textual: dice «${cita}» y la frase es «${r.frase}»`);
+          if (r.idioma !== (inicio === '/' ? 'es' : 'en')) falla('Portada', `la recomendación del inicio está en ${r.idioma}, no en el idioma de la página`);
+          if (r.empresa && hero.reco.pie.includes(r.empresa)) falla('Portada', `la recomendación del inicio nombra la empresa «${r.empresa}»: los empleadores solo van en el CV, el Resume y Sobre mí`);
+        }
+        if (!/\/sobre-mi\/#recomendaciones$/.test(hero.reco.enlace || '')) falla('Portada', `la recomendación del inicio debe llevar a las de Sobre mí (lleva a ${hero.reco.enlace})`);
+        if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
+        if (hero.reco.right > width) falla('Portada', `en ${nombre} la recomendación se sale de la pantalla`);
       }
-      const [primera, segunda] = hero.tarjetas;
-      if (primera && primera.bottom > limite) falla('Portada', `en ${nombre} la primera tarjeta estrella queda abajo del primer pliegue`);
-      if (width < 561 && primera && segunda) {
-        if (primera.left < 0 || primera.right > width) falla('Portada', 'en celular la primera tarjeta estrella no se ve completa');
-        if (segunda.left >= width) falla('Portada', 'en celular la segunda tarjeta estrella no asoma: no se nota que hay más');
-        if (hero.tarjetas.some((t) => t.ancho > 320)) falla('Portada', 'en celular una tarjeta estrella mide más de 320 px (WCAG 1.4.10)');
-      } else if (width >= 561 && hero.tarjetas.some((t) => t.bottom > limite)) falla('Portada', `en ${nombre} alguna tarjeta estrella queda abajo del primer pliegue`);
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
       // Andrés, 10 de diciembre de 2026: una vía de contacto en la primera pantalla, «Hablemos», que lleva a Contacto.
       if (!hero.hablemos) falla('Portada', 'el inicio no tiene el enlace «Hablemos» junto al botón del portfolio');
@@ -1172,15 +1206,14 @@ if (BROWSER) {
 
     // Microinteracciones (Andrés, 17 de diciembre de 2026: «microinteracciones en el Home»). Cada enlace que lleva a otro
     // lugar responde igual con el cursor, con el teclado y al presionar; en una pantalla táctil nada se queda pegado
-    // después de tocar; al imprimir, todo sale en su estado final; y en celular el anillo de foco de las tarjetas estrella
-    // cabe completo en su carrusel. Todo con su par en inglés.
+    // después de tocar; y al imprimir, todo sale en su estado final. Todo con su par en inglés.
     {
       const MI = 'Microinteracciones';
       // Las tarjetas y enlaces que responden: [selector, parte que se subraya, flecha que avanza (pseudo o elemento)]
-      const PIEZAS = [['.estrella', '.estrella-t'], ['.caso-feature', '.caso-cta'], ['.nota-card', 'h3'], ['.rc-cep', null]];
+      const PIEZAS = [['.caso-feature', '.caso-cta'], ['.nota-card', 'h3'], ['.rc-cep', null]];
       const estado = (el, sub) => {
-        const cs = getComputedStyle(el), s = sub ? getComputedStyle(el.querySelector(sub)) : cs, ir = el.querySelector('.estrella-ir');
-        return { borde: cs.borderTopColor, raya: `${s.textDecorationLine} ${s.textDecorationColor}`, circulo: ir ? getComputedStyle(ir).backgroundColor : '' };
+        const cs = getComputedStyle(el), s = sub ? getComputedStyle(el.querySelector(sub)) : cs;
+        return { borde: cs.borderTopColor, raya: `${s.textDecorationLine} ${s.textDecorationColor}` };
       };
       const enfocar = async (pg, loc) => { await loc.focus(); await pg.keyboard.press('Shift+Tab'); await pg.keyboard.press('Tab'); };
 
@@ -1201,34 +1234,7 @@ if (BROWSER) {
         await ctxI.close();
       }
 
-      // 2. Celular: el carrusel de estrellas deja aire para el anillo de foco y la tarjeta levantada, sin mover nada:
-      //    24 px desde el titular y 28 px hasta el botón, como siempre.
-      for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-        for (const ruta of ['/', '/en/']) {
-          const ctxA = await browser.newContext({ viewport, reducedMotion: 'no-preference', hasTouch: true, isMobile: true });
-          const pa = await ctxA.newPage();
-          await pa.goto(base + ruta);
-          await pa.waitForTimeout(1000); // la entrada del hero dura 830 ms
-          const donde = `${MI}, ${ruta} en ${viewport.width}×${viewport.height}`;
-          const aire = await pa.evaluate(() => {
-            const t = document.querySelector('.titular').getBoundingClientRect(), e = document.querySelector('.estrella').getBoundingClientRect();
-            return { arriba: Math.round(e.top - t.bottom), abajo: Math.round(document.querySelector('.hero .btn-row').getBoundingClientRect().top - e.bottom) };
-          });
-          if (aire.arriba !== 24 || aire.abajo !== 28) falla(donde, `las tarjetas estrella quedan a ${aire.arriba} px del titular y a ${aire.abajo} px del botón; deben ser 24 y 28`);
-          const n = await pa.locator('.estrella').count();
-          for (let k = 0; k < n; k++) {
-            await enfocar(pa, pa.locator('.estrella').nth(k));
-            await pa.waitForTimeout(350);
-            const m = await pa.evaluate(() => {
-              const el = document.activeElement, r = el.getBoundingClientRect(), ul = el.closest('.estrellas').getBoundingClientRect(), cs = getComputedStyle(el);
-              const anillo = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth);
-              return { arriba: r.top - anillo - ul.top, abajo: ul.bottom - r.bottom - anillo };
-            });
-            if (m.arriba < 0 || m.abajo < 0) falla(donde, `el anillo de foco de la tarjeta estrella ${k + 1} sale recortado (${m.arriba.toFixed(1)} px arriba, ${m.abajo.toFixed(1)} px abajo)`);
-          }
-          await ctxA.close();
-        }
-      }
+      // 2. (Hasta el 20 de diciembre de 2026: el carrusel de tarjetas estrella del inicio en celular. Ya no hay tarjetas.)
 
       // 3. El mismo estado con el cursor y con el teclado, distinto del reposo. Con «reducir movimiento» el estado se queda
       //    (es color y subrayado) y nada se desplaza.
@@ -1285,7 +1291,6 @@ if (BROWSER) {
         await pm.waitForTimeout(900);
         const tr = (sel, pseudo) => pm.evaluate(([s, ps]) => getComputedStyle(document.querySelector(s), ps).transform, [sel, pseudo ?? null]);
         const ESPERA = [
-          ['.estrella', [['.estrella', null, 'matrix(1, 0, 0, 1, 0, -3)'], ['.estrella .estrella-ir svg', null, 'matrix(1, 0, 0, 1, 2, 0)']]],
           ['.caso-feature', [['.caso-feature', null, 'matrix(1, 0, 0, 1, 0, -3)'], ['.caso-feature .caso-cta', '::after', 'matrix(1, 0, 0, 1, 4, 0)']]],
           ['.rc-cep', [['.rc-cep', '::after', 'matrix(1, 0, 0, 1, 4, 0)']]],
           ['#contacto a.btn', [['#contacto a.btn .ico-ext', null, 'matrix(1, 0, 0, 1, 2, -2)']]],
@@ -1357,23 +1362,21 @@ if (BROWSER) {
           await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: clases });
         };
         const leer = () => pt.evaluate(() => {
-          const e = document.querySelector('.estrella'), b = document.querySelector('#contacto a.btn');
-          return { borde: getComputedStyle(e).borderTopColor, tarjeta: getComputedStyle(e).transform, flecha: getComputedStyle(document.querySelector('.hero-hablemos'), '::after').transform, boton: getComputedStyle(b).backgroundColor };
+          const b = document.querySelector('#contacto a.btn');
+          return { flecha: getComputedStyle(document.querySelector('.hero-hablemos'), '::after').transform, boton: getComputedStyle(b).backgroundColor };
         });
         await pt.evaluate(() => scrollTo(0, 0));
         const reposo = await leer();
         for (const [clase, debe] of [['hover', 'igual'], ['active', 'distinto']]) {
-          for (const s of ['.estrella', '.hero-hablemos', '#contacto a.btn']) await forzar(s, [clase]);
+          for (const s of ['.hero-hablemos', '#contacto a.btn']) await forzar(s, [clase]);
           await pt.waitForTimeout(350);
           const v = await leer();
-          if (debe === 'igual' && JSON.stringify(v) !== JSON.stringify(reposo)) falla(donde, `forzar :hover cambia la tarjeta, la flecha o el botón (${JSON.stringify(v)})`);
+          if (debe === 'igual' && JSON.stringify(v) !== JSON.stringify(reposo)) falla(donde, `forzar :hover cambia la flecha o el botón (${JSON.stringify(v)})`);
           if (debe === 'distinto') {
-            if (v.borde === reposo.borde) falla(donde, 'al presionar la tarjeta estrella su borde no cambia');
-            if (v.tarjeta !== 'matrix(1, 0, 0, 1, 0, 1)') falla(donde, `al presionar la tarjeta estrella no se asienta 1 px (${v.tarjeta})`);
             if (v.flecha !== 'matrix(1, 0, 0, 1, 4, 0)') falla(donde, `al presionar «Hablemos» la flecha no avanza (${v.flecha})`);
             if (v.boton === reposo.boton) falla(donde, 'al presionar LinkedIn el botón no cambia de color');
           }
-          for (const s of ['.estrella', '.hero-hablemos', '#contacto a.btn']) await forzar(s, []);
+          for (const s of ['.hero-hablemos', '#contacto a.btn']) await forzar(s, []);
         }
         const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' });
         const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
