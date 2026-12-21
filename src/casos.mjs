@@ -15,6 +15,7 @@
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
+import { ilustracion, ILUSTRACIONES } from './ilustraciones.mjs';
 
 export const ALCANCES = [
   ['Módulo', 'Una función dentro de un producto.'],
@@ -51,16 +52,17 @@ export const PARTES_PRD = [
 const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
 
 /**
- * Participación en cada caso estrella de la portada (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades,
- * que se leían ambiguos, un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance.
- * Cabe en un renglón de la tarjeta (máximo 45 caracteres), o el botón sale del primer pliegue en 1366×768.
+ * Participación en cada caso (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades, que se leían ambiguos,
+ * un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance. Máximo 45 caracteres: va en un
+ * renglón de la imagen para compartir y en «Proyectos destacados» (hasta el 21 de diciembre de 2026 también iba en las
+ * tarjetas del inicio).
  */
 const MAX_PARTICIPACION = 45;
 
 /**
  * «Proyectos destacados» de la portada (Andrés, 20 de diciembre de 2026: sección nueva, tercera, «crear desde cero»).
  * Cada caso con página se cuenta en tres tiempos que cualquier perfil lee igual: el reto (qué había que resolver, en
- * lenguaje de todos los días), mi participación (la misma de las tarjetas estrella) y qué entregué (un hecho, nunca un
+ * lenguaje de todos los días), mi participación (la misma de la imagen para compartir) y qué entregué (un hecho, nunca un
  * hallazgo: los del caso de Banxico salen de datos simulados y en la portada se leerían como medidos).
  * Medidas para que las cuatro tarjetas queden parejas en dos columnas: reto de 22 palabras o menos y entregable de 16.
  */
@@ -78,6 +80,7 @@ export const CASOS = {
     pestana: 'Guías de Banxico: transferencias móviles',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
+    ilustracion: 'transferencias',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['Documento de requisitos', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     participacion: 'Investigación UX y definición de requisitos',
@@ -100,6 +103,7 @@ export const CASOS = {
     pestana: 'Este sitio, diseñado y programado con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'sitio',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     participacion: 'Diseño accesible y desarrollo asistido por IA',
     reto: 'Demostrar con un sitio real lo que digo que sé hacer, con cada fase revisable en público.',
@@ -120,6 +124,7 @@ export const CASOS = {
     titulo: 'Cobro en restaurantes: zonas y meseros con PIN en la terminal',
     descripcion: 'Operar la terminal MPOS por zonas y que cada mesero cobre con su PIN, para saber quién cobró qué y dónde.',
     plataforma: 'Terminal MPOS', alcance: 'Módulo',
+    ilustracion: 'mpos',
     en: {
       titulo: 'Restaurant payments: zones and servers with PINs on the terminal',
       descripcion: 'Run the MPOS terminal by zones and let each server charge with their own PIN, so you know who charged what, and where.',
@@ -130,6 +135,7 @@ export const CASOS = {
     titulo: 'De la invitación al primer gasto: la app de una cooperativa de consumo',
     descripcion: 'Las personas socias entran por invitación, abren su cuenta con biométricos, ingresan dinero en efectivo o con tarjeta y gastan con su tarjeta o en el marketplace.',
     plataforma: 'App móvil', alcance: 'End-to-end',
+    ilustracion: 'cooperativa',
     en: {
       titulo: 'From invitation to first purchase: a consumer cooperative’s app',
       descripcion: 'Members join by invitation, open their account with biometrics, add money in cash or by card, and spend with their card or in the marketplace.',
@@ -141,6 +147,7 @@ export const CASOS = {
     pestana: 'Crédito personal en línea',
     descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'credito',
     participacion: 'Investigación, flujo de registro y prototipos',
     reto: 'La gente no sabía cuánto podía pedir ni en cuánto tiempo pagar, y se iba antes de empezar.',
     entregue: 'La calculadora como puerta de entrada y un registro en cuatro pasos, probados en tres rondas.',
@@ -161,6 +168,7 @@ export const CASOS = {
     pestana: 'Checador de asistencia: empleados y RH',
     descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
+    ilustracion: 'checador',
     participacion: 'Investigación UX y priorización de fricciones',
     reto: 'El checador fallaba para quien registra y para RH, y nadie sabía qué arreglar primero.',
     entregue: 'Una tabla de fricciones priorizadas por urgencia y un entregable para cada área.',
@@ -183,6 +191,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
+    ...(c.ilustracion && !ILUSTRACIONES.includes(c.ilustracion) ? [`ilustración «${c.ilustracion}»`] : []),
     ...(c.participacion && !c.en?.participacion ? ['sin participación en inglés'] : []),
     ...[c.participacion, c.en?.participacion].filter((t) => t && t.length > MAX_PARTICIPACION).map((t) => `participación «${t}» de más de ${MAX_PARTICIPACION} caracteres`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
@@ -322,6 +331,7 @@ export function tarjetaCaso(id, i = 'es') {
   const [nombre, partes] = c.entregable;
   const d = destino(i, c.href);
   return `<a class="caso-feature" href="${d.href}"${hreflang(d)}>
+      ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
       ${encabezado(id, i)}
       <h3 class="caso-t">${texto(id, 'titulo', i)}</h3>
       <p class="caso-d">${texto(id, 'descripcion', i)}</p>
@@ -336,25 +346,6 @@ export function tarjetaCaso(id, i = 'es') {
     </a>`;
 }
 
-const FLECHA = '<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-
-/**
- * Tarjeta estrella del inicio de la portada: toda la tarjeta es un solo enlace a la página del caso, sin enlaces dentro.
- * Lleva el mismo ícono, el tema y el mismo título que la tarjeta del portfolio (sin número: desde el 12 de diciembre
- * de 2026 ningún caso lo lleva), y en vez de la descripción, su participación en ese caso (el lector de pantalla oye «Mi participación:» antes). Solo un caso con
- * página puede ser estrella.
- */
-export function tarjetaEstrella(id, i = 'es') {
-  const c = CASOS[id];
-  const l = L[i];
-  if (!c.href || !c.participacion) throw new Error(`Caso ${id}: una tarjeta estrella necesita página propia y participación`);
-  const d = destino(i, c.href);
-  return `<a class="estrella" href="${d.href}"${hreflang(d)}>
-          <div class="caso-top">${icono(id)}<p class="caso-n">${nombreTema(id, i)}${c.estado ? `<span class="vh">. ${l.estado}: </span><span class="estrella-estado">${tr(i, c.estado)}</span>` : ''}${enEspanol(d)}</p><span class="estrella-ir" aria-hidden="true">${FLECHA}</span></div>
-          <h2 class="estrella-t">${texto(id, 'titulo', i)}</h2>
-          <p class="estrella-rol"><span class="vh">${l.participacion}: </span>${texto(id, 'participacion', i)}</p>
-        </a>`;
-}
 
 /**
  * Qué tipo de caso es, dicho en la tarjeta para que nadie lea una simulación como un resultado medido: los de pagos son
@@ -379,6 +370,7 @@ export function tarjetaProyecto(id, i = 'es') {
   if (!c.href || !c.reto) throw new Error(`Caso ${id}: un proyecto destacado necesita página propia, reto y entregable`);
   const d = destino(i, c.href);
   return `<a class="caso-feature proyecto" href="${d.href}"${hreflang(d)}>
+        ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
         ${encabezado(id, i)}
         <h3 class="proyecto-t">${texto(id, 'titulo', i)}</h3>
         <p class="proyecto-tipo">${tipoCaso(id, i)}</p>
@@ -392,17 +384,27 @@ export function tarjetaProyecto(id, i = 'es') {
       </a>`;
 }
 
-/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación. */
+/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación, con su portada ilustrada. */
 export function filaCaso(id, i = 'es') {
   const c = CASOS[id];
   const t = texto(id, 'titulo', i);
   const titulo = c.href ? enlace(i, c.href, t) : t;
-  return `<div class="proximo">
+  if (!c.ilustracion) return `<div class="proximo">
         ${encabezado(id, i)}
         <h3>${titulo}</h3>
         <p>${texto(id, 'descripcion', i)}</p>
         ${etiquetas(id, i)}
       </div>`;
+  // Con portada: a un lado del texto si la fila es ancha y arriba si es angosta (columna de la portada, celular).
+  return `<div class="proximo con-ilu"><div class="proximo-in">
+        ${ilustracion(c.ilustracion)}
+        <div>
+        ${encabezado(id, i)}
+        <h3>${titulo}</h3>
+        <p>${texto(id, 'descripcion', i)}</p>
+        ${etiquetas(id, i)}
+        </div>
+      </div></div>`;
 }
 
 /** Leyenda del portfolio: qué significa cada etiqueta. */

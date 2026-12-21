@@ -166,28 +166,11 @@ main:focus{outline:none}
 .pasos b{font-weight:600}
 
 /* Mapa del ecosistema */
-.mapa-resumen{margin:0 0 18px;color:var(--ink-soft);max-width:var(--measure)}
-.mapa-resumen b{color:var(--ink)}
 .mapa-filtros{display:grid;gap:10px;padding:16px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
 .mapa-filtros[hidden]{display:none}
 .mapa-grupo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}
 .mapa-grupo-l{font:600 13px/1.3 var(--font-sans);color:var(--ink-mute)}
 @media (max-width:600px){.mapa-grupo{grid-template-columns:1fr}}
-.recorridos{display:grid;gap:0}
-.recorrido{padding:20px 0;border-bottom:1px solid var(--line)}
-.recorrido-t{margin:0;font:500 22px/1.25 var(--font-serif)}
-.recorrido-t .tag{margin-right:6px}
-.recorrido-n{margin:4px 0 0;font-size:14.5px;color:var(--ink-mute)}
-.recorrido-donde{display:grid;gap:10px;margin:16px 0 0}
-.recorrido-donde>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}
-.recorrido-donde dt{font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.recorrido-donde dd{margin:0}
-.recorrido-donde .chip{color:var(--ink);background:var(--surface)}
-@media (max-width:600px){.recorrido-donde>div{grid-template-columns:1fr}}
-.recorrido .recorrido-n{margin-top:12px}
-.recorrido-caso{margin:10px 0 0;font-size:15px}
-.recorrido-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.recorrido-caso .ev{font-weight:600}
 .plataformas{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .plataforma{border:1px solid var(--line-strong);border-radius:var(--r-m);padding:16px 18px;background:var(--surface);transition:border-color .2s}
 .plataforma.ancha{grid-column:span 2}
@@ -356,9 +339,9 @@ main:focus{outline:none}
 @media (max-width:760px){.hus{grid-template-columns:1fr}}
 .traza tr:target td{background:var(--slate-soft)}
 
-/* Portada: titular con ícono, verbo destacado en su propio renglón y casos estrella con sus habilidades.
+/* Portada: titular con ícono, verbo destacado en su propio renglón y una recomendación textual.
    Titular más compacto que .display, con aire entre bloques medido con los tokens de espaciado (s-*): titular,
-   tarjetas y botón caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
+   recomendación y botón caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
    celular (verify lo mide). El aire que sobraba abajo pasa arriba: el bloque baja sin que el hero crezca. */
 .hero{padding:clamp(var(--s-6),5vw,var(--s-9)) 0 clamp(var(--s-7),5vw,var(--s-8))}
 .hero-role{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);color:var(--ink-soft);margin-bottom:var(--s-5)}
@@ -379,49 +362,18 @@ main:focus{outline:none}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
 @media print{.verbo>span{animation:none!important}}
-/* Casos estrella: cada habilidad dentro del caso que la demuestra. Toda la tarjeta es un enlace, sin enlaces dentro.
-   Misma anatomía que la tarjeta del portfolio (ícono, «Caso NN · Tema», título) en compacto, con relleno s-4.
-   Las habilidades caben en una fila: así titular, tarjetas y botón caben en el primer pliegue de una laptop de 1366×768. */
-.estrellas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none}
-.estrellas>li{margin:0;display:grid}
-.estrella{position:relative;display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
-.estrella:focus-visible{border-radius:var(--r-l)}
-/* Mismo estado con el cursor, con el teclado o al presionar. En pantallas táctiles no hay cursor: el estado vive mientras
-   el dedo presiona y se va al soltar, en vez de quedarse pegado. */
-.estrella:is(:focus-visible,:active){border-color:var(--slate)}
-.estrella:is(:focus-visible,:active) .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-@media (hover:hover){
-  .estrella:hover{border-color:var(--slate)}
-  .estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  .estrella:hover .estrella-ir{background:var(--slate-soft)}
-}
-.estrella .caso-top{margin:0;gap:var(--s-2)}
-.estrella .caso-ico{width:28px;height:28px;border-radius:var(--r-s)}
-.estrella .caso-ico svg{width:17px;height:17px}
-.estrella .caso-n{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2)}
-.estrella-estado{font:500 12px/1 var(--font-sans);color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-pill);padding:3px 6px}
-.estrella-ir{margin-left:auto;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--slate)}
-.estrella-ir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.estrella:is(:focus-visible,:active) .estrella-ir{background:var(--slate-soft)}
-.estrella-t{font-family:var(--font-serif);font-weight:500;font-size:18px;line-height:1.22;letter-spacing:-.005em;margin:0 0 var(--s-1);text-wrap:pretty}
-/* Participación (10 de diciembre de 2026): un renglón al pie de la tarjeta, en lugar de los chips de habilidades */
-.estrella-rol{margin:auto 0 0;font:500 13.5px/1.35 var(--font-sans);color:var(--ink-soft)}
+/* Recomendación en el inicio (20 de diciembre de 2026): en lugar de las tarjetas de casos, que ya viven en «Lo que hago»
+   y en Portfolio, una frase textual de quien trabajó conmigo, con nombre y cargo, sin empresa. Misma raya a la izquierda
+   que las recomendaciones de Sobre mí, sin caja: es una cita, no algo que se toca. */
+.hero-reco{margin:0 0 var(--s-6);padding:2px 0 2px var(--s-4);border-left:3px solid var(--pine);max-width:40rem}
+.hero-reco blockquote{margin:0}
+.hero-reco blockquote p{margin:0;font-family:var(--font-serif);font-size:clamp(18px,1.45vw,20px);line-height:1.42;color:var(--ink);text-wrap:pretty}
+.hero-reco figcaption{margin-top:var(--s-2);font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.hero-reco figcaption b{color:var(--ink);font-weight:600}
 /* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
    para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
-@media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.estrellas{margin-bottom:var(--s-5)}}
-/* Celular: las dos tarjetas en una fila que se desliza de lado, cada una cabe completa en 320 px (WCAG 1.4.10 lo
-   permite para carruseles) y la segunda asoma para que se note que hay más. Con teclado, el foco la trae a la vista. */
-@media (max-width:560px){
-  .hero-grid>div{min-width:0}
-  .estrellas{display:flex;gap:var(--s-3);margin:calc(-1 * var(--s-3)) calc(-1 * var(--gutter)) var(--s-4);padding:var(--s-3) var(--gutter);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
-  /* Un carrusel recorta lo que sale de su caja también arriba y abajo: s-3 de aire deja completos el anillo de foco
-     (2.5 px a 3–7 px de la tarjeta) y la tarjeta que se levanta 3 px. El margen negativo de arriba y el s-4 de abajo
-     conservan las distancias de siempre: 24 px desde el titular y 28 px hasta el botón (verify las mide). */
-  .estrellas::-webkit-scrollbar{display:none}
-  .estrellas>li{flex:0 0 min(316px,calc(100% - var(--s-6)));min-width:0;scroll-snap-align:start}
-  /* Sin la flecha, «Caso NN · Tema» y su estado caben en un renglón; en el tacto toda la tarjeta ya es el blanco */
-  .estrella-ir{display:none}
-}
+@media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
+@media (max-width:560px){.hero-grid>div{min-width:0}}
 .hero .btn-row{gap:var(--s-3) var(--s-5);align-items:center}
 /* «Hablemos» (10 de diciembre de 2026): vía de contacto en la primera pantalla, como enlace secundario junto al único botón */
 .hero-hablemos{display:inline-block;padding:10px 0;line-height:24px;font-weight:600;color:var(--slate);text-underline-offset:3px}
@@ -454,7 +406,7 @@ main:focus{outline:none}
 .rc-ico{display:grid;place-items:center;height:1.4em;color:var(--slate)}
 .rc-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
-@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular{margin-bottom:var(--s-5)}.estrellas{grid-template-columns:1fr;gap:var(--s-3)}}
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
@@ -574,16 +526,11 @@ main:focus{outline:none}
   .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
   .ruta:is(:focus-visible,:active) .ruta-dest::after{transform:translateX(4px)}
 
-  /* Mapa: el canal y la institución aparecen y los módulos se encienden */
+  /* Mapa: los módulos del riel elegido se encienden */
   .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}
   .modulos li{transition:color var(--t-medio) ease}
   .modulos li::before{transition:background-color var(--t-medio) ease,box-shadow var(--t-medio) ease,transform var(--t-medio) var(--curva)}
   .mapa[data-activo] .modulos li.en-hilo::before{transform:scale(1.15)}
-  .recorrido-donde .chip{animation:estacion 320ms var(--curva) both}
-  .recorrido-donde>div+div .chip{animation-delay:90ms}
-  .recorrido-caso{animation:aparece 360ms ease 220ms both}
-  @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  @keyframes aparece{from{opacity:0}to{opacity:1}}
 
   /* Portada: el verbo abre en «Diseño», da una vuelta (Pruebo, Simplifico, Investigo, Defino) y se queda en «Diseño».
      Cada palabra que pasa dura 1 s (0.25 s de cambio y 0.75 s quieta); «Diseño» abre 0.5 s para que todo termine en
@@ -620,23 +567,21 @@ main:focus{outline:none}
    Lo de pasar el cursor vive solo donde hay cursor (hover:hover): en una pantalla táctil se quedaba pegado después de tocar.
    Sin sombra al levantar: la única sombra del sistema es la del papel (tokens.json); el borde dice que está activa. */
 @media screen and (hover:hover) and (prefers-reduced-motion:no-preference){
-  .caso-feature:hover,.estrella:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px)}
+  .caso-feature:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px)}
   .btn:hover .ico{transform:translateY(2px)}
   .ruta:hover .ruta-dest::after,.rc-cep:hover::after,.caso-feature:hover .caso-cta::after{transform:translateX(4px)}
-  .estrella:hover .estrella-ir svg{transform:translateX(2px)}
   a:hover .ico-ext{transform:translate(2px,-2px)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
-  .caso-feature,.estrella,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),border-color var(--t-rapido) ease}
-  :is(.caso-feature,.estrella,.nota-card):focus-visible{transform:translateY(-3px)}
+  .caso-feature,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),border-color var(--t-rapido) ease}
+  :is(.caso-feature,.nota-card):focus-visible{transform:translateY(-3px)}
   /* Al presionar baja 1 px, como .btn: después del cursor (va antes) para ganarle a la tarjeta levantada */
-  :is(.caso-feature,.estrella,.nota-card):active{transform:translateY(1px);transition-duration:var(--t-rapido)}
+  :is(.caso-feature,.nota-card):active{transform:translateY(1px);transition-duration:var(--t-rapido)}
   /* El anillo de foco se asienta también en las tarjetas que aparecen al bajar: su animación «revela» pisaba a «foco» */
   :is(.caso-feature,.nota-card):focus-visible{animation:foco var(--t-medio) var(--curva)}
-  /* La flecha avanza hacia donde vas: 4 px las de texto, 2 px la del círculo de las tarjetas estrella */
-  .estrella-ir svg,.rc-cep::after,.caso-cta::after{transition:transform var(--t-medio) var(--curva)}
+  /* La flecha avanza hacia donde vas: 4 px */
+  .rc-cep::after,.caso-cta::after{transition:transform var(--t-medio) var(--curva)}
   .rc-cep:is(:focus-visible,:active)::after,.caso-feature:is(:focus-visible,:active) .caso-cta::after{transform:translateX(4px)}
-  .estrella:is(:focus-visible,:active) .estrella-ir svg{transform:translateX(2px)}
   /* Sale del sitio (LinkedIn, fuentes oficiales): el ícono se asoma hacia afuera */
   .ico-ext{transition:transform var(--t-medio) var(--curva)}
   a:is(:focus-visible,:active) .ico-ext{transform:translate(2px,-2px)}
@@ -974,3 +919,64 @@ html.salto-directo{scroll-behavior:auto}
 .marco .autores .org{font-weight:600;color:var(--ink-soft)}
 .fase-agente{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 26px;font-size:15px;font-weight:600}
 .miradas .ruta-f{display:block;margin-top:6px;font:500 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+
+/* Portadas ilustradas de casos y notas (src/ilustraciones.mjs, Andrés, 20 de diciembre de 2026). Decorativas: el título
+   de la tarjeta dice qué es. El color sigue la procedencia del sistema y cambia solo con el tema. */
+.ilu{display:block;overflow:clip;background:var(--surface-2);container-type:inline-size}
+/* Alto según el ancho de la portada: 12:5 en tarjetas angostas y hasta 300 px en las anchas (recorta arriba y abajo) */
+.ilu svg{display:block;width:100%;height:clamp(140px,42cqi,300px)}
+.ilu .f,.ilu .muesca{fill:var(--surface-2)}
+.ilu .b-papel{fill:var(--surface)}
+.ilu .b-tinta{fill:var(--ink)}
+.ilu .b-linea{fill:var(--line-strong)}
+.ilu .b-suave{fill:var(--surface-3)}
+.ilu .b-norma{fill:var(--pine)}
+.ilu .s-norma{fill:var(--pine-soft)}
+.ilu .b-mia{fill:var(--copper)}
+.ilu .s-mia{fill:var(--copper-soft)}
+.ilu .b-dato{fill:var(--slate)}
+.ilu .corte{fill:none;stroke:var(--surface-2);stroke-width:2;stroke-dasharray:6 5}
+.ilu .traza{fill:none;stroke:var(--pine);stroke-width:2;stroke-dasharray:5 5}
+.ilu .trazo{fill:none;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .palomita{fill:none;stroke:var(--slate-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ilu .lente{fill:none;stroke:var(--ink);stroke-width:6}
+.ilu .mango{stroke:var(--ink);stroke-width:12;stroke-linecap:round}
+.ilu .b-tinta-s{fill:var(--ink-soft)}
+.ilu .s-dato{fill:var(--slate-soft)}
+.ilu .traza-dato{fill:none;stroke:var(--slate);stroke-width:2;stroke-dasharray:5 5}
+.ilu .palomita-s{fill:none;stroke:var(--slate-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ilu .codigo{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .pliegue{fill:none;stroke:var(--line-strong);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .cara{fill:none;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round}
+.ilu .marco{fill:none;stroke:var(--slate);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ilu .campo{fill:var(--surface);stroke:var(--control);stroke-width:1.5}
+.ilu .linea-tinta{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ilu .aro{fill:none;stroke:var(--line-strong);stroke-width:2.5}
+/* En la tarjeta de un caso, la portada va arriba y de orilla a orilla */
+.caso-feature>.ilu{--pad:clamp(22px,3vw,32px);margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 24px;border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;border-bottom:1px solid var(--line)}
+/* En «Proyectos destacados» de la portada la tarjeta tiene su propio relleno: la portada lo sigue */
+.caso-feature.proyecto>.ilu{--pad:clamp(20px,2.2vw,26px);margin-bottom:20px}
+/* En la tarjeta de una nota, a la derecha en 4:3; en celular, arriba */
+.nota-card.con-ilu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,232px);gap:24px;align-items:center}
+.nota-card.con-ilu>.ilu{grid-column:2;grid-row:1;border-radius:var(--r-m)}
+.nota-card.con-ilu>.ilu svg{height:auto;aspect-ratio:4/3}
+.nota-card.con-ilu>div{grid-column:1;grid-row:1}
+@media (max-width:620px){.nota-card.con-ilu{grid-template-columns:1fr;gap:16px}.nota-card.con-ilu>.ilu{grid-column:1}.nota-card.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}.nota-card.con-ilu>div{grid-row:2}}
+/* En una fila compacta de caso: a la derecha en 4:3 si la fila es ancha; arriba si es angosta */
+.proximo.con-ilu{container:fila/inline-size}
+.proximo-in>.ilu{border-radius:var(--r-m);margin:0 0 14px}
+/* Angosta, en 3:1: la fila es secundaria y no compite con la portada grande del caso de al lado */
+.proximo-in>.ilu svg{height:clamp(100px,33cqi,300px)}
+@container fila (min-width:560px){
+  .proximo-in{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:start}
+  .proximo-in>.ilu{grid-column:2;grid-row:1;margin:0}
+  .proximo-in>.ilu svg{height:auto;aspect-ratio:4/3}
+  .proximo-in>div{grid-column:1;grid-row:1}
+}
+/* En la lista de notas: tercera columna en 4:3; en celular, arriba */
+.lista a.con-ilu{grid-template-columns:170px minmax(0,1fr) 200px}
+.lista a.con-ilu>.ilu{grid-column:3;grid-row:1;align-self:start;border-radius:var(--r-m)}
+.lista a.con-ilu>.ilu svg{height:auto;aspect-ratio:4/3}
+@media (max-width:860px){.lista a.con-ilu{grid-template-columns:170px minmax(0,1fr)}.lista a.con-ilu>.ilu{grid-column:1/-1;grid-row:auto;margin-bottom:6px}.lista a.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}}
+@media (max-width:640px){.lista a.con-ilu{grid-template-columns:1fr}}
+@media (forced-colors:active){.ilu{display:none}}
