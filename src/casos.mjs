@@ -51,9 +51,9 @@ export const PARTES_PRD = [
 const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Despliegue', 'Seguridad'];
 
 /**
- * Participación en cada caso estrella de la portada (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades,
- * que se leían ambiguos, un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance.
- * Cabe en un renglón de la tarjeta (máximo 45 caracteres), o el botón sale del primer pliegue en 1366×768.
+ * Participación en cada caso (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades, que se leían ambiguos,
+ * un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance. Máximo 45 caracteres: va en un
+ * renglón de la imagen para compartir (hasta el 20 de diciembre de 2026 también iba en las tarjetas del inicio).
  */
 const MAX_PARTICIPACION = 45;
 
@@ -286,25 +286,6 @@ export function tarjetaCaso(id, i = 'es') {
     </a>`;
 }
 
-const FLECHA = '<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-
-/**
- * Tarjeta estrella del inicio de la portada: toda la tarjeta es un solo enlace a la página del caso, sin enlaces dentro.
- * Lleva el mismo ícono, el tema y el mismo título que la tarjeta del portfolio (sin número: desde el 12 de diciembre
- * de 2026 ningún caso lo lleva), y en vez de la descripción, su participación en ese caso (el lector de pantalla oye «Mi participación:» antes). Solo un caso con
- * página puede ser estrella.
- */
-export function tarjetaEstrella(id, i = 'es') {
-  const c = CASOS[id];
-  const l = L[i];
-  if (!c.href || !c.participacion) throw new Error(`Caso ${id}: una tarjeta estrella necesita página propia y participación`);
-  const d = destino(i, c.href);
-  return `<a class="estrella" href="${d.href}"${hreflang(d)}>
-          <div class="caso-top">${icono(id)}<p class="caso-n">${nombreTema(id, i)}${c.estado ? `<span class="vh">. ${l.estado}: </span><span class="estrella-estado">${tr(i, c.estado)}</span>` : ''}${enEspanol(d)}</p><span class="estrella-ir" aria-hidden="true">${FLECHA}</span></div>
-          <h2 class="estrella-t">${texto(id, 'titulo', i)}</h2>
-          <p class="estrella-rol"><span class="vh">${l.participacion}: </span>${texto(id, 'participacion', i)}</p>
-        </a>`;
-}
 
 /** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación. */
 export function filaCaso(id, i = 'es') {

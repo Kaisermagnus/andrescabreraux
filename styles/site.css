@@ -309,9 +309,9 @@ main:focus{outline:none}
 @media (max-width:760px){.hus{grid-template-columns:1fr}}
 .traza tr:target td{background:var(--slate-soft)}
 
-/* Portada: titular con ícono, verbo destacado en su propio renglón y casos estrella con sus habilidades.
+/* Portada: titular con ícono, verbo destacado en su propio renglón y una recomendación textual.
    Titular más compacto que .display, con aire entre bloques medido con los tokens de espaciado (s-*): titular,
-   tarjetas y botón caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
+   recomendación y botón caben en el primer pliegue en 1440×900, en una laptop de 1366×768 con la barra del navegador y en
    celular (verify lo mide). El aire que sobraba abajo pasa arriba: el bloque baja sin que el hero crezca. */
 .hero{padding:clamp(var(--s-6),5vw,var(--s-9)) 0 clamp(var(--s-7),5vw,var(--s-8))}
 .hero-role{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);color:var(--ink-soft);margin-bottom:var(--s-5)}
@@ -327,49 +327,18 @@ main:focus{outline:none}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
 @media print{.verbo>span{animation:none!important}}
-/* Casos estrella: cada habilidad dentro del caso que la demuestra. Toda la tarjeta es un enlace, sin enlaces dentro.
-   Misma anatomía que la tarjeta del portfolio (ícono, «Caso NN · Tema», título) en compacto, con relleno s-4.
-   Las habilidades caben en una fila: así titular, tarjetas y botón caben en el primer pliegue de una laptop de 1366×768. */
-.estrellas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none}
-.estrellas>li{margin:0;display:grid}
-.estrella{position:relative;display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s-4);color:var(--ink);text-decoration:none}
-.estrella:focus-visible{border-radius:var(--r-l)}
-/* Mismo estado con el cursor, con el teclado o al presionar. En pantallas táctiles no hay cursor: el estado vive mientras
-   el dedo presiona y se va al soltar, en vez de quedarse pegado. */
-.estrella:is(:focus-visible,:active){border-color:var(--slate)}
-.estrella:is(:focus-visible,:active) .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-@media (hover:hover){
-  .estrella:hover{border-color:var(--slate)}
-  .estrella:hover .estrella-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  .estrella:hover .estrella-ir{background:var(--slate-soft)}
-}
-.estrella .caso-top{margin:0;gap:var(--s-2)}
-.estrella .caso-ico{width:28px;height:28px;border-radius:var(--r-s)}
-.estrella .caso-ico svg{width:17px;height:17px}
-.estrella .caso-n{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2)}
-.estrella-estado{font:500 12px/1 var(--font-sans);color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-pill);padding:3px 6px}
-.estrella-ir{margin-left:auto;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--slate)}
-.estrella-ir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.estrella:is(:focus-visible,:active) .estrella-ir{background:var(--slate-soft)}
-.estrella-t{font-family:var(--font-serif);font-weight:500;font-size:18px;line-height:1.22;letter-spacing:-.005em;margin:0 0 var(--s-1);text-wrap:pretty}
-/* Participación (10 de diciembre de 2026): un renglón al pie de la tarjeta, en lugar de los chips de habilidades */
-.estrella-rol{margin:auto 0 0;font:500 13.5px/1.35 var(--font-sans);color:var(--ink-soft)}
+/* Recomendación en el inicio (20 de diciembre de 2026): en lugar de las tarjetas de casos, que ya viven en «Lo que hago»
+   y en Portfolio, una frase textual de quien trabajó conmigo, con nombre y cargo, sin empresa. Misma raya a la izquierda
+   que las recomendaciones de Sobre mí, sin caja: es una cita, no algo que se toca. */
+.hero-reco{margin:0 0 var(--s-6);padding:2px 0 2px var(--s-4);border-left:3px solid var(--pine);max-width:40rem}
+.hero-reco blockquote{margin:0}
+.hero-reco blockquote p{margin:0;font-family:var(--font-serif);font-size:clamp(18px,1.45vw,20px);line-height:1.42;color:var(--ink);text-wrap:pretty}
+.hero-reco figcaption{margin-top:var(--s-2);font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.hero-reco figcaption b{color:var(--ink);font-weight:600}
 /* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
    para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
-@media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.estrellas{margin-bottom:var(--s-5)}}
-/* Celular: las dos tarjetas en una fila que se desliza de lado, cada una cabe completa en 320 px (WCAG 1.4.10 lo
-   permite para carruseles) y la segunda asoma para que se note que hay más. Con teclado, el foco la trae a la vista. */
-@media (max-width:560px){
-  .hero-grid>div{min-width:0}
-  .estrellas{display:flex;gap:var(--s-3);margin:calc(-1 * var(--s-3)) calc(-1 * var(--gutter)) var(--s-4);padding:var(--s-3) var(--gutter);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
-  /* Un carrusel recorta lo que sale de su caja también arriba y abajo: s-3 de aire deja completos el anillo de foco
-     (2.5 px a 3–7 px de la tarjeta) y la tarjeta que se levanta 3 px. El margen negativo de arriba y el s-4 de abajo
-     conservan las distancias de siempre: 24 px desde el titular y 28 px hasta el botón (verify las mide). */
-  .estrellas::-webkit-scrollbar{display:none}
-  .estrellas>li{flex:0 0 min(316px,calc(100% - var(--s-6)));min-width:0;scroll-snap-align:start}
-  /* Sin la flecha, «Caso NN · Tema» y su estado caben en un renglón; en el tacto toda la tarjeta ya es el blanco */
-  .estrella-ir{display:none}
-}
+@media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
+@media (max-width:560px){.hero-grid>div{min-width:0}}
 .hero .btn-row{gap:var(--s-3) var(--s-5);align-items:center}
 /* «Hablemos» (10 de diciembre de 2026): vía de contacto en la primera pantalla, como enlace secundario junto al único botón */
 .hero-hablemos{display:inline-block;padding:10px 0;line-height:24px;font-weight:600;color:var(--slate);text-underline-offset:3px}
@@ -402,7 +371,7 @@ main:focus{outline:none}
 .rc-ico{display:grid;place-items:center;height:1.4em;color:var(--slate)}
 .rc-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
-@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular{margin-bottom:var(--s-5)}.estrellas{grid-template-columns:1fr;gap:var(--s-3)}}
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}
@@ -568,23 +537,21 @@ main:focus{outline:none}
    Lo de pasar el cursor vive solo donde hay cursor (hover:hover): en una pantalla táctil se quedaba pegado después de tocar.
    Sin sombra al levantar: la única sombra del sistema es la del papel (tokens.json); el borde dice que está activa. */
 @media screen and (hover:hover) and (prefers-reduced-motion:no-preference){
-  .caso-feature:hover,.estrella:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px)}
+  .caso-feature:hover,.nota-card:hover,.hu-card:hover{transform:translateY(-3px)}
   .btn:hover .ico{transform:translateY(2px)}
   .ruta:hover .ruta-dest::after,.rc-cep:hover::after,.caso-feature:hover .caso-cta::after{transform:translateX(4px)}
-  .estrella:hover .estrella-ir svg{transform:translateX(2px)}
   a:hover .ico-ext{transform:translate(2px,-2px)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
-  .caso-feature,.estrella,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),border-color var(--t-rapido) ease}
-  :is(.caso-feature,.estrella,.nota-card):focus-visible{transform:translateY(-3px)}
+  .caso-feature,.nota-card,.hu-card,.lectores li,.eslabon{transition:transform var(--t-medio) var(--curva),border-color var(--t-rapido) ease}
+  :is(.caso-feature,.nota-card):focus-visible{transform:translateY(-3px)}
   /* Al presionar baja 1 px, como .btn: después del cursor (va antes) para ganarle a la tarjeta levantada */
-  :is(.caso-feature,.estrella,.nota-card):active{transform:translateY(1px);transition-duration:var(--t-rapido)}
+  :is(.caso-feature,.nota-card):active{transform:translateY(1px);transition-duration:var(--t-rapido)}
   /* El anillo de foco se asienta también en las tarjetas que aparecen al bajar: su animación «revela» pisaba a «foco» */
   :is(.caso-feature,.nota-card):focus-visible{animation:foco var(--t-medio) var(--curva)}
-  /* La flecha avanza hacia donde vas: 4 px las de texto, 2 px la del círculo de las tarjetas estrella */
-  .estrella-ir svg,.rc-cep::after,.caso-cta::after{transition:transform var(--t-medio) var(--curva)}
+  /* La flecha avanza hacia donde vas: 4 px */
+  .rc-cep::after,.caso-cta::after{transition:transform var(--t-medio) var(--curva)}
   .rc-cep:is(:focus-visible,:active)::after,.caso-feature:is(:focus-visible,:active) .caso-cta::after{transform:translateX(4px)}
-  .estrella:is(:focus-visible,:active) .estrella-ir svg{transform:translateX(2px)}
   /* Sale del sitio (LinkedIn, fuentes oficiales): el ícono se asoma hacia afuera */
   .ico-ext{transition:transform var(--t-medio) var(--curva)}
   a:is(:focus-visible,:active) .ico-ext{transform:translate(2px,-2px)}
