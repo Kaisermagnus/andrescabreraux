@@ -1033,6 +1033,8 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          // Renglón de perfil: cuántos renglones ocupa y su color frente al del lugar.
+          perfil: (() => { const r = document.querySelector('.hero-role'), d = r?.querySelectorAll('.hero-dato') ?? []; if (!r || d.length < 2) return null; const t = [...d].map((x) => Math.round(x.getBoundingClientRect().top)); return { renglones: new Set(t).size, color: getComputedStyle(d[0]).color, colorLugar: getComputedStyle(d[1]).color, peso: Number(getComputedStyle(d[0]).fontWeight), pesoLugar: Number(getComputedStyle(d[1]).fontWeight) }; })(),
           cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
           rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
             // Cada enlace de un público; el mensaje se mide una vez por público, con su primer enlace.
@@ -1060,6 +1062,13 @@ if (BROWSER) {
       const limite = height - 16;
       if (hero.titular > limite) falla('Portada', `en ${nombre} el titular queda abajo del primer pliegue`);
       if (hero.boton > limite) falla('Portada', `en ${nombre} el botón del inicio queda abajo del primer pliegue (${Math.round(hero.boton)} px de ${height})`);
+      // Perfil (Andrés, 21 de diciembre de 2026): «Product Designer en pagos y servicios financieros» pesa más que el lugar
+      // y, en escritorio, perfil y lugar van en un solo renglón (en dos, el botón sale del pliegue en 1366).
+      if (!hero.perfil) falla('Portada', `en ${nombre} falta el renglón de perfil y lugar arriba del titular`);
+      else {
+        if (width >= 1366 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
+        if (hero.perfil.color === hero.perfil.colorLugar || hero.perfil.peso <= hero.perfil.pesoLugar) falla('Portada', `en ${nombre} el perfil no pesa más que el lugar (color o grosor iguales)`);
+      }
       // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 618 desde el 12 de diciembre). Si un área del dominio se parte
       // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
       if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
