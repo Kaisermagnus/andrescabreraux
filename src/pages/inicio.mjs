@@ -61,25 +61,53 @@ function recoInicio(i) {
 // La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs) y la bajada
 // de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
 // de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
+// Tablero por perfil (Andrés, comentarios en la vista previa del 20 de diciembre de 2026): en vez de un párrafo, «la
+// carnita» que cada perfil necesita encontrar para hacer clic. Cada público lleva una línea corta (≤10 palabras) con lo
+// que encuentra y un tablero de datos (dt/dd): Contratación 3×2 (portfolio, experiencia, CV y modalidad, más inglés e
+// industrias); Consultoría, servicios y experiencia relevante, con su llamada a la acción hacia el contacto; Mentoría,
+// especialidades, trayectoria como mentor y sus números. Todo dato sale del CV, de Trabajemos o de site.anios: nunca uno
+// que no esté en el sitio. Mentoría ahora sí lleva cifras en la portada (las pidió Andrés; antes no las quería).
+// «Proyectos destacados»: los casos con página, en el orden del portfolio (ver la sección más abajo).
+const DESTACADOS = ['00', '01', '04', '05'];
+const anios = (n) => `${n}${site.anios.mas ? '+' : ''}`;
 const RUTAS = [
   { clave: 'contratacion', icono: 'maletin',
     es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo',
-      que: 'Te ayudo a decidir rápido: cargos, logros con cifras, nivel de inglés, modalidad y casos con evidencia.' },
+      que: 'Portfolio, experiencia, CV y modalidad de trabajo.' },
     en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers',
-      que: 'I help you decide fast: roles, results with numbers, English level, work model and case studies with evidence.' },
+      que: 'Portfolio, experience, resume and work model.' },
+    ficha: [
+      { es: ['Portfolio', `${DESTACADOS.length} casos completos`], en: ['Portfolio', `${DESTACADOS.length} full case studies`] },
+      { es: ['Experiencia', `${anios(site.anios.total)} años en tecnología`], en: ['Experience', `${anios(site.anios.total)} years in tech`] },
+      { es: ['Servicios financieros', `${site.anios.fin}+ años`], en: ['Financial services', `${site.anios.fin}+ years`] },
+      { es: ['Otras industrias', 'Retail, educación y RR. HH.'], en: ['Other industries', 'Retail, education and HR'] },
+      { es: ['Inglés', 'Nivel B2'], en: ['English', 'B2 level'] },
+      { es: ['Modalidad', 'Remoto o híbrido, desde Guadalajara'], en: ['Work model', 'Remote or hybrid, from Guadalajara'] },
+    ],
     ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
       { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
   { clave: 'consultoria', icono: 'edificio',
     es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores',
-      que: 'Investigo y diseño tu producto de la idea al lanzamiento, o audito su usabilidad, accesibilidad y seguridad.' },
+      que: 'Servicios, experiencia relevante y cómo contactarme.' },
     en: { quien: 'Product consulting', para: 'Companies, startups and founders',
-      que: 'I research and design your product from idea to launch, or audit its usability, accessibility and security.' },
-    ir: [{ href: '/trabajemos/#empezar', es: 'Hablar de tu proyecto', en: 'Discuss your project' }] },
+      que: 'Services, relevant experience and how to reach me.' },
+    ficha: [
+      { es: ['Servicios', 'Investigación y diseño de producto'], en: ['Services', 'Product research and design'] },
+      { es: ['Auditoría', 'Usabilidad, accesibilidad y seguridad'], en: ['Audits', 'Usability, accessibility and security'] },
+      { es: ['Experiencia relevante', 'Pagos, cuentas, tarjetas y crédito'], en: ['Relevant experience', 'Payments, accounts, cards and credit'] },
+    ],
+    ir: [{ href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
+      { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' }] },
   { clave: 'mentoria', icono: 'brujula',
     es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer',
-      que: 'Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.' },
+      que: 'Especialidades, trayectoria como mentor y resultados.' },
     en: { quien: 'Mentoring', para: 'Professionals looking to grow',
-      que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' },
+      que: 'Specialties, mentoring track record and results.' },
+    ficha: [
+      { es: ['Especialidades', 'UX y Growth Marketing, de pagos a videojuegos'], en: ['Specialties', 'UX and Growth Marketing, from payments to video games'] },
+      { es: ['Trayectoria', 'Desde 2018: Laboratoria, ADPList y bootcamps'], en: ['Track record', 'Since 2018: Laboratoria, ADPList and bootcamps'] },
+      { es: ['En números', '150+ personas en 20+ países; 15+ con su primer trabajo en UX'], en: ['In numbers', '150+ people in 20+ countries; 15+ landed their first UX job'] },
+    ],
     ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
 ];
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
@@ -91,7 +119,7 @@ const RUTAS = [
 // «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice qué tipo de caso es
 // (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva) y cuenta el reto, mi participación y
 // qué entregué (src/casos.mjs, tarjetaProyecto). Los que no tienen página («En preparación») no son destacados.
-const DESTACADOS = ['00', '01', '04', '05'];
+// (DESTACADOS se define arriba de RUTAS: el tablero de Contratación cuenta sus casos.)
 
 // «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
 // confidencialidad (el del checador va sin cifras). Reglas del sistema Comprobante para una tira de cifras: de tres a
@@ -268,14 +296,16 @@ function pilar(i, p) {
     </article>`;
 }
 
-/** Un público de «¿Qué te trae por aquí?»: quién eres a la izquierda; cómo puedo ayudarte y a dónde ir, a la derecha. */
+/** Un público de «¿Qué te trae por aquí?»: quién eres a la izquierda; a la derecha, lo que encuentras (una línea), el
+ *  tablero de datos y a dónde ir. Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva y aviso. */
 function ruta(i, r) {
   const { quien, para, que } = r[i];
   const ir = r.ir.map((x) => {
-    const d = destino(i, x.href);
+    const d = /^https?:/.test(x.href) ? { href: x.href, es: false } : destino(i, x.href);
     return `<a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
   });
-  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p></div><div class="ruta-como"><p class="ruta-que">${que}</p><p class="ruta-ir">${ir.join(' ')}</p></div></li>`;
+  const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd>${f[i][1]}</dd></div>`).join('');
+  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p></div><div class="ruta-como"><p class="ruta-que">${que}</p><dl class="ruta-ficha">${ficha}</dl><p class="ruta-ir">${ir.join(' ')}</p></div></li>`;
 }
 
 const cuerpo = (i) => {
@@ -309,7 +339,7 @@ const cuerpo = (i) => {
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Tres caminos, según lo que buscas.', 'Three paths, depending on what you’re looking for.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Lo que cada perfil necesita encontrar, en un vistazo.', 'What each profile needs to find, at a glance.')}</p></hgroup>
   <div>
   <ul class="rutas">
     ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
