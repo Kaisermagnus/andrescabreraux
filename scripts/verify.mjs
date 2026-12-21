@@ -148,33 +148,30 @@ for (const portada of ['/', '/en/']) {
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
 
-// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Cada riel o hilo dice en qué
-// canal y en qué tipo de institución lo aplicó; nada de estaciones unidas por una línea (hacían creer que la Cooperativa
-// era parte del checkout) ni frase de remate (los usuarios no la entendían). La tabla repite lo mismo como matriz y las dos
-// deben coincidir. El caso, si hay, lleva el rótulo de «Lo que hago».
+// Mapa del ecosistema (Andrés, 20 de diciembre de 2026): muestra su espectro, no un flujo. Nada de estaciones unidas por
+// una línea (hacían creer que la Cooperativa era parte del checkout) ni frase de remate (los usuarios no la entendían).
+// Andrés, 21 de diciembre de 2026: tampoco el bloque que aparecía al elegir un riel (canal, institución, módulos y caso):
+// «es mejor que el usuario haga clic en los chips y en las tarjetas se vea lo filtrado». Canal e institución de cada
+// capacidad quedan en la tabla, con al menos un canal y una institución por fila.
 for (const portada of ['/', '/en/']) {
   const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="mapa"[\s\S]*?<\/section>/) || [])[0] ?? '';
   if (!sec) { falla(portada, 'no se encontró el Mapa del ecosistema'); continue; }
   if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
   if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
-  const recorridos = [...sec.matchAll(/<article class="recorrido"[\s\S]*?<\/article>/g)].map((m) => m[0]);
-  if (recorridos.length !== 9) falla(portada, `el Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${recorridos.length}`);
+  if (/data-recorrido|class="recorridos?"/.test(sec)) falla(portada, 'el Mapa volvió a mostrar un bloque por riel: lo filtrado se ve en las tarjetas de plataforma (Andrés, 21 de diciembre de 2026)');
   const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
-  const columnas = [...((tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '').matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
-  if (columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada riel con canal e institución y tiene ${columnas.length} columnas`);
-  for (const r of recorridos) {
-    const id = (r.match(/data-recorrido="([^"]+)"/) || [])[1];
-    const filas = [...r.matchAll(/<div><dt>([^<]+)<\/dt><dd><ul class="chips">((?:<li class="chip">[^<]+<\/li>)+)<\/ul><\/dd><\/div>/g)];
-    if (!/<\/h3>\s*<dl class="recorrido-donde">/.test(r) || filas.length !== 2) falla(portada, `el riel ${id} del Mapa debe decir en qué canal y en qué institución, justo bajo su título`);
-    if (!/<\/dl>\s*<p class="recorrido-n">[^<]+<\/p>\s*(?:<p class="recorrido-caso"><span class="recorrido-k">[^<]+<\/span> <a [^>]*class="ev"[^>]*>[\s\S]*?<\/a><\/p>\s*)?<\/article>$/.test(r)) {
-      falla(portada, `el riel ${id} del Mapa lleva algo más que canal, institución, módulos y caso`);
-    }
-    const chips = filas.flatMap((f) => [...f[2].matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]));
-    const fila = (tabla.match(new RegExp(`<tr data-fila="${id}">[\\s\\S]*?<\\/tr>`)) || [])[0] ?? '';
-    const marcadas = [...fila.matchAll(/<td class="(si|no)">/g)].map((m, n) => (m[1] === 'si' ? columnas[n] : null)).filter(Boolean);
-    if (chips.join(' · ') !== marcadas.join(' · ')) falla(portada, `el riel ${id} dice «${chips.join(', ')}» y la tabla marca «${marcadas.join(', ')}»`);
+  const cabeza = (tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '';
+  const grupos = [...cabeza.matchAll(/<th colspan="(\d+)" scope="colgroup">/g)].map((m) => Number(m[1]));
+  const columnas = [...cabeza.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]).slice(1);
+  if (grupos.length !== 2 || columnas.length < 4) falla(portada, `la tabla del Mapa debe cruzar cada capacidad con canal e institución y tiene ${columnas.length} columnas`);
+  const filas = [...tabla.matchAll(/<tr data-fila="([^"]+)">([\s\S]*?)<\/tr>/g)];
+  if (filas.length !== 9) falla(portada, `la tabla del Mapa debe tener 9 capacidades (4 rieles, 4 hilos y crédito personal) y tiene ${filas.length}`);
+  for (const [, id, fila] of filas) {
+    const si = [...fila.matchAll(/<td class="(si|no)">/g)].map((m) => m[1] === 'si');
+    if (!si.slice(0, grupos[0]).some(Boolean) || !si.slice(grupos[0]).some(Boolean)) falla(portada, `la capacidad ${id} del Mapa no dice en qué canal o en qué institución`);
   }
-  if (!/data-recorrido="spei"[\s\S]*?<p class="recorrido-caso">/.test(sec)) falla(portada, 'el riel Cuentas y SPEI perdió el enlace a su caso');
+  const botones = [...sec.matchAll(/<button type="button" data-hilo="([^"]+)"/g)].map((m) => m[1]).filter((h) => h !== 'todo');
+  if (botones.join(' ') !== filas.map((f) => f[1]).join(' ')) falla(portada, 'los botones del Mapa no son las mismas capacidades que la tabla');
 }
 
 // «Lo que hago» (Andrés, 11 y 13 de diciembre de 2026): tres pilares, cada uno con su ícono decorativo, cuándo te sirve,
@@ -678,10 +675,13 @@ if (BROWSER) {
     if ((await page.getAttribute('[data-mapa]', 'data-activo')) !== 'tp') falla('Mapa', 'el mapa no marca el riel activo');
     if (!(await page.textContent('[data-mapa-estado]')).includes('Tarjeta presente')) falla('Mapa', 'el lector de pantalla no recibe el cambio');
     if ((await page.locator('.modulos li.en-hilo').count()) === 0) falla('Mapa', 'no se resalta ningún módulo');
-    if (!(await page.locator('[data-recorrido="tp"]').isVisible())) falla('Mapa', 'no se ve el recorrido del riel');
+    // Lo filtrado se ve en las tarjetas (Andrés, 21 de diciembre de 2026): las plataformas por las que pasa el riel quedan
+    // marcadas y las demás se apagan; ninguna queda en medio.
+    const marcadas = await page.$$eval('[data-plataforma]', (ps) => ps.map((p) => (p.classList.contains('en-hilo') ? 1 : 0) + (p.classList.contains('fuera') ? 2 : 0)));
+    if (!marcadas.includes(1) || !marcadas.includes(2) || marcadas.some((m) => m !== 1 && m !== 2)) falla('Mapa', 'con un riel elegido, las tarjetas no separan las plataformas por las que pasa de las demás');
     for (const tema of ['Claro', 'Oscuro']) {
       await elegirTema(page, tema);
-      await page.waitForTimeout(600); // que terminen el fundido y el recorrido animado antes de medir contraste
+      await page.waitForTimeout(600); // que termine el fundido de las tarjetas antes de medir contraste
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
     }

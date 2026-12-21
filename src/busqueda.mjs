@@ -136,8 +136,8 @@ const limpiar = (s) => s.replace(/\s+/g, ' ').replace(/ ([.,;:!?)»])/g, '$1').r
 
 /**
  * Parte el contenido de <main> en secciones: la introducción (lo que va con el h1), cada h2 y cada h3 con id.
- * Los h3 sin id se suman como subtítulos de su sección. Un h3 dentro de algo que el script oculta
- * (por ejemplo, los recorridos del mapa) no se vuelve destino: el enlace llevaría a algo invisible.
+ * Los h3 sin id se suman como subtítulos de su sección. Un h3 dentro de algo oculto (hidden) no se vuelve
+ * destino: el enlace llevaría a algo invisible.
  */
 export function secciones(html) {
   const out = [];
@@ -162,7 +162,7 @@ export function secciones(html) {
         continue;
       }
       const salta = SALTAR.has(tag) || /\saria-hidden="true"/.test(attrs) || /\sclass="[^"]*\b(aviso-ext|ico-ext|back|pr-preguntar)\b/.test(attrs);
-      const oculta = /\s(hidden|data-recorrido)\b/.test(attrs);
+      const oculta = /\shidden\b/.test(attrs);
       pila.push({ tag, salta, oculta });
       if (salta) saltando++;
       if (oculta) sinAncla++;

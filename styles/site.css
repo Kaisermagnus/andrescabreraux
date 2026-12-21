@@ -126,21 +126,6 @@ main:focus{outline:none}
 .mapa-grupo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}
 .mapa-grupo-l{font:600 13px/1.3 var(--font-sans);color:var(--ink-mute)}
 @media (max-width:600px){.mapa-grupo{grid-template-columns:1fr}}
-.recorridos{display:grid;gap:0}
-.recorrido{padding:20px 0;border-bottom:1px solid var(--line)}
-.recorrido-t{margin:0;font:500 22px/1.25 var(--font-serif)}
-.recorrido-t .tag{margin-right:6px}
-.recorrido-n{margin:4px 0 0;font-size:14.5px;color:var(--ink-mute)}
-.recorrido-donde{display:grid;gap:10px;margin:16px 0 0}
-.recorrido-donde>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}
-.recorrido-donde dt{font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.recorrido-donde dd{margin:0}
-.recorrido-donde .chip{color:var(--ink);background:var(--surface)}
-@media (max-width:600px){.recorrido-donde>div{grid-template-columns:1fr}}
-.recorrido .recorrido-n{margin-top:12px}
-.recorrido-caso{margin:10px 0 0;font-size:15px}
-.recorrido-k{display:block;margin:0 0 4px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.recorrido-caso .ev{font-weight:600}
 .plataformas{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .plataforma{border:1px solid var(--line-strong);border-radius:var(--r-m);padding:16px 18px;background:var(--surface);transition:border-color .2s}
 .plataforma.ancha{grid-column:span 2}
@@ -491,16 +476,11 @@ main:focus{outline:none}
   .ruta-dest::after{transition:transform var(--t-medio) var(--curva)}
   .ruta:is(:focus-visible,:active) .ruta-dest::after{transform:translateX(4px)}
 
-  /* Mapa: el canal y la institución aparecen y los módulos se encienden */
+  /* Mapa: los módulos del riel elegido se encienden */
   .plataforma{transition:border-color var(--t-medio) ease,box-shadow var(--t-medio) ease,background-color var(--t-medio) ease}
   .modulos li{transition:color var(--t-medio) ease}
   .modulos li::before{transition:background-color var(--t-medio) ease,box-shadow var(--t-medio) ease,transform var(--t-medio) var(--curva)}
   .mapa[data-activo] .modulos li.en-hilo::before{transform:scale(1.15)}
-  .recorrido-donde .chip{animation:estacion 320ms var(--curva) both}
-  .recorrido-donde>div+div .chip{animation-delay:90ms}
-  .recorrido-caso{animation:aparece 360ms ease 220ms both}
-  @keyframes estacion{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  @keyframes aparece{from{opacity:0}to{opacity:1}}
 
   /* Portada: el verbo abre en «Diseño», da una vuelta (Pruebo, Simplifico, Investigo, Defino) y se queda en «Diseño».
      Cada palabra que pasa dura 1 s (0.25 s de cambio y 0.75 s quieta); «Diseño» abre 0.5 s para que todo termine en

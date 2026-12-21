@@ -354,7 +354,6 @@
   function iniciarMapa(mapa) {
     var filtros = mapa.querySelector('[data-mapa-filtros]');
     var botones = mapa.querySelectorAll('button[data-hilo]');
-    var recorridos = mapa.querySelectorAll('[data-recorrido]');
     var modulos = mapa.querySelectorAll('[data-hilos]');
     var plataformas = mapa.querySelectorAll('[data-plataforma]');
     var estado = mapa.querySelector('[data-mapa-estado]');
@@ -370,7 +369,6 @@
         b.setAttribute('aria-pressed', String(si));
         if (si) nombre = b.textContent;
       });
-      cada(recorridos, function (r) { r.hidden = todo || r.getAttribute('data-recorrido') !== hilo; });
       var nModulos = 0;
       cada(modulos, function (m) {
         var si = !todo && (' ' + m.getAttribute('data-hilos') + ' ').indexOf(' ' + hilo + ' ') !== -1;
