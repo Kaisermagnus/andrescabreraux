@@ -120,6 +120,8 @@ La verificación hace cumplir las que se pueden revisar con código:
 3. Andrés revisa la vista previa y aprueba.
 4. Al unir a `main`, GitHub Pages publica `dist/`. Pages no envía las cabeceras de `public/_headers`: quedan listas para el dominio propio.
 
+**Cambios de otras personas** (regla de Andrés, 21 de diciembre de 2026): no se aceptan. `.github/workflows/cambios-externos.yml` cierra cada propuesta que no abra Andrés o Dependabot y deja un mensaje, en español e inglés, que pide escribirle primero por LinkedIn. Actúa cuando la propuesta arranca la verificación y, como red de seguridad, cada hora. No descarga ni ejecuta nada de la propuesta. Para dejar entrar a alguien más, suma su número de cuenta de GitHub a `PERMITIDOS`. GitHub apaga las revisiones por hora si el repositorio pasa 60 días sin actividad; se vuelven a encender en la pestaña Actions. [CONTRIBUTING.md](CONTRIBUTING.md) lo explica antes de que alguien proponga algo.
+
 ## Seguridad
 
 Ver [SECURITY.md](SECURITY.md). Para reportar una vulnerabilidad, usa el reporte privado de GitHub o el contacto de `/.well-known/security.txt`.
