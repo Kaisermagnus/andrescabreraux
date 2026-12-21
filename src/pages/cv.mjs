@@ -194,7 +194,7 @@ ${barraCv('es')}
 
   <section class="cv-sec" aria-labelledby="cv-idiomas">
     <h2 id="cv-idiomas" data-sin-par>Idiomas</h2>
-    <p>Español, lengua materna. Inglés, nivel B2.</p>
+    <p>Español, lengua materna. Inglés, nivel B2+.</p>
   </section>
 
   <section class="cv-sec" aria-labelledby="cv-mentoria">
