@@ -54,13 +54,13 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-mentoria" class="sec" id="mentoria">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-mentoria">${t('Mentoría', 'Mentoring')}</h2><p class="sec-bajada">${t('Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.', 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-mentoria">${t('Mentoría', 'Mentoring')}</h2><p class="sec-bajada">${t('Te acompaño a crecer en UX, Producto, Growth Marketing e IA.', 'I help you grow in UX, Product, Growth Marketing and AI.')}</p></hgroup>
   <div>
     <p>${t(
       'Para quien empieza o quiere crecer en UX o en Growth Marketing. Mentoreo desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 ya consiguieron su primer trabajo en UX.',
       'For people starting out or growing in UX or Growth Marketing. I’ve mentored since 2018 at Laboratoria and ADPList: more than 150 people in more than 20 countries, and more than 15 have landed their first UX job.')}</p>
     <ul class="chips" aria-label="${t('Temas e industrias de la mentoría', 'Mentoring topics and industries')}">
-      <li class="chip">${t('Investigación y diseño UX', 'UX research and design')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
+      <li class="chip">${t('Investigación y diseño UX', 'UX research and design')}</li><li class="chip">${t('Producto', 'Product')}</li><li class="chip">Growth Marketing</li><li class="chip">${t('IA', 'AI')}</li><li class="chip">${t('Pagos y servicios financieros', 'Payments and financial services')}</li><li class="chip">Retail</li><li class="chip">${t('Educación', 'Education')}</li><li class="chip">${t('Videojuegos', 'Video games')}</li>
     </ul>
     <p>${t(
       `Para pedirla, <a href="${site.linkedin}">escríbeme por LinkedIn</a> con lo que quieres trabajar.`,
