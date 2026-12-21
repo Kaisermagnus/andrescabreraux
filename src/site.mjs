@@ -29,7 +29,9 @@ export const site = {
   // Código de verificación de Google Search Console (método «Etiqueta HTML»): solo el valor de content. No es secreto.
   // Vacío: no se publica la etiqueta.
   googleVerificacion: '',
-  actualizado: '2026-12-09',
+  // Fecha de la declaración de accesibilidad: cambia solo cuando cambia la declaración. La fecha de cada página (pie,
+  // mapa del sitio y datos estructurados) ya no vive aquí: sale de src/fechas.json (src/fechas.mjs).
+  accesibilidadActualizado: '2026-12-09',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
   // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).

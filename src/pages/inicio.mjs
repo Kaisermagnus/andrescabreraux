@@ -405,16 +405,19 @@ export default (i = 'es') => {
       jobTitle: site.titular,
       description: `${site.titular} ${t('en pagos y servicios financieros', 'in payments and financial services')}`,
       url: site.url + t('/', '/en/'),
-      sameAs: [site.linkedin, site.repo],
+      // sameAs solo lleva perfiles que identifican a la persona: el repositorio del sitio es una obra suya, no él
+      // (Posicionamiento, 20 de diciembre de 2026). Su enlace sigue en el pie como «Código del sitio».
+      sameAs: [site.linkedin],
       address: { '@type': 'PostalAddress', addressLocality: 'Guadalajara', addressRegion: 'Jalisco', addressCountry: 'MX' },
-      // Datos enriquecidos (12 de diciembre de 2026): lo mismo que dicen la portada y el CV, nada más.
+      // Datos enriquecidos (12 de diciembre de 2026): solo lo que esta página muestra (Schema.org y Google: marcar solo
+      // lo visible). La escuela vive en los datos del CV y del Resume, donde sí se lee; verify-seo revisa que cada
+      // término de aquí aparezca en el texto de la portada.
       hasOccupation: { '@type': 'Occupation', name: site.titular, occupationLocation: { '@type': 'Country', name: t('México', 'Mexico') } },
-      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
       // «Desarrollo asistido por IA», como su participación en el Caso 01; nunca «experiencias con IA» (el asistente del
-      // dashboard no se lanzó).
+      // dashboard no se lanzó). Los demás términos son los que dicen «Lo que hago» y los casos estrella.
       knowsAbout: t(
-        ['Investigación UX', 'Diseño de producto', 'Estrategia de producto', 'Prototipado', 'Pagos', 'SPEI', 'Servicios financieros', 'Accesibilidad web', 'Desarrollo asistido por IA'],
-        ['UX Research', 'Product design', 'Product strategy', 'Prototyping', 'Payments', 'SPEI', 'Financial services', 'Web accessibility', 'AI-assisted development'],
+        ['Investigación UX', 'Usabilidad', 'Accesibilidad', 'Pagos', 'SPEI', 'Servicios financieros', 'Desarrollo asistido por IA'],
+        ['UX research', 'Usability', 'Accessibility', 'Payments', 'SPEI', 'Financial services', 'AI-assisted development'],
       ),
       knowsLanguage: ['es-MX', 'en'],
     },
