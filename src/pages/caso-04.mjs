@@ -235,6 +235,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/personal-credit/' : '/portfolio/credito-personal/',
   lectura: true,
   title: i === 'en' ? CASOS['04'].en.titulo : CASOS['04'].titulo,
+  pestana: i === 'en' ? CASOS['04'].en.pestana : CASOS['04'].pestana,
   description: i === 'en'
     ? 'A 2018 retrospective: research, information architecture and usability testing in personal lending, and what I’d do today under current regulation.'
     : 'Retrospectiva de 2018: investigación, arquitectura de información y pruebas de usabilidad en crédito personal, y lo que haría hoy con la norma vigente.',

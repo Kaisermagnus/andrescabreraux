@@ -222,6 +222,7 @@ export default (i = 'es') => ({
   path: i === 'en' ? '/en/portfolio/time-clock/' : '/portfolio/checador-de-asistencia/',
   lectura: true,
   title: i === 'en' ? CASOS['05'].en.titulo : CASOS['05'].titulo,
+  pestana: i === 'en' ? CASOS['05'].en.pestana : CASOS['05'].pestana,
   description: i === 'en'
     ? 'A 2022 retrospective: time clock research with employees and HR, pain points ranked by urgency, and what I’d do today now that hours must be recorded.'
     : 'Retrospectiva de 2022: investigación del checador con personas empleadas y de RH, fricciones por urgencia y qué haría hoy con el registro electrónico.',
