@@ -270,3 +270,7 @@ export const RECOMENDACIONES = [
     ]
   }
 ];
+
+// Cargo y dónde trabaja quien recomienda, igual en el inicio, en «Recomendaciones profesionales» y en Sobre mí (Andrés,
+// 21 de diciembre de 2026: en el inicio «debe verse dónde trabajan»). Si el cargo ya nombra la empresa, va tal cual.
+export const cargoYEmpresa = (r) => (!r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`);

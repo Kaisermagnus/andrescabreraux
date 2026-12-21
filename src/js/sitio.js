@@ -403,6 +403,72 @@
   }
 
 
+  // Recomendaciones del inicio (Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un
+  // desvanecimiento»). Se turnan cada 10 segundos con un fundido: primero se va una y luego llega la otra.
+  // - WCAG 2.2.2: se mueven más de 5 segundos, así que llevan botón de pausa. También esperan mientras el cursor está
+  //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 10 segundos,
+  //   cuando el verbo del titular ya se detuvo: nunca se mueven dos cosas a la vez.
+  // - Con «reducir movimiento» no cambian: queda la primera y no aparece el botón.
+  // - La que no se ve queda aria-hidden e inert: el lector de pantalla lee solo la que está a la vista, y no se anuncia
+  //   cada cambio (un anuncio cada 10 segundos interrumpiría lo que la persona esté leyendo).
+  // - Tocar en un celular no cuenta como «cursor encima»: si no, nunca volverían a moverse.
+  var RECOS_CADA = 10000;
+  var RECOS_FUNDIDO = 450;
+  function iniciarRecos(caja) {
+    var citas = caja.querySelectorAll('.hero-reco-cita');
+    var boton = caja.querySelector('[data-recos-pausa]');
+    var texto = caja.querySelector('[data-recos-texto]');
+    if (citas.length < 2 || !boton || !texto || sinMovimiento()) return;
+    var actual = 0, pausado = false, encima = false, foco = false, visible = true, reloj = null;
+    cada(citas, function (c, n) {
+      c.hidden = false;
+      if (n) { c.setAttribute('aria-hidden', 'true'); c.inert = true; }
+    });
+    caja.setAttribute('data-rota', '');
+    function detenido() { return pausado || encima || foco || !visible || document.hidden || sinMovimiento(); }
+    function programar() {
+      window.clearTimeout(reloj);
+      reloj = detenido() ? null : window.setTimeout(siguiente, RECOS_CADA);
+    }
+    function siguiente() {
+      if (detenido()) return;
+      var sale = citas[actual];
+      actual = (actual + 1) % citas.length;
+      var entra = citas[actual];
+      sale.setAttribute('aria-hidden', 'true');
+      sale.inert = true;
+      window.setTimeout(function () {
+        entra.removeAttribute('aria-hidden');
+        entra.inert = false;
+      }, RECOS_FUNDIDO);
+      programar();
+    }
+    boton.addEventListener('click', function () {
+      pausado = !pausado;
+      if (pausado) caja.setAttribute('data-pausado', '');
+      else caja.removeAttribute('data-pausado');
+      texto.textContent = caja.getAttribute(pausado ? 'data-reanudar' : 'data-pausar');
+      programar();
+    });
+    caja.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { encima = true; programar(); } });
+    caja.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { encima = false; programar(); } });
+    caja.addEventListener('focusin', function () { foco = true; programar(); });
+    caja.addEventListener('focusout', function (e) {
+      if (caja.contains(e.relatedTarget)) return;
+      foco = false;
+      programar();
+    });
+    document.addEventListener('visibilitychange', programar);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entradas) {
+        visible = entradas[entradas.length - 1].isIntersecting;
+        programar();
+      }).observe(caja);
+    }
+    boton.hidden = false;
+    programar();
+  }
+
   // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
   // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
   function iniciarConteos(cifras) {
@@ -1652,6 +1718,8 @@
     if (mapa) iniciarMapa(mapa);
     var cifras = document.querySelectorAll('[data-contar]');
     if (cifras.length) iniciarConteos(cifras);
+    var recos = document.querySelector('[data-recos]');
+    if (recos) iniciarRecos(recos);
     // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
     var hoja = document.querySelector('[data-titulo-pdf]');
     if (hoja) {
