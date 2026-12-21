@@ -1,10 +1,11 @@
 import { site } from '../site.mjs';
-import { comprobante, cierre } from '../components.mjs';
+import { comprobante, cierre, esc } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
-import { tarjetaCaso, filaCaso, tarjetaEstrella } from '../casos.mjs';
+import { tarjetaProyecto, tarjetaEstrella } from '../casos.mjs';
+import { RECOMENDACIONES } from '../recomendaciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
 
@@ -47,26 +48,104 @@ const ESTRELLAS = ['00', '01'];
 // de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
 // de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
 const RUTAS = [
-  { icono: 'maletin',
+  { clave: 'contratacion', icono: 'maletin',
     es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo',
       que: 'Te ayudo a decidir rápido: cargos, logros con cifras, nivel de inglés, modalidad y casos con evidencia.' },
     en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers',
       que: 'I help you decide fast: roles, results with numbers, English level, work model and case studies with evidence.' },
     ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
       { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
-  { icono: 'edificio',
+  { clave: 'consultoria', icono: 'edificio',
     es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores',
       que: 'Investigo y diseño tu producto de la idea al lanzamiento, o audito su usabilidad, accesibilidad y seguridad.' },
     en: { quien: 'Product consulting', para: 'Companies, startups and founders',
       que: 'I research and design your product from idea to launch, or audit its usability, accessibility and security.' },
     ir: [{ href: '/trabajemos/#empezar', es: 'Hablar de tu proyecto', en: 'Discuss your project' }] },
-  { icono: 'brujula',
+  { clave: 'mentoria', icono: 'brujula',
     es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer',
       que: 'Te acompaño a crecer en UX y Growth Marketing: pagos, retail, educación y videojuegos.' },
     en: { quien: 'Mentoring', para: 'Professionals looking to grow',
       que: 'I help you grow in UX and Growth Marketing: payments, retail, education and video games.' },
     ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
 ];
+// Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
+// Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas ·
+// Contacto. Primero la evidencia (qué hice y qué logré) y después el cómo; las voces de terceros, antes de cerrar.
+// Proyectos destacados, Impacto y resultados y Recomendaciones profesionales son secciones nuevas; la de Portfolio salió
+// (sus casos en preparación siguen en /portfolio/).
+
+// «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice qué tipo de caso es
+// (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva) y cuenta el reto, mi participación y
+// qué entregué (src/casos.mjs, tarjetaProyecto). Los que no tienen página («En preparación») no son destacados.
+const DESTACADOS = ['00', '01', '04', '05'];
+
+// «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
+// confidencialidad (el del checador va sin cifras). Reglas del sistema Comprobante para una tira de cifras: de tres a
+// cinco, sin redondear hacia arriba y cada una rastreable a su fuente; aquí la fuente es la Experiencia del CV, con las
+// mismas palabras (verify revisa que cada cifra esté en el CV). El lugar se describe, sin nombre de empresa: las empresas
+// viven en el CV, el Resume y Sobre mí. Los resultados se lograron con equipos: el verbo dice qué parte fue mía
+// (lidero, lideré, guié, optimicé). Sin cifras de mentoría en la portada (Andrés, 9 de diciembre de 2026).
+const IMPACTO = [
+  { cifra: '20+', lector: ['Más de 20', 'More than 20'],
+    es: { que: 'iniciativas de producto', como: 'Lidero la investigación y la estrategia de usabilidad en app, dashboard, terminal MPOS, checkout y operación interna.', donde: 'Agregador bancario', cuando: 'desde 2024' },
+    en: { que: 'product initiatives', como: 'I lead research and usability strategy across app, dashboard, MPOS terminal, checkout and internal operations.', donde: 'Bank aggregator', cuando: 'since 2024' } },
+  { cifra: ['50 %', '50%'],
+    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la iteración de prompts en apps basadas en OpenAI: de dos semanas a una, con 94 % de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
+    en: { que: 'less development time', como: 'I led prompt iteration for OpenAI-based apps: from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
+  { cifra: ['+6 %', '+6%'],
+    es: { que: 'de microconversión', como: 'Guié a cuatro especialistas UX en el rediseño de filtros de las categorías que suman 80 % de las ventas.', donde: 'Comercio electrónico de retail', cuando: '2020 – 2022' },
+    en: { que: 'micro-conversion', como: 'I guided four UX specialists redesigning filters for the categories that make up 80% of sales.', donde: 'Retail e-commerce', cuando: '2020 – 2022' } },
+  { cifra: ['+60 %', '+60%'],
+    es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión con Design Thinking y pruebas A/B, en equipos Scrum.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
+    en: { que: 'more leads', como: 'I optimized conversion funnels with Design Thinking and A/B testing in Scrum teams.', donde: 'Digital marketing and web', cuando: '2010 – 2019' } },
+];
+
+/** Una cifra de «Impacto y resultados»: número y qué mide, cómo se logró y dónde (descrito, sin empresa) y cuándo. */
+function impacto(i, x) {
+  const t = (es, en) => (i === 'en' ? en : es);
+  const { que, como, donde, cuando } = x[i];
+  const cifra = Array.isArray(x.cifra) ? t(...x.cifra) : x.cifra;
+  const n = x.lector ? `<b aria-hidden="true" class="num">${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num">${cifra}</b>`;
+  return `<li><p class="imp-n">${n} <span>${que}</span></p><p class="imp-como">${como}</p><p class="imp-donde">${donde} · ${cuando}</p></li>`;
+}
+
+// «Recomendaciones profesionales»: una por cada público de «¿Qué te trae por aquí?», en el mismo orden, para que cada
+// quien encuentre una voz que le hable a lo suyo. Salen de las 18 de LinkedIn (src/recomendaciones.mjs), tal como las
+// escribieron y en su idioma; la frase es un fragmento textual (el build se detiene si no está palabra por palabra en
+// la recomendación o si esa persona no está marcada para ese público). Elección de Claude, sin confirmar con Andrés:
+// Contratación, la de un Product Designer que habla de producto, negocio y desarrollo a la vez; Consultoría, la más
+// reciente; Mentoría, la de alguien a quien mentoró y hoy es UX Manager. Las 18 completas viven en Sobre mí.
+const RECOS_PORTADA = [
+  { publico: 'contratacion', nombre: 'Jorge Vargas',
+    frase: 'He understands the importance and empathy of delivering a better product or service to users, making a positive impact for the business, and making everything viable and understandable for developers and project managers.' },
+  { publico: 'consultoria', nombre: 'Melynna Torrez' },
+  { publico: 'mentoria', nombre: 'Valeria Pérez Meraz' },
+].map((x) => {
+  const r = RECOMENDACIONES.find((y) => y.nombre === x.nombre);
+  const frase = x.frase ?? r?.frase;
+  if (!r || !frase) throw new Error(`Portada: no hay recomendación o frase de «${x.nombre}»`);
+  if (!r.publicos.includes(x.publico)) throw new Error(`Portada: la recomendación de ${x.nombre} no está marcada para «${x.publico}»`);
+  if (!r.texto.some((p) => p.includes(frase))) throw new Error(`Portada: la frase de ${x.nombre} no es textual`);
+  return { ...x, r, frase };
+});
+const anio = (r) => Number(r.fecha.slice(0, 4));
+
+/** Una recomendación de la portada: a qué público le habla, la frase textual y quién la escribió. */
+function recoPortada(i, { publico, r, frase }) {
+  const ruta = RUTAS.find((x) => x.clave === publico);
+  const lang = r.idioma === 'en' ? 'en' : 'es-MX';
+  const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
+  const cargo = !r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`;
+  // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
+  // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
+  const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : ` lang="${lang}"`;
+  return `<li><figure class="reco reco-portada">
+        <p class="reco-para">${svgIcono(ruta.icono, 'ruta-ico')}${ruta[i].quien}</p>
+        <blockquote lang="${lang}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
+        <figcaption>${otroLang ? `<span${otroLang}>` : ''}<b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''}${otroLang ? '</span>' : ''} · ${anio(r)}</figcaption>
+      </figure></li>`;
+}
+
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
 const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
@@ -227,6 +306,26 @@ const cuerpo = (i) => {
   </div>
 </section>
 
+<section aria-labelledby="h-proyectos" class="sec" id="proyectos">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos destacados', 'Featured projects')}</h2><p class="sec-bajada">${t('Cuatro casos completos, cada uno con su reto, mi participación y lo que entregué. Sin pantallas ni datos de ningún empleador.', 'Four complete case studies, each with its challenge, my role and what I delivered. No screens or data from any employer.')}</p></hgroup>
+  <div>
+    <ul class="proyectos" role="list">
+      ${DESTACADOS.map((id) => `<li>${tarjetaProyecto(id, i)}</li>`).join('\n      ')}
+    </ul>
+    ${cierre(t('Los casos en preparación, cómo leer cada caso y qué entrego de punta a punta.', 'Upcoming case studies, how to read each one and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todo el portfolio', 'The full portfolio')))}
+  </div>
+</section>
+
+<section aria-labelledby="h-impacto" class="sec" id="impacto">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-impacto">${t('Impacto y resultados', 'Impact and results')}</h2><p class="sec-bajada">${t('Cifras de trabajos reales, logradas con equipos. Ninguna sale de los casos simulados.', 'Figures from real jobs, achieved with teams. None come from the simulated case studies.')}</p></hgroup>
+  <div>
+    <ul class="impacto-l" role="list">
+      ${IMPACTO.map((x) => impacto(i, x)).join('\n      ')}
+    </ul>
+    ${cierre(t('Cada cifra con su empresa, su cargo y sus fechas.', 'Each figure with its company, role and dates.'), enlace(i, t('/cv/#cv-exp', '/cv/#r-exp'), t('Experiencia en el CV', 'Experience in the resume')))}
+  </div>
+</section>
+
 <section aria-labelledby="h-hago" class="sec" id="que-hago">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-hago">${t('Lo que hago', 'What I do')}</h2><p class="sec-bajada">${t('En qué puedo ayudarte, cómo lo hago y qué obtienes.', 'What I can help with, how I do it and what you get.')}</p></hgroup>
   <div>
@@ -247,20 +346,13 @@ ${mapa(i)}
   </div>
 </section>
 
-
-<section aria-labelledby="h-casos" class="sec" id="casos">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-casos">Portfolio</h2><p class="sec-bajada">${t('Lo que sé hacer, contado como propuesta de autor con datos simulados: sin pantallas ni datos de ningún empleador.', 'What I can do, told as my own proposals with simulated data: no screens or data from any employer.')}</p></hgroup>
+<section aria-labelledby="h-recomendaciones" class="sec" id="recomendaciones">
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-recomendaciones">${t('Recomendaciones<span class="rot-largo"> profesionales</span>', 'Recommendations')}</h2><p class="sec-bajada">${t('Una por cada camino de «¿Qué te trae por aquí?», tal como la escribieron en LinkedIn.', 'One for each path in “What brings you here?”, exactly as they wrote it on LinkedIn.')}</p></hgroup>
   <div>
-    <div class="casos">
-      ${tarjetaCaso('00', i)}
-      <div class="proximos">
-        <p class="lead-label">${t('También en el portfolio', 'Also in the portfolio')}</p>
-        ${filaCaso('01', i)}
-        ${filaCaso('02', i)}
-        ${filaCaso('03', i)}
-      </div>
-    </div>
-    ${cierre(t('Cada caso con su alcance, qué incluye mi documento de requisitos y qué entrego de punta a punta.', 'Each case study with its scope, what my requirements document includes and what I deliver end to end.'), enlace(i, '/portfolio/', t('Todos los casos', 'All case studies')))}
+    <ul class="recos recos-portada" role="list">
+      ${RECOS_PORTADA.map((x) => recoPortada(i, x)).join('\n      ')}
+    </ul>
+    ${cierre(t(`Las ${RECOMENDACIONES.length} recomendaciones completas, de ${Math.min(...RECOMENDACIONES.map(anio))} a ${Math.max(...RECOMENDACIONES.map(anio))}.`, `All ${RECOMENDACIONES.length} recommendations in full, from ${Math.min(...RECOMENDACIONES.map(anio))} to ${Math.max(...RECOMENDACIONES.map(anio))}.`), enlace(i, '/sobre-mi/#recomendaciones', t('Lo que dicen de mí', 'What people say about me')))}
   </div>
 </section>
 ${t(`
