@@ -288,7 +288,7 @@ for (const portada of ['/', '/en/']) {
 // 2026): son palabras de otras personas y no se corrigen, así que no cuentan para esta regla.
 for (const [ruta, pagina] of html) {
   if (!/<html lang="es/.test(pagina)) continue;
-  const h = pagina.replace(/<figure class="(?:hero-)?reco">[\s\S]*?<\/figure>/g, ' ');
+  const h = pagina.replace(/<figure class="(?:hero-reco-cita|reco)\b[^"]*"[^>]*>[\s\S]*?<\/figure>/g, ' ');
   const atributos = [...h.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]).join(' ');
   const texto = `${textoPlano(h)} ${atributos}`.replace(/&amp;/g, '&').replace(/Atomic Research|(?:Lead )?UX (?:& Marketing )?Researcher/g, '');
   const resto = texto.match(/.{0,30}\bresearch\w*.{0,30}/i);
@@ -1050,7 +1050,7 @@ if (BROWSER) {
 
     // Primer pliegue de la portada: titular, recomendación y botón se ven sin bajar, también en una laptop con la barra
     // del navegador y en celular. Desde el 20 de diciembre de 2026 el inicio no lleva tarjetas de casos (viven en «Lo que
-    // hago» y en Portfolio): lleva una frase textual de una recomendación, con nombre y cargo, sin empresa.
+    // hago» y en Portfolio): lleva frases textuales de recomendaciones que cambian solas, con nombre, cargo y dónde trabaja quien la escribió.
     // La misma regla para la portada en inglés (/en/): su tarjeta lateral lleva al Resume.
     for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]].map((v) => [r, ...v]))) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
@@ -1060,12 +1060,18 @@ if (BROWSER) {
       const falla = (donde, que) => errores.push(`${donde === 'Portada' ? PORTADA : donde}: ${que}`);
       const hero = await pp.evaluate(() => {
         const caja = (el) => el?.getBoundingClientRect() ?? { top: Infinity, bottom: Infinity, left: Infinity, right: Infinity, width: Infinity };
-        const reco = document.querySelector('.hero figure.hero-reco');
+        const reco = document.querySelector('.hero .hero-reco');
         return {
           boton: caja(document.querySelector('.hero .btn-row')).bottom,
           titular: caja(document.querySelector('.hero .titular')).bottom,
           estrellas: document.querySelectorAll('.hero .estrellas, .hero a.estrella').length,
-          reco: reco ? { bottom: caja(reco).bottom, right: caja(reco).right, cita: reco.querySelector('blockquote')?.textContent.trim(), pie: reco.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim(), nombre: reco.querySelector('figcaption b')?.textContent.trim(), enlace: reco.querySelector('figcaption a')?.getAttribute('href') } : null,
+          reco: reco ? {
+            bottom: caja(reco).bottom, right: caja(reco).right,
+            citas: [...reco.querySelectorAll('figure.hero-reco-cita')].map((f) => ({ cita: f.querySelector('blockquote')?.textContent.trim(), pie: f.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim(), nombre: f.querySelector('figcaption b')?.textContent.trim(), vista: getComputedStyle(f).display !== 'none' && getComputedStyle(f).visibility !== 'hidden' })),
+            enlace: reco.querySelector('.hero-reco-ctl a')?.getAttribute('href'),
+            rota: reco.hasAttribute('data-rota'), pausa: !!reco.querySelector('[data-recos-pausa]:not([hidden])'),
+            profesionales: [...document.querySelectorAll('#recomendaciones figure.reco figcaption b')].map((b) => b.textContent.trim()),
+          } : null,
           botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
           hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
           contacto: !!document.querySelector('main #contacto'),
@@ -1120,16 +1126,26 @@ if (BROWSER) {
         if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
       }
       if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
-      if (!hero.reco) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
+      if (!hero.reco || !hero.reco.citas.length) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
       else {
-        const r = RECOMENDACIONES.find((x) => x.nombre === hero.reco.nombre);
-        const cita = hero.reco.cita?.replace(/^[«\u201c]|[»\u201d]$/g, '');
-        if (!r) falla('Portada', `la recomendación del inicio es de «${hero.reco.nombre}», que no está en src/recomendaciones.mjs`);
-        else {
-          if (cita !== r.frase) falla('Portada', `la recomendación del inicio no es textual: dice «${cita}» y la frase es «${r.frase}»`);
-          if (r.idioma !== (inicio === '/' ? 'es' : 'en')) falla('Portada', `la recomendación del inicio está en ${r.idioma}, no en el idioma de la página`);
-          if (r.empresa && hero.reco.pie.includes(r.empresa)) falla('Portada', `la recomendación del inicio nombra la empresa «${r.empresa}»: los empleadores solo van en el CV, el Resume y Sobre mí`);
+        // Andrés, 21 de diciembre de 2026: «me gustaría que estuvieran cambiando por medio de un desvanecimiento». Varias
+        // recomendaciones del idioma de la página, cada una textual (o un fragmento textual), con dónde trabaja quien la
+        // escribió y sin repetir a nadie de «Recomendaciones profesionales».
+        const nombres = hero.reco.citas.map((c) => c.nombre);
+        if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
+        if (new Set(nombres).size !== nombres.length) falla('Portada', `el inicio repite una recomendación (${nombres.join(', ')})`);
+        for (const c of hero.reco.citas) {
+          const r = RECOMENDACIONES.find((x) => x.nombre === c.nombre);
+          const cita = c.cita?.replace(/^[«\u201c]|[»\u201d]$/g, '').replace(/…$/, '');
+          if (!r) { falla('Portada', `la recomendación del inicio es de «${c.nombre}», que no está en src/recomendaciones.mjs`); continue; }
+          if (!cita || !r.texto.some((p) => p.includes(cita))) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual: dice «${cita}»`);
+          if (r.idioma !== (inicio === '/' ? 'es' : 'en')) falla('Portada', `la recomendación de ${c.nombre} en el inicio está en ${r.idioma}, no en el idioma de la página`);
+          // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan», como en «Recomendaciones profesionales».
+          if (r.empresa && !c.pie.includes(r.empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${r.empresa})`);
+          if (hero.reco.profesionales.includes(c.nombre)) falla('Portada', `${c.nombre} está en el inicio y en «Recomendaciones profesionales»: no se repite`);
         }
+        // Con movimiento reducido no cambian: se ve solo la primera y no hace falta el botón de pausa.
+        if (hero.reco.rota || hero.reco.pausa || hero.reco.citas.filter((c) => c.vista).length !== 1) falla('Portada', `con movimiento reducido, en ${nombre}, las recomendaciones del inicio deben quedarse quietas: una sola y sin botón de pausa`);
         if (!/\/sobre-mi\/#recomendaciones$/.test(hero.reco.enlace || '')) falla('Portada', `la recomendación del inicio debe llevar a las de Sobre mí (lleva a ${hero.reco.enlace})`);
         if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
         if (hero.reco.right > width) falla('Portada', `en ${nombre} la recomendación se sale de la pantalla`);
@@ -1202,6 +1218,86 @@ if (BROWSER) {
       if (vuelta.join() !== esperada.join()) falla('Portada', `la vuelta del verbo es «${vuelta.join(', ')}» y debe ser «${esperada.join(', ')}»`);
     }
     await ctxV.close();
+    }
+
+    // Recomendaciones del inicio (Andrés, 21 de diciembre de 2026: «que estuvieran cambiando por medio de un
+    // desvanecimiento»). Cambian solas cada 10 segundos (empiezan después de que el verbo se detiene) con un fundido de
+    // opacidad, y como se mueven más de 5 segundos llevan botón de pausa (WCAG 2.2.2) cuyo nombre empieza con lo que se
+    // lee (WCAG 2.5.3). También se detienen con el cursor encima o con el foco dentro; la que sale queda fuera del lector y
+    // del teclado; el bloque no cambia de alto; y al final de la vuelta regresa a la primera. Con el reloj de la página
+    // adelantado a mano para no esperar.
+    for (const [inicio, PORTADA, pausar, reanudar] of [['/', 'Portada', 'Pausar', 'Reanudar'], ['/en/', 'Portada en inglés', 'Pause', 'Resume']]) {
+      const falla = (que) => errores.push(`${PORTADA}: ${que}`);
+      const ctxR = await browser.newContext({ viewport: { width: 1366, height: 657 }, reducedMotion: 'no-preference' });
+      const pr = await ctxR.newPage();
+      await pr.clock.install();
+      await pr.goto(base + inicio);
+      const estado = () => pr.evaluate(() => {
+        const caja = document.querySelector('.hero [data-recos]');
+        if (!caja) return null;
+        const citas = [...caja.querySelectorAll('.hero-reco-cita')];
+        const b = caja.querySelector('[data-recos-pausa]');
+        const cs = getComputedStyle(citas[citas.length - 1]);
+        return {
+          rota: caja.hasAttribute('data-rota'),
+          vistas: citas.filter((c) => !c.hidden && c.getAttribute('aria-hidden') !== 'true').map((c) => c.querySelector('figcaption b')?.textContent.trim()),
+          fuera: citas.filter((c) => c.getAttribute('aria-hidden') === 'true' && c.inert).length,
+          total: citas.length,
+          nombres: citas.map((c) => c.querySelector('figcaption b')?.textContent.trim()),
+          alto: Math.round(caja.querySelector('.hero-reco-pila').getBoundingClientRect().height),
+          // Alto propio de cada frase con su pie (sin el estirado de la pila): si la primera no es la más alta, el bloque
+          // crece en cuanto empieza a rotar.
+          altos: citas.map((c) => Math.round([...c.children].reduce((t, h) => t + h.getBoundingClientRect().height, 0))),
+          boton: b && !b.hidden ? { nombre: b.textContent.replace(/\s+/g, ' ').trim(), visible: b.querySelector('[data-recos-texto]')?.textContent.trim() } : null,
+          fundido: /\b(opacity|all)\b/.test(cs.transitionProperty) && cs.transitionDuration.split(',').some((d) => parseFloat(d) > 0),
+        };
+      });
+      const soltar = async () => { await pr.mouse.move(1350, 5); await pr.evaluate(() => document.activeElement?.blur()); };
+      const e0 = await estado();
+      if (!e0) falla('el inicio no tiene recomendaciones que cambien');
+      else if (!e0.rota || e0.total < 2) falla('las recomendaciones del inicio no cambian solas');
+      else {
+        const [primera, segunda, tercera] = [0, 1, 2].map((n) => e0.nombres[n % e0.total]);
+        if (e0.vistas.join() !== primera) falla(`al cargar debe verse solo la primera recomendación y se ven «${e0.vistas.join(', ')}»`);
+        if (e0.fuera !== e0.total - 1) falla('las recomendaciones que no se ven siguen al alcance del lector de pantalla o del teclado (faltan aria-hidden e inert)');
+        if (!e0.boton) falla('las recomendaciones cambian solas y no hay botón para pausarlas (WCAG 2.2.2)');
+        else if (e0.boton.visible !== pausar || !e0.boton.nombre.startsWith(pausar)) falla(`el botón de pausa debe decir «${pausar}» y su nombre empezar igual (dice «${e0.boton.visible}», nombre «${e0.boton.nombre}»)`);
+        if (Math.max(...e0.altos) > e0.altos[0] + 1) falla(`la primera recomendación no es la más larga (${e0.altos.join(', ')} px): el bloque crece al empezar a rotar; pon primero la más larga`);
+        if (!e0.fundido) falla('las recomendaciones cambian de golpe: deben desvanecerse (transición de opacidad)');
+        await pr.clock.runFor(9000);
+        if ((await estado()).vistas.join() !== primera) falla('las recomendaciones cambian antes de 10 segundos (deben empezar después de que el verbo se detiene)');
+        await pr.clock.runFor(1600);
+        const e1 = await estado();
+        if (e1.vistas.join() !== segunda) falla(`a los 10 segundos debe verse la segunda recomendación y se ve «${e1.vistas.join(', ')}»`);
+        if (e1.alto !== e0.alto) falla(`el bloque de recomendaciones cambia de alto al rotar (${e0.alto} → ${e1.alto} px)`);
+        // Pausa con el botón: no cambia aunque pase el tiempo, ni con el cursor y el foco fuera.
+        if (e0.boton) {
+          await pr.locator('.hero [data-recos-pausa]').click();
+          await soltar();
+          const e2 = await estado();
+          if (e2.boton?.visible !== reanudar) falla(`en pausa el botón debe decir «${reanudar}» (dice «${e2.boton?.visible}»)`);
+          await pr.clock.runFor(25000);
+          if ((await estado()).vistas.join() !== segunda) falla('las recomendaciones siguen cambiando en pausa');
+          await pr.locator('.hero [data-recos-pausa]').click();
+          await soltar();
+          await pr.clock.runFor(10600);
+          if ((await estado()).vistas.join() !== tercera) falla(`al reanudar no avanzan a la siguiente recomendación`);
+        }
+        // Con el cursor encima o el foco dentro, no cambian.
+        await pr.hover('.hero .hero-reco-pila');
+        await pr.clock.runFor(25000);
+        const conCursor = (await estado()).vistas.join();
+        await soltar();
+        await pr.locator('.hero .hero-reco-ctl a').focus();
+        await pr.clock.runFor(25000);
+        const conFoco = (await estado()).vistas.join();
+        await soltar();
+        if (conCursor !== tercera) falla('las recomendaciones cambian con el cursor encima');
+        if (conFoco !== tercera) falla('las recomendaciones cambian con el foco dentro');
+        await pr.clock.runFor(10600);
+        if (e0.total === 3 && (await estado()).vistas.join() !== primera) falla('al terminar la vuelta no regresan a la primera recomendación');
+      }
+      await ctxR.close();
     }
 
     // Microinteracciones (Andrés, 17 de diciembre de 2026: «microinteracciones en el Home»). Cada enlace que lleva a otro

@@ -362,14 +362,33 @@ main:focus{outline:none}
 .verbo>span+span{opacity:0}
 .titular .frase{display:block;text-wrap:balance}
 @media print{.verbo>span{animation:none!important}}
-/* Recomendación en el inicio (20 de diciembre de 2026): en lugar de las tarjetas de casos, que ya viven en «Lo que hago»
-   y en Portfolio, una frase textual de quien trabajó conmigo, con nombre y cargo, sin empresa. Misma raya a la izquierda
+/* Recomendaciones en el inicio (20 de diciembre de 2026): en lugar de las tarjetas de casos, que ya viven en «Lo que hago»
+   y en Portfolio, frases textuales de quienes trabajaron conmigo, con nombre y cargo, sin empresa. Misma raya a la izquierda
    que las recomendaciones de Sobre mí, sin caja: es una cita, no algo que se toca. */
 .hero-reco{margin:0 0 var(--s-6);padding:2px 0 2px var(--s-4);border-left:3px solid var(--pine);max-width:40rem}
 .hero-reco blockquote{margin:0}
 .hero-reco blockquote p{margin:0;font-family:var(--font-serif);font-size:clamp(18px,1.45vw,20px);line-height:1.42;color:var(--ink);text-wrap:pretty}
 .hero-reco figcaption{margin-top:var(--s-2);font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
 .hero-reco figcaption b{color:var(--ink);font-weight:600}
+/* Varias recomendaciones que se turnan (Andrés, 21 de diciembre de 2026): se apilan en la misma celda, así la caja mide
+   lo que la más larga y nada brinca al cambiar. Sin JavaScript solo se ve la primera (las demás llevan hidden). */
+.hero-reco-pila{display:grid}
+.hero-reco-cita{grid-area:1/1;margin:0;min-width:0}
+.hero-reco-cita[hidden]{display:none}
+.hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s-4);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.hero-reco-pausa{display:inline-flex;align-items:center;gap:6px;min-height:24px;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--ink-soft);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.hero-reco-pausa[hidden]{display:none}
+.hero-reco-pausa svg{width:14px;height:14px;flex:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+.hero-reco-pausa .ico-seguir{fill:currentColor;stroke:none}
+.hero-reco:not([data-pausado]) .ico-seguir,.hero-reco[data-pausado] .ico-pausa{display:none}
+.hero-reco-pausa:hover{color:var(--ink);text-decoration-color:currentColor}
+/* El fundido: primero se va una y luego llega la otra (encimadas a la mitad se leerían las dos). Solo en pantalla: al
+   imprimir queda la que esté a la vista. */
+@media screen{
+  .hero-reco[data-rota] .hero-reco-cita{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear 0s}
+  .hero-reco[data-rota] .hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden;transition:opacity var(--t-recos,450ms) ease,visibility 0s linear var(--t-recos,450ms)}
+}
+@media print{.hero-reco-cita[aria-hidden="true"],.hero-reco-pausa{display:none}}
 /* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
    para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
 @media (min-width:561px) and (max-height:720px){.hero{padding-top:var(--s-6)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
@@ -406,7 +425,7 @@ main:focus{outline:none}
 .rc-ico{display:grid;place-items:center;height:1.4em;color:var(--slate)}
 .rc-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* En celular el primer pliegue es corto: un escalón menos de aire entre bloques */
-@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-reco{margin-bottom:var(--s-5)}}
+@media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-reco{margin-bottom:var(--s-5)}.hero-reco blockquote p{font-size:17px}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */
 .progreso{display:none}

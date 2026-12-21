@@ -5,7 +5,7 @@ import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaProyecto } from '../casos.mjs';
-import { RECOMENDACIONES } from '../recomendaciones.mjs';
+import { RECOMENDACIONES, cargoYEmpresa } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
@@ -30,25 +30,56 @@ const VERBS_READER = 'I research, define, design, test and simplify';
 const PHRASE = 'how money is collected, paid and transferred in Mexico.';
 // En pantalla, «se» nunca queda al final de un renglón separado de su verbo.
 const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
-// Recomendación del inicio (Andrés, 20 de diciembre de 2026). Antes iban dos tarjetas de casos, pero quienes revisaron el
-// sitio «prefieren verlas en "Míralo en el caso"» de «Lo que hago»; en su lugar, la prueba la da otra persona: una frase
-// textual de una recomendación de LinkedIn (src/recomendaciones.mjs), en el idioma de la página, con nombre y cargo y
-// sin empresa (los empleadores solo se nombran en el CV, el Resume y Sobre mí). verify revisa que la frase sea textual.
+// Recomendaciones del inicio (Andrés, 20 de diciembre de 2026). Antes iban dos tarjetas de casos, pero quienes revisaron
+// el sitio «prefieren verlas en "Míralo en el caso"» de «Lo que hago»; en su lugar, la prueba la da otra persona: frases
+// textuales de recomendaciones de LinkedIn (src/recomendaciones.mjs), en el idioma de la página, con nombre, cargo y dónde
+// trabaja quien recomienda (Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan»), igual que en «Recomendaciones
+// profesionales». Es la empresa de esa persona, no un empleador de Andrés. verify revisa que cada frase sea textual.
 // Nunca la misma persona que en «Recomendaciones profesionales» (más abajo en la portada): el build se detiene si se repite.
+// Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un desvanecimiento». Cambian solas
+// cada 10 segundos (src/js/sitio.js, iniciarRecos) con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
+// con el foco dentro y no cambian si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
 // Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla no había acceso a
 // una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo ni teléfono.
-export const RECO_INICIO = { es: 'Alejandra Velásquez', en: 'Kay Johnson' };
+// `frase` opcional: un fragmento textual más corto, para que la más larga quepa sobre el pliegue en 1366×768.
+// Tres por idioma, cada una desde un ángulo: quien lideró con él, quien programó con él y quien fue su mentoreada.
+// La primera de cada idioma es la más larga: las tres se apilan en el mismo lugar y el bloque no cambia de alto al empezar
+// a rotar (verify lo revisa).
+export const RECO_INICIO = {
+  es: [
+    { nombre: 'Alejandra Velásquez', frase: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos de investigación' },
+    { nombre: 'Julio Gálvez', frase: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades' },
+    { nombre: 'Carla Gutiérrez', frase: 'Andrés fue mi mentor durante mi proceso de empleabilidad dentro del Bootcamp UX de Laboratoria.' },
+  ],
+  en: [
+    { nombre: 'Kay Johnson' },
+    { nombre: 'Fernando Barradas' },
+    { nombre: 'Sofia Ruiz', frase: 'Andrés is the epitome of an extraordinary mentor!' },
+  ],
+};
 function recoInicio(i) {
-  const r = RECOMENDACIONES.find((x) => x.nombre === RECO_INICIO[i]);
-  if (!r?.frase || r.idioma !== i) throw new Error(`Inicio: la recomendación de ${RECO_INICIO[i]} debe existir, tener frase y estar en ${i}`);
-  if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
-  const cargo = r.empresa ? r.cargo.replace(new RegExp(`\\s+(en|at)\\s+${r.empresa}$`), '') : r.cargo;
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
-  const ver = i === 'en' ? `See all ${RECOMENDACIONES.length} recommendations` : `Ver las ${RECOMENDACIONES.length} recomendaciones`;
-  return `<figure class="hero-reco">
-        <blockquote><p>${abre}${esc(r.frase)}${cierra}</p></blockquote>
-        <figcaption><b>${esc(r.nombre)}</b> · ${esc(cargo)} · ${enlace(i, '/sobre-mi/#recomendaciones', ver)}</figcaption>
-      </figure>`;
+  const citas = RECO_INICIO[i].map(({ nombre, frase: corta }, n) => {
+    const r = RECOMENDACIONES.find((x) => x.nombre === nombre);
+    const frase = corta ?? r?.frase;
+    if (!r || !frase || r.idioma !== i) throw new Error(`Inicio: la recomendación de ${nombre} debe existir, tener frase y estar en ${i}`);
+    if (!r.texto.some((p) => p.includes(frase))) throw new Error(`Inicio: la frase de ${nombre} no es textual`);
+    if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
+    const cargo = cargoYEmpresa(r);
+    return `<figure class="hero-reco-cita"${n ? ' hidden' : ''}>
+          <blockquote><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
+          <figcaption><b>${esc(r.nombre)}</b> · ${esc(cargo)}</figcaption>
+        </figure>`;
+  });
+  const t = i === 'en'
+    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations` }
+    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones` };
+  return `<div class="hero-reco" role="group" aria-label="${t.grupo}" data-recos data-reanudar="${t.reanudar}" data-pausar="${t.pausar}">
+        <div class="hero-reco-pila">
+        ${citas.join('\n        ')}
+        </div>
+        <p class="hero-reco-ctl"><button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
+      </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
 // llega sepa de un vistazo cuál es el suyo. Cada uno lleva, en este orden:
@@ -177,7 +208,7 @@ function recoPortada(i, { publico, r, frase }) {
   const ruta = RUTAS.find((x) => x.clave === publico);
   const lang = r.idioma === 'en' ? 'en' : 'es-MX';
   const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
-  const cargo = !r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`;
+  const cargo = cargoYEmpresa(r);
   // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
   // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
   const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : ` lang="${lang}"`;
