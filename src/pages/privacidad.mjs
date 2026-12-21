@@ -1,5 +1,4 @@
 import { site, fechaLarga } from '../site.mjs';
-import { pend } from '../components.mjs';
 
 // Hospedaje (15 de diciembre de 2026): GitHub Pages, verificado en la documentación de GitHub. Al migrar al dominio
 // propio, este párrafo cambia junto con SITE_URL: nombra al hosting nuevo y lo que registra de cada visita.
@@ -8,7 +7,6 @@ const body = `
 <article class="doc">
   <h1 class="display">Aviso de privacidad</h1>
   <p class="dek">Versión corta: este sitio no tiene formularios, cuentas, cookies, analítica ni rastreadores, y yo no recabo tus datos al visitarlo. GitHub, que lo hospeda, registra tu dirección IP por seguridad.</p>
-  ${pend('privacidad-revision', 'Borrador en revisión legal. Falta el domicilio para oír y recibir notificaciones.')}
 
   <h2>Quién es responsable</h2>
   <p>${site.nombre}, persona física, con domicilio en ${site.ciudad}. Este aviso sigue la Ley Federal de Protección de Datos Personales en Posesión de los Particulares publicada en el Diario Oficial de la Federación el 20 de marzo de 2025, con su última reforma del 14 de noviembre de 2025.</p>
