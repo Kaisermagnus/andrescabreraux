@@ -480,7 +480,7 @@ for (const portada of ['/', '/en/']) {
 
   // Recomendaciones profesionales: una por público, en el orden de «¿Qué te trae por aquí?», textual y en su idioma.
   const nombres = [...seccion('rutas').matchAll(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/g)].map((m) => textoPlano(m[1]).trim());
-  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption(?: lang="(?:en|es-MX)")?><b>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
+  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption>(?:<span lang="(?:en|es-MX)">)?<b>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
   if (recos.join('|') !== nombres.join('|')) falla(portada, `«Recomendaciones profesionales» debe llevar una por público, en el orden de «¿Qué te trae por aquí?» (${nombres.join(', ')}); lleva: ${recos.join(', ') || 'ninguna'}`);
 }
 

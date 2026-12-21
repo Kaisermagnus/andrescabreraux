@@ -137,12 +137,12 @@ function recoPortada(i, { publico, r, frase }) {
   const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
   const cargo = !r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`;
   // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
-  // que el lector de pantalla los pronuncie bien (WCAG 3.1.2).
+  // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
   const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : ` lang="${lang}"`;
   return `<li><figure class="reco reco-portada">
         <p class="reco-para">${svgIcono(ruta.icono, 'ruta-ico')}${ruta[i].quien}</p>
         <blockquote lang="${lang}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-        <figcaption${otroLang}><b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''} · ${anio(r)}</figcaption>
+        <figcaption>${otroLang ? `<span${otroLang}>` : ''}<b>${esc(r.nombre)}</b>${cargo ? ` · ${esc(cargo)}` : ''}${otroLang ? '</span>' : ''} · ${anio(r)}</figcaption>
       </figure></li>`;
 }
 
