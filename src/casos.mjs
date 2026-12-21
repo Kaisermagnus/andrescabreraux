@@ -15,6 +15,7 @@
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
 import { ICONOS } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
+import { ilustracion, ILUSTRACIONES } from './ilustraciones.mjs';
 
 export const ALCANCES = [
   ['Módulo', 'Una función dentro de un producto.'],
@@ -78,6 +79,7 @@ export const CASOS = {
     pestana: 'Guías de Banxico: transferencias móviles',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
+    ilustracion: 'transferencias',
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['Documento de requisitos', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     participacion: 'Investigación UX y definición de requisitos',
@@ -100,6 +102,7 @@ export const CASOS = {
     pestana: 'Este sitio, diseñado y programado con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'sitio',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     participacion: 'Diseño accesible y desarrollo asistido por IA',
     reto: 'Demostrar con un sitio real lo que digo que sé hacer, con cada fase revisable en público.',
@@ -120,6 +123,7 @@ export const CASOS = {
     titulo: 'Cobro en restaurantes: zonas y meseros con PIN en la terminal',
     descripcion: 'Operar la terminal MPOS por zonas y que cada mesero cobre con su PIN, para saber quién cobró qué y dónde.',
     plataforma: 'Terminal MPOS', alcance: 'Módulo',
+    ilustracion: 'mpos',
     en: {
       titulo: 'Restaurant payments: zones and servers with PINs on the terminal',
       descripcion: 'Run the MPOS terminal by zones and let each server charge with their own PIN, so you know who charged what, and where.',
@@ -130,6 +134,7 @@ export const CASOS = {
     titulo: 'De la invitación al primer gasto: la app de una cooperativa de consumo',
     descripcion: 'Las personas socias entran por invitación, abren su cuenta con biométricos, ingresan dinero en efectivo o con tarjeta y gastan con su tarjeta o en el marketplace.',
     plataforma: 'App móvil', alcance: 'End-to-end',
+    ilustracion: 'cooperativa',
     en: {
       titulo: 'From invitation to first purchase: a consumer cooperative’s app',
       descripcion: 'Members join by invitation, open their account with biometrics, add money in cash or by card, and spend with their card or in the marketplace.',
@@ -141,6 +146,7 @@ export const CASOS = {
     pestana: 'Crédito personal en línea',
     descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
+    ilustracion: 'credito',
     participacion: 'Investigación, flujo de registro y prototipos',
     reto: 'La gente no sabía cuánto podía pedir ni en cuánto tiempo pagar, y se iba antes de empezar.',
     entregue: 'La calculadora como puerta de entrada y un registro en cuatro pasos, probados en tres rondas.',
@@ -161,6 +167,7 @@ export const CASOS = {
     pestana: 'Checador de asistencia: empleados y RH',
     descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
+    ilustracion: 'checador',
     participacion: 'Investigación UX y priorización de fricciones',
     reto: 'El checador fallaba para quien registra y para RH, y nadie sabía qué arreglar primero.',
     entregue: 'Una tabla de fricciones priorizadas por urgencia y un entregable para cada área.',
@@ -183,6 +190,7 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(ALCANCES.some(([a]) => a === c.alcance) ? [] : [`alcance «${c.alcance}»`]),
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
+    ...(c.ilustracion && !ILUSTRACIONES.includes(c.ilustracion) ? [`ilustración «${c.ilustracion}»`] : []),
     ...(c.participacion && !c.en?.participacion ? ['sin participación en inglés'] : []),
     ...[c.participacion, c.en?.participacion].filter((t) => t && t.length > MAX_PARTICIPACION).map((t) => `participación «${t}» de más de ${MAX_PARTICIPACION} caracteres`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
@@ -322,6 +330,7 @@ export function tarjetaCaso(id, i = 'es') {
   const [nombre, partes] = c.entregable;
   const d = destino(i, c.href);
   return `<a class="caso-feature" href="${d.href}"${hreflang(d)}>
+      ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
       ${encabezado(id, i)}
       <h3 class="caso-t">${texto(id, 'titulo', i)}</h3>
       <p class="caso-d">${texto(id, 'descripcion', i)}</p>
@@ -379,6 +388,7 @@ export function tarjetaProyecto(id, i = 'es') {
   if (!c.href || !c.reto) throw new Error(`Caso ${id}: un proyecto destacado necesita página propia, reto y entregable`);
   const d = destino(i, c.href);
   return `<a class="caso-feature proyecto" href="${d.href}"${hreflang(d)}>
+        ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
         ${encabezado(id, i)}
         <h3 class="proyecto-t">${texto(id, 'titulo', i)}</h3>
         <p class="proyecto-tipo">${tipoCaso(id, i)}</p>
@@ -392,17 +402,27 @@ export function tarjetaProyecto(id, i = 'es') {
       </a>`;
 }
 
-/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación. */
+/** Fila compacta: el caso enlazado si ya se puede leer, o anunciado si está en preparación, con su portada ilustrada. */
 export function filaCaso(id, i = 'es') {
   const c = CASOS[id];
   const t = texto(id, 'titulo', i);
   const titulo = c.href ? enlace(i, c.href, t) : t;
-  return `<div class="proximo">
+  if (!c.ilustracion) return `<div class="proximo">
         ${encabezado(id, i)}
         <h3>${titulo}</h3>
         <p>${texto(id, 'descripcion', i)}</p>
         ${etiquetas(id, i)}
       </div>`;
+  // Con portada: a un lado del texto si la fila es ancha y arriba si es angosta (columna de la portada, celular).
+  return `<div class="proximo con-ilu"><div class="proximo-in">
+        ${ilustracion(c.ilustracion)}
+        <div>
+        ${encabezado(id, i)}
+        <h3>${titulo}</h3>
+        <p>${texto(id, 'descripcion', i)}</p>
+        ${etiquetas(id, i)}
+        </div>
+      </div></div>`;
 }
 
 /** Leyenda del portfolio: qué significa cada etiqueta. */

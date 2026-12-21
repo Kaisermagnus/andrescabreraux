@@ -1,3 +1,5 @@
+import { ilustracion } from '../ilustraciones.mjs';
+
 const body = `
 <div class="wrap">
 <div class="notas-wrap">
@@ -8,7 +10,8 @@ const body = `
   </ul>
   <ol class="lista" reversed>
     <!-- NUEVA NOTA: copia este <li>, ponlo hasta arriba y cambia enlace, fecha, etiqueta, título y bajada. -->
-    <li><a href="/notas/podra-no-es-debera/">
+    <li><a class="con-ilu" href="/notas/podra-no-es-debera/">
+      ${ilustracion('podra')}
       <div class="f"><time datetime="2026-11-16">16 de noviembre de 2026</time><br><span class="tag norma">Regulación</span></div>
       <div><h2>«Podrá» no es «deberá»</h2><p>En las Guías de Banxico, obligatorias el 14 de diciembre de 2026, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p></div>
     </a></li>
