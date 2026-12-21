@@ -432,6 +432,17 @@ for (const f of await archivos(ROOT, (p) => !/\.(woff2|png|jpg|ico)$/.test(p))) 
   if (SECRETOS.test(await readFile(f, 'utf8'))) falla(relative(ROOT, f), 'parece contener una credencial');
 }
 
+// ---------- 3b. Cambios de otras personas (Andrés, 21 de diciembre de 2026: se rechazan siempre) ----------
+// El aviso que cierra cada propuesta y CONTRIBUTING.md mandan al mismo LinkedIn que el sitio. Ningún flujo usa
+// pull_request_target: corre con permisos de escritura ante código ajeno, y GitHub lo bloquea en repositorios públicos.
+for (const f of ['.github/workflows/cambios-externos.yml', 'CONTRIBUTING.md']) {
+  const enlaces = (await readFile(join(ROOT, f), 'utf8')).match(/https:\/\/www\.linkedin\.com\/[^\s)]*/g) ?? [];
+  if (enlaces.length !== 2 || enlaces.some((e) => e !== site.linkedin)) falla(f, 'debe enlazar el LinkedIn del sitio (site.linkedin) una vez en español y otra en inglés');
+}
+for (const f of await archivos(join(ROOT, '.github', 'workflows'), (p) => /\.ya?ml$/.test(p))) {
+  if (/^\s*(?:-\s*)?pull_request_target\b/m.test(await readFile(f, 'utf8'))) falla(relative(ROOT, f), 'usa pull_request_target');
+}
+
 // ---------- 4. Cabeceras y mapa del sitio ----------
 // public/_headers es la política para el dominio propio (Cloudflare Pages o Netlify). GitHub Pages lo ignora: ahí estas
 // revisiones solo dicen que el archivo está listo para migrar, no que esas cabeceras protejan hoy (ver el resumen).
