@@ -159,8 +159,6 @@ main:focus{outline:none}
 .pasos b{font-weight:600}
 
 /* Mapa del ecosistema */
-.mapa-resumen{margin:0 0 18px;color:var(--ink-soft);max-width:var(--measure)}
-.mapa-resumen b{color:var(--ink)}
 .mapa-filtros{display:grid;gap:10px;padding:16px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
 .mapa-filtros[hidden]{display:none}
 .mapa-grupo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center}

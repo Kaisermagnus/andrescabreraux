@@ -1,6 +1,9 @@
 import { site, fechaLarga } from '../site.mjs';
 import { pend } from '../components.mjs';
 
+// Regla de Andrés (21 de diciembre de 2026): «si hay cuestiones nuevas, actualiza esta sección con todo y fecha». Cada
+// componente nuevo que se maneje con teclado, anuncie algo al lector de pantalla o se mueva suma su línea en «Cómo lo
+// verifico», y la fecha (site.accesibilidadActualizado) cambia con la declaración.
 const body = `
 <div class="wrap">
 <article class="doc">
@@ -18,6 +21,10 @@ const body = `
     <li>Movimiento como respuesta a lo que haces. La única excepción es el verbo del titular de la portada: al abrirla recorre cinco palabras una sola vez y se queda quieto antes de 5 segundos (WCAG 2.2.2). Si tu sistema tiene activado «reducir movimiento», nada se mueve solo y el sitio cambia al instante, también al pasar de claro a oscuro (WCAG 2.3.3).</li>
     <li>El buscador sigue el patrón de cuadro combinado de WAI-ARIA: se usa completo con teclado, anuncia cuántos resultados hay y no le importan los acentos ni un error de dedo. La tecla <kbd>/</kbd> lo abre desde cualquier página y se puede apagar desde el mismo buscador (WCAG 2.1.4). Sin JavaScript, «Buscar» lleva a un mapa con todas las páginas y sus secciones.</li>
     <li>Los enlaces que salen del sitio abren en una pestaña nueva y lo avisan antes del clic: con un ícono a la vista y con texto para lector de pantalla. La prueba automática falla si un enlace externo no lo cumple.</li>
+    <li>El menú de apariencia del encabezado (sistema, claro u oscuro) se maneja con teclado: las flechas, Inicio y Fin recorren las opciones, Escape lo cierra y regresa el foco al botón, y cada opción anuncia si está elegida. Sin JavaScript no aparece y el sitio sigue la configuración de tu dispositivo.</li>
+    <li>Al cambiar de idioma llegas a la misma sección de la página, con su ancla, para que el lector de pantalla empiece a leer ahí.</li>
+    <li>En el Mapa del ecosistema, cada botón anuncia si está presionado y el lector de pantalla oye por cuántas plataformas y módulos pasa lo que elegiste. Lo resaltado se marca con peso y borde, no solo con color, y sin JavaScript el mapa y su tabla se leen completos.</li>
+    <li>En Cómo pienso, «Recorrer una decisión» es un elemento desplegable nativo: se abre con teclado, anuncia si está abierto y nombra en texto las disciplinas que resalta. Abierto, las marca con peso y borde, no solo con color (WCAG 1.4.1), y el lector de pantalla oye la marca. axe lo revisa abierto en claro y oscuro.</li>
     <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
   </ul>
   ${pend('accesibilidad-manual', 'Revisión manual con lector de pantalla (VoiceOver y NVDA) y con zoom al 200 %. Las pruebas automáticas encuentran solo una parte de los problemas.')}
@@ -30,7 +37,7 @@ const body = `
 
   <h2>Si algo no funciona para ti</h2>
   <p>Escríbeme por <a href="${site.linkedin}">LinkedIn</a> y dime en qué página y con qué herramienta. Lo corrijo y te aviso.</p>
-  <p class="small mute">Declaración actualizada el ${fechaLarga(site.actualizado)}.</p>
+  <p class="small mute">Declaración actualizada el ${fechaLarga(site.accesibilidadActualizado)}.</p>
 </article>
 </div>`;
 

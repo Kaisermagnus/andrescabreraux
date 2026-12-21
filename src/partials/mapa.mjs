@@ -3,6 +3,7 @@
 // los botones resaltan en las tarjetas de plataforma los módulos por los que pasa cada riel o hilo.
 // Andrés, 21 de diciembre de 2026: sin el bloque que aparecía al elegir un riel (canal, institución, módulos y caso):
 // «es mejor que el usuario haga clic en los chips y en las tarjetas se vea lo filtrado». Canal e institución siguen en la tabla.
+// Tampoco abre con el conteo («6 plataformas y 41 módulos, cruzados por…»): «eso es irrelevante» (Andrés, mismo día).
 // No muestra pantallas ni datos de ningún empleador.
 import { esc } from '../components.mjs';
 
@@ -200,7 +201,6 @@ const UI = {
     bajada: 'Lo que he llevado en investigación y producto.',
     // Andrés, 20 de diciembre de 2026: el aviso no va en la bajada («es irrelevante ahí»); queda como nota al pie del mapa.
     nota: 'Sin pantallas ni datos de ningún empleador ni cliente.',
-    resumen: (p, m, r, h) => `<b>${p} plataformas y ${m} módulos</b>, cruzados por ${r} rieles de pago y ${h} hilos que ningún riel resuelve solo.`,
     rieles: 'Rieles de pago', hilos: 'Hilos que los cruzan', productos: 'Otros productos', vista: 'Vista', todo: 'Todo el mapa',
     tabla: 'Ver el mapa como tabla', region: 'Canal e institución de cada riel o hilo, desplazable',
     caption: 'En qué canal y en qué tipo de institución apliqué cada riel de pago y cada hilo transversal',
@@ -211,7 +211,6 @@ const UI = {
     titulo: 'Ecosystem map',
     bajada: 'What I’ve led in research and product.',
     nota: 'No screens or data from any employer or client.',
-    resumen: (p, m, r, h) => `<b>${p} platforms and ${m} modules</b>, crossed by ${r} payment rails and ${h} threads no single rail solves alone.`,
     rieles: 'Payment rails', hilos: 'Threads that cross them', productos: 'Other products', vista: 'View', todo: 'Whole map',
     tabla: 'See the map as a table', region: 'Channel and institution for each rail or thread, scrollable',
     caption: 'Which channel and which kind of institution I applied each payment rail and cross-cutting thread in',
@@ -228,7 +227,6 @@ function alcance(id) {
   return { canales, instituciones };
 }
 
-const totalModulos = PLATAFORMAS.reduce((n, p) => n + p.modulos.length, 0);
 const rieles = HILOS.filter((h) => h.tipo === 'riel');
 const hilos = HILOS.filter((h) => h.tipo === 'hilo');
 const productos = HILOS.filter((h) => h.tipo === 'producto');
@@ -252,7 +250,6 @@ export function mapa(i = 'es') {
 <section aria-labelledby="h-mapa" class="sec" id="mapa">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-mapa">${t.titulo}</h2><p class="sec-bajada">${t.bajada}</p></hgroup>
   <div class="mapa" data-mapa>
-    <p class="mapa-resumen">${t.resumen(PLATAFORMAS.length, totalModulos, rieles.length, hilos.length)}</p>
     <div class="mapa-filtros" data-mapa-filtros hidden>
       <div class="mapa-grupo">
         <span class="mapa-grupo-l" id="mapa-rieles">${t.rieles}</span>

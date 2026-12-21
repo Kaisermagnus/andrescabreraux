@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { site } from '../src/site.mjs';
 import { esExterno } from '../src/enlaces.mjs';
 import { RECOMENDACIONES } from '../src/recomendaciones.mjs';
+import { GUARDADO } from '../src/pages/privacidad.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -159,6 +160,7 @@ for (const portada of ['/', '/en/']) {
   if (/recorrido-idea/.test(sec)) falla(portada, 'el Mapa volvió a mostrar la frase de remate de cada riel (Andrés, 20 de diciembre de 2026: los usuarios no la entendían)');
   if (/class="estaciones"/.test(sec)) falla(portada, 'el Mapa volvió a dibujar estaciones unidas por una línea: se leen como un flujo (Andrés, 20 de diciembre de 2026)');
   if (/data-recorrido|class="recorridos?"/.test(sec)) falla(portada, 'el Mapa volvió a mostrar un bloque por riel: lo filtrado se ve en las tarjetas de plataforma (Andrés, 21 de diciembre de 2026)');
+  if (/class="mapa-resumen"/.test(sec)) falla(portada, 'el Mapa volvió a abrir con el conteo de plataformas y módulos: «eso es irrelevante» (Andrés, 21 de diciembre de 2026)');
   const tabla = (sec.match(/<details class="mapa-tabla">[\s\S]*?<\/details>/) || [])[0] ?? '';
   const cabeza = (tabla.match(/<thead>[\s\S]*?<\/thead>/) || [])[0] ?? '';
   const grupos = [...cabeza.matchAll(/<th colspan="(\d+)" scope="colgroup">/g)].map((m) => Number(m[1]));
@@ -306,6 +308,34 @@ for (const [ruta, h] of html) {
   else if (!/(documento de requisitos de producto|product requirements documents?) \($/i.test(t.slice(0, m.index))) {
     falla(ruta, `la primera «${m[0]}» de la página va sin desarrollar («…${t.slice(Math.max(0, m.index - 50), m.index + 4).trim()}»): escribe antes «documento de requisitos de producto (PRD)» o «product requirements document (PRD)»`);
   }
+}
+
+// Aviso de privacidad al día (Andrés, 21 de diciembre de 2026: «si hubo un cambio relevante que haga en mi página, siempre
+// actualiza esta sección»). Lo que se puede revisar sin criterio: lo que el sitio guarda en el navegador es exactamente lo
+// que el aviso enumera (GUARDADO en src/pages/privacidad.mjs), no hay cookies ni otras bases del navegador, y la política
+// de contenido no deja hablar con otro servidor. Si algo de esto cambia, cambia el aviso y su fecha.
+{
+  const js = await readFile(join(ROOT, 'src', 'js', 'sitio.js'), 'utf8');
+  const constantes = new Map([...js.matchAll(/var (KEY\w*) = '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  const usadas = new Map();
+  for (const m of js.matchAll(/(localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(?:'([^']+)'|(\w+))/g)) {
+    const clave = m[2] ?? constantes.get(m[3]);
+    if (!clave) { falla('src/js/sitio.js', `no sé qué clave guarda «${m[0]}»: usa una constante var KEY_… = '…' para que el aviso de privacidad la nombre`); continue; }
+    usadas.set(clave, m[1] === 'localStorage' ? 'local' : 'sesion');
+  }
+  const avisadas = new Map(GUARDADO.map((g) => [g.clave, g.donde]));
+  for (const [clave, donde] of usadas) {
+    if (avisadas.get(clave) !== donde) falla('Aviso de privacidad', `el sitio guarda «${clave}» en el navegador (${donde}) y el aviso no lo dice así: agrégalo a GUARDADO y actualiza site.privacidadActualizado`);
+  }
+  for (const clave of avisadas.keys()) if (!usadas.has(clave)) falla('Aviso de privacidad', `el aviso dice que se guarda «${clave}» y el sitio ya no lo guarda: quítalo de GUARDADO y actualiza la fecha`);
+  if (/document\.cookie|indexedDB|caches\.open/.test(js)) falla('src/js/sitio.js', 'el sitio usa cookies u otra base del navegador: el aviso de privacidad dice que no; actualízalo antes de publicar');
+  const csp = ((await readFile(join(ROOT, 'public', '_headers'), 'utf8')).match(/Content-Security-Policy:([^\n]+)/) || [])[1] ?? '';
+  const fuera = csp.split(';').map((d) => d.trim()).filter((d) => /\b(https?:|wss?:|\*)/.test(d.replace(/^upgrade-insecure-requests$/, '')));
+  if (!csp) falla('public/_headers', 'no encontré la política de contenido');
+  for (const d of fuera) falla('Aviso de privacidad', `la política de contenido deja hablar con otro servidor («${d}»): ese tercero recibe datos de la visita; nómbralo en el aviso de privacidad y actualiza la fecha`);
+  const aviso = textoPlano(html.get('/privacidad/') ?? '');
+  for (const g of GUARDADO) if (!aviso.includes(g.texto)) falla('/privacidad/', `el aviso no menciona «${g.texto}»`);
+  if (/Borrador en revisión legal/.test(aviso)) falla('/privacidad/', 'volvió la marca «Borrador en revisión legal»: Andrés la quitó el 21 de diciembre de 2026');
 }
 
 // ---------- 2. Reglas de contenido (lo que se publica) ----------
