@@ -1,0 +1,93 @@
+name: Rechazar cambios externos
+
+# Regla de Andrés (21 de diciembre de 2026): ninguna propuesta de cambio de otra persona se acepta en este repositorio.
+# Cada una se cierra con un mensaje que pide escribirle primero por LinkedIn para platicar qué cambiaría y por qué.
+#
+# Por qué es seguro:
+# - No descarga ni ejecuta nada de la propuesta, ni usa su título, su texto o su rama: solo su número y quién la abrió.
+# - No usa acciones de terceros, y su permiso alcanza para comentar y cerrar propuestas, nada más.
+# - No usa `pull_request_target`: desde el 2 de diciembre de 2026 GitHub lo bloquea en repositorios públicos, y
+#   permitirlo sería quitar una protección. Estos tres disparadores siempre corren la versión de `main`, así que una
+#   propuesta no puede cambiar este archivo para salvarse.
+on:
+  # Al momento: «Verificación» arranca con cada propuesta y eso despierta a este flujo.
+  workflow_run:
+    workflows: [Verificación]
+    types: [requested]
+  # Red de seguridad, cada hora: por si la propuesta no arranca «Verificación» (tiene conflictos o borra ese archivo).
+  schedule:
+    - cron: '17 * * * *'
+  # A mano, desde la pestaña Actions.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cambios-externos
+  cancel-in-progress: false
+
+jobs:
+  rechazar:
+    name: Cerrar propuestas de otras personas
+    # Las ramas de este repositorio no necesitan revisión inmediata: solo quien tiene permiso de escritura puede crearlas.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name != github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comentar y cerrar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # Quién sí puede proponer cambios, por número de cuenta: un nombre de usuario se puede cambiar, el número no.
+          # 43078773 = Kaisermagnus (Andrés) · 49699333 = dependabot[bot] (actualizaciones de seguridad)
+          PERMITIDOS: '[43078773, 49699333]'
+          MARCA: '<!-- cambio-externo-rechazado -->'
+          MENSAJE: |
+            **Gracias por tu interés en este sitio.** En este repositorio solo Andrés Cabrera hace cambios, así que esta propuesta se cerró de forma automática. No es un juicio sobre tu idea: pasa con todas.
+
+            Si quieres proponer algo, escríbele primero a Andrés [por LinkedIn](https://www.linkedin.com/in/andrescabrerauxr) y cuéntale qué cambiarías y por qué. Con gusto lo analiza contigo.
+
+            Si encontraste una vulnerabilidad, repórtala [en privado](https://github.com/Kaisermagnus/andrescabreraux/security/advisories/new).
+
+            ---
+
+            **Thank you for your interest in this site.** Only Andrés Cabrera makes changes to this repository, so this pull request was closed automatically. It is not a judgment on your idea: it happens to every one.
+
+            If you would like to suggest something, please message Andrés [on LinkedIn](https://www.linkedin.com/in/andrescabrerauxr) first and explain what you would change and why. Andrés will gladly go over it with you.
+
+            If you found a vulnerability, please report it [privately](https://github.com/Kaisermagnus/andrescabreraux/security/advisories/new).
+        run: |
+          set -euo pipefail
+
+          # El aviso va antes del cierre: si algo falla, la propuesta sigue abierta y se reintenta en la próxima hora.
+          # Si alguien la reabre, se vuelve a cerrar sin repetir el aviso.
+          rechazar() {
+            local n="$1" avisos
+            avisos=$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" \
+              --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARCA))) | .id') || return 1
+            if [ -z "$avisos" ]; then
+              gh api "repos/$REPO/issues/$n/comments" -f body="$MARCA"$'\n'"$MENSAJE" --silent || return 1
+            fi
+            gh api -X PATCH "repos/$REPO/pulls/$n" -f state=closed --silent || return 1
+          }
+
+          # La lista completa se pide antes de cerrar nada, para que el paginado no se salte ninguna.
+          externas=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '(env.PERMITIDOS | fromjson) as $si | .[] | select(.user.id as $id | any($si[]; . == $id) | not) | .number')
+
+          fallos=0
+          for n in $externas; do
+            if rechazar "$n"; then
+              echo "Propuesta #$n cerrada."
+            else
+              echo "::error::No se pudo cerrar la propuesta #$n. Se reintenta en la próxima hora."
+              fallos=1
+            fi
+          done
+          [ -n "$externas" ] || echo "No hay propuestas de otras personas."
+          exit "$fallos"

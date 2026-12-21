@@ -19,7 +19,7 @@ Fuera de alcance: pruebas de denegación de servicio, ingeniería social y halla
 - Política de seguridad de contenido estricta: solo recursos propios, sin scripts ni estilos en línea, sin plugins ni formularios que envíen datos.
 - Tipografías propias: ningún tercero carga código o fuentes en el navegador de quien visita.
 - Acciones de GitHub fijadas por SHA exacto, dependencias de desarrollo fijadas por versión y vigiladas por Dependabot con una semana de espera antes de proponer una versión nueva.
-- Todo cambio entra por una propuesta de cambio que revisa el dueño del repositorio y que debe pasar la verificación automática.
+- Todo cambio entra por una propuesta de cambio que revisa el dueño del repositorio y que debe pasar la verificación automática. Las propuestas de otras personas se cierran de forma automática.
 
 ## Qué no protege todavía
 
