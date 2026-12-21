@@ -2,7 +2,9 @@
 //   SITE_URL   URL pública completa (por defecto https://andrescabreraux.com)
 //   BASE_PATH  subruta, por ejemplo «/andrescabreraux» en GitHub Pages de proyecto
 //   --vista-previa  enlaces relativos y sin política en <meta>, para abrir el sitio fuera de un servidor web
-//   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone
+//   --release  sin noindex (la verificación de publicación exige cero marcas); sin marcas, el build normal tampoco lo pone.
+//              En *.github.io siempre hay noindex: el sitio entra a Google con su dominio propio
+//   --fechas  pone hoy como fecha de actualización de las páginas cuyo texto cambió (src/fechas.json); es `npm run fechas`
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
@@ -17,11 +19,14 @@ import { rellenarLecturas } from '../src/lectura.mjs';
 import { paginasFijas } from '../src/paginas.mjs';
 import { tarjetasDe } from '../src/compartir.mjs';
 import { grafoDe } from '../src/datos.mjs';
+import { fechasDe } from '../src/fechas.mjs';
+import { llmsTxt } from '../src/llms.mjs';
 import buscar from '../src/pages/buscar.mjs';
 import preguntas from '../src/pages/preguntas.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
+const FECHAS = process.argv.includes('--fechas');
 const DIST = join(ROOT, VISTA_PREVIA ? 'dist-vista-previa' : 'dist');
 const CSS = ['styles/fonts.css', 'styles/tokens.css', 'styles/comprobante.css', 'styles/site.css'];
 const DOMINIO = 'https://andrescabreraux.com';
@@ -52,7 +57,7 @@ await mkdir(join(DIST, 'assets'), { recursive: true });
 await cp(join(ROOT, 'public'), DIST, { recursive: true });
 
 // Archivos de texto públicos: el dominio se reemplaza por la URL real de esta publicación.
-for (const f of ['robots.txt', 'llms.txt', '.well-known/security.txt']) {
+for (const f of ['robots.txt', '.well-known/security.txt']) {
   const ruta = join(DIST, f);
   await writeFile(ruta, (await readFile(ruta, 'utf8')).replaceAll(DOMINIO, site.url));
 }
@@ -89,6 +94,12 @@ const indiceEn = indiceDeBusqueda(paginas.filter((p) => idiomaDeRuta(p.path) ===
 const rutaIndice = await asset('busqueda', 'json', JSON.stringify(indiceEs));
 const rutaIndiceEn = await asset('busqueda-en', 'json', JSON.stringify(indiceEn));
 paginas.push(buscar(indiceEs, 'es'), buscar(indiceEn, 'en'));
+// Fecha real de cada página (src/fechas.mjs): la del pie, la del mapa del sitio y la de los datos estructurados. Si el
+// texto de una página cambió y su fecha no, el build se detiene y pide `npm run fechas`. La búsqueda y la página de error
+// nunca se indexan: no llevan fecha propia y su pie dice la más reciente del sitio.
+const { fechas, cambiadas } = fechasDe(paginas.filter((p) => !p.noindex), { actualizar: FECHAS, tolerar: VISTA_PREVIA });
+const masReciente = [...fechas.values()].sort().at(-1);
+const fechaDe = (p) => fechas.get(p.path) ?? masReciente;
 const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__INDICE_BUSQUEDA__', rutaIndice.split('/').pop())
   .replace('__INDICE_BUSQUEDA_EN__', rutaIndiceEn.split('/').pop())
@@ -100,7 +111,11 @@ const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio',
 // marca de borrador, nadie indexa el sitio. Al cerrar la última, el sitio entra a Google solo, sin otro cambio.
 // Con --release no se acepta ninguna marca (verify:release).
 const conMarcas = (p) => /data-(pendiente|confirmar)="/.test(p.body);
-const borrador = !process.argv.includes('--release') && paginas.some(conMarcas);
+// Dominio propio primero (Andrés eligió «Esperar al dominio» en tarjeta, 20 de diciembre de 2026): Google da
+// nombre de sitio y favicon por dominio o subdominio, nunca a una subcarpeta como kaisermagnus.github.io/andrescabreraux,
+// y abrir ahí obligaría a mudar después direcciones ya indexadas. En *.github.io el sitio no se indexa, con o sin marcas.
+const enGithubIo = new URL(site.url).hostname.endsWith('.github.io');
+const borrador = enGithubIo || (!process.argv.includes('--release') && paginas.some(conMarcas));
 // Los lectores de vista previa (LinkedIn, Facebook y WhatsApp, X, Slack) sí entran: leen la página solo para armar la
 // tarjeta cuando alguien comparte un enlace, no la indexan. Sin esto, en un dominio propio el enlace se vería sin imagen.
 if (borrador) {
@@ -125,8 +140,9 @@ const titulos = new Map(paginas.map((p) => [p.path, p.title]));
 const urls = [];
 for (const p of paginas) {
   const imagen = tarjetas.get(p.path);
-  const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p) });
-  let html = layout({ ...p, assets, imagen, jsonld, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
+  const actualizado = fechaDe(p);
+  const jsonld = grafoDe(p, { imagen, titulos, titulo: tituloPestana(p), actualizado });
+  let html = layout({ ...p, assets, imagen, jsonld, actualizado, noindex: p.noindex || borrador, csp: !VISTA_PREVIA });
   html = marcarExternos(html, { sitio: site.url, lang: p.lang ?? IDIOMAS[idiomaDeRuta(p.path)].lang });
   const out = join(DIST, p.file ?? join(p.path, 'index.html'));
   html = VISTA_PREVIA ? relativizar(html, out) : conBase(html);
@@ -138,10 +154,13 @@ for (const p of paginas) {
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${site.actualizado}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${site.url}${u}</loc><lastmod>${fechas.get(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
+// llms.txt se arma con el título y la descripción de las mismas páginas del mapa del sitio (src/llms.mjs).
+await writeFile(join(DIST, 'llms.txt'), llmsTxt(paginas, urls));
 
 const total = (await readdir(DIST, { recursive: true })).length;
-console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${paginas.filter(conMarcas).length} páginas con marcas)` : ''}`);
+if (FECHAS) console.log(cambiadas.length ? `Fecha de hoy para: ${cambiadas.join(', ')}` : 'Ninguna página cambió de texto: src/fechas.json queda igual.');
+console.log(`Listo: ${paginas.length} páginas, ${total} archivos en ${relative(ROOT, DIST)}/ · ${site.url}${borrador ? ` · borrador (noindex: ${[enGithubIo && 'sin dominio propio', `${paginas.filter(conMarcas).length} páginas con marcas`].filter(Boolean).join(', ')})` : ''}`);

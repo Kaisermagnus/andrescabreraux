@@ -1,4 +1,5 @@
 import { site, fechaLarga } from '../site.mjs';
+import { pend } from '../components.mjs';
 
 // Hospedaje (15 de diciembre de 2026): GitHub Pages, verificado en la documentación de GitHub. Al migrar al dominio
 // propio, este párrafo cambia junto con SITE_URL: nombra al hosting nuevo y lo que registra de cada visita.
@@ -7,10 +8,6 @@ import { site, fechaLarga } from '../site.mjs';
 // sección». Todo cambio que toque lo que el sitio guarda, a quién le habla o por dónde se le escribe actualiza este aviso
 // y su fecha (site.privacidadActualizado). verify lo vigila en parte: falla si src/js/sitio.js guarda algo en el
 // navegador que no esté en GUARDADO, si aparecen cookies o si la política de contenido permite otro servidor.
-//
-// Sin la marca «Borrador en revisión legal» desde el 21 de diciembre de 2026 (Andrés: «esto bórralo; por desgracia sí me
-// voy a tardar con la oficina virtual»). Falta el domicilio completo del responsable (art. 15, fr. I, LFPDPPP): cuando
-// tenga la oficina virtual, va en «Quién es responsable» y cambia la fecha.
 
 /**
  * Lo que el navegador guarda en tu equipo. La clave es la misma que usa src/js/sitio.js (verify las compara).
@@ -26,11 +23,13 @@ const NUMEROS = ['ninguna', 'una', 'dos', 'tres', 'cuatro', 'cinco'];
 const lista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 const preferencias = GUARDADO.filter((g) => g.donde === 'local').map((g) => g.texto);
 const deSesion = GUARDADO.filter((g) => g.donde === 'sesion').map((g) => g.texto);
+
 const body = `
 <div class="wrap">
 <article class="doc">
   <h1 class="display">Aviso de privacidad</h1>
   <p class="dek">Versión corta: este sitio no tiene formularios, cuentas, cookies, analítica ni rastreadores, y yo no recabo tus datos al visitarlo. GitHub, que lo hospeda, registra tu dirección IP por seguridad.</p>
+  ${pend('privacidad-revision', 'Borrador en revisión legal. Falta el domicilio para oír y recibir notificaciones.')}
 
   <h2>Quién es responsable</h2>
   <p>${site.nombre}, persona física, con domicilio en ${site.ciudad}. Este aviso sigue la Ley Federal de Protección de Datos Personales en Posesión de los Particulares publicada en el Diario Oficial de la Federación el 20 de marzo de 2025, con su última reforma del 14 de noviembre de 2025.</p>

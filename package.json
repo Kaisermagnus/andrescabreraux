@@ -12,6 +12,7 @@
     "tokens": "node scripts/tokens.mjs",
     "compartir": "node scripts/compartir.mjs",
     "build": "node scripts/build.mjs",
+    "fechas": "node scripts/build.mjs --fechas",
     "serve": "node scripts/serve.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:release": "node scripts/verify.mjs --release",

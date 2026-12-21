@@ -6,6 +6,25 @@ const BARRA = {
 };
 
 /**
+ * Datos estructurados del CV y el Resume (Posicionamiento, 20 de diciembre de 2026): la escuela se declara aquí y no en la
+ * portada, porque aquí se lee. Es la misma persona de la portada (src/datos.mjs le pone su @id).
+ * @param {'es'|'en'} i idioma del documento
+ */
+export const personaDelCv = (i) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `${i === 'en' ? 'Resume' : 'CV'} · ${site.nombre}`,
+  url: `${site.url}${i === 'en' ? '/en/resume/' : '/cv/'}`,
+  inLanguage: i === 'en' ? 'en-US' : 'es-MX',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.nombre,
+    jobTitle: site.titular,
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Guadalajara' },
+  },
+});
+
+/**
  * Barra del CV y el Resume.
  * @param {'es'|'en'} actual documento que se muestra
  * @param {'es'|'en'} [i] idioma del sitio: en /en/resume/ la barra habla inglés y el Resume vive en /en/resume/
@@ -200,4 +219,5 @@ export default () => ({
   title: 'CV',
   description: 'CV en español de Andrés Cabrera, Product Designer en pagos y servicios financieros. Una columna, legible por ATS.',
   body,
+  jsonld: personaDelCv('es'),
 });

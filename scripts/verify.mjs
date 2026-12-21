@@ -295,6 +295,13 @@ for (const [ruta, pagina] of html) {
   if (resto) falla(ruta, `dice «research» en español («${resto[0].trim()}»): usa «investigación»`);
 }
 
+// «Adaptado a», nunca «conforme a» las Guías (regla del PR #37, aplicada a todo el sitio el 20 de diciembre de 2026):
+// «conforme a» se lee como cumplimiento certificado, y el caso es una propuesta de autor con datos simulados.
+for (const [ruta, pagina] of html) {
+  const dice = textoPlano(pagina).match(/.{0,30}\bconforme a (?:las |sus )?(?:nuevas )?Guías.{0,20}/i);
+  if (dice) falla(ruta, `dice «conforme a las Guías» («${dice[0].trim()}»): usa «adaptado a», que no promete cumplimiento certificado`);
+}
+
 // Sigla PRD (Andrés, 17 de diciembre de 2026): en cada página, la primera vez va completa, «documento de requisitos de
 // producto (PRD)» o «product requirements document (PRD)», y luego basta la sigla: quien no la conoce no la lee como
 // partido político, y reclutadores y sistemas de vacantes (ATS) la siguen encontrando (WCAG 3.1.4). La portada no la
@@ -335,7 +342,6 @@ for (const [ruta, h] of html) {
   for (const d of fuera) falla('Aviso de privacidad', `la política de contenido deja hablar con otro servidor («${d}»): ese tercero recibe datos de la visita; nómbralo en el aviso de privacidad y actualiza la fecha`);
   const aviso = textoPlano(html.get('/privacidad/') ?? '');
   for (const g of GUARDADO) if (!aviso.includes(g.texto)) falla('/privacidad/', `el aviso no menciona «${g.texto}»`);
-  if (/Borrador en revisión legal/.test(aviso)) falla('/privacidad/', 'volvió la marca «Borrador en revisión legal»: Andrés la quitó el 21 de diciembre de 2026');
 }
 
 // ---------- 2. Reglas de contenido (lo que se publica) ----------

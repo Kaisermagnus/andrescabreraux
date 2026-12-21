@@ -44,7 +44,8 @@ const T = {
     codigo: 'Código del sitio',
     ficticio: 'Los casos usan un agregador bancario ficticio y datos simulados: ninguna institución, socio o dato corresponde a una organización real. Las referencias regulatorias son reales y llevan fecha de verificación.',
     opiniones: 'Opiniones personales. No representan a mi empleador ni a sus socios.',
-    actualizado: (f) => `Actualizado el ${f}.`,
+    // La fecha es la de esta página (src/fechas.mjs), no la del sitio: «Página actualizada» lo dice sin ambigüedad.
+    actualizado: (f) => `Página actualizada el ${f}.`,
     apariencia: 'Apariencia',
     temas: ['Sistema', 'Claro', 'Oscuro'],
     temaNota: 'Sistema sigue la configuración de tu dispositivo.',
@@ -62,7 +63,7 @@ const T = {
     codigo: 'Site source code',
     ficticio: 'Case studies use a fictional bank aggregator and simulated data: no institution, partner or data point belongs to a real organization. Regulatory references are real and carry the date they were verified.',
     opiniones: 'Personal views. They do not represent my employer or its partners.',
-    actualizado: (f) => `Updated ${f}.`,
+    actualizado: (f) => `Page updated ${f}.`,
     apariencia: 'Appearance',
     temas: ['System', 'Light', 'Dark'],
     temaNota: 'System follows your device’s setting.',
@@ -112,16 +113,19 @@ function selector(i, href) {
  * Aviso de una línea cuando el navegador prefiere el otro idioma. Está en el HTML de cada página y el CSS lo muestra
  * solo si el script marcó <html data-ofrecer-idioma> antes de pintar: sin salto de contenido y nada sin JavaScript.
  * Se escribe en el idioma que ofrece, para quien no lee el de la página.
+ * data-nosnippet (Posicionamiento, 20 de diciembre de 2026): Googlebot renderiza con el navegador en inglés, así que en
+ * cada página en español ve «This page is also in English»; sin esto, Google podría usarlo como texto del resultado.
+ * Google solo lo lee en div, span y section, y pide que venga en el HTML, no puesto con JavaScript.
  */
 function avisoIdioma(i, par) {
   if (i === 'es') {
     const cuerpo = par
       ? `<p>This page is also in English.</p><a class="idioma-si" href="${par}" hreflang="en" data-idioma-elegir="en">Read in English</a><button type="button" class="idioma-no" data-idioma-quedar="es">Stay in Spanish</button>`
       : `<p>This page is only in Spanish.</p><a class="idioma-si" href="/en/" hreflang="en" data-idioma-elegir="en">Go to the English site</a><button type="button" class="idioma-no" data-idioma-quedar="es">Read it in Spanish</button>`;
-    return `<aside class="idioma-aviso" lang="en" aria-label="Language"><div class="wrap">${cuerpo}</div></aside>`;
+    return `<aside class="idioma-aviso" lang="en" aria-label="Language"><div class="wrap" data-nosnippet>${cuerpo}</div></aside>`;
   }
   const cuerpo = `<p>Esta página también está en español.</p><a class="idioma-si" href="${par ?? '/'}" hreflang="es" data-idioma-elegir="es">Leer en español</a><button type="button" class="idioma-no" data-idioma-quedar="en">Seguir en inglés</button>`;
-  return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap">${cuerpo}</div></aside>`;
+  return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap" data-nosnippet>${cuerpo}</div></aside>`;
 }
 
 function encabezado(path, i, cambio) {
@@ -148,7 +152,7 @@ function encabezado(path, i, cambio) {
  * Pie (Andrés, 20 de diciembre de 2026): sin la frase de Contacto, que repetía la llamada a la acción de arriba, y con
  * los enlaces separados por tipo: conocerme, contactarme y lo que rige el sitio. Debajo, la letra pequeña.
  */
-function pie(i) {
+function pie(i, actualizado) {
   const t = T[i];
   const grupo = (n, items) => `<div class="foot-grupo">
         <p class="foot-t" id="pie-${n}">${t.grupos[n]}</p>
@@ -170,7 +174,7 @@ function pie(i) {
     <div class="foot-legal">
       <p>${t.ficticio}</p>
       <p>${t.opiniones}</p>
-      <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, site.actualizado))}</p>
+      <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, actualizado))}</p>
     </div>
   </div>
 </footer>`;
@@ -178,12 +182,14 @@ function pie(i) {
 
 /**
  * Título de la pestaña, que Google usa como nombre del resultado. Portada (Andrés, 12 de diciembre de 2026): «Product
- * Designer» y «México» juntos, como se busca, seguidos de su especialidad; el resto, «Título · Andrés Cabrera».
+ * Designer» y «México» juntos, como se busca, seguidos de su especialidad; el resto, «Título · Andrés Cabrera», con el
+ * título corto de la pestaña cuando la página lo trae (casos).
  */
-export function tituloPestana({ path, title }) {
+export function tituloPestana({ path, title, pestana }) {
   if (path === '/') return `${site.nombre} · ${site.titular} en México, ${ESPECIALIDAD.es.replace(/^en /, '')}`;
   if (path === '/en/') return `${site.nombre} · ${site.titular} in Mexico, ${ESPECIALIDAD.en.replace(/^in /, '')}`;
-  return `${title} · ${site.nombre}`;
+  // Los casos traen un título corto para la pestaña (src/casos.mjs, pestana): el largo no cabe en el resultado de Google.
+  return `${pestana ?? title} · ${site.nombre}`;
 }
 
 /**
@@ -198,13 +204,14 @@ export function tituloPestana({ path, title }) {
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} [p.imagen] tarjeta para compartir (src/compartir.mjs): la imagen que muestran LinkedIn, WhatsApp, X…
  * @param {object} p.assets rutas con huella de CSS y JS
+ * @param {string} p.actualizado fecha de la última actualización de la página (AAAA-MM-DD, src/fechas.mjs)
  */
-export function layout({ path, title, description, body, lang, jsonld, assets, imagen, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+export function layout({ path, title, pestana, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
   const i = idiomaDeRuta(path);
   const idioma = IDIOMAS[i];
   lang ??= idioma.lang;
   const inicio = path === '/' || path === '/en/';
-  const full = tituloPestana({ path, title });
+  const full = tituloPestana({ path, title, pestana });
   const canonical = site.url + (principal ?? path);
   const par = principal ? null : parDe(path);
   // Selector: al par de la página; si no hay, a la portada del otro idioma (o a la principal, si esta repite otra).
@@ -236,6 +243,11 @@ export function layout({ path, title, description, body, lang, jsonld, assets, i
 <meta property="og:image:alt" content="${alt}">
 `
     : '';
+  // Fechas del artículo para Open Graph (LinkedIn las muestra): las mismas del nodo Article de los datos estructurados.
+  const articulo = (jsonld?.['@graph'] ?? []).find((n) => n['@type'] === 'Article' || n['@type'] === 'BlogPosting');
+  const ogFechas = ogTipo === 'article' && articulo
+    ? `<meta property="article:published_time" content="${articulo.datePublished}">\n<meta property="article:modified_time" content="${articulo.dateModified}">\n`
+    : '';
   const twitter = `<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">\n${imagen ? `<meta name="twitter:image:alt" content="${alt}">\n` : ''}`;
   return `<!doctype html>
 <html lang="${lang}" data-sitio="${i}">
@@ -248,10 +260,11 @@ ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : 
 <meta name="theme-color" content="#f0f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-${inicio && site.googleVerificacion ? `<meta name="google-site-verification" content="${esc(site.googleVerificacion)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${canonical}">
+${inicio && site.googleVerificacion ? `<meta name="google-site-verification" content="${esc(site.googleVerificacion)}">\n` : ''}<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'max-image-preview:large'}">
+<link rel="canonical" href="${canonical}">
 ${alternas}<meta property="og:site_name" content="${esc(site.nombre)}">
 <meta property="og:type" content="${ogTipo}">
-${perfil}<meta property="og:title" content="${esc(tituloParaCompartir({ path, title }, imagen))}">
+${perfil}${ogFechas}<meta property="og:title" content="${esc(tituloParaCompartir({ path, title }, imagen))}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="${lang.startsWith('en') ? 'en_US' : 'es_MX'}">
@@ -267,7 +280,7 @@ ${bilingue ? '' : avisoIdioma(i, par) + '\n'}${encabezado(path, i, cambio)}
 <main id="contenido" tabindex="-1">
 ${body}
 </main>
-${pie(i)}
+${pie(i, actualizado)}
 ${dialogoBusqueda(i)}
 ${dialogoPreguntas(i)}
 </body>
