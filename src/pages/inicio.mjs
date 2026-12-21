@@ -5,7 +5,7 @@ import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaProyecto } from '../casos.mjs';
-import { RECOMENDACIONES, pieReco } from '../recomendaciones.mjs';
+import { RECOMENDACIONES, pieReco, textoEn, fraseEn } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
@@ -41,33 +41,41 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // con el foco dentro y no cambian si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
 // Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla no había acceso a
 // una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo ni teléfono.
-// `frase` opcional: un fragmento textual más corto, para que la más larga quepa sobre el pliegue en 1366×768.
-// Tres por idioma, cada una desde un ángulo: quien lideró con él, quien programó con él y quien fue su mentoreada.
-// La primera de cada idioma es la más larga: las tres se apilan en el mismo lugar y el bloque no cambia de alto al empezar
-// a rotar (verify lo revisa).
-export const RECO_INICIO = {
-  es: [
-    { nombre: 'Alejandra Velásquez', frase: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos de investigación' },
-    { nombre: 'Julio Gálvez', frase: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades' },
-    { nombre: 'Carla Gutiérrez', frase: 'Andrés fue mi mentor durante mi proceso de empleabilidad dentro del Bootcamp UX de Laboratoria.' },
-  ],
-  en: [
-    { nombre: 'Kay Johnson' },
-    { nombre: 'Fernando Barradas' },
-    { nombre: 'Sofia Ruiz', frase: 'Andrés is the epitome of an extraordinary mentor!' },
-  ],
-};
+// Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
+// 21 de diciembre de 2026; src/recomendaciones.mjs, TRADUCCIONES). Cada frase es un fragmento textual del texto en ese
+// idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
+// Orden (Andrés, 21 de diciembre de 2026): primero las 6 que más pesan (Kay Johnson, Sofia Ruiz, Fernando Barradas,
+// Carla Gutiérrez de Hey Banco, Alejandra Velásquez de Coppel y Pedro Pérez Islas), luego el resto. Son todas menos las
+// tres de «Recomendaciones profesionales», que no se repiten. El mismo orden en los dos idiomas.
+// La primera es la más larga: todas se apilan en el mismo lugar y el bloque no cambia de alto al empezar a rotar (verify
+// lo revisa).
+export const RECO_INICIO = [
+  { nombre: 'Kay Johnson', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido' },
+  { nombre: 'Sofia Ruiz', en: 'Andrés is the epitome of an extraordinary mentor!', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario!' },
+  { nombre: 'Fernando Barradas', en: 'He is always willing to share his knowledge and teach others.', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros.' },
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
+  { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
+  { nombre: 'Pedro Pérez Islas', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.' },
+  { nombre: 'Fernanda Tafoya', en: 'He brings integrity and intelligence to his SEO and UX research work', es: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX' },
+  { nombre: 'Martha Navarro', en: 'You can trust that he always has an opinion to find a solution in all the projects that he participates.', es: 'Puedes confiar en que siempre tiene una opinión para encontrar una solución' },
+  { nombre: 'Claudia Berenice Becerra Mascot', es: 'Andrés estuvo a mi cargo como responsable de SEO/SEM/SMM y se mostró siempre muy proactivo', en: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive' },
+  { nombre: 'María Fernanda Sánchez', es: 'Muy buena actitud, sabe lo que hace, siempre está en constante aprendizaje', en: 'Great attitude, he knows what he is doing, he is always learning' },
+  { nombre: 'Kimberly Tobias', en: 'Andres is a very committed, self-driven, and proactive team member.', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo.' },
+  { nombre: 'Eri Muñoz', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!' },
+  { nombre: 'Julio Gálvez', es: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades', en: 'Andrés is a good coworker, very dedicated and passionate about his work' },
+  { nombre: 'Jose Luis Saucedo López', es: 'Andres es excelente ser humano y el compañero ideal en el trabajo', en: 'Andrés is an excellent human being and the ideal coworker' },
+  { nombre: 'Liliana Diaz', es: 'Es para mi un placer recomendar a Andrés como un profesional', en: 'It is my pleasure to recommend Andrés as a dedicated professional' },
+];
 function recoInicio(i) {
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
-  const citas = RECO_INICIO[i].map(({ nombre, frase: corta }, n) => {
+  const citas = RECO_INICIO.map(({ nombre, [i]: frase }, n) => {
     const r = RECOMENDACIONES.find((x) => x.nombre === nombre);
-    const frase = corta ?? r?.frase;
-    if (!r || !frase || r.idioma !== i) throw new Error(`Inicio: la recomendación de ${nombre} debe existir, tener frase y estar en ${i}`);
-    if (!r.texto.some((p) => p.includes(frase))) throw new Error(`Inicio: la frase de ${nombre} no es textual`);
+    if (!r || !frase) throw new Error(`Inicio: la recomendación de ${nombre} debe existir y tener frase en ${i}`);
+    if (!textoEn(r, i).some((p) => p.includes(frase))) throw new Error(`Inicio: la frase de ${nombre} no es textual en ${i}`);
     if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
     return `<figure class="hero-reco-cita"${n ? ' hidden' : ''}>
           <blockquote><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-          <figcaption>${pieReco(r)}</figcaption>
+          <figcaption>${pieReco(r, { lang: r.idioma === i ? '' : r.idioma === 'en' ? 'en' : 'es-MX', pagina: i })}</figcaption>
         </figure>`;
   });
   const t = i === 'en'
@@ -129,7 +137,7 @@ const RUTAS = [
     en: { quien: 'Mentoring', para: 'Professionals looking to grow' },
     ficha: [
       { es: ['Especialidades', 'UX, Producto, Growth Marketing e IA'], en: ['Specialties', 'UX, Product, Growth Marketing and AI'] },
-      { es: ['Trayectoria', 'Desde 2018: Laboratoria, ADPList y bootcamps'], en: ['Track record', 'Since 2018: Laboratoria, ADPList and bootcamps'] },
+      { es: ['Trayectoria', 'Desde 2018: ADPList y Laboratoria'], en: ['Track record', 'Since 2018: ADPList and Laboratoria'] },
       { es: ['Personas mentoradas', '150+ en 20+ países; 15+ con su primer trabajo en UX'], en: ['People mentored', '150+ in 20+ countries; 15+ landed their first UX job'] },
     ],
     ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
@@ -176,38 +184,46 @@ function impacto(i, x) {
 }
 
 // «Recomendaciones profesionales»: una por cada público de «¿Qué te trae por aquí?», en el mismo orden, para que cada
-// quien encuentre una voz que le hable a lo suyo. Salen de las 18 de LinkedIn (src/recomendaciones.mjs), tal como las
-// escribieron y en su idioma; la frase es un fragmento textual (el build se detiene si no está palabra por palabra en
-// la recomendación o si esa persona no está marcada para ese público). Elección de Claude, sin confirmar con Andrés:
+// quien encuentre una voz que le hable a lo suyo. Salen de las 18 de LinkedIn (src/recomendaciones.mjs), en el idioma de
+// la página (la traducción, sin marca, si se escribió en el otro); la frase es un fragmento textual (el build se detiene
+// si no está palabra por palabra en la recomendación o su traducción, o si esa persona no está marcada para ese público). Elección de Claude, sin confirmar con Andrés:
 // Contratación, la de un Product Designer que habla de producto, negocio y desarrollo a la vez; Consultoría, la más
 // reciente; Mentoría, la de alguien a quien mentoró y hoy es UX Manager. Las 18 completas viven en Sobre mí.
 const RECOS_PORTADA = [
   { publico: 'contratacion', nombre: 'Jorge Vargas',
-    frase: 'He understands the importance and empathy of delivering a better product or service to users, making a positive impact for the business, and making everything viable and understandable for developers and project managers.' },
+    en: 'He understands the importance and empathy of delivering a better product or service to users, making a positive impact for the business, and making everything viable and understandable for developers and project managers.',
+    es: 'Entiende la importancia y la empatía de entregar un mejor producto o servicio a los usuarios, de generar un impacto positivo para el negocio y de hacer que todo sea viable y comprensible para desarrolladores y project managers.' },
   { publico: 'consultoria', nombre: 'Melynna Torrez' },
   { publico: 'mentoria', nombre: 'Valeria Pérez Meraz' },
 ].map((x) => {
   const r = RECOMENDACIONES.find((y) => y.nombre === x.nombre);
-  const frase = x.frase ?? r?.frase;
-  if (!r || !frase) throw new Error(`Portada: no hay recomendación o frase de «${x.nombre}»`);
+  if (!r) throw new Error(`Portada: no hay recomendación de «${x.nombre}»`);
   if (!r.publicos.includes(x.publico)) throw new Error(`Portada: la recomendación de ${x.nombre} no está marcada para «${x.publico}»`);
-  if (!r.texto.some((p) => p.includes(frase))) throw new Error(`Portada: la frase de ${x.nombre} no es textual`);
-  return { ...x, r, frase };
+  // Una frase por idioma (la de la página), textual en el original o en su traducción.
+  const frases = Object.fromEntries(['es', 'en'].map((i) => {
+    const frase = x[i] ?? fraseEn(r, i);
+    if (!frase) throw new Error(`Portada: falta la frase de «${x.nombre}» en ${i}`);
+    if (!textoEn(r, i).some((p) => p.includes(frase))) throw new Error(`Portada: la frase de ${x.nombre} no es textual en ${i}`);
+    return [i, frase];
+  }));
+  return { ...x, r, frases };
 });
 const anio = (r) => Number(r.fecha.slice(0, 4));
 
 /** Una recomendación de la portada: a qué público le habla, la frase textual y quién la escribió. */
-function recoPortada(i, { publico, r, frase }) {
+function recoPortada(i, { publico, r, frases }) {
   const ruta = RUTAS.find((x) => x.clave === publico);
+  const frase = frases[i];
   const lang = r.idioma === 'en' ? 'en' : 'es-MX';
+  const langCita = i === 'en' ? 'en' : 'es-MX';
   const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
   // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
   // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
   const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : lang;
   return `<li><figure class="reco reco-portada">
         <p class="reco-para">${svgIcono(ruta.icono, 'ruta-ico')}${ruta[i].quien}</p>
-        <blockquote lang="${lang}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-        <figcaption>${pieReco(r, { anio: anio(r), lang: otroLang })}</figcaption>
+        <blockquote lang="${langCita}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
+        <figcaption>${pieReco(r, { anio: anio(r), lang: otroLang, pagina: i })}</figcaption>
       </figure></li>`;
 }
 
@@ -344,7 +360,7 @@ const cuerpo = (i) => {
   <div class="wrap hero-grid">
     <div>
       <p class="hero-role">
-        <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> ${t('en pagos y servicios financieros', 'in payments and financial services')}</span></span>
+        <span class="hero-dato">${ICO_ROL}<span><b>${site.titular}</b> <span class="hero-esp">${t('en pagos y servicios financieros', 'in payments and financial services')}</span></span></span>
         <span class="hero-dato">${ICO_LUGAR}<span>${t(site.ciudad, 'Guadalajara, Jalisco, Mexico')}</span></span>
       </p>
       <div class="titular">

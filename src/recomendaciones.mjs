@@ -283,10 +283,119 @@ export const cargoYEmpresa = (r) => (!r.cargo ? r.empresa : !r.empresa || r.carg
 // medio: la hoja de estilos esconde .reco-sep y vuelve bloque el <b>. Si hay año, va después del cargo con su punto
 // medio; sin cargo, el año ocupa el lugar del cargo. verify revisa los tres lugares que lo usan (inicio,
 // «Recomendaciones profesionales» y Sobre mí).
-export const pieReco = (r, { anio, lang = '' } = {}) => {
+export const pieReco = (r, { anio, lang = '', pagina = 'es' } = {}) => {
   const cargo = cargoYEmpresa(r);
   const sep = '<span class="reco-sep"> · </span>';
-  const quien = `<b>${esc(r.nombre)}</b>${cargo ? `${sep}${esc(cargo)}` : ''}`;
+  // Un nombre con letras del español (Pedro Pérez Islas) en una página en inglés, dentro de un pie que no está marcado
+  // como español, se marca él solo: así el lector de pantalla lo pronuncia bien y verify-idiomas no lo toma por texto suelto.
+  const langNombre = pagina === 'en' && !lang && /[áéíóúñü]/i.test(r.nombre) ? ' lang="es-MX"' : '';
+  const quien = `<b${langNombre}>${esc(r.nombre)}</b>${cargo ? `${sep}${esc(cargo)}` : ''}`;
   const envuelto = lang ? `<span lang="${lang}">${quien}</span>` : quien;
   return anio == null ? envuelto : `${envuelto}${cargo ? ' · ' : sep}${anio}`;
 };
+
+// Traducciones (Andrés, 21 de diciembre de 2026: cada versión del sitio muestra las 18 recomendaciones en su idioma, sin
+// marca de «traducido»). Van fieles al original: mismo sentido y mismos elogios, sin agregar ni subir el tono; donde el
+// original tiene un error de dedo, la traducción dice lo que quiso decir. En español, «research» se traduce como
+// «investigación» (regla del sitio). El original se queda intacto en RECOMENDACIONES y es el que se enlaza en LinkedIn.
+// `frase` traduce la frase destacada del original, cuando la tiene.
+export const TRADUCCIONES = {
+  // Del español al inglés
+  'Melynna Torrez': {
+    texto: [
+      'I had the opportunity to cross paths with Andrés during our time at the Guadalajara Software Center, when he was part of Estrasol and I worked at Netcommerce.',
+      'It is always valuable to find professionals who combine technical knowledge with a strategic view of digital marketing. Andrés has experience in SEO/SEM positioning, digital strategies, conversion optimization and team management, showing a focus on results and on creating value for businesses.',
+      'I especially highlight his ability to integrate strategy with execution, as well as his focus on continuous improvement and on developing digital solutions for companies.',
+      'Without a doubt, Andrés is a professional with experience, initiative and a comprehensive view of the digital environment. I highly recommend him for projects and opportunities related to digital marketing, strategy and business transformation.',
+    ],
+    frase: 'I especially highlight his ability to integrate strategy with execution, as well as his focus on continuous improvement and on developing digital solutions for companies.',
+  },
+  'Claudia Berenice Becerra Mascot': {
+    texto: ['Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive and constantly growing. He was in charge of generating reports, monitoring and making the necessary adjustments to reach the best position in search results, together with an image and communication strategy on social media. Very responsible and empathetic with clients.'],
+    frase: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive and constantly growing.',
+  },
+  'Valeria Pérez Meraz': {
+    texto: ['Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding. He practices active listening, shares his knowledge of the industry, gives actionable feedback and is genuinely interested in the personal and professional growth of his mentees.'],
+    frase: 'He practices active listening, shares his knowledge of the industry, gives actionable feedback and is genuinely interested in the personal and professional growth of his mentees.',
+  },
+  'Carla Gutiérrez': {
+    texto: ["Andrés was my mentor during my employability process in Laboratoria's UX Bootcamp. Besides his great work as a mentor, Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team he is part of, standing out for his empathy and his ability to communicate clearly and objectively. It would be a pleasure to work with him again."],
+    frase: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team he is part of, standing out for his empathy and his ability to communicate clearly and objectively.',
+  },
+  'Alejandra Velásquez': {
+    texto: ['I had the opportunity to work with Andrés on a project he led, where he showed a great ability to manage collaborative work and solve problems. Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods to create user-centered products. He is very pleasant to work with.'],
+    frase: 'I had the opportunity to work with Andrés on a project he led, where he showed a great ability to manage collaborative work and solve problems.',
+  },
+  'María Fernanda Sánchez': {
+    texto: ['The best in his field: if you are looking for a good digital strategy to position your brand through SEO, he is the right person. Great attitude, he knows what he is doing, he is always learning, and when explaining a process he is always willing to help and shares his knowledge in a way that lets both sides grow. Excellent for teamwork.'],
+    frase: 'Great attitude, he knows what he is doing, he is always learning, and when explaining a process he is always willing to help and shares his knowledge in a way that lets both sides grow.',
+  },
+  'Jose Luis Saucedo López': {
+    texto: ['Andrés is an excellent human being and the ideal coworker, creating synergy with his colleagues by working excellently as a team, with good communication with internal and external clients. Experience in SEO, web development, Community Manager and Social Media Manager; cutting-edge technology is his passion.'],
+  },
+  'Julio Gálvez': {
+    texto: ['Andrés is a good coworker, very dedicated and passionate about his work; always with a great attitude in every project.'],
+  },
+  'Liliana Diaz': {
+    texto: [
+      'It is my pleasure to recommend Andrés as a dedicated professional, with enthusiasm and passion for his work.',
+      'Among his qualities stand out his ability to solve problems and to create comprehensive strategies that always seek innovation.',
+    ],
+  },
+  // Del inglés al español
+  'Sofia Ruiz': {
+    texto: ['¡Andrés es el ejemplo perfecto de un mentor extraordinario! Tuve la oportunidad de ser su mentoreada y no pude tener más suerte. Es atento y se asegura de crear un ambiente seguro y amigable a su alrededor. Disfruta ser parte del crecimiento de las personas, y su dedicación como mentor es invaluable para fortalecer la comunidad UX. Andrés es una de las personas más generosas que he conocido; las recomendaciones y los recursos que me dio fueron invaluables para tomar decisiones importantes en mi carrera. ¡Muchas gracias, Andrés!'],
+    frase: 'Andrés es una de las personas más generosas que he conocido; las recomendaciones y los recursos que me dio fueron invaluables para tomar decisiones importantes en mi carrera.',
+  },
+  'Jorge Vargas': {
+    texto: [
+      'Andrés es un gran colega, con mucha experiencia ganada en sus trabajos anteriores y mucha más en lo que ha aprendido por su cuenta.',
+      'Siempre está dispuesto a aprender un poco más cada día, apoyando y aportando lo que sabe en una o más áreas. Se distingue como líder, con habilidad para escuchar y tomar en cuenta todos los comentarios de los miembros de un equipo.',
+      'Como UXer, le importa generar un buen impacto dondequiera que pueda. Entiende la importancia y la empatía de entregar un mejor producto o servicio a los usuarios, de generar un impacto positivo para el negocio y de hacer que todo sea viable y comprensible para desarrolladores y project managers.',
+    ],
+    frase: 'Se distingue como líder, con habilidad para escuchar y tomar en cuenta todos los comentarios de los miembros de un equipo.',
+  },
+  'Martha Navarro': {
+    texto: [
+      'Andrés es un excelente ser humano y un excelente profesional. Siempre está abierto a aprender y a enseñar a todas las personas que tiene a su cargo o que quieren aprender. Puedes confiar en que siempre tiene una opinión para encontrar una solución en todos los proyectos en los que participa. Andrés busca mejorar y ampliar sus habilidades.',
+      'Le encanta compartir conocimiento y aprender de los demás. Recomiendo a Andrés si quieres tener en tu equipo a personas que siempre quieren dar lo mejor en el trabajo y en todo.',
+    ],
+    frase: 'Puedes confiar en que siempre tiene una opinión para encontrar una solución en todos los proyectos en los que participa.',
+  },
+  'Eri Muñoz': {
+    texto: ['Andrés es una persona muy comprometida. Siempre está aprendiendo y mejorando su trabajo. ¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!'],
+  },
+  'Fernanda Tafoya': {
+    texto: ['Andrés es un compañero de equipo extremadamente comprometido y proactivo. Busca constantemente mejorar y ampliar sus habilidades, pero lo más importante de todo es que siempre está dispuesto a compartir su amplio conocimiento con el resto de sus compañeros. Es alguien en quien confié y a quien acudí para pedir orientación y consejo. Aporta integridad e inteligencia a su trabajo de SEO e investigación UX, y su presencia tuvo un impacto positivo en los esfuerzos de generación de prospectos de la empresa y también en mi experiencia trabajando ahí.'],
+    frase: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX',
+  },
+  'Fernando Barradas': {
+    texto: ['Andrés es un verdadero jugador de equipo; su actitud para cooperar y trabajar con nuevos integrantes es muy buena. Siempre está dispuesto a compartir su conocimiento y enseñar a otros. También le apasiona mucho UX, campo en el que se especializa, además de ser bueno en las mejores prácticas de SEM y SEO.'],
+    frase: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros.',
+  },
+  'Kimberly Tobias': {
+    texto: ['Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto a mejorar sus capacidades y a ayudar cuando se necesita. ¡Sin duda recomendaría trabajar con él!'],
+  },
+  'Kay Johnson': {
+    texto: ['He tenido el gusto de trabajar con Andrés en el equipo de marketing de Improving (antes iTexico). Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido y se exige los más altos estándares. Andrés sigue desarrollando sus habilidades estratégicas en UX/UI, SEM/SEO y desarrollo de sitios web. Espero ver todos los lugares a los que llegará Andrés en su carrera.'],
+    frase: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo.',
+  },
+  'Pedro Pérez Islas': {
+    texto: ['¡Excelente jugador de equipo! Andrés tiene un conocimiento muy sólido de las herramientas de Google dedicadas a las mejores prácticas de growth hacking y SEO. Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales. Además, se preocupa por su crecimiento personal y siempre busca nuevas metodologías y técnicas para aplicarlas en los proyectos y reunir información valiosa.'],
+    frase: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.',
+  },
+};
+
+/** Texto de una recomendación en el idioma de la página: el original o su traducción. */
+export const textoEn = (r, i) => (r.idioma === i ? r.texto : TRADUCCIONES[r.nombre]?.texto);
+/** Frase destacada en el idioma de la página, si la tiene. */
+export const fraseEn = (r, i) => (r.idioma === i ? r.frase : TRADUCCIONES[r.nombre]?.frase);
+
+// Cada recomendación tiene su traducción completa, y cada frase traducida está palabra por palabra en su traducción:
+// si falta una, el build se detiene en lugar de mostrar una recomendación en el otro idioma.
+for (const r of RECOMENDACIONES) {
+  const t = TRADUCCIONES[r.nombre];
+  if (!t?.texto?.length) throw new Error(`Recomendaciones: falta la traducción de ${r.nombre}`);
+  if (r.frase && !t.frase) throw new Error(`Recomendaciones: falta traducir la frase de ${r.nombre}`);
+  if (t.frase && !t.texto.some((p) => p.includes(t.frase))) throw new Error(`Recomendaciones: la frase traducida de ${r.nombre} no está en su traducción`);
+}
