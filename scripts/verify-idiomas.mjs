@@ -425,9 +425,9 @@ export async function posicionAlCambiar({ browser, base, falla }) {
   const ESC = { width: 1280, height: 900 };
   const CEL = { width: 390, height: 844 };
   const CASOS = [
-    { nombre: 'escritorio, ratón', vp: ESC, desde: '/', en: 'casos', f: 0.3, luego: { en: 'que-hago', f: 0.5 } },
+    { nombre: 'escritorio, ratón', vp: ESC, desde: '/', en: 'proyectos', f: 0.3, luego: { en: 'que-hago', f: 0.5 } },
     { nombre: 'celular, ratón, con movimiento', vp: CEL, movimiento: true, desde: '/portfolio/credito-personal/', en: 'hallazgos', f: 0.5 },
-    { nombre: 'celular, ratón, sección larga', vp: CEL, desde: '/', en: 'casos', f: 0.45, luego: { en: 'mapa', f: 0.6 } },
+    { nombre: 'celular, ratón, sección larga', vp: CEL, desde: '/', en: 'proyectos', f: 0.45, luego: { en: 'mapa', f: 0.6 } },
     { nombre: 'celular, ratón', vp: CEL, desde: '/en/work-with-me/', en: 'mentoria', f: 0.5 },
     { nombre: 'escritorio, teclado, CV → Resume', vp: ESC, teclado: true, desde: '/cv/', en: 'job-coppel', f: 0.3, luego: { en: 'job-amco', f: 0.6 } },
     { nombre: 'escritorio, ratón, sección solo en español', vp: ESC, desde: '/', en: 'notas', f: 0.5 },
