@@ -153,7 +153,7 @@ export const BANCO = [
   // Perfil 5 · Quieres una mentoría (en espera: ver PERFILES)
   { id: 'X1', perfil: 'mentoria', p: '¿Da mentoría?', r: 'Sí, desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 consiguieron su primer trabajo en UX.', ver: [V.mentoria],
     claves: ['mentoría', 'mentorías', 'mentor', 'mentora', 'mentoring', 'laboratoria', 'adplist'], apoyo: ['enseña', 'guía', 'aprender'] },
-  { id: 'X2', perfil: 'mentoria', p: '¿Sobre qué temas?', r: 'UX y Growth Marketing, en pagos, retail, educación y videojuegos.', ver: [V.mentoria],
+  { id: 'X2', perfil: 'mentoria', p: '¿Sobre qué temas?', r: 'UX, Producto, Growth Marketing e IA, con experiencia en pagos, retail, educación y videojuegos.', ver: [V.mentoria],
     claves: ['temas', 'qué temas', 'sobre qué', 'qué enseña', 'growth marketing', 'retail', 'videojuegos'], apoyo: ['ux', 'growth', 'educación', 'carrera', 'aprender'] },
   { id: 'X3', perfil: 'mentoria', p: '¿Para quién es?', r: 'Para quien empieza o quiere crecer en UX o en Growth Marketing.', ver: [V.mentoria],
     claves: ['para quién es', 'junior', 'empiezo', 'empezando', 'cambio de carrera', 'transición', 'principiante'], apoyo: ['empezar', 'nuevo'] },
@@ -306,7 +306,7 @@ const BANCO_EN = {
   // You want mentoring (en espera: ver PERFILES)
   X1: { p: 'Does he mentor?', r: 'Yes, since 2018 at Laboratoria and ADPList: more than 150 people in more than 20 countries, and more than 15 landed their first UX job.',
     claves: ['mentoring', 'mentorship', 'mentor', 'mentors', 'laboratoria', 'adplist'], apoyo: ['teach', 'guide', 'learn'] },
-  X2: { p: 'What topics?', r: 'UX and Growth Marketing, in payments, retail, education and video games.',
+  X2: { p: 'What topics?', r: 'UX, Product, Growth Marketing and AI, with experience in payments, retail, education and video games.',
     claves: ['topics', 'what topics', 'what does he teach', 'growth marketing', 'retail', 'video games'], apoyo: ['ux', 'growth', 'education', 'career', 'learn'] },
   X3: { p: 'Who is it for?', r: 'For people starting out or growing in UX or Growth Marketing.',
     claves: ['who is it for', 'junior', 'starting out', 'career change', 'career switch', 'transition', 'beginner'], apoyo: ['start', 'new'] },

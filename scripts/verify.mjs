@@ -130,9 +130,9 @@ for (const [ruta, h] of html) {
 }
 
 // Portada: «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026) son tres públicos, cada uno con su ícono decorativo
-// (el texto de al lado dice lo mismo), quiénes son, cómo puedo ayudarte en 20 palabras o menos y a dónde ir. Sin tiempo
-// de lectura: «es ambiguo». Vale igual para la portada en inglés (/en/). Los dos renglones del mensaje se miden abajo,
-// con el navegador; que cada enlace lleve a una página o un ancla que existe lo revisa la pasada de enlaces.
+// (el texto de al lado dice lo mismo), quiénes son, a dónde ir y un tablero de datos. Sin tiempo de lectura: «es
+// ambiguo». Vale igual para la portada en inglés (/en/). Que cada enlace lleve a una página o un ancla que existe lo
+// revisa la pasada de enlaces.
 for (const portada of ['/', '/en/']) {
   const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
   const publicos = [...sec.matchAll(/<li class="publico">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
@@ -141,9 +141,13 @@ for (const portada of ['/', '/en/']) {
     const nombre = textoPlano((r.match(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="ruta-nombre"><span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(r)) falla(portada, `el público «${nombre}» no lleva su ícono decorativo (aria-hidden)`);
     if (!/<p class="ruta-para">[^<]+<\/p>/.test(r)) falla(portada, `el público «${nombre}» no dice quiénes son`);
-    const que = textoPlano((r.match(/<p class="ruta-que">([\s\S]*?)<\/p>/) || [])[1] ?? '').trim().split(' ').filter(Boolean).length;
-    if (!que) falla(portada, `el público «${nombre}» no dice cómo puedo ayudarte`);
-    else if (que > 20) falla(portada, `el mensaje de «${nombre}» tiene ${que} palabras; el máximo es 20`);
+    // Tablero por perfil (20 de diciembre de 2026): sin línea corta; al menos 3 datos, cada uno de 12 palabras o menos, y
+    // los enlaces bajo quiénes son (en la columna de la izquierda), no bajo el tablero.
+    const datos = [...r.matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => textoPlano(m[2]).trim());
+    if (!/<dl class="ruta-ficha">/.test(r) || datos.length < 3) falla(portada, `el público «${nombre}» debe llevar un tablero con al menos 3 datos`);
+    for (const d of datos) if (d.split(' ').filter(Boolean).length > 12) falla(portada, `el dato «${d}» de «${nombre}» pasa de 12 palabras`);
+    if (/<p class="ruta-que">/.test(r)) falla(portada, `el público «${nombre}» volvió a tener la línea corta (ruta-que), que Andrés pidió quitar`);
+    if (!/<div class="ruta-quien">[\s\S]*<p class="ruta-ir">[\s\S]*<\/div><div class="ruta-como">/.test(r)) falla(portada, `los enlaces de «${nombre}» deben ir bajo quiénes son, no bajo el tablero`);
     if (!/<p class="ruta-ir"><a class="ruta" href="[^"]+"/.test(r)) falla(portada, `el público «${nombre}» no dice a dónde ir`);
   }
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');

@@ -93,8 +93,8 @@ function recoInicio(i) {
 // de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
 // de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
 // Tablero por perfil (Andrés, comentarios en la vista previa del 20 de diciembre de 2026): en vez de un párrafo, «la
-// carnita» que cada perfil necesita encontrar para hacer clic. Cada público lleva una línea corta (≤10 palabras) con lo
-// que encuentra y un tablero de datos (dt/dd): Contratación 3×2 (portfolio, experiencia, CV y modalidad, más inglés e
+// carnita» que cada perfil necesita encontrar para hacer clic. Cada público lleva un tablero de datos (dt/dd), sin línea
+// corta encima (Andrés: «no aporta absolutamente nada»), y sus enlaces van bajo quiénes son, no bajo el tablero: Contratación 3×2 (portfolio, experiencia, CV y modalidad, más inglés e
 // industrias); Consultoría, servicios y experiencia relevante, con su llamada a la acción hacia el contacto; Mentoría,
 // especialidades, trayectoria como mentor y sus números. Todo dato sale del CV, de Trabajemos o de site.anios: nunca uno
 // que no esté en el sitio. Mentoría ahora sí lleva cifras en la portada (las pidió Andrés; antes no las quería).
@@ -103,41 +103,35 @@ const DESTACADOS = ['00', '01', '04', '05'];
 const anios = (n) => `${n}${site.anios.mas ? '+' : ''}`;
 const RUTAS = [
   { clave: 'contratacion', icono: 'maletin',
-    es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo',
-      que: 'Portfolio, experiencia, CV y modalidad de trabajo.' },
-    en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers',
-      que: 'Portfolio, experience, resume and work model.' },
+    es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo' },
+    en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers' },
     ficha: [
       { es: ['Portfolio', `${DESTACADOS.length} casos completos`], en: ['Portfolio', `${DESTACADOS.length} full case studies`] },
       { es: ['Experiencia', `${anios(site.anios.total)} años en tecnología`], en: ['Experience', `${anios(site.anios.total)} years in tech`] },
       { es: ['Servicios financieros', `${site.anios.fin}+ años`], en: ['Financial services', `${site.anios.fin}+ years`] },
-      { es: ['Otras industrias', 'Retail, educación, RR. HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
+      { es: ['Otras industrias', 'Retail, educación, RR.\u00a0HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
       { es: ['Inglés', 'Nivel B2+'], en: ['English', 'B2+ level'] },
       { es: ['Modalidad', 'Remoto o híbrido, desde Guadalajara'], en: ['Work model', 'Remote or hybrid, from Guadalajara'] },
     ],
     ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
       { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
   { clave: 'consultoria', icono: 'edificio',
-    es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores',
-      que: 'Servicios, experiencia relevante y cómo contactarme.' },
-    en: { quien: 'Product consulting', para: 'Companies, startups and founders',
-      que: 'Services, relevant experience and how to reach me.' },
+    es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores' },
+    en: { quien: 'Product consulting', para: 'Companies, startups and founders' },
     ficha: [
       { es: ['Servicios', 'Investigación y diseño de producto'], en: ['Services', 'Product research and design'] },
       { es: ['Auditoría', 'Usabilidad, accesibilidad y seguridad'], en: ['Audits', 'Usability, accessibility and security'] },
-      { es: ['Experiencia relevante', 'Pagos, cuentas, tarjetas y crédito'], en: ['Relevant experience', 'Payments, accounts, cards and credit'] },
+      { es: ['Experiencia en pagos', 'Terminal MPOS, checkout, link de cobro y Tap to Pay'], en: ['Payments experience', 'MPOS terminal, checkout, payment links and Tap to Pay'] },
     ],
     ir: [{ href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
       { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' }] },
   { clave: 'mentoria', icono: 'brujula',
-    es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer',
-      que: 'Especialidades, trayectoria como mentor y resultados.' },
-    en: { quien: 'Mentoring', para: 'Professionals looking to grow',
-      que: 'Specialties, mentoring track record and results.' },
+    es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer' },
+    en: { quien: 'Mentoring', para: 'Professionals looking to grow' },
     ficha: [
-      { es: ['Especialidades', 'UX y Growth Marketing, de pagos a videojuegos'], en: ['Specialties', 'UX and Growth Marketing, from payments to video games'] },
+      { es: ['Especialidades', 'UX, Producto, Growth Marketing e IA'], en: ['Specialties', 'UX, Product, Growth Marketing and AI'] },
       { es: ['Trayectoria', 'Desde 2018: Laboratoria, ADPList y bootcamps'], en: ['Track record', 'Since 2018: Laboratoria, ADPList and bootcamps'] },
-      { es: ['En números', '150+ personas en 20+ países; 15+ con su primer trabajo en UX'], en: ['In numbers', '150+ people in 20+ countries; 15+ landed their first UX job'] },
+      { es: ['Personas mentoradas', '150+ en 20+ países; 15+ con su primer trabajo en UX'], en: ['People mentored', '150+ in 20+ countries; 15+ landed their first UX job'] },
     ],
     ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
 ];
@@ -327,16 +321,16 @@ function pilar(i, p) {
     </article>`;
 }
 
-/** Un público de «¿Qué te trae por aquí?»: quién eres a la izquierda; a la derecha, lo que encuentras (una línea), el
- *  tablero de datos y a dónde ir. Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva y aviso. */
+/** Un público de «¿Qué te trae por aquí?»: quién eres y a dónde ir, a la izquierda; el tablero de datos, a la derecha.
+ *  Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva y aviso. */
 function ruta(i, r) {
-  const { quien, para, que } = r[i];
+  const { quien, para } = r[i];
   const ir = r.ir.map((x) => {
     const d = /^https?:/.test(x.href) ? { href: x.href, es: false } : destino(i, x.href);
     return `<a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
   });
   const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd>${f[i][1]}</dd></div>`).join('');
-  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p></div><div class="ruta-como"><p class="ruta-que">${que}</p><dl class="ruta-ficha">${ficha}</dl><p class="ruta-ir">${ir.join(' ')}</p></div></li>`;
+  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p><p class="ruta-ir">${ir.join(' ')}</p></div><div class="ruta-como"><dl class="ruta-ficha">${ficha}</dl></div></li>`;
 }
 
 const cuerpo = (i) => {
