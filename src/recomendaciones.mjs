@@ -55,8 +55,11 @@ export const RECOMENDACIONES = [
   },
   {
     nombre: "Sofia Ruiz",
-    cargo: "AI Product Designer & Builder · Personal Project",
-    empresa: "Maistro Cuentas",
+    // Andrés, 23 de diciembre de 2026: «personal project, Maistro Cuentas no me gusta mucho; mejor pon independiente».
+    // «Independiente» lo escribe Andrés, no ella: va en el idioma de cada página (empresaEn en inglés).
+    cargo: "AI Product Designer & Builder",
+    empresa: "Independiente",
+    empresaEn: "Independent",
     fecha: "2022-12",
     idioma: "en",
     publicos: [
@@ -276,21 +279,26 @@ export const RECOMENDACIONES = [
 
 // Cargo y dónde trabaja quien recomienda, igual en el inicio, en «Recomendaciones profesionales» y en Sobre mí (Andrés,
 // 21 de diciembre de 2026: en el inicio «debe verse dónde trabajan»). Si el cargo ya nombra la empresa, va tal cual.
-export const cargoYEmpresa = (r) => (!r.cargo ? r.empresa : !r.empresa || r.cargo.includes(r.empresa) ? r.cargo : `${r.cargo}, ${r.empresa}`);
+// Cargo y empresa se separan con punto medio (Andrés, 23 de diciembre de 2026: «Builder · Independiente»).
+export const empresaDe = (r, pagina = 'es') => (pagina === 'en' && r.empresaEn) || r.empresa;
 
 // Pie de una recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular: «en vez del puntito en medio…
 // salto de línea y ya, lo que tiene escrito, su posición y de qué empresa»). En escritorio va en un renglón,
-// «Nombre · Cargo, Empresa»; en celular (≤560 px) el nombre va en su renglón y debajo el cargo y la empresa, sin el punto
+// «Nombre · Cargo · Empresa»; en celular (≤560 px) el nombre va en su renglón y debajo el cargo y la empresa, sin el punto
 // medio: la hoja de estilos esconde .reco-sep y vuelve bloque el <b>. Si hay año, va después del cargo con su punto
 // medio; sin cargo, el año ocupa el lugar del cargo. verify revisa los tres lugares que lo usan (inicio,
 // «Recomendaciones profesionales» y Sobre mí).
 export const pieReco = (r, { anio, lang = '', pagina = 'es' } = {}) => {
-  const cargo = cargoYEmpresa(r);
+  const e = empresaDe(r, pagina);
+  const langPagina = pagina === 'en' ? 'en' : 'es-MX';
+  // Una empresa que escribió Andrés («Independiente») va en el idioma de la página aunque el pie esté marcado en otro.
+  const eHtml = r.empresaEn && lang && lang !== langPagina ? `<span lang="${langPagina}">${esc(e)}</span>` : esc(e ?? '');
+  const cargo = !r.cargo ? eHtml : !e || r.cargo.includes(e) ? esc(r.cargo) : `${esc(r.cargo)} · ${eHtml}`;
   const sep = '<span class="reco-sep"> · </span>';
   // Un nombre con letras del español (Pedro Pérez Islas) en una página en inglés, dentro de un pie que no está marcado
   // como español, se marca él solo: así el lector de pantalla lo pronuncia bien y verify-idiomas no lo toma por texto suelto.
   const langNombre = pagina === 'en' && !lang && /[áéíóúñü]/i.test(r.nombre) ? ' lang="es-MX"' : '';
-  const quien = `<b${langNombre}>${esc(r.nombre)}</b>${cargo ? `${sep}${esc(cargo)}` : ''}`;
+  const quien = `<b${langNombre}>${esc(r.nombre)}</b>${cargo ? `${sep}${cargo}` : ''}`;
   const envuelto = lang ? `<span lang="${lang}">${quien}</span>` : quien;
   return anio == null ? envuelto : `${envuelto}${cargo ? ' · ' : sep}${anio}`;
 };

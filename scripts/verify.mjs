@@ -1159,11 +1159,10 @@ if (BROWSER) {
         // escribió y sin repetir a nadie de «Recomendaciones profesionales».
         const nombres = hero.reco.citas.map((c) => c.nombre);
         if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
-        // Orden (Andrés, 23 de diciembre de 2026): primero las nueve que nombró, en su orden, y luego el resto, que son todas
-        // menos las de «Recomendaciones profesionales». Así cada versión muestra las 18 en su idioma entre el inicio y esa sección.
-        const PRIMERAS = ['Valeria Pérez Meraz', 'Sofia Ruiz', 'Carla Gutiérrez', 'Eri Muñoz', 'Fernanda Tafoya', 'Fernando Barradas', 'Kimberly Tobias', 'Kay Johnson', 'Pedro Pérez Islas'];
-        if (nombres.slice(0, PRIMERAS.length).join() !== PRIMERAS.join()) falla('Portada', `el inicio debe empezar con ${PRIMERAS.join(', ')} y empieza con ${nombres.slice(0, PRIMERAS.length).join(', ')}`);
-        if (nombres.length + hero.reco.profesionales.length !== RECOMENDACIONES.length) falla('Portada', `entre el inicio (${nombres.length}) y «Recomendaciones profesionales» (${hero.reco.profesionales.length}) deben estar las ${RECOMENDACIONES.length} recomendaciones`);
+        // Cuáles y en qué orden (Andrés, 23 de diciembre de 2026, por voz): las ocho que dejó, en su orden. Las demás siguen
+        // en Sobre mí.
+        const HERO = ['Valeria Pérez Meraz', 'Carla Gutiérrez', 'Eri Muñoz', 'Fernando Barradas', 'Kimberly Tobias', 'Kay Johnson', 'Pedro Pérez Islas', 'Alejandra Velásquez'];
+        if (nombres.join() !== HERO.join()) falla('Portada', `el inicio debe llevar ${HERO.join(', ')}, en ese orden, y lleva ${nombres.join(', ')}`);
         if (new Set(nombres).size !== nombres.length) falla('Portada', `el inicio repite una recomendación (${nombres.join(', ')})`);
         for (const c of hero.reco.citas) {
           const r = RECOMENDACIONES.find((x) => x.nombre === c.nombre);
@@ -1172,7 +1171,8 @@ if (BROWSER) {
           // En el idioma de la página: textual en el original o en su traducción (Andrés, 21 de diciembre de 2026).
           if (!cita || !textoEn(r, inicio === '/' ? 'es' : 'en').join(' ').includes(cita)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual en el idioma de la página: dice «${cita}»`);
           // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan», como en «Recomendaciones profesionales».
-          if (r.empresa && !c.pie.includes(r.empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${r.empresa})`);
+          const empresa = inicio === '/en/' ? r.empresaEn || r.empresa : r.empresa;
+          if (empresa && !c.pie.includes(empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${empresa})`);
           if (hero.reco.profesionales.includes(c.nombre)) falla('Portada', `${c.nombre} está en el inicio y en «Recomendaciones profesionales»: no se repite`);
         }
         // Con movimiento reducido no cambian solas: se ve solo la primera y no hace falta el botón de pausa, pero las flechas
@@ -1183,10 +1183,11 @@ if (BROWSER) {
         if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
         // Andrés, 21 de diciembre de 2026, en celular: «en vez del puntito en medio… salto de línea y ya, lo que tiene
         // escrito, su posición y de qué empresa». En celular el nombre va en su renglón y sin punto medio; en escritorio,
-        // «Nombre · Cargo, Empresa» en un renglón. Vale para el inicio y para «Recomendaciones profesionales».
+        // «Nombre · Cargo · Empresa» en un renglón (punto medio entre cargo y empresa desde el 23 de diciembre de 2026). Vale
+        // para el inicio y para «Recomendaciones profesionales».
         const celular = width <= 560;
         const malPie = hero.reco.pies.find((p) => p.sep !== null && (celular ? p.b !== 'block' || p.sep !== 'none' : p.b === 'block' || p.sep === 'none'));
-        if (malPie) falla('Portada', `en ${nombre} el pie de las recomendaciones debe ir ${celular ? 'con el nombre en su renglón y sin el punto medio' : 'en un renglón: «Nombre · Cargo, Empresa»'}`);
+        if (malPie) falla('Portada', `en ${nombre} el pie de las recomendaciones debe ir ${celular ? 'con el nombre en su renglón y sin el punto medio' : 'en un renglón: «Nombre · Cargo · Empresa»'}`);
         if (hero.reco.right > width) falla('Portada', `en ${nombre} la recomendación se sale de la pantalla`);
       }
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
@@ -1342,11 +1343,11 @@ if (BROWSER) {
       await ctxR.close();
     }
 
-    // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre»): en un celular de 390 px cada
+    // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre»): en un celular de 375 y de 390 px cada
     // fragmento del inicio ocupa tres renglones, en español y en inglés. Cuatro empujarían el botón bajo el pliegue y dos
-    // dejarían un hueco (el bloque mide lo de la más alta).
-    for (const [inicio, PORTADA, locale] of [['/', 'Portada', 'es-MX'], ['/en/', 'Portada en inglés', 'en-US']]) {
-      const ctx3 = await browser.newContext({ viewport: { width: 390, height: 664 }, locale, reducedMotion: 'reduce' });
+    // dejarían un hueco (el bloque mide lo de la más alta). En 375 px Andrés vio la de Carla Gutiérrez en cuatro.
+    for (const [inicio, PORTADA, locale, ancho] of [['/', 'Portada', 'es-MX', 390], ['/en/', 'Portada en inglés', 'en-US', 390], ['/', 'Portada', 'es-MX', 375], ['/en/', 'Portada en inglés', 'en-US', 375]]) {
+      const ctx3 = await browser.newContext({ viewport: { width: ancho, height: 664 }, locale, reducedMotion: 'reduce' });
       const p3 = await ctx3.newPage();
       await p3.goto(base + inicio);
       await p3.evaluate(() => document.fonts.ready);
@@ -1355,7 +1356,7 @@ if (BROWSER) {
         return [c.querySelector('figcaption b')?.textContent.trim(), Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))];
       }));
       const fuera = renglones.filter(([, n]) => n !== 3);
-      if (fuera.length) errores.push(`${PORTADA}: en celular (390 px) cada recomendación del inicio debe ocupar tres renglones: ${fuera.map(([q, n]) => `${q} ocupa ${n}`).join(', ')}`);
+      if (fuera.length) errores.push(`${PORTADA}: en celular (${ancho} px) cada recomendación del inicio debe ocupar tres renglones: ${fuera.map(([q, n]) => `${q} ocupa ${n}`).join(', ')}`);
       await ctx3.close();
     }
 
