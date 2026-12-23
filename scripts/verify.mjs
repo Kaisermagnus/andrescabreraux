@@ -9,7 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../src/site.mjs';
 import { esExterno } from '../src/enlaces.mjs';
-import { RECOMENDACIONES } from '../src/recomendaciones.mjs';
+import { RECOMENDACIONES, textoEn } from '../src/recomendaciones.mjs';
 import { GUARDADO } from '../src/pages/privacidad.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -299,6 +299,15 @@ for (const [ruta, pagina] of html) {
   if (resto) falla(ruta, `dice «research» en español («${resto[0].trim()}»): usa «investigación»`);
 }
 
+// Pie de cada recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular): nombre y, separado por
+// .reco-sep, el cargo y la empresa. Así la hoja de estilos puede poner el nombre en su renglón y esconder el punto medio
+// en celular. Lo arma pieReco() de src/recomendaciones.mjs en el inicio, «Recomendaciones profesionales» y Sobre mí.
+for (const [ruta, pagina] of html) {
+  for (const m of pagina.matchAll(/<figure class="(?:hero-reco-cita|reco)\b[^"]*"[^>]*>[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>/g)) {
+    if (!/^(?:<span lang="[^"]+">)?<b(?: lang="[^"]+")?>[^<]+<\/b>(?:<span class="reco-sep"> · <\/span>|(?:<\/span>)?$)/.test(m[1])) { falla(ruta, `el pie de una recomendación no separa el nombre del cargo con .reco-sep («${textoPlano(m[1]).trim()}»): usa pieReco()`); break; }
+  }
+}
+
 // «Adaptado a», nunca «conforme a» las Guías (regla del PR #37, aplicada a todo el sitio el 20 de diciembre de 2026):
 // «conforme a» se lee como cumplimiento certificado, y el caso es una propuesta de autor con datos simulados.
 for (const [ruta, pagina] of html) {
@@ -529,7 +538,7 @@ for (const portada of ['/', '/en/']) {
 
   // Recomendaciones profesionales: una por público, en el orden de «¿Qué te trae por aquí?», textual y en su idioma.
   const nombres = [...seccion('rutas').matchAll(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/g)].map((m) => textoPlano(m[1]).trim());
-  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption>(?:<span lang="(?:en|es-MX)">)?<b>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
+  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption>(?:<span lang="(?:en|es-MX)">)?<b(?: lang="es-MX")?>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
   if (recos.join('|') !== nombres.join('|')) falla(portada, `«Recomendaciones profesionales» debe llevar una por público, en el orden de «¿Qué te trae por aquí?» (${nombres.join(', ')}); lleva: ${recos.join(', ') || 'ninguna'}`);
 }
 
@@ -656,7 +665,7 @@ if (BROWSER) {
           scrollTo(0, document.documentElement.scrollHeight);
         });
         await page.waitForTimeout(1200); // la cifra que más tarda en contar dura 900 ms
-        // Estado final de verdad: lo que se anima por tiempo y una sola vez (el verbo de la portada dura 4.75 s) termina
+        // Estado final de verdad: lo que se anima por tiempo y una sola vez (el verbo de la portada dura 4.9 s) termina
         // antes de medir. Si axe mide a la mitad del fundido del verbo, marca un contraste que nadie ve quieto; en GitHub
         // Actions pasó el 18 de diciembre de 2026 al sumar alto a la portada. Lo que sigue al desplazamiento («revela»)
         // no tiene fin por tiempo y se deja como está.
@@ -1086,6 +1095,8 @@ if (BROWSER) {
             enlace: reco.querySelector('.hero-reco-ctl a')?.getAttribute('href'),
             rota: reco.hasAttribute('data-rota'), pausa: !!reco.querySelector('[data-recos-pausa]:not([hidden])'),
             profesionales: [...document.querySelectorAll('#recomendaciones figure.reco figcaption b')].map((b) => b.textContent.trim()),
+            // Pie de cada recomendación: el nombre como bloque y el punto medio a la vista, o no.
+            pies: [...document.querySelectorAll('.hero-reco figcaption, figure.reco figcaption')].map((c) => ({ b: getComputedStyle(c.querySelector('b')).display, sep: c.querySelector('.reco-sep') ? getComputedStyle(c.querySelector('.reco-sep')).display : null })),
           } : null,
           botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
           hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
@@ -1136,8 +1147,8 @@ if (BROWSER) {
       {
         const A = site.anios, en = inicio !== '/';
         const esperado = en
-          ? [`${A.mas ? `${A.total}+More than ${A.total}` : A.total} years in tech`, `${A.ux} years in UX`, `${A.growth} years in Growth`, `${A.fin}+More than ${A.fin} years in financial services`]
-          : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en UX`, `${A.growth} años en Growth`, `${A.fin}+Más de ${A.fin} años en servicios financieros`];
+          ? [`${A.mas ? `${A.total}+More than ${A.total}` : A.total} years in tech`, `${A.ux} years in UX Design`, `${A.growth} years in Growth Marketing`, `${A.fin}+More than ${A.fin} years in Financial services`]
+          : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en Diseño UX`, `${A.growth} años en Growth Marketing`, `${A.fin}+Más de ${A.fin} años en Servicios financieros`];
         if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
       }
       if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
@@ -1148,13 +1159,18 @@ if (BROWSER) {
         // escribió y sin repetir a nadie de «Recomendaciones profesionales».
         const nombres = hero.reco.citas.map((c) => c.nombre);
         if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
+        // Orden (Andrés, 21 de diciembre de 2026): primero las 6 que más pesan y luego el resto, que son todas menos las de
+        // «Recomendaciones profesionales». Así cada versión muestra las 18 en su idioma entre el inicio y esa sección.
+        const SEIS = ['Kay Johnson', 'Sofia Ruiz', 'Fernando Barradas', 'Carla Gutiérrez', 'Alejandra Velásquez', 'Pedro Pérez Islas'];
+        if (nombres.slice(0, 6).join() !== SEIS.join()) falla('Portada', `el inicio debe empezar con ${SEIS.join(', ')} y empieza con ${nombres.slice(0, 6).join(', ')}`);
+        if (nombres.length + hero.reco.profesionales.length !== RECOMENDACIONES.length) falla('Portada', `entre el inicio (${nombres.length}) y «Recomendaciones profesionales» (${hero.reco.profesionales.length}) deben estar las ${RECOMENDACIONES.length} recomendaciones`);
         if (new Set(nombres).size !== nombres.length) falla('Portada', `el inicio repite una recomendación (${nombres.join(', ')})`);
         for (const c of hero.reco.citas) {
           const r = RECOMENDACIONES.find((x) => x.nombre === c.nombre);
           const cita = c.cita?.replace(/^[«\u201c]|[»\u201d]$/g, '').replace(/…$/, '');
           if (!r) { falla('Portada', `la recomendación del inicio es de «${c.nombre}», que no está en src/recomendaciones.mjs`); continue; }
-          if (!cita || !r.texto.some((p) => p.includes(cita))) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual: dice «${cita}»`);
-          if (r.idioma !== (inicio === '/' ? 'es' : 'en')) falla('Portada', `la recomendación de ${c.nombre} en el inicio está en ${r.idioma}, no en el idioma de la página`);
+          // En el idioma de la página: textual en el original o en su traducción (Andrés, 21 de diciembre de 2026).
+          if (!cita || !textoEn(r, inicio === '/' ? 'es' : 'en').some((p) => p.includes(cita))) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual en el idioma de la página: dice «${cita}»`);
           // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan», como en «Recomendaciones profesionales».
           if (r.empresa && !c.pie.includes(r.empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${r.empresa})`);
           if (hero.reco.profesionales.includes(c.nombre)) falla('Portada', `${c.nombre} está en el inicio y en «Recomendaciones profesionales»: no se repite`);
@@ -1163,6 +1179,12 @@ if (BROWSER) {
         if (hero.reco.rota || hero.reco.pausa || hero.reco.citas.filter((c) => c.vista).length !== 1) falla('Portada', `con movimiento reducido, en ${nombre}, las recomendaciones del inicio deben quedarse quietas: una sola y sin botón de pausa`);
         if (!/\/sobre-mi\/#recomendaciones$/.test(hero.reco.enlace || '')) falla('Portada', `la recomendación del inicio debe llevar a las de Sobre mí (lleva a ${hero.reco.enlace})`);
         if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
+        // Andrés, 21 de diciembre de 2026, en celular: «en vez del puntito en medio… salto de línea y ya, lo que tiene
+        // escrito, su posición y de qué empresa». En celular el nombre va en su renglón y sin punto medio; en escritorio,
+        // «Nombre · Cargo, Empresa» en un renglón. Vale para el inicio y para «Recomendaciones profesionales».
+        const celular = width <= 560;
+        const malPie = hero.reco.pies.find((p) => p.sep !== null && (celular ? p.b !== 'block' || p.sep !== 'none' : p.b === 'block' || p.sep === 'none'));
+        if (malPie) falla('Portada', `en ${nombre} el pie de las recomendaciones debe ir ${celular ? 'con el nombre en su renglón y sin el punto medio' : 'en un renglón: «Nombre · Cargo, Empresa»'}`);
         if (hero.reco.right > width) falla('Portada', `en ${nombre} la recomendación se sale de la pantalla`);
       }
       if (hero.botones !== 1) falla('Portada', `el inicio debe tener un solo botón (al portfolio) y tiene ${hero.botones}`);
@@ -1587,6 +1609,26 @@ if (BROWSER) {
       await pb.keyboard.press('End');
       await pb.keyboard.type('/');
       if ((await pb.inputValue('#bp-q')) !== 'prd/' || (await abierto())) falla('Buscar', '«/» dentro del campo debe escribirse, no abrir el buscador');
+      // En celular con el teclado abierto (Andrés, 21 de diciembre de 2026: «cuesta saber dónde puedo cerrar» y el
+      // teclado tapaba el botón): «Cerrar» va arriba a la derecha, a la vista aunque solo quede libre la parte de arriba
+      // de la pantalla, y con el campo vacío sugiere 4 búsquedas, no 6. Se simula el teclado con una pantalla de 390×420.
+      const ctxBm = await browser.newContext({ viewport: { width: 390, height: 420 }, isMobile: true, hasTouch: true });
+      const pm = await ctxBm.newPage();
+      await pm.goto(base + '/');
+      await pm.tap('[data-buscar-abrir]');
+      await pm.waitForSelector('#bd-lista .op-sug', { timeout: 5000 }).catch(() => {});
+      const cerrarM = await pm.evaluate(() => {
+        const c = document.querySelector('[data-buscar-dialogo] [data-buscar-cerrar]'), q = document.getElementById('bd-q');
+        const r = c.getBoundingClientRect(), rq = q.getBoundingClientRect();
+        return { texto: c.textContent.trim(), top: r.top, bottom: r.bottom, right: r.right, alto: r.height, ancho: r.width, arribaDelCampo: r.bottom <= rq.top + 2, sugs: document.querySelectorAll('#bd-lista .op-sug').length };
+      });
+      if (cerrarM.texto !== 'Cerrar') falla('Buscador en celular', `el botón para cerrar debe decir «Cerrar» (dice «${cerrarM.texto}»)`);
+      if (cerrarM.bottom > 120 || !cerrarM.arribaDelCampo || cerrarM.right < 300) falla('Buscador en celular', `«Cerrar» debe ir arriba a la derecha, sobre el campo (está en ${Math.round(cerrarM.right)}, ${Math.round(cerrarM.top)})`);
+      if (cerrarM.alto < 40 || cerrarM.ancho < 44) falla('Buscador en celular', `«Cerrar» mide ${Math.round(cerrarM.ancho)}×${Math.round(cerrarM.alto)} px; es poco para tocarlo`);
+      if (cerrarM.sugs !== 4) falla('Buscador en celular', `con el campo vacío debe sugerir 4 búsquedas y sugiere ${cerrarM.sugs}`);
+      await pm.tap('[data-buscar-dialogo] [data-buscar-cerrar]');
+      if (await pm.evaluate(() => !!document.querySelector('[data-buscar-dialogo]')?.open)) falla('Buscador en celular', '«Cerrar» no cierra el buscador');
+      await ctxBm.close();
     } catch (e) {
       falla('Buscador', `la prueba se detuvo: ${e.message.split('\n')[0]}`);
     }

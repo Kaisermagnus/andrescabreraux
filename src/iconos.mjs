@@ -12,6 +12,8 @@ export const ICONOS = {
   carrito: '<path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
   // Emisión: una tarjeta genérica, con banda y chip, sin marca
   tarjeta: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
+  // Identificación con foto: apertura de cuenta y verificación de identidad (KYC).
+  identidad: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="10.8" r="2.1"/><path d="M5.6 15.8c.5-1.5 1.5-2.3 2.9-2.3s2.4.8 2.9 2.3M14 10.5h4.5M14 13.8h3"/>',
   // Crédito: una moneda (también el caso de crédito personal)
   moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.6.4 2.7 1 2.7 2.3s-1.2 2.1-2.7 2.1c-1.2 0-2.3-.5-2.8-1.5M12 6.4V8M12 16.5v1.6"/>',
   // Recursos humanos: el reloj del checador de asistencia

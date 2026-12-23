@@ -358,17 +358,29 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
         for (const y of [0, 1200]) {
           await p.evaluate((y) => window.scrollTo(0, y), y);
           await p.waitForTimeout(80);
-          const malas = await p.evaluate(() => [...document.querySelectorAll('.site-head .nav a, .site-head .tema-abrir')].map((a) => {
+          // Desde el 21 de diciembre de 2026 (Andrés): arriba van idioma, apariencia y la lupa, cada uno de 44 px de alto
+          // como mínimo; ya bajando, la apariencia se recoge y el idioma y la lupa se quedan.
+          const malas = await p.evaluate((y) => [...document.querySelectorAll(`.site-head .nav a, .site-head .idioma-cambio, .site-head .buscar-abrir${y ? '' : ', .site-head .tema-abrir'}`)].map((a) => {
             const r = a.getBoundingClientRect();
             const cs = getComputedStyle(a);
             const texto = a.textContent.trim() || a.getAttribute('aria-label');
             if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 1 || r.height < 1) return `«${texto}» no se ve`;
+            if (!a.closest('.nav') && (r.height < 44 || r.width < 44)) return `«${texto}» mide ${Math.round(r.width)}×${Math.round(r.height)} px; el mínimo para tocarlo es 44×44`;
             if (r.left < 0 || r.right > window.innerWidth + 0.5 || r.top < 0) return `«${texto}» se sale de la pantalla`;
             if (a.scrollWidth > a.clientWidth + 1) return `«${texto}» se corta`;
             const encima = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             if (!encima || !(encima === a || a.contains(encima))) return `«${texto}» queda tapada por ${encima ? encima.tagName.toLowerCase() + (encima.className ? '.' + String(encima.className).split(' ')[0] : '') : 'nada'}`;
             return null;
-          }).filter(Boolean));
+          }).filter(Boolean), y);
+          if (y) {
+            const tema = await p.evaluate(() => getComputedStyle(document.querySelector('.site-head .tema')).visibility);
+            if (tema !== 'hidden') malas.push('la apariencia sigue a la vista ya bajando (se recoge al bajar y vuelve arriba)');
+          }
+          // Orden de izquierda a derecha en el renglón de arriba: marca, idioma, apariencia y la lupa al final.
+          if (!y) {
+            const orden = await p.evaluate(() => ['.brand', '.idioma-cambio', '.tema-abrir', '.buscar-abrir'].map((s) => document.querySelector('.site-head ' + s).getBoundingClientRect()).map((r) => ({ x: Math.round(r.left), top: Math.round(r.top) })));
+            if (orden.some((o, i) => i && (o.x <= orden[i - 1].x || o.top !== orden[1].top))) malas.push(`el renglón de arriba debe ir marca, idioma, apariencia y lupa, en un solo renglón (${JSON.stringify(orden)})`);
+          }
           const total = await p.locator('.site-head .nav a').count();
           if (!total) falla(D, `${donde}: no hay menú en el encabezado`);
           for (const m of malas) falla(D, `${donde}${y ? ', tras bajar' : ''}: en el menú, ${m}`);
