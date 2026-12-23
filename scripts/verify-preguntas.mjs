@@ -50,7 +50,19 @@ export async function estatico({ DIST, html, ids, falla }) {
     if (!h.includes('data-preguntas-dialogo')) falla(ruta, 'falta la ventana de Preguntas rápidas');
     else if (!textoDe(h).includes(AVISOS[i])) falla(ruta, `la ventana de Preguntas rápidas no dice «${AVISOS[i]}»`);
     else if (!new RegExp(`<dialog class="pr-dialogo"[^>]*lang="${i === 'en' ? 'en-US' : 'es'}"`).test(h)) falla(ruta, 'la ventana de Preguntas rápidas no está en el idioma de la página');
-    if (!new RegExp(`<footer[\\s\\S]*<a href="[^"]*${RUTA_PREGUNTAS[i]}" data-preguntas-abrir>[\\s\\S]*</footer>`).test(h)) falla(ruta, `el pie no lleva a Preguntas rápidas (${RUTA_PREGUNTAS[i]})`);
+    if (!new RegExp(`<footer[\\s\\S]*<a href="[^"]*${RUTA_PREGUNTAS[i]}" data-preguntas-abrir>[\\s\\S]*</footer>`).test(h)) falla(ruta, `el pie no lleva a Preguntas rápidas (${RUTA_PREGUNTAS[i]})`);    // Botón flotante: escondido de inicio (el script lo muestra), lleva a la página de su idioma sin JavaScript,
+    // nombre completo para el lector de pantalla con el texto visible dentro, y nunca «IA».
+    const fl = (h.match(/<a [^>]*data-preguntas-flotante[^>]*>[\s\S]*?<\/a>/) || [])[0];
+    if (!fl) falla(ruta, 'falta el botón flotante «Preguntas»');
+    else {
+      if (!/\shidden[\s>]/.test(fl.slice(0, fl.indexOf('>') + 1))) falla(ruta, 'el botón flotante debe salir escondido (hidden); lo muestra el script al bajar');
+      if (!new RegExp(`href="[^"]*${RUTA_PREGUNTAS[i]}"`).test(fl)) falla(ruta, `el botón flotante no lleva a ${RUTA_PREGUNTAS[i]}`);
+      const nombre = (fl.match(/aria-label="([^"]*)"/) || [])[1] ?? '';
+      const visible = textoDe(fl);
+      if (nombre !== (i === 'en' ? NOMBRE_EN : NOMBRE)) falla(ruta, `el botón flotante debe llamarse «${i === 'en' ? NOMBRE_EN : NOMBRE}» para el lector de pantalla`);
+      if (!visible || !nombre.toLowerCase().includes(visible.toLowerCase())) falla(ruta, `el texto visible del botón flotante («${visible}») no está dentro de su nombre («${nombre}»)`);
+      if (/\b(IA|AI)\b/.test(visible + ' ' + nombre)) falla(ruta, 'el botón flotante no puede decir «IA» mientras sean reglas fijas');
+    }
   }
   // El acceso bajo los perfiles es el cierre de bloque de «¿Qué te trae por aquí?» (src/components.mjs, cierre()), en los dos idiomas.
   for (const portada of ['/', '/en/']) {
@@ -401,6 +413,63 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
   }
   for (const e of errores) falla(DONDE, `error en consola: ${e.slice(0, 200)}`);
   await ctx.close();
+
+  // 2c. Botón flotante y ventana a pantalla completa (Andrés, 23 de diciembre de 2026), en escritorio y celular.
+  //     Sale al pasar la primera pantalla, abre la ventana con teclado, la ventana ocupa toda la pantalla con «Cerrar»
+  //     arriba, Esc regresa el foco al botón, no tapa el pie al final, no se imprime y no sale en /preguntas/.
+  for (const [nombre, vista] of [['escritorio', { width: 1280, height: 900 }], ['celular', { width: 360, height: 640 }]]) {
+    const cf = await browser.newContext({ viewport: vista, reducedMotion: 'reduce' });
+    const pf = await cf.newPage();
+    pf.setDefaultTimeout(5000);
+    const donde = `Botón flotante en ${nombre}`;
+    try {
+      await pf.goto(base + '/portfolio/');
+      const F = '[data-preguntas-flotante]';
+      if (await pf.isVisible(F)) falla(donde, 'se ve en la primera pantalla; debe salir al bajar');
+      await pf.evaluate(() => window.scrollTo(0, window.innerHeight));
+      await pf.waitForSelector(F, { state: 'visible' }).catch(() => falla(donde, 'no aparece al bajar'));
+      const caja = await pf.locator(F).boundingBox();
+      if (!caja || caja.width < 44 || caja.height < 44) falla(donde, 'mide menos de 44 × 44 px');
+      else if (caja.x + caja.width > vista.width + 0.5) falla(donde, 'se sale de la pantalla');
+      if ((await pf.getAttribute(F, 'role')) !== 'button' || (await pf.getAttribute(F, 'aria-haspopup')) !== 'dialog') falla(donde, 'no anuncia que abre una ventana (role="button", aria-haspopup="dialog")');
+      const ax = await new AxeBuilder({ page: pf }).include(F).withTags([...TAGS, 'wcag22aa']).analyze();
+      for (const v of ax.violations) falla(donde, `axe: ${v.id} (${v.help})`);
+      await pf.focus(F);
+      await pf.keyboard.press('Enter');
+      await pf.waitForSelector(D + ' .pr-panel[data-listo]').catch(() => falla(donde, 'Enter no abre la ventana'));
+      const v = await pf.evaluate((s) => {
+        const d = document.querySelector(s).getBoundingClientRect();
+        const c = document.querySelector(s + ' .pr-cab [data-pr-cerrar]');
+        const r = c && c.getBoundingClientRect();
+        return { ancho: d.width, alto: d.height, cerrar: !!r && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth };
+      }, D);
+      if (Math.abs(v.ancho - vista.width) > 1 || Math.abs(v.alto - vista.height) > 1) falla(donde, `la ventana no ocupa la pantalla (${Math.round(v.ancho)} × ${Math.round(v.alto)})`);
+      if (!v.cerrar) falla(donde, '«Cerrar» no está arriba y a la vista');
+      await pf.keyboard.press('Escape');
+      if (!(await pf.evaluate(() => document.activeElement?.matches('[data-preguntas-flotante]')))) falla(donde, 'al cerrar, el foco no vuelve al botón');
+      // Al final de la página no tapa ningún enlace del pie
+      await pf.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await pf.waitForTimeout(100);
+      const tapa = await pf.evaluate((f) => {
+        const b = document.querySelector(f).getBoundingClientRect();
+        return [...document.querySelectorAll('footer a, footer button')].filter((a) => {
+          const r = a.getBoundingClientRect();
+          return r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
+        }).map((a) => a.textContent.trim());
+      }, F);
+      if (tapa.length) falla(donde, `al final de la página tapa «${tapa[0]}»`);
+      await pf.emulateMedia({ media: 'print' });
+      if (await pf.isVisible(F)) falla(donde, 'sale al imprimir');
+      await pf.emulateMedia({ media: 'screen' });
+      await pf.goto(base + '/preguntas/');
+      await pf.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await pf.waitForTimeout(100);
+      if (await pf.isVisible(F)) falla(`${donde}, /preguntas/`, 'sale en /preguntas/, donde el panel ya está en la página');
+    } catch (e) {
+      falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+    }
+    await cf.close();
+  }
 
   // 3. Sin JavaScript: la página muestra todas las respuestas y esconde el panel, que no funcionaría
   const ctxSin = await browser.newContext({ javaScriptEnabled: false });

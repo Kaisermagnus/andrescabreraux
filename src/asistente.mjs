@@ -419,6 +419,9 @@ export function datosDelAsistente({ perfiles, preguntas, reglas, i = 'es' }) {
 
 // ---------- Marcado ----------
 
+const FLOTANTE = { es: 'Preguntas', en: 'Questions' };
+const EQUIS = '<svg aria-hidden="true" class="pr-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>';
+const BURBUJA = '<svg aria-hidden="true" class="pr-burbuja" viewBox="0 0 20 20"><path d="M4 3.5h12a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9.5L5.5 17.5v-3H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 7.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="12.2" r="1" fill="currentColor"/></svg>';
 const TP = {
   es: { log: 'Conversación', perfiles: '¿Qué te trae por aquí?', escribe: 'Escribe tu pregunta', ejemplo: 'Por ejemplo: ¿habla inglés?', preguntar: 'Preguntar', todas: 'Ver todas las preguntas', cerrar: 'Cerrar' },
   en: { log: 'Conversation', perfiles: 'What brings you here?', escribe: 'Type your question', ejemplo: 'For example: does he speak English?', preguntar: 'Ask', todas: 'See all questions', cerrar: 'Close' },
@@ -454,16 +457,27 @@ export function panelPreguntas(pre, { enPagina = false, i = 'es' } = {}) {
 export const dialogoPreguntas = (i = 'es') => `<dialog class="pr-dialogo" aria-labelledby="pd-t" aria-describedby="pd-aviso" data-preguntas-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
 <div class="pr-caja" data-nosnippet>
   <div class="pr-cab">
-    <h2 class="pr-t" id="pd-t">${NOMBRES[i]}</h2>
-    <p class="pr-aviso" id="pd-aviso">${esc(AVISOS[i])}</p>
+    <div class="pr-cab-txt">
+      <h2 class="pr-t" id="pd-t">${NOMBRES[i]}</h2>
+      <p class="pr-aviso" id="pd-aviso">${esc(AVISOS[i])}</p>
+    </div>
+    <button type="button" class="pr-cerrar" data-pr-cerrar>${EQUIS}${TP[i].cerrar}</button>
   </div>
   ${panelPreguntas('pd', { i })}
   <div class="pr-pie">
     <a href="${RUTA_PREGUNTAS[i]}">${TP[i].todas}</a>
-    <button type="button" class="bd-cerrar" data-pr-cerrar>${TP[i].cerrar}</button>
   </div>
 </div>
 </dialog>`;
+
+/**
+ * Botón flotante «Preguntas» (Andrés, 20 y 23 de diciembre de 2026): fijo abajo a la derecha, acompaña al bajar y abre
+ * la ventana a pantalla completa. Sale escondido: el bloque 6 de src/js/sitio.js lo muestra al pasar la primera pantalla,
+ * solo si la ventana funciona y nunca en /preguntas/. Sin JavaScript no aparece (queda el enlace del pie).
+ * Texto corto visible y nombre completo para el lector de pantalla: «Preguntas» va dentro de «Preguntas rápidas».
+ * Nunca dice «IA» mientras sean reglas fijas.
+ */
+export const botonPreguntas = (i = 'es') => `<a href="${RUTA_PREGUNTAS[i]}" class="pr-flotante" aria-label="${NOMBRES[i]}" data-preguntas-abrir data-preguntas-flotante data-nosnippet hidden lang="${i === 'en' ? 'en-US' : 'es'}">${BURBUJA}<span>${FLOTANTE[i]}</span></a>`;
 
 /** Enlace que abre la ventana. Sin JavaScript lleva a la página con todas las respuestas, en el idioma de la página. */
 export const enlacePreguntas = (texto, i = 'es') => `<a href="${RUTA_PREGUNTAS[i]}" data-preguntas-abrir>${texto ?? NOMBRES[i]}</a>`;

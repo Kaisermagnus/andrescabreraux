@@ -1593,6 +1593,42 @@
       a.addEventListener('pointerenter', function () { cargarBanco().catch(function () {}); });
       a.addEventListener('focus', function () { cargarBanco().catch(function () {}); });
     });
+    iniciarFlotante(enDialogo && !enPagina);
+  }
+
+  // Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Sale al pasar la primera pantalla, para no tapar lo
+  // que se ve al llegar (el CV y los casos de la portada), y desde ahí acompaña al bajar. Aparece y se va sin animación.
+  // En páginas cortas sale desde el inicio. Solo donde la ventana funciona: en /preguntas/ el panel ya está en la página.
+  function iniciarFlotante(funciona) {
+    var fl = document.querySelector('[data-preguntas-flotante]');
+    if (!fl || !funciona) return;
+    var raiz = document.documentElement;
+    var pendiente = false;
+    function decidir() {
+      pendiente = false;
+      var corta = raiz.scrollHeight <= window.innerHeight * 1.6;
+      var ver = corta || window.scrollY > window.innerHeight * 0.6;
+      if (fl.hidden === ver) fl.hidden = !ver;
+    }
+    window.addEventListener('scroll', function () {
+      if (pendiente) return;
+      pendiente = true;
+      window.requestAnimationFrame(decidir);
+    }, { passive: true });
+    window.addEventListener('resize', decidir);
+    // Con teclado, si el botón tapa algo pequeño recién enfocado, la página sube lo justo para dejarlo a la vista
+    // (WCAG 2.4.11). No usa scroll-padding-bottom: las tarjetas altas de la portada ya no cabrían bajo el encabezado.
+    document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (fl.hidden || t === fl || !t.getBoundingClientRect) return;
+      try { if (!t.matches(':focus-visible')) return; } catch (err) { return; }
+      var a = t.getBoundingClientRect();
+      var b = fl.getBoundingClientRect();
+      if (a.height > window.innerHeight / 3) return; // lo alto nunca queda tapado del todo
+      if (a.bottom > b.top - 8 && a.top < b.bottom && a.right > b.left && a.left < b.right) window.scrollBy(0, a.bottom - b.top + 16);
+    });
+    raiz.classList.add('con-flotante'); // deja aire al final de la página para que el botón no tape el pie
+    decidir();
   }
 
   // Índice de cada caso. La sección activa es la última cuyo inicio ya pasó la línea de lectura.
