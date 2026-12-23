@@ -88,7 +88,9 @@ export const FUERA = [
 // Recomendaciones de LinkedIn (src/recomendaciones.mjs), todas en español: las que se escribieron en inglés van
 // traducidas, fieles al original y sin marca (Andrés, 21 de diciembre de 2026). Si el texto es corto va completo; si es
 // largo, se destaca una frase textual y la completa queda en «Leer la recomendación completa». Las de 2021 en adelante se
-// ven; las anteriores, en un desplegable, como los cargos antiguos del CV.
+// ven; las anteriores, en un desplegable, como los cargos antiguos del CV. Agrupadas por año, con el año como título y no
+// en cada tarjeta (Andrés, 23 de diciembre de 2026: «se ve muy feo… dice 2023, luego otra vez tal año; prefiero que se
+// separe»).
 const CORTA = 320;
 const anio = (r) => Number(r.fecha.slice(0, 4));
 const reco = (r) => {
@@ -98,7 +100,7 @@ const reco = (r) => {
   const cita = completa.length <= CORTA || !frase ? texto : [frase + (/[.!?]$/.test(frase) ? '' : '…')];
   return `<li><figure class="reco">
         <blockquote lang="es-MX">${cita.map((p, i, a) => `<p>${i === 0 ? '«' : ''}${esc(p)}${i === a.length - 1 ? '»' : ''}</p>`).join('')}</blockquote>
-        <figcaption>${pieReco(r, { anio: anio(r) })}</figcaption>${cita === texto ? '' : `
+        <figcaption>${pieReco(r)}</figcaption>${cita === texto ? '' : `
         <details class="reco-mas"><summary>Leer la recomendación completa<span class="vh"> de ${esc(r.nombre)}</span></summary><div lang="es-MX">${texto.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`}
       </figure></li>`;
 };
@@ -106,6 +108,11 @@ const RECIENTES = RECOMENDACIONES.filter((r) => anio(r) >= 2021);
 const ANTERIORES = RECOMENDACIONES.filter((r) => anio(r) < 2021);
 const DESDE = Math.min(...RECOMENDACIONES.map(anio));
 const HASTA = Math.max(...RECOMENDACIONES.map(anio));
+// Un título por año, del más reciente al más antiguo; dentro de cada año, en el orden de src/recomendaciones.mjs.
+const porAnio = (lista) => [...new Set(lista.map(anio))].sort((a, b) => b - a).map((a) => `<h3 class="recos-anio num">${a}</h3>
+    <ul class="recos">
+      ${lista.filter((r) => anio(r) === a).map(reco).join('\n      ')}
+    </ul>`).join('\n    ');
 
 const grupo = ([t, items]) => `<div><h3>${t}</h3><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
 
@@ -193,13 +200,9 @@ const body = `
 <section aria-labelledby="h-recomendaciones" class="sec" id="recomendaciones">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-recomendaciones">Lo que dicen de mí</h2><p class="sec-bajada">${RECOMENDACIONES.length} recomendaciones de LinkedIn, de ${DESDE} a ${HASTA}.</p></hgroup>
   <div>
-    <ul class="recos">
-      ${RECIENTES.map(reco).join('\n      ')}
-    </ul>
+    ${porAnio(RECIENTES)}
     <details class="antes recos-antes"><summary>Ver ${ANTERIORES.length} más, de ${DESDE} a ${Math.max(...ANTERIORES.map(anio))}</summary>
-    <ul class="recos">
-      ${ANTERIORES.map(reco).join('\n      ')}
-    </ul>
+    ${porAnio(ANTERIORES)}
     </details>
     <p class="ver-todos"><a href="${site.linkedin}">Verlas en LinkedIn</a></p>
   </div>

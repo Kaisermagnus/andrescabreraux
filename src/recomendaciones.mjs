@@ -118,7 +118,8 @@ export const RECOMENDACIONES = [
     fecha: "2021-07",
     idioma: "en",
     publicos: [
-      "contratacion"
+      "contratacion",
+      "mentoria"
     ],
     frase: "You can trust that he always has an opinion to find a solution in all the projects that he participates.",
     texto: [
