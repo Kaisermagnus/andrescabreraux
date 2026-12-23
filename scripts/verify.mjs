@@ -1349,6 +1349,7 @@ if (BROWSER) {
       const ctx3 = await browser.newContext({ viewport: { width: 390, height: 664 }, locale, reducedMotion: 'reduce' });
       const p3 = await ctx3.newPage();
       await p3.goto(base + inicio);
+      await p3.evaluate(() => document.fonts.ready);
       const renglones = await p3.evaluate(() => [...document.querySelectorAll('.hero-reco-cita')].map((c) => {
         const p = c.querySelector('blockquote p');
         return [c.querySelector('figcaption b')?.textContent.trim(), Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))];

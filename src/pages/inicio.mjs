@@ -51,15 +51,15 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Tobias, Kay Johnson y Pedro Pérez Islas), luego el resto. Valeria pasó al hero y, como nadie se repite (Andrés: «no
 // repetir»), en «Recomendaciones profesionales» la reemplaza Martha Navarro para Mentoría. Son todas menos esas tres.
 // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre» y que llenen el espacio, como la de
-// Pedro): en celular de 375 a 430 px cada fragmento ocupa tres renglones, con el tercero lleno hasta el 93 % como máximo
-// para que otro navegador no lo pase a cuatro. Se recorta, no se reescribe: cada uno es textual. Eri Muñoz y Julio Gálvez
+// Pedro): en celular de 375 a 430 px cada fragmento ocupa tres renglones, y sigue en tres hasta 376 px de ancho, para que
+// otro navegador (o la integración continua, que pinta un poco más ancho) no lo pase a cuatro. Se recorta, no se reescribe: cada uno es textual. Eri Muñoz y Julio Gálvez
 // son cortas y no llenan tres renglones sin cortar a media idea. verify mide los tres renglones en 390 px.
 // Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
 // el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
 export const RECO_INICIO = [
   { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
-  { nombre: 'Sofia Ruiz', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario! Tuve la oportunidad de ser su mentoreada y no pude tener más suerte.', en: "Andrés is the epitome of an extraordinary mentor! I had the opportunity to be his mentee and I couldn't be any luckier" },
-  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo en el que se encuentra', en: 'Besides his great work as a mentor, Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
+  { nombre: 'Sofia Ruiz', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario! Tuve la oportunidad de ser su mentoreada', en: "Andrés is the epitome of an extraordinary mentor! I had the opportunity to be his mentee and I couldn't be any luckier" },
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo en el que se encuentra', en: 'Besides his great work as a mentor, Andrés is a passionate UX researcher, willing to listen to ideas and to contribute' },
   { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
   { nombre: 'Fernanda Tafoya', es: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX, y su presencia tuvo un impacto positivo', en: 'He brings integrity and intelligence to his SEO and UX research work and his overall presence had a positive impact' },
   { nombre: 'Fernando Barradas', es: 'Andrés es un verdadero jugador de equipo; su actitud para cooperar y trabajar con nuevos integrantes es muy buena.', en: 'Andres is a real team player, his attitude towards cooperating and working with new members is very good.' },
@@ -67,7 +67,7 @@ export const RECO_INICIO = [
   { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
   { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
   { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
-  { nombre: 'Claudia Berenice Becerra Mascot', es: 'Andrés estuvo a mi cargo como responsable de SEO/SEM/SMM y se mostró siempre muy proactivo y en crecimiento constante.', en: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive' },
+  { nombre: 'Claudia Berenice Becerra Mascot', es: 'Andrés estuvo a mi cargo como responsable de SEO/SEM/SMM y se mostró siempre muy proactivo', en: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive' },
   { nombre: 'María Fernanda Sánchez', es: 'Muy buena actitud, sabe lo que hace, siempre está en constante aprendizaje y a la hora de explicarte algún proceso', en: 'Great attitude, he knows what he is doing, he is always learning, and when explaining a process he is always willing to help' },
   { nombre: 'Julio Gálvez', es: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades', en: 'Andrés is a good coworker, very dedicated and passionate about his work; always with a great attitude in every project.' },
   { nombre: 'Jose Luis Saucedo López', es: 'Andres es excelente ser humano y el compañero ideal en el trabajo, logrando sinergia con los compañeros', en: 'Andrés is an excellent human being and the ideal coworker, creating synergy with his colleagues by working excellently' },
