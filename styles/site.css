@@ -373,7 +373,6 @@ main:focus{outline:none}
    lo que la más larga y nada brinca al cambiar. Sin JavaScript solo se ve la primera (las demás llevan hidden). */
 .hero-reco-pila{display:grid}
 .hero-reco-cita{grid-area:1/1;margin:0;min-width:0}
-.hero-reco-cita[hidden]{display:none}
 .hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s-4);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
 .hero-reco-pausa{display:inline-flex;align-items:center;gap:6px;min-height:24px;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--ink-soft);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
 .hero-reco-pausa[hidden]{display:none}
@@ -393,7 +392,8 @@ main:focus{outline:none}
 /* La que no se ve queda oculta (también con «reducir movimiento», donde cambia al instante). El fundido, solo con
    movimiento: primero se va una y luego llega la otra (encimadas a la mitad se leerían las dos). Solo en pantalla: al
    imprimir queda la que esté a la vista. */
-@media screen{.hero-reco[data-recos-listo] .hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden}}
+/* Todas ocupan el mismo lugar desde que carga: el bloque mide lo de la más alta y no crece al empezar a rotar. */
+@media screen{.hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden}}
 @media screen and (prefers-reduced-motion:no-preference){
   .hero-reco[data-recos-listo] .hero-reco-cita{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear 0s}
   .hero-reco[data-recos-listo] .hero-reco-cita[aria-hidden="true"]{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear var(--t-recos,450ms)}
@@ -446,6 +446,9 @@ main:focus{outline:none}
 /* En celular (Andrés, 21 de diciembre de 2026): «Product Designer» en su renglón y debajo «en pagos y servicios
    financieros», en vez de partirse donde caiga. El ícono acompaña al primer renglón. En escritorio cabe en uno. */
 @media (max-width:560px){.hero-esp{display:block}.hero-dato:first-child{align-items:flex-start}.hero-dato:first-child>svg{margin-top:.2em}}
+/* Andrés, 23 de diciembre de 2026, en celular: del borde del encabezado al ícono de «Product Designer», el mismo espacio
+   que del borde de la pantalla al ícono (--gutter, 20 px). El ícono baja .2em (3 px) dentro de su renglón; por eso se restan. */
+@media (max-width:560px){.hero{padding-top:calc(var(--gutter) - 3px)}}
 @media (max-width:560px){.hero-role{margin-bottom:var(--s-4)}.titular,.hero-reco{margin-bottom:var(--s-5)}.hero-reco blockquote p{font-size:17px}}
 
 /* Barra de lectura: cuánto falta del caso. Decorativa: el lector de pantalla no la anuncia */

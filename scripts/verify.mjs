@@ -1159,10 +1159,10 @@ if (BROWSER) {
         // escribió y sin repetir a nadie de «Recomendaciones profesionales».
         const nombres = hero.reco.citas.map((c) => c.nombre);
         if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
-        // Orden (Andrés, 21 de diciembre de 2026): primero las 6 que más pesan y luego el resto, que son todas menos las de
-        // «Recomendaciones profesionales». Así cada versión muestra las 18 en su idioma entre el inicio y esa sección.
-        const SEIS = ['Kay Johnson', 'Sofia Ruiz', 'Fernando Barradas', 'Carla Gutiérrez', 'Alejandra Velásquez', 'Pedro Pérez Islas'];
-        if (nombres.slice(0, 6).join() !== SEIS.join()) falla('Portada', `el inicio debe empezar con ${SEIS.join(', ')} y empieza con ${nombres.slice(0, 6).join(', ')}`);
+        // Orden (Andrés, 23 de diciembre de 2026): primero las nueve que nombró, en su orden, y luego el resto, que son todas
+        // menos las de «Recomendaciones profesionales». Así cada versión muestra las 18 en su idioma entre el inicio y esa sección.
+        const PRIMERAS = ['Valeria Pérez Meraz', 'Sofia Ruiz', 'Carla Gutiérrez', 'Eri Muñoz', 'Fernanda Tafoya', 'Fernando Barradas', 'Kimberly Tobias', 'Kay Johnson', 'Pedro Pérez Islas'];
+        if (nombres.slice(0, PRIMERAS.length).join() !== PRIMERAS.join()) falla('Portada', `el inicio debe empezar con ${PRIMERAS.join(', ')} y empieza con ${nombres.slice(0, PRIMERAS.length).join(', ')}`);
         if (nombres.length + hero.reco.profesionales.length !== RECOMENDACIONES.length) falla('Portada', `entre el inicio (${nombres.length}) y «Recomendaciones profesionales» (${hero.reco.profesionales.length}) deben estar las ${RECOMENDACIONES.length} recomendaciones`);
         if (new Set(nombres).size !== nombres.length) falla('Portada', `el inicio repite una recomendación (${nombres.join(', ')})`);
         for (const c of hero.reco.citas) {
@@ -1170,7 +1170,7 @@ if (BROWSER) {
           const cita = c.cita?.replace(/^[«\u201c]|[»\u201d]$/g, '').replace(/…$/, '');
           if (!r) { falla('Portada', `la recomendación del inicio es de «${c.nombre}», que no está en src/recomendaciones.mjs`); continue; }
           // En el idioma de la página: textual en el original o en su traducción (Andrés, 21 de diciembre de 2026).
-          if (!cita || !textoEn(r, inicio === '/' ? 'es' : 'en').some((p) => p.includes(cita))) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual en el idioma de la página: dice «${cita}»`);
+          if (!cita || !textoEn(r, inicio === '/' ? 'es' : 'en').join(' ').includes(cita)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual en el idioma de la página: dice «${cita}»`);
           // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan», como en «Recomendaciones profesionales».
           if (r.empresa && !c.pie.includes(r.empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${r.empresa})`);
           if (hero.reco.profesionales.includes(c.nombre)) falla('Portada', `${c.nombre} está en el inicio y en «Recomendaciones profesionales»: no se repite`);
@@ -1284,9 +1284,10 @@ if (BROWSER) {
           total: citas.length,
           nombres: citas.map((c) => c.querySelector('figcaption b')?.textContent.trim()),
           alto: Math.round(caja.querySelector('.hero-reco-pila').getBoundingClientRect().height),
-          // Alto propio de cada frase con su pie (sin el estirado de la pila): si la primera no es la más alta, el bloque
-          // crece en cuanto empieza a rotar.
-          altos: citas.map((c) => Math.round([...c.children].reduce((t, h) => t + h.getBoundingClientRect().height, 0))),
+          // Alto propio de cada frase con su pie (sin el estirado de la pila): el bloque debe medir lo de la más alta desde
+          // que carga, para no crecer al empezar a rotar.
+          altos: citas.map((c) => Math.round(c.lastElementChild.getBoundingClientRect().bottom - c.firstElementChild.getBoundingClientRect().top)),
+          ocultas: citas.filter((c) => c.hidden).length,
           boton: b && !b.hidden ? { nombre: b.textContent.replace(/\s+/g, ' ').trim(), visible: b.querySelector('[data-recos-texto]')?.textContent.trim() } : null,
           fundido: /\b(opacity|all)\b/.test(cs.transitionProperty) && cs.transitionDuration.split(',').some((d) => parseFloat(d) > 0),
         };
@@ -1301,7 +1302,9 @@ if (BROWSER) {
         if (e0.fuera !== e0.total - 1) falla('las recomendaciones que no se ven siguen al alcance del lector de pantalla o del teclado (faltan aria-hidden e inert)');
         if (!e0.boton) falla('las recomendaciones cambian solas y no hay botón para pausarlas (WCAG 2.2.2)');
         else if (e0.boton.visible !== pausar || !e0.boton.nombre.startsWith(pausar)) falla(`el botón de pausa debe decir «${pausar}» y su nombre empezar igual (dice «${e0.boton.visible}», nombre «${e0.boton.nombre}»)`);
-        if (Math.max(...e0.altos) > e0.altos[0] + 1) falla(`la primera recomendación no es la más larga (${e0.altos.join(', ')} px): el bloque crece al empezar a rotar; pon primero la más larga`);
+        // Todas ocupan el mismo lugar desde que carga: el bloque mide lo de la más alta y no crece al empezar a rotar.
+        if (e0.ocultas) falla(`${e0.ocultas} recomendaciones del inicio llevan hidden: así no ocupan su lugar al cargar y el bloque crece al empezar a rotar; usa aria-hidden e inert`);
+        if (Math.abs(e0.alto - Math.max(...e0.altos)) > 1) falla(`el bloque de recomendaciones mide ${e0.alto} px y la más alta ${Math.max(...e0.altos)} px: debe reservar el alto de la más alta desde que carga`);
         if (!e0.fundido) falla('las recomendaciones cambian de golpe: deben desvanecerse (transición de opacidad)');
         await pr.clock.runFor(7000);
         if ((await estado()).vistas.join() !== primera) falla('las recomendaciones cambian antes de 8 segundos (deben empezar después de que el verbo se detiene)');
@@ -1337,6 +1340,22 @@ if (BROWSER) {
         if (e0.total === 3 && (await estado()).vistas.join() !== primera) falla('al terminar la vuelta no regresan a la primera recomendación');
       }
       await ctxR.close();
+    }
+
+    // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre»): en un celular de 390 px cada
+    // fragmento del inicio ocupa tres renglones, en español y en inglés. Cuatro empujarían el botón bajo el pliegue y dos
+    // dejarían un hueco (el bloque mide lo de la más alta).
+    for (const [inicio, PORTADA, locale] of [['/', 'Portada', 'es-MX'], ['/en/', 'Portada en inglés', 'en-US']]) {
+      const ctx3 = await browser.newContext({ viewport: { width: 390, height: 664 }, locale, reducedMotion: 'reduce' });
+      const p3 = await ctx3.newPage();
+      await p3.goto(base + inicio);
+      const renglones = await p3.evaluate(() => [...document.querySelectorAll('.hero-reco-cita')].map((c) => {
+        const p = c.querySelector('blockquote p');
+        return [c.querySelector('figcaption b')?.textContent.trim(), Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))];
+      }));
+      const fuera = renglones.filter(([, n]) => n !== 3);
+      if (fuera.length) errores.push(`${PORTADA}: en celular (390 px) cada recomendación del inicio debe ocupar tres renglones: ${fuera.map(([q, n]) => `${q} ocupa ${n}`).join(', ')}`);
+      await ctx3.close();
     }
 
     // Anterior y siguiente (Andrés, 23 de diciembre de 2026: «que uno pudiera hacer hacia adelante o atrás las

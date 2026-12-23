@@ -427,7 +427,6 @@
     var rota = !sinMovimiento();
     var actual = 0, pausado = false, encima = false, foco = false, visible = true, reloj = null, llegada = null;
     cada(citas, function (c, n) {
-      c.hidden = false;
       if (n) { c.setAttribute('aria-hidden', 'true'); c.inert = true; }
     });
     caja.setAttribute('data-recos-listo', '');
