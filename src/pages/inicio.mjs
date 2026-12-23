@@ -37,55 +37,67 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // profesionales». Es la empresa de esa persona, no un empleador de Andrés. verify revisa que cada frase sea textual.
 // Nunca la misma persona que en «Recomendaciones profesionales» (más abajo en la portada): el build se detiene si se repite.
 // Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un desvanecimiento». Cambian solas
-// cada 10 segundos (src/js/sitio.js, iniciarRecos) con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
-// con el foco dentro y no cambian si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
+// cada 8 segundos (src/js/sitio.js, iniciarRecos; Andrés, 23 de diciembre de 2026: «en vez de 10 segundos mejor 8») con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
+// con el foco dentro y no cambian solas si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
+// Andrés, 23 de diciembre de 2026: flechas para ir a la anterior o a la siguiente (también con «reducir movimiento»,
+// donde el cambio es al instante) y deslizar en pantallas táctiles.
 // Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla no había acceso a
 // una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo ni teléfono.
 // Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
 // 21 de diciembre de 2026; src/recomendaciones.mjs, TRADUCCIONES). Cada frase es un fragmento textual del texto en ese
 // idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
-// Orden (Andrés, 21 de diciembre de 2026): primero las 6 que más pesan (Kay Johnson, Sofia Ruiz, Fernando Barradas,
-// Carla Gutiérrez de Hey Banco, Alejandra Velásquez de Coppel y Pedro Pérez Islas), luego el resto. Son todas menos las
-// tres de «Recomendaciones profesionales», que no se repiten. El mismo orden en los dos idiomas.
-// La primera es la más larga: todas se apilan en el mismo lugar y el bloque no cambia de alto al empezar a rotar (verify
-// lo revisa).
+// Orden (Andrés, 23 de diciembre de 2026, por voz: «si me interesa que estén en el hero…»): primero las nueve que nombró,
+// en su orden (Valeria Pérez Meraz, Sofia Ruiz, Carla Gutiérrez, Eri Muñoz, Fernanda Tafoya, Fernando Barradas, Kimberly
+// Tobias, Kay Johnson y Pedro Pérez Islas), luego el resto. Valeria pasó al hero y, como nadie se repite (Andrés: «no
+// repetir»), en «Recomendaciones profesionales» la reemplaza Martha Navarro para Mentoría. Son todas menos esas tres.
+// Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre» y que llenen el espacio, como la de
+// Pedro): en celular de 375 a 430 px cada fragmento ocupa tres renglones, y sigue en tres hasta 376 px de ancho, para que
+// otro navegador (o la integración continua, que pinta un poco más ancho) no lo pase a cuatro. Se recorta, no se reescribe: cada uno es textual. Eri Muñoz y Julio Gálvez
+// son cortas y no llenan tres renglones sin cortar a media idea. verify mide los tres renglones en 390 px.
+// Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
+// el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
 export const RECO_INICIO = [
-  { nombre: 'Kay Johnson', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido' },
-  { nombre: 'Sofia Ruiz', en: 'Andrés is the epitome of an extraordinary mentor!', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario!' },
-  { nombre: 'Fernando Barradas', en: 'He is always willing to share his knowledge and teach others.', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros.' },
-  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
-  { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
-  { nombre: 'Pedro Pérez Islas', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.' },
-  { nombre: 'Fernanda Tafoya', en: 'He brings integrity and intelligence to his SEO and UX research work', es: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX' },
-  { nombre: 'Martha Navarro', en: 'You can trust that he always has an opinion to find a solution in all the projects that he participates.', es: 'Puedes confiar en que siempre tiene una opinión para encontrar una solución' },
+  { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
+  { nombre: 'Sofia Ruiz', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario! Tuve la oportunidad de ser su mentoreada', en: "Andrés is the epitome of an extraordinary mentor! I had the opportunity to be his mentee and I couldn't be any luckier" },
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo en el que se encuentra', en: 'Besides his great work as a mentor, Andrés is a passionate UX researcher, willing to listen to ideas and to contribute' },
+  { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
+  { nombre: 'Fernanda Tafoya', es: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX, y su presencia tuvo un impacto positivo', en: 'He brings integrity and intelligence to his SEO and UX research work and his overall presence had a positive impact' },
+  { nombre: 'Fernando Barradas', es: 'Andrés es un verdadero jugador de equipo; su actitud para cooperar y trabajar con nuevos integrantes es muy buena.', en: 'Andres is a real team player, his attitude towards cooperating and working with new members is very good.' },
+  { nombre: 'Kimberly Tobias', es: 'Siempre está dispuesto a mejorar sus capacidades y a ayudar cuando se necesita. ¡Sin duda recomendaría trabajar con él!', en: 'He is always willing to improve his capabilities and help when needed. Would definitely recommend working with him!' },
+  { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
+  { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
+  { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
   { nombre: 'Claudia Berenice Becerra Mascot', es: 'Andrés estuvo a mi cargo como responsable de SEO/SEM/SMM y se mostró siempre muy proactivo', en: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive' },
-  { nombre: 'María Fernanda Sánchez', es: 'Muy buena actitud, sabe lo que hace, siempre está en constante aprendizaje', en: 'Great attitude, he knows what he is doing, he is always learning' },
-  { nombre: 'Kimberly Tobias', en: 'Andres is a very committed, self-driven, and proactive team member.', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo.' },
-  { nombre: 'Eri Muñoz', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!' },
-  { nombre: 'Julio Gálvez', es: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades', en: 'Andrés is a good coworker, very dedicated and passionate about his work' },
-  { nombre: 'Jose Luis Saucedo López', es: 'Andres es excelente ser humano y el compañero ideal en el trabajo', en: 'Andrés is an excellent human being and the ideal coworker' },
-  { nombre: 'Liliana Diaz', es: 'Es para mi un placer recomendar a Andrés como un profesional', en: 'It is my pleasure to recommend Andrés as a dedicated professional' },
+  { nombre: 'María Fernanda Sánchez', es: 'Muy buena actitud, sabe lo que hace, siempre está en constante aprendizaje y a la hora de explicarte algún proceso', en: 'Great attitude, he knows what he is doing, he is always learning, and when explaining a process he is always willing to help' },
+  { nombre: 'Julio Gálvez', es: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades', en: 'Andrés is a good coworker, very dedicated and passionate about his work; always with a great attitude in every project.' },
+  { nombre: 'Jose Luis Saucedo López', es: 'Andres es excelente ser humano y el compañero ideal en el trabajo, logrando sinergia con los compañeros', en: 'Andrés is an excellent human being and the ideal coworker, creating synergy with his colleagues by working excellently' },
+  { nombre: 'Liliana Diaz', es: 'Es para mi un placer recomendar a Andrés como un profesional dedicado, con entusiasmo y pasión por su trabajo.', en: 'It is my pleasure to recommend Andrés as a dedicated professional, with enthusiasm and passion for his work.' },
 ];
 function recoInicio(i) {
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
   const citas = RECO_INICIO.map(({ nombre, [i]: frase }, n) => {
     const r = RECOMENDACIONES.find((x) => x.nombre === nombre);
     if (!r || !frase) throw new Error(`Inicio: la recomendación de ${nombre} debe existir y tener frase en ${i}`);
-    if (!textoEn(r, i).some((p) => p.includes(frase))) throw new Error(`Inicio: la frase de ${nombre} no es textual en ${i}`);
+    // Textual en el texto completo: LinkedIn partió en renglones algunas frases (Liliana Diaz), así que se unen con un espacio.
+    if (!textoEn(r, i).join(' ').includes(frase)) throw new Error(`Inicio: la frase de ${nombre} no es textual en ${i}`);
     if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
-    return `<figure class="hero-reco-cita"${n ? ' hidden' : ''}>
+    return `<figure class="hero-reco-cita"${n ? ' aria-hidden="true" inert' : ''}>
           <blockquote><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
           <figcaption>${pieReco(r, { lang: r.idioma === i ? '' : r.idioma === 'en' ? 'en' : 'es-MX', pagina: i })}</figcaption>
         </figure>`;
   });
   const t = i === 'en'
-    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations` }
-    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones` };
+    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations`, ant: 'Previous recommendation', sig: 'Next recommendation' }
+    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
+  // Anterior y siguiente (Andrés, 23 de diciembre de 2026: «que uno pudiera hacer hacia adelante o atrás las
+  // recomendaciones»): flechas con nombre para el lector, el número de la que se ve y, en pantallas táctiles, deslizar.
+  const flecha = (dato, nombre, d) => `<button type="button" class="hero-reco-flecha" ${dato} aria-label="${nombre}"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="${d}"/></svg></button>`;
+  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
   return `<div class="hero-reco" role="group" aria-label="${t.grupo}" data-recos data-reanudar="${t.reanudar}" data-pausar="${t.pausar}">
         <div class="hero-reco-pila">
         ${citas.join('\n        ')}
         </div>
-        <p class="hero-reco-ctl"><button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
+        <p class="hero-reco-ctl">${nav}<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
       </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
@@ -194,7 +206,11 @@ const RECOS_PORTADA = [
     en: 'He understands the importance and empathy of delivering a better product or service to users, making a positive impact for the business, and making everything viable and understandable for developers and project managers.',
     es: 'Entiende la importancia y la empatía de entregar un mejor producto o servicio a los usuarios, de generar un impacto positivo para el negocio y de hacer que todo sea viable y comprensible para desarrolladores y project managers.' },
   { publico: 'consultoria', nombre: 'Melynna Torrez' },
-  { publico: 'mentoria', nombre: 'Valeria Pérez Meraz' },
+  // Mentoría: Martha Navarro desde el 23 de diciembre de 2026 (Valeria Pérez Meraz pasó al hero y nadie se repite; elección
+  // de Claude). Su frase habla de enseñar a quien quiere aprender. En inglés se corta antes de «or people they want to learn».
+  { publico: 'mentoria', nombre: 'Martha Navarro',
+    es: 'Siempre está abierto a aprender y a enseñar a todas las personas que tiene a su cargo o que quieren aprender.',
+    en: 'He is always open to learn and teach all the people that he has in charge' },
 ].map((x) => {
   const r = RECOMENDACIONES.find((y) => y.nombre === x.nombre);
   if (!r) throw new Error(`Portada: no hay recomendación de «${x.nombre}»`);
