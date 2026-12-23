@@ -758,10 +758,18 @@ main:focus{outline:none}
 .rol-co{text-wrap:balance}
 
 /* Preguntas rápidas: respuestas fijas por perfil (src/asistente.mjs). Ventana, panel y /preguntas/ */
-.pr-dialogo{width:min(620px,calc(100vw - 32px));max-width:none;max-height:min(86vh,760px);margin:7vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -30px rgba(16,26,30,.55);overflow:hidden}
-.pr-dialogo::backdrop{background:rgba(12,18,21,.5)}
-.pr-caja{display:flex;flex-direction:column;max-height:inherit}
-.pr-cab{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+/* A pantalla completa (Andrés, 21 y 23 de diciembre de 2026, al estilo de los asistentes de ayuda): la conversación ocupa
+   toda la pantalla y su contenido va en una columna de 760 px al centro. «Cerrar» arriba a la derecha, siempre a la vista. */
+.pr-dialogo{inset:0;box-sizing:border-box;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--surface);color:var(--ink);overflow:hidden}
+.pr-dialogo::backdrop{background:var(--surface)}
+.pr-caja{--pr-lado:max(16px,calc((100% - 760px) / 2));display:flex;flex-direction:column;height:100%}
+.pr-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px var(--pr-lado) 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.pr-cab-txt{min-width:0}
+.pr-cerrar{display:inline-flex;align-items:center;gap:6px;flex:none;box-sizing:border-box;min-height:40px;padding:0 12px 0 10px;font:600 14.5px/1 var(--font-sans);border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);cursor:pointer}
+.pr-cerrar:hover{background:var(--surface-2)}
+.pr-x{width:16px;height:16px;flex:none}
+.pr-caja .pr-log{padding-inline:var(--pr-lado)}
+.pr-caja .pr-opciones,.pr-caja .pr-form,.pr-caja .pr-pie{padding-inline:var(--pr-lado)}
 .pr-t{margin:0;font:600 18px/1.3 var(--font-sans);color:var(--ink)}
 .pr-aviso{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-mute)}
 .pr-panel[hidden]{display:none}
@@ -791,7 +799,6 @@ main:focus{outline:none}
 .pr-enviar:hover{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}
 .pr-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:14px}
 @media (max-width:560px){
-  .pr-dialogo{width:100%;max-height:100dvh;margin:0 auto auto;border-width:0 0 1px;border-radius:0 0 var(--r-l) var(--r-l)}
   .pr-msg{max-width:94%}
 }
 @media screen and (prefers-reduced-motion:no-preference){
@@ -812,7 +819,18 @@ main:focus{outline:none}
 .pr-faq-r p{margin:0;max-width:62ch}
 .pr-faq-r p+p{margin-top:6px}
 .pr-privado{margin-top:16px;font-size:14.5px;color:var(--ink-soft)}
-@media print{.pr-dialogo{display:none!important}}
+/* Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Ícono y texto, nunca solo ícono; sin sombra al pasar el
+   cursor (regla de las microinteracciones) y sin animación al aparecer. El halo del color del papel lo separa del texto. */
+@media screen{
+  .pr-flotante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:48px;padding:0 18px 0 14px;border:1px solid var(--ink);border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font:600 15px/1 var(--font-sans);text-decoration:none;box-shadow:0 0 0 3px var(--paper)}
+  .pr-flotante:focus-visible{outline-offset:4px}
+  .pr-burbuja{width:20px;height:20px;flex:none}
+  html.con-flotante body{padding-bottom:72px}
+}
+@media screen and (hover:hover){.pr-flotante:hover{background:var(--slate);border-color:var(--slate);color:var(--slate-ink)}}
+@media screen and (max-width:560px){.pr-flotante{padding:0 16px 0 12px;font-size:14.5px}}
+.pr-flotante[hidden]{display:none}
+@media print{.pr-dialogo,.pr-flotante{display:none!important}}
 
 /* Idioma (desde el 9 de diciembre de 2026): selector en el encabezado y aviso de una línea.
    El selector es un enlace al par de la página con el nombre del otro idioma en ese idioma, sin banderas.

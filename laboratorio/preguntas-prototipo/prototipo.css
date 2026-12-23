@@ -99,3 +99,18 @@
 .pp-moderacion[hidden]{display:none}
 .pp-mod-b{font:500 13.5px/1.2 var(--font-sans);padding:6px 10px;border:1px solid var(--control);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);cursor:pointer}
 .pp-mod-ayuda{color:var(--ink-soft)}
+
+/* Botón flotante de «Preguntas rápidas» (propuesta, solo en el prototipo) */
+@media screen{
+  .pp-flotante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:600 15px/1 var(--font-sans);cursor:pointer;box-shadow:0 0 0 3px var(--paper)}
+  .pp-flotante svg{width:20px;height:20px;flex:none}
+  .pp-flotante:focus-visible{outline:2.5px solid var(--slate);outline-offset:4px}
+  @media (hover:hover){.pp-flotante:hover{background:var(--slate);border-color:var(--slate)}}
+  html.pp-con-flotante{scroll-padding-bottom:88px}
+  html.pp-con-flotante body{padding-bottom:72px}
+}
+.pp-flotante[hidden]{display:none}
+@media screen and (max-width:560px){
+  .pp-flotante{padding:0 16px 0 12px;font-size:14.5px}
+}
+@media print{.pp-flotante{display:none!important}}

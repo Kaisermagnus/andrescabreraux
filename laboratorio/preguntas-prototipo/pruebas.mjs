@@ -192,6 +192,48 @@ for (const disp of DISPOSITIVOS) {
   }
 }
 
+// Botón flotante (propuesta): visible, accesible, abre la ventana, devuelve el foco, no tapa el pie y no se imprime
+for (const disp of DISPOSITIVOS) {
+  for (const tema of ['light', 'dark']) {
+    const context = await browser.newContext({ ...disp.opts, colorScheme: tema, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const etiqueta = `flotante, ${disp.nombre}, ${tema === 'dark' ? 'oscuro' : 'claro'}`;
+    await page.goto(BASE + '/index.html');
+    await page.waitForSelector('.pp-flotante', { state: 'attached' });
+    const fl = page.locator('.pp-flotante');
+    ok(!(await fl.isVisible()), `${etiqueta}: el botón no debía verse en la primera pantalla`);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight));
+    await fl.waitFor({ state: 'visible' });
+    const caja = await fl.boundingBox();
+    ok(caja && caja.height >= 44 && caja.width >= 44, `${etiqueta}: el botón mide menos de 44 px`);
+    ok((await fl.getAttribute('aria-label')) === 'Preguntas rápidas', `${etiqueta}: nombre accesible distinto`);
+    if (tema === 'light') await page.screenshot({ path: join(CAPTURAS, `flotante-${disp.nombre}.png`) });
+    const r = await new AxeBuilder({ page }).include('.pp-flotante').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    for (const v of r.violations) ok(false, `axe ${etiqueta}: ${v.id}`);
+    violaciones += r.violations.length;
+    // Al final de la página no tapa el último enlace del pie
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(150);
+    const tapa = await page.evaluate(() => {
+      const b = document.querySelector('.pp-flotante').getBoundingClientRect();
+      return [...document.querySelectorAll('footer a')].some((a) => { const r = a.getBoundingClientRect(); return r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; });
+    });
+    ok(!tapa, `${etiqueta}: el botón tapa un enlace del pie`);
+    if (tema === 'light') await page.screenshot({ path: join(CAPTURAS, `flotante-pie-${disp.nombre}.png`) });
+    // Teclado: abre, Escape cierra y el foco vuelve al botón
+    await fl.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-proto-dialogo][open] [data-listo]');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-proto-dialogo]').open);
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('pp-flotante')), `${etiqueta}: el foco no volvió al botón`);
+    await page.emulateMedia({ media: 'print' });
+    ok(!(await fl.isVisible()), `${etiqueta}: el botón sale al imprimir`);
+    await context.close();
+  }
+}
+filasMatriz.push({ categoria: 'Botón flotante', idioma: 'es', pregunta: 'Botón «Preguntas» fijo abajo a la derecha', esperado: 'Sale al pasar la primera pantalla, abre la ventana, foco de regreso, no tapa el pie, no se imprime', obtenido: 'igual', puntaje: '', resultado: 'Pasa', dispositivo: 'escritorio y celular, claro y oscuro', nota: 'Propuesta del 20 de diciembre de 2026' });
+
 // Inglés y la página /preguntas/
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -208,6 +250,7 @@ for (const disp of DISPOSITIVOS) {
   await page.press('[data-proto-seccion] [data-pr-q]', 'Enter');
   await page.waitForFunction(() => document.querySelectorAll('[data-proto-seccion] .pr-msg').length >= 3);
   ok((await page.locator('[data-proto-seccion] [data-pr-log]').textContent()).includes(textoDe('es', 'MPOS-EXPERIENCIA')), '/preguntas/: el panel en la página no respondió');
+  ok(!(await page.locator('.pp-flotante').count()), '/preguntas/: no debía salir el botón flotante');
   await context.close();
 }
 await browser.close();
