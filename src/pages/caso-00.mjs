@@ -43,7 +43,7 @@ const CARRILES_EN = new Map([
   ['Autoriza con su factor', 'Authorizes with their factor'], ['si falla, reintenta', 'if it fails, retries'],
   ['Envía la orden', 'Sends the order'], ['Comprobante', 'Receipt'],
   ['Ve el estado', 'Sees the status'], ['folio, clave y CEP', 'number, key and CEP'],
-  ['Liquida y emite el CEP', 'Settles and issues the CEP'], ['el CEP puede tardar', 'the CEP may take a while'],
+  ['Liquida la transferencia', 'Settles the transfer'], ['y emite el CEP tras el abono', 'issues the CEP once credited'],
   ['¿Existe la', 'Does the'], ['cuenta?', 'account exist?'],
   ['Reintegra el saldo', 'Restores the balance'], ['y avisa «Devuelta»', 'and reports “Returned”'],
   ['Termina', 'Ends'], ['ofrece CLABE', 'offers CLABE'],
@@ -85,13 +85,13 @@ const TRAZA = [
   {
     id: 'R-01', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 1 (Inicio)',
+      fuente: 'Guías v1.1, Etapa 1 (Inicio), pp. 8, 10 y 19',
       req: 'El acceso dice «Transferencias», está a la vista sin desplazar y siempre en el mismo lugar.',
       ca: 'Dado que abrí la app con sesión iniciada, cuando veo la pantalla principal, entonces «Transferencias» está visible sin desplazar y con ese texto exacto.',
       cp: 'Pantalla de 360 × 640 px. Verificar texto y posición en tres sesiones seguidas del comercio ficticio «Comercio Unicuenta».',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 1 (Start)',
+      fuente: 'Guidelines v1.1, Stage 1 (Start), pp. 8, 10 and 19',
       req: `The entry point reads ${TRANSF}, is visible without scrolling and is always in the same place.`,
       ca: `Given I opened the app while signed in, when I see the main screen, then ${TRANSF} is visible without scrolling and with that exact text.`,
       cp: `A 360 × 640 px screen. Check the text and position across three consecutive sessions of the fictional merchant “${UNICUENTA}”.`,
@@ -100,13 +100,13 @@ const TRAZA = [
   {
     id: 'R-02', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 1 (Inicio)',
+      fuente: 'Guías v1.1, Etapa 1 (Inicio), pp. 10 y 19',
       req: 'Si «Transferencias» se toca en el inicio de sesión, primero se autentica y luego pasa directo a la captura.',
       ca: 'Dado que no he iniciado sesión, cuando toco «Transferencias», entonces me autentico y llego a la captura sin pasar por la pantalla principal.',
       cp: 'Autenticación válida y autenticación fallida con reintento. Esperado: Etapa 2 en ambos casos, nunca la pantalla principal.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 1 (Start)',
+      fuente: 'Guidelines v1.1, Stage 1 (Start), pp. 10 and 19',
       req: `If ${TRANSF} is tapped on the sign-in screen, the app authenticates first and then goes straight to entry.`,
       ca: `Given I haven’t signed in, when I tap ${TRANSF}, then I authenticate and reach the entry screen without going through the main screen.`,
       cp: 'Valid authentication and failed authentication with a retry. Expected: Stage 2 in both cases, never the main screen.',
@@ -115,13 +115,13 @@ const TRAZA = [
   {
     id: 'R-03', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 3 (Revisión)',
+      fuente: 'Guías v1.1, Etapa 3 (Revisión), pp. 25 y 26',
       req: 'La revisión muestra los siete datos con su rótulo y permite corregir sin reiniciar.',
       ca: 'Dado que capturé beneficiario, monto y concepto, cuando corrijo el monto desde la revisión, entonces regreso a la revisión con lo demás intacto.',
       cp: 'Monto de $1,250.00 a $1,520.00. Esperado: beneficiario, cuenta enmascarada •••• 9038 y concepto sin cambio.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 3 (Review)',
+      fuente: 'Guidelines v1.1, Stage 3 (Review), pp. 25 and 26',
       req: 'The review shows the seven details with their labels and allows corrections without starting over.',
       ca: 'Given I entered the recipient, amount and payment description, when I correct the amount from the review, then I return to the review with everything else intact.',
       cp: 'Amount from $1,250.00 MXN to $1,520.00 MXN. Expected: recipient, masked account •••• 9038 and payment description unchanged.',
@@ -130,13 +130,13 @@ const TRAZA = [
   {
     id: 'R-04', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 3 (Revisión)',
+      fuente: 'Guías v1.1, Etapa 3 (Revisión), p. 26',
       req: 'La revisión tiene un elemento para cancelar.',
       ca: 'Dado que estoy en la revisión, cuando cancelo, entonces regreso al inicio y no sale dinero.',
       cp: 'Saldo de $31,409.11 antes y después. Esperado: sin folio de envío ni movimiento nuevo.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 3 (Review)',
+      fuente: 'Guidelines v1.1, Stage 3 (Review), p. 26',
       req: 'The review has an element to cancel.',
       ca: 'Given I’m on the review screen, when I cancel, then I return to the start and no money leaves.',
       cp: 'A balance of $31,409.11 MXN before and after. Expected: no transfer confirmation number and no new transaction.',
@@ -175,13 +175,13 @@ const TRAZA = [
   {
     id: 'R-07', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 4 (Notificación)',
+      fuente: 'Guías v1.1, Etapa 4 (Notificación), p. 28',
       req: 'En la notificación de envío, el monto es el dato más visible.',
       ca: 'Dado que la transferencia se envió, cuando veo la notificación, entonces el monto es el texto de mayor jerarquía de la pantalla.',
       cp: 'Monto de $1,234.56. Esperado: ningún otro texto de mayor tamaño o peso.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 4 (Notification)',
+      fuente: 'Guidelines v1.1, Stage 4 (Notification), p. 28',
       req: 'In the sent notification, the amount is the most visible detail.',
       ca: 'Given the transfer was sent, when I see the notification, then the amount is the highest-hierarchy text on the screen.',
       cp: 'An amount of $1,234.56 MXN. Expected: no other text is larger or heavier.',
@@ -205,16 +205,16 @@ const TRAZA = [
   {
     id: 'R-09', tag: 'mia',
     es: {
-      fuente: 'Sin requisito: decisión de diseño',
-      req: 'Si el celular del beneficiario no está registrado en Dimo, ofrecer CLABE en lugar de terminar el flujo.',
-      ca: 'Dado que capturé un celular que no está en Dimo, cuando el sistema responde, entonces puedo seguir con CLABE sin perder monto ni concepto.',
-      cp: 'Recorrido «Celular no registrado». Esperado: opción de CLABE con monto y concepto conservados.',
+      fuente: 'Guías v1.1, transferencia con celular, pp. 13, 22 y 33',
+      req: 'Si el celular del beneficiario no está en Dimo, la norma pide avisarlo; sin datos del beneficiario, «el flujo debe terminar». Ofrecer ahí mismo empezar otra transferencia con CLABE es decisión mía.',
+      ca: 'Dado que capturé un celular que no está en Dimo, cuando el sistema responde, entonces leo qué pasó y puedo empezar otra transferencia con CLABE sin regresar al inicio.',
+      cp: 'Recorrido «Celular no registrado». Esperado: aviso, fin de esa transferencia y botón para empezar otra con CLABE.',
     },
     en: {
-      fuente: 'No requirement: design decision',
-      req: 'If the recipient’s mobile number isn’t registered with Dimo, offer CLABE instead of ending the flow.',
-      ca: 'Given I entered a mobile number that isn’t in Dimo, when the system responds, then I can continue with CLABE without losing the amount or the payment description.',
-      cp: 'The “Mobile number not registered” journey. Expected: a CLABE option with the amount and payment description kept.',
+      fuente: 'Guidelines v1.1, transfer by mobile number, pp. 13, 22 and 33',
+      req: 'If the recipient’s mobile number isn’t in Dimo, the regulation asks the app to say so; without the recipient’s details, “<span lang="es-MX">el flujo debe terminar</span>” (the flow must end). Offering to start another transfer with CLABE right there is my decision.',
+      ca: 'Given I entered a mobile number that isn’t in Dimo, when the system responds, then I read what happened and can start another transfer with CLABE without going back to the start.',
+      cp: 'The “Mobile number not registered” journey. Expected: a notice, the end of that transfer and a button to start another with CLABE.',
     },
   },
 ];
@@ -239,8 +239,8 @@ const HISTORIAS = [
     es: { etapa: '1. Inicio', quiero: 'encontrar «Transferencias» siempre en el mismo lugar', para: 'transferir sin buscar, haya iniciado sesión o no' },
     en: { etapa: '1. Start', quiero: `find ${TRANSF} always in the same place`, para: 'transfer without searching, whether I’m signed in or not' } },
   { n: '02', reqs: ['R-09'],
-    es: { etapa: '2. Captura', quiero: 'elegir a quién transferir sin teclear de más', para: 'no perder el monto ni el concepto si un canal no responde' },
-    en: { etapa: '2. Entry', quiero: 'choose who to transfer to without extra typing', para: 'keep the amount and payment description if a channel doesn’t respond' } },
+    es: { etapa: '2. Captura', quiero: 'elegir a quién transferir sin teclear de más', para: 'poder pagarle aunque su celular no esté en Dimo' },
+    en: { etapa: '2. Entry', quiero: 'choose who to transfer to without extra typing', para: 'still pay them when their mobile number isn’t in Dimo' } },
   { n: '03', reqs: ['R-03', 'R-04', 'R-05'],
     es: { etapa: '3. Revisión', quiero: 'revisar los datos de mi transferencia antes de autorizarla', para: 'corregir un error sin empezar de nuevo y no mandar dinero a quien no es' },
     en: { etapa: '3. Review', quiero: 'review my transfer details before authorizing it', para: 'fix a mistake without starting over and avoid sending money to the wrong person' } },
@@ -438,7 +438,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
       <ul class="lab-casos" aria-labelledby="lab-casos">
         <li><span class="k ok" aria-hidden="true"></span><span>${t('Enviada<small>Camino feliz</small>', 'Sent<small>Happy path</small>')}</span></li>
         <li><span class="k err" aria-hidden="true"></span><span>${t('Corrige en la revisión<small>Error recuperable</small>', 'Corrects on the review screen<small>Recoverable error</small>')}</span></li>
-        <li><span class="k alt" aria-hidden="true"></span><span>${t('Celular no registrado en Dimo<small>Ruta alterna: sigue con CLABE</small>', 'Mobile number not registered in Dimo<small>Alternate path: continues with CLABE</small>')}</span></li>
+        <li><span class="k alt" aria-hidden="true"></span><span>${t('Celular no registrado en Dimo<small>Ruta alterna: ofrece CLABE</small>', 'Mobile number not registered in Dimo<small>Alternate path: offers CLABE</small>')}</span></li>
         <li><span class="k alt" aria-hidden="true"></span><span>${t('Comprobante pendiente<small>Ruta alterna: dice cuándo estará</small>', 'Receipt pending<small>Alternate path: says when it will be ready</small>')}</span></li>
         <li><span class="k fin" aria-hidden="true"></span><span>${t('Rechazada o cancelada<small>Salida del recorrido</small>', 'Rejected or canceled<small>Exit from the journey</small>')}</span></li>
       </ul>
@@ -546,8 +546,8 @@ ${filasTraza(i)}
     </table>
   </div>
   <p class="sim-note">${t(
-    `Páginas verificadas el ${conf('guias-verificacion-2', '16 de noviembre de 2026')} donde se indican. Las filas sin página se verifican contra el texto oficial antes de publicar.`,
-    `Page numbers verified on ${conf('guias-verificacion-2', 'November 16, 2026')} where shown. Rows without a page number are checked against the official text before publishing.`)}</p>
+    `Páginas verificadas en el texto oficial: las de R-05 y R-06, el ${conf('guias-verificacion-2', '16 de noviembre de 2026')}; las demás, el 23 de diciembre de 2026.`,
+    `Page numbers verified in the official text: those for R-05 and R-06, on ${conf('guias-verificacion-2', 'November 16, 2026')}; the rest, on December 23, 2026.`)}</p>
   ${pend('caso01-prd', t(
     'El PRD completo como documento propio, con tu plantilla: métricas de éxito, decisiones y validaciones abiertas, y los casos de prueba de HU-01, HU-02 y HU-04. La estructura de este caso ya la sigue.',
     'The full PRD as its own document, with your template: success metrics, open decisions and validations, and the test cases for US-01, US-02 and US-04. This case study already follows its structure.'), { lang: i })}
