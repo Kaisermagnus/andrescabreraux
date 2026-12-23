@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pend, conf, notaSimulado, avisoSimulacion } from '../components.mjs';
 import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso, loUsa, trCasos } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
+import { propuesta, GUIAS_PDF } from '../partials/propuesta.mjs';
 
 // El Caso 00 existe en español (/portfolio/guias-banxico/) y en inglés (/en/portfolio/banxico-guidelines/).
 // Cada texto va con su traducción al lado, t(español, inglés); marcado, ids y cifras son los mismos en las dos versiones
@@ -276,11 +277,11 @@ const cuerpo = (i) => {
   const MIA = tagHtml('mia', i);
   const TOC = [
     ['resumen', t('Resumen ejecutivo', 'Executive summary')],
+    ['boceto', t('La propuesta en bocetos', 'The proposal in wireframes')],
     ['como-empezo', t('El reto', 'The challenge')],
     ['prd', t('La norma, en un documento de requisitos', 'The regulation, as a requirements document')],
-    ['laboratorio', t('Flujo, bocetos y casos de uso', 'Flow, wireframes and use cases'), [
+    ['laboratorio', t('Flujo y casos de uso', 'Flow and use cases'), [
       ['carriles', t('Diagrama de flujo', 'Flow diagram')],
-      ['boceto', t('Bocetos', 'Wireframes')],
       ['captura', t('Reglas de cada campo', 'Field rules')],
       ['recorridos', t('Casos de uso', 'Use cases')],
     ]],
@@ -351,6 +352,19 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
   </section>
 `, '')}</section>
 
+<section class="block capitulo" id="boceto" aria-labelledby="h-boceto">
+  <p class="cap-k">${t('Las pantallas', 'The screens')}</p>
+  <h2 class="h2" id="h-boceto">${t('La propuesta en bocetos, pantalla por pantalla', 'The proposal in wireframes, screen by screen')}</h2>
+  ${partePrd('Bocetos', i)}
+  <p class="intro">${t(
+    `Son bocetos de baja fidelidad: importa qué aparece, en qué orden y con qué palabras; el diseño visual viene después. En verde, con la etiqueta ${NORMA}, lo que piden las Guías. En cobre, con ${MIA}, lo que propongo yo.`,
+    `These are low-fidelity wireframes: what matters is what appears, in what order and in which words; visual design comes later. In green, labeled ${NORMA}, what the Guidelines ask for. In copper, labeled ${MIA}, what I propose.`)}</p>
+  ${propuesta(i, (tag) => tagHtml(tag, i))}
+  <p class="boceto-foot">${t(
+    `Nombres, cuentas y montos son ficticios. Cada página citada se leyó en el <a href="${GUIAS_PDF}">texto oficial de las Guías v1.1</a> el 23 de diciembre de 2026.`,
+    `Names, accounts and amounts are fictional; amounts are in Mexican pesos (MXN). Every page cited was read in the <a href="${GUIAS_PDF}" hreflang="es">official text of the Guidelines v1.1 <span class="en-es">(in Spanish)</span></a> on December 23, 2026.`)}</p>
+</section>
+
 <section class="block capitulo" id="como-empezo" aria-labelledby="h-empezo">
   <p class="cap-k">${t('El reto', 'The challenge')}</p>
   <h2 class="h2" id="h-empezo">${t('Una fecha, cuatro etapas y ninguna excepción', 'One date, four stages and no exceptions')}</h2>
@@ -398,7 +412,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
 </section>
 
 <section class="block capitulo" id="laboratorio" aria-labelledby="h-lab">
-  <p class="cap-k">${t('Flujo, bocetos y casos de uso', 'Flow, wireframes and use cases')}</p>
+  <p class="cap-k">${t('Flujo y casos de uso', 'Flow and use cases')}</p>
   <h2 class="h2" id="h-lab">${t('Ver el flujo funcionando antes de escribir una sola historia', 'Seeing the flow work before writing a single story')}</h2>
   <p class="intro">${t(
     'Cada etapa del PRD se prueba con tres vistas del mismo recorrido, conectadas: el diagrama de flujo, el boceto y los casos de uso. Al elegir un caso, el flujo marca el camino, el boceto muestra la pantalla de cada paso y el caso dice qué debe pasar. Así se discute sobre algo que funciona, no sobre un párrafo.',
@@ -429,7 +443,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
         <li><span class="k fin" aria-hidden="true"></span><span>${t('Rechazada o cancelada<small>Salida del recorrido</small>', 'Rejected or canceled<small>Exit from the journey</small>')}</span></li>
       </ul>
     </div>
-    <figcaption>${t('Una etapa en tres vistas: quién actúa y qué decide, qué ve en cada paso y qué debe pasar en cada camino.', 'One stage in three views: who acts and what they decide, what they see at each step and what must happen on each path.')}</figcaption>
+    <figcaption>${t('Una etapa en tres vistas: quién actúa y qué decide, qué ve en cada paso y qué debe pasar en cada camino. Las pantallas están en <a href="#boceto">La propuesta en bocetos</a>.', 'One stage in three views: who acts and what they decide, what they see at each step and what must happen on each path. The screens are in <a href="#boceto">The proposal in wireframes</a>.')}</figcaption>
   </figure>
 
 <section class="sub" id="carriles" aria-labelledby="h-carriles">
@@ -449,44 +463,6 @@ ${t(carriles, carrilesEn(carriles))}
   </div>
   <p class="scroll-hint">${t('Desliza el diagrama hacia los lados para verlo completo.', 'Swipe the diagram sideways to see all of it.')}</p>
   <p class="boceto-foot">${t('Los grupos de campos del diagrama se detallan en <a href="#captura">Qué se captura y quién lo llena</a>.', 'The diagram’s field groups are detailed in <a href="#captura">What gets entered and who fills it in</a>.')}</p>
-</section>
-
-<section class="sub" id="boceto" aria-labelledby="h-boceto">
-  <h3 class="h3c" id="h-boceto">${t('El boceto de la Etapa 1', 'The Stage 1 wireframe')}</h3>
-  ${partePrd('Bocetos', i)}
-  <p class="intro">${t('Boceto de baja fidelidad de la Etapa 1. Cada número explica si el elemento lo exige la norma o lo decidí yo.', 'A low-fidelity wireframe of Stage 1. Each number explains whether the regulation requires the element or I decided it.')}</p>
-  <div class="stage-area">
-    <ol aria-label="${t('Etapas del flujo', 'Stages of the flow')}" class="flowstrip">
-      <li><span class="fs-step" aria-current="step"><b>${t('1. Inicio', '1. Start')}</b><span>${t('Toca «Transferencias»', `Taps ${TRANSF}`)}</span></span><p class="fs-sys">${t('Sistema: si viene del inicio de sesión, primero autentica', 'System: if coming from sign-in, it authenticates first')}</p></li>
-      <li><span class="fs-step"><b>${t('2. Captura', '2. Entry')}</b><span>${t('Ordenante, beneficiario y transferencia', 'Sender, recipient and transfer')}</span></span><p class="fs-sys">${t('Sistema: pone la cuenta origen y resuelve la institución', 'System: fills in the source account and resolves the institution')}</p></li>
-      <li><span class="fs-step"><b>${t('3. Revisión', '3. Review')}</b><span>${t('Siete datos; corrige o cancela', 'Seven details; corrects or cancels')}</span></span><p class="fs-sys">${t('Sistema: valida saldo, límites y seguridad; pide el factor', 'System: validates balance, limits and security; asks for the factor')}</p></li>
-      <li><span class="fs-step"><b>${t('4. Notificación', '4. Notification')}</b><span>${t('Estado, folio y comprobante', 'Status, confirmation number and receipt')}</span></span></li>
-      <li class="fs-end">${t('Termina en: <b>Abonada</b>', 'Ends in: <b>Credited</b>')}</li>
-    </ol>
-    <div class="phone" role="img" aria-label="${t('Boceto de la pantalla principal de la app: saldo disponible, botón Transferencias, botón Cobrar con QR y botón Movimientos.', 'Wireframe of the app’s main screen: available balance, the Transferencias (Transfers) button, a Collect with QR button and an Activity button.')}">
-      <div class="ph-bar"><span>15:23</span><span>${t('Agregador', 'Aggregator')}</span></div>
-      <div class="wf">
-        <div class="ph-top"><b>${t('Comercio Unicuenta', UNICUENTA)}</b><span class="ph-step">${t('1 de 4', '1 of 4')}</span></div>
-        <div class="wf-box"><span aria-hidden="true" class="pin mia">1</span><span class="wf-k">${t('Saldo disponible', 'Available balance')}</span><span class="wf-big">$31,409.11</span><span class="wf-k mt">${t('Cuenta', 'Account')} •••• 9038</span></div>
-        <div class="wf-btn pri"><span aria-hidden="true" class="pin norma">2</span>${t('Transferencias', '<span lang="es-MX">Transferencias</span>')}</div>
-        <div class="wf-btn"><span aria-hidden="true" class="pin mia">3</span>${t('Cobrar con QR', 'Collect with QR')}</div>
-        <div class="wf-btn">${t('Movimientos', 'Activity')}</div>
-        <p class="wf-small"><span aria-hidden="true" class="pin norma">4</span>${t('El acceso no cambia de lugar entre sesiones.', 'The entry point doesn’t move between sessions.')}</p>
-      </div>
-    </div>
-    <div>
-      <p class="annots-h" id="annots-h">${t('Qué explica cada número', 'What each number explains')}</p>
-      <ol aria-labelledby="annots-h" class="annots">
-        <li><span aria-hidden="true" class="an-n mia">1</span><div>${MIA}${t('El saldo va antes del botón: la decisión de transferir empieza en saber cuánto hay. La Guía lo permite; no lo obliga.<small>Control percibido, Ajzen</small>', 'The balance comes before the button: the decision to transfer starts with knowing how much there is. The Guidelines allow it; they don’t require it.<small>Perceived control, Ajzen</small>')}</div></li>
-        <li><span aria-hidden="true" class="an-n norma">2</span><div>${NORMA}${t('El acceso dice «Transferencias», está a la vista sin desplazar y siempre en el mismo lugar.<small>Guías v1.1, Etapa 1 y principio de usabilidad</small>', `The entry point reads ${TRANSF} (Transfers), is visible without scrolling and is always in the same place.<small>Guidelines v1.1, Stage 1, and a usability principle</small>`)}</div></li>
-        <li><span aria-hidden="true" class="an-n mia">3</span><div>${MIA}${t('Un solo punto de entrada. La Guía permite más; varios caminos son flexibilidad para quien ya sabe y carga para quien no.<small>COGA, W3C</small>', 'A single entry point. The Guidelines allow more; several paths are flexibility for people who already know and a burden for people who don’t.<small>COGA, W3C</small>')}</div></li>
-        <li><span aria-hidden="true" class="an-n norma">4</span><div>${NORMA}${t('Si «Transferencias» se toca en la pantalla de inicio de sesión, primero se autentica y luego pasa directo a la captura.<small>Guías v1.1, Etapa 1</small>', `If ${TRANSF} is tapped on the sign-in screen, the app authenticates first and then goes straight to entry.<small>Guidelines v1.1, Stage 1</small>`)}</div></li>
-      </ol>
-    </div>
-  </div>
-  ${pend('caso01-etapas-2-4', t(
-    'Bocetos de las Etapas 2 a 4 y el controlador de recorridos (siete recorridos posibles). Los tengo como diseño en tu sistema; falta el texto de cada anotación de tu caso completo.',
-    'Wireframes for Stages 2 to 4 and the journey controller (seven possible journeys). I have them as designs in your system; the text of each annotation from your full case study is still missing.'), { lang: i })}
 </section>
 
 <section class="sub" id="captura" aria-labelledby="h-captura">
@@ -708,7 +684,9 @@ ${filasTraza(i)}
   <ol class="fuentes">
     <li>${t('Banco de México', BDM)}. ${conf('guias-titulo', t(
       '«Guías para la homologación de la experiencia de usuario en transferencias electrónicas de fondos a través de dispositivos móviles», versión 1.1, 28 de agosto de 2026',
-      `“${TITULO_GUIAS}” (Guidelines for standardizing the user experience of electronic funds transfers through mobile devices), version 1.1, August 28, 2026`))}. ${t('Obligatorias desde el 14 de diciembre de 2026.', 'Mandatory as of December 14, 2026.')}</li>
+      `“${TITULO_GUIAS}” (Guidelines for standardizing the user experience of electronic funds transfers through mobile devices), version 1.1, August 28, 2026`))}. ${t(
+      `Obligatorias desde el 14 de diciembre de 2026. <a href="${GUIAS_PDF}">Texto oficial en el sitio de Banco de México</a>.`,
+      `Mandatory as of December 14, 2026. <a href="${GUIAS_PDF}" hreflang="es">Official text on ${BDM}’s site <span class="en-es">(in Spanish)</span></a>.`)}</li>
     <li>${t(
       'Banco de México. Circular 9/2026, que modifica la Circular 14/2017 (participantes del SPEI). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>.',
       `${BDM}. Circular 9/2026, amending Circular 14/2017 (SPEI participants). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026" hreflang="es">${DOF}, June 17, 2026 <span class="en-es">(in Spanish)</span></a>.`)}</li>
@@ -718,9 +696,6 @@ ${filasTraza(i)}
     <li>W3C. <a href="https://www.w3.org/TR/coga-usable/">Making Content Usable for People with Cognitive and Learning Disabilities</a> (COGA).</li>
     <li>Ajzen, I. (1991). The theory of planned behavior. <i>Organizational Behavior and Human Decision Processes</i>, 50(2), 179–211.</li>
   </ol>
-  ${pend('guias-url', t(
-    'Enlace oficial de Banco de México al documento de las Guías v1.1. Lo confirmo contra el sitio de Banxico antes de publicar.',
-    `${BDM}’s official link to the Guidelines v1.1 document. I’ll confirm it against Banxico’s site before publishing.`), { lang: i })}
   ${avisoSimulacion(i)}
 </section>
 </div>

@@ -47,6 +47,8 @@ export const SINONIMOS = {
   curriculum: 'cv',
   hu: 'historias',
   stories: 'historias',
+  wireframe: 'bocetos',
+  wireframes: 'bocetos',
   testing: 'pruebas',
   qa: 'pruebas',
 };

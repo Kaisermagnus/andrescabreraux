@@ -20,7 +20,6 @@
 
 /* Barras: anchos como clases en vez de style="width" */
 .w-77-5{width:77.5%}.w-18{width:18%}.w-41{width:41%}.w-10{width:10%}
-.wf-k.mt{margin-top:4px}
 
 /* Encabezado en pantallas angostas: tres enlaces sin desbordar */
 @media (max-width:480px){.brand{font-size:18px}.nav{gap:12px}.nav a{font-size:14px}}
@@ -999,3 +998,90 @@ html.salto-directo{scroll-behavior:auto}
 @media (max-width:860px){.lista a.con-ilu{grid-template-columns:170px minmax(0,1fr)}.lista a.con-ilu>.ilu{grid-column:1/-1;grid-row:auto;margin-bottom:6px}.lista a.con-ilu>.ilu svg{height:clamp(140px,42cqi,300px);aspect-ratio:auto}}
 @media (max-width:640px){.lista a.con-ilu{grid-template-columns:1fr}}
 @media (forced-colors:active){.ilu{display:none}}
+
+/* La propuesta en bocetos (src/partials/propuesta.mjs, Andrés, 23 de diciembre de 2026): el caso de las Guías de Banxico,
+   pantalla por pantalla, con el lenguaje de las portadas ilustradas: la lámina con papeles que se salen del borde, el
+   teléfono de tinta que se corta abajo y el talón del comprobante. Verde = norma, cobre = decisión mía; el número y la
+   etiqueta dicen lo mismo sin color. Texto del teléfono en mono, como todo boceto del sistema. Nada se mueve. */
+.bo-pasos{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:44px}
+/* El título va antes que el dibujo en el código (así lo lee el lector de pantalla y así se ve en celular); en escritorio, el
+   dibujo a la izquierda y el texto centrado a su lado. */
+.bo-paso{margin:0;display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:40px}
+.bo-paso>.bo-lam{grid-column:1;grid-row:1/-1;align-self:center}
+.bo-cab{grid-column:2;grid-row:2}
+.bo-txt{grid-column:2;grid-row:3}
+.bo-lam{position:relative;isolation:isolate;overflow:clip;border-radius:var(--r-l);background:var(--surface-2);padding:28px 20px 0;display:grid;justify-items:center}
+.bo-lam::before,.bo-lam::after{content:"";position:absolute;z-index:-1;width:104px;border-radius:var(--r-l);background:var(--surface-3)}
+.bo-lam::before{left:-64px;top:-24px;height:46%}
+.bo-lam::after{right:-64px;bottom:-24px;height:58%}
+.bo-paso:nth-child(even) .bo-lam::before{top:auto;bottom:-24px;height:38%}
+.bo-paso:nth-child(even) .bo-lam::after{bottom:auto;top:-24px;height:52%}
+.bo-tel{box-sizing:border-box;width:min(320px,100%);border:9px solid var(--ink);border-bottom:0;border-radius:36px 36px 0 0;background:var(--surface);padding:10px 13px 22px;display:grid;gap:10px;align-content:start;font:400 12.5px/1.45 var(--font-mono);color:var(--ink)}
+.bo-tel>*,.bo-z>*{min-width:0}
+.bo-isla{justify-self:center;width:58px;height:9px;border-radius:5px;background:var(--ink)}
+.bo-nav{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:2px 0}
+.bo-nav b{font-size:14px;font-weight:600}
+.bo-nav>span,.bo-k,.bo-tel .k{font-size:11px;color:var(--ink-soft)}
+.bo-k{display:block}
+.bo-k.centro,.bo-z.centro{text-align:center}
+.bo-monto{display:block;font-size:25px;line-height:1.15;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.bo-monto small{font-size:12px;font-weight:500;letter-spacing:0}
+.bo-z{position:relative;display:grid;gap:6px;padding:9px 10px;border-radius:9px;border:1px solid transparent}
+.bo-z.norma{background:var(--pine-soft)}
+.bo-z.mia{background:var(--copper-soft)}
+.bo-z b{font-weight:600}
+.bo-tel .pin{top:-9px;right:-11px;box-shadow:0 0 0 2px var(--surface)}
+.bo-btn{display:block;text-align:center;border:1.5px solid var(--ink);border-radius:8px;background:var(--surface);padding:7px 8px;font-weight:600}
+.bo-btn.pri{background:var(--ink);color:var(--surface)}
+.bo-btn.chico{font-size:11.5px;padding:5px 4px;border-width:1px}
+.bo-btn.con-icono{display:flex;justify-content:center;align-items:center;gap:8px}
+.bo-btn.chico.con-icono{gap:6px}
+.bo-btn.chico .bo-ico,.bo-ver .bo-ico{width:14px;height:14px}
+.bo-ico{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+/* Todavía no se puede tocar: punteado y más tenue, y el texto de abajo dice por qué */
+.bo-btn.espera{border:1.5px dashed var(--control);color:var(--ink-soft);font-weight:500}
+.bo-dos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bo-dos.sueltos{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.bo-ver{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+.bo-campo{display:block;border:1px solid var(--control);border-radius:7px;background:var(--surface);padding:6px 9px}
+.bo-campo.activo{border:1.5px solid var(--ink)}
+.bo-campo.activo::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-.15em;background:var(--ink)}
+.bo-persona{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.bo-persona>span:not(.k){flex:1 1 5em;min-width:min-content}
+.bo-persona i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 11px/1 var(--font-mono);background:var(--surface);border:1px solid var(--control)}
+/* Cada fila salta de línea si no cabe, y el ancho del rótulo crece con la letra: con solo el texto al 200 % nada se encima */
+.bo-fila{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.bo-fila>.k{flex:0 0 7.7em}
+.bo-fila>.v{flex:1 1 7em;min-width:min-content;overflow-wrap:break-word}
+.bo-grupo{font-size:11px;font-weight:600;border-top:1px solid var(--line-strong);margin-top:2px;padding-top:7px}
+.bo-clave{overflow-wrap:anywhere}
+.bo-tel>.bo-fila{padding:0 11px}
+.bo-cta{white-space:nowrap}
+.bo-tel .a{margin-left:auto;font-size:11px;text-decoration:underline;color:var(--ink-soft)}
+.bo-marca{display:inline-block;font-size:11.5px;line-height:1.2;padding:2px 5px;border:1px dashed currentColor;border-radius:4px;color:var(--copper)}
+.bo-ok{justify-self:center;width:36px;height:36px;border-radius:50%;background:var(--slate);display:grid;place-items:center}
+.bo-ok svg{width:24px;height:24px;fill:none;stroke:var(--slate-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bo-ok.no{background:none;border:2px solid var(--ink)}
+.bo-ok.no svg{width:20px;height:20px;stroke:var(--ink)}
+.bo-estado{display:block;text-align:center;font-size:14px;font-weight:600}
+/* Talón: la línea de corte y sus dos muescas, del color de la tinta del teléfono */
+.bo-corte{position:relative;height:0;margin:8px 0;border-top:1.5px dashed var(--line-strong)}
+.bo-corte::before,.bo-corte::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--ink)}
+.bo-corte::before{left:-22px}
+.bo-corte::after{right:-22px}
+.bo-cab .h3c{margin-bottom:6px}
+.bo-frase{font-size:17px;line-height:1.5;color:var(--ink-soft);margin:0 0 18px}
+.bo-sis{margin:18px 0 0;padding-left:14px;border-left:2px dotted var(--line-strong);font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.bo-h{margin-top:56px}
+.bo-vars{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 28px}
+.bo-var{margin:0}
+.bo-var .bo-lam{padding:0 20px;min-height:236px;align-items:stretch}
+.bo-tel.recorte{border-top:0;border-radius:0;align-content:center;padding:22px 13px}
+.bo-var h4{font:600 17px/1.3 var(--font-sans);margin:0 0 10px}
+.bo-var .annots{margin-top:14px}
+@media (max-width:780px){.bo-pasos{gap:52px}.bo-paso{display:block}.bo-txt{margin-top:20px}}
+@media (max-width:760px){.bo-vars{grid-template-columns:1fr}}
+@media (max-width:360px){.bo-lam,.bo-var .bo-lam{padding-left:8px;padding-right:8px}.bo-fila>.a{flex:0 0 100%;padding-left:min(7.7em + 8px,100% - 8em)}}
+@media (forced-colors:active){.bo-lam{border:1px solid CanvasText}.bo-z{border-color:CanvasText}.bo-lam::before,.bo-lam::after{display:none}.bo-ok{border:2px solid CanvasText}.bo-ok svg,.bo-ok.no svg{stroke:CanvasText}}
+/* Al imprimir sin fondos, el botón principal no se queda en blanco sobre blanco y cada zona conserva su contorno */
+@media print{.bo-paso,.bo-var{break-inside:avoid}.bo-h,.bo-h+.cap-p{break-after:avoid}.bo-ok{background:none;border:2px solid var(--ink)}.bo-ok svg{stroke:var(--ink)}.bo-btn.pri{background:none;color:var(--ink)}.bo-z{border-color:var(--line-strong)}.bo-tel .pin,.bo-txt .an-n,.bo-var .an-n{background:none;color:var(--ink);box-shadow:none;border:1px solid var(--ink)}.bo-tel .pin{background:var(--surface)}}

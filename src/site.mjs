@@ -31,7 +31,7 @@ export const site = {
   googleVerificacion: '',
   // Fecha de la declaración de accesibilidad: cambia solo cuando cambia la declaración. La fecha de cada página (pie,
   // mapa del sitio y datos estructurados) ya no vive aquí: sale de src/fechas.json (src/fechas.mjs).
-  accesibilidadActualizado: '2026-12-20',
+  accesibilidadActualizado: '2026-12-23',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
   // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).
