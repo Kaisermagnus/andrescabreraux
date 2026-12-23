@@ -4,7 +4,7 @@ import { site } from './site.mjs';
 import { esc } from './components.mjs';
 import { IDIOMAS, idiomaDeRuta, otroIdioma, parDe, enlace, destino, fecha } from './i18n.mjs';
 import { botonBuscar, dialogoBusqueda } from './busqueda.mjs';
-import { dialogoPreguntas, enlacePreguntas } from './asistente.mjs';
+import { dialogoPreguntas, enlacePreguntas, botonPreguntas } from './asistente.mjs';
 import { ANCHO, ALTO, ESPECIALIDAD, textoAlterno, tituloParaCompartir, urlImagen } from './compartir.mjs';
 
 // Política de contenido también como <meta>: GitHub Pages no permite cabeceras propias.
@@ -285,6 +285,7 @@ ${body}
 </main>
 ${pie(i, actualizado)}
 ${dialogoBusqueda(i)}
+${botonPreguntas(i)}
 ${dialogoPreguntas(i)}
 </body>
 </html>
