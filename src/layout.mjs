@@ -128,6 +128,9 @@ function avisoIdioma(i, par) {
   return `<aside class="idioma-aviso" lang="es-MX" aria-label="Idioma"><div class="wrap" data-nosnippet>${cuerpo}</div></aside>`;
 }
 
+// Encabezado (Andrés, 21 de diciembre de 2026, viendo el celular): la marca y, a la derecha, idioma, apariencia y la
+// lupa al final; abajo en celular, el menú. El mismo orden en escritorio, para que nada cambie de lugar entre tamaños, y
+// el mismo en el HTML, para que el teclado y el lector de pantalla los recorran como se ven.
 function encabezado(path, i, cambio) {
   const links = NAV[i].map(({ href: rutaEs, texto }) => {
     const d = destino(i, rutaEs);
@@ -141,9 +144,9 @@ function encabezado(path, i, cambio) {
     <nav aria-label="${T[i].secciones}" class="nav">
       ${links}
     </nav>
-    ${botonBuscar(path, i)}
     ${selector(i, cambio)}
     ${apariencia(i)}
+    ${botonBuscar(path, i)}
   </div>
 </header>`;
 }

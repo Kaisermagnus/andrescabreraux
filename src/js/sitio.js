@@ -1031,6 +1031,8 @@
         sugs = destacadas(motor);
         tituloSug = TB.prueba;
       }
+      // En la ventana, en celular, 4 sugerencias y no 6: caben arriba del teclado (Andrés, 21 de diciembre de 2026).
+      if (limite && sugs.length > 4 && window.matchMedia && window.matchMedia('(max-width: 560px)').matches) sugs = sugs.slice(0, 4);
       if (sugs.length) {
         var gs = grupo(tituloSug);
         sugs.forEach(function (t) { sugerencia(gs, t, q); });
@@ -1651,11 +1653,31 @@
   // Apariencia en el encabezado: un botón con el ícono de la apariencia actual abre un menú con Sistema, Claro y Oscuro.
   // Al abrir, el foco va a la opción elegida; las flechas recorren las opciones; Escape, tocar fuera o salir con Tab lo
   // cierran, y al elegir se cierra y el foco regresa al botón.
+  var DESPLAZADO = 120;
   function iniciarApariencia(caja) {
     var abrir = caja.querySelector('.tema-abrir');
     var menu = caja.querySelector('.tema-menu');
     var opciones = Array.prototype.slice.call(caja.querySelectorAll('button[data-valor]'));
     if (!abrir || !menu || !opciones.length) return;
+    // En celular, ya bajando por la página, la apariencia se recoge del encabezado (Andrés, 21 de diciembre de 2026:
+    // «cuando ya estás scrolleando, ya no es tan relevante cambiar de oscuro a claro»). Aquí solo se marca
+    // <html data-desplazado>; la hoja de estilos decide qué se recoge y en qué pantallas.
+    var raiz = document.documentElement;
+    var pendienteD = false;
+    function desplazado() {
+      pendienteD = false;
+      var abajo = (window.scrollY || window.pageYOffset || 0) > DESPLAZADO;
+      if (abajo !== raiz.hasAttribute('data-desplazado')) {
+        if (abajo) raiz.setAttribute('data-desplazado', '');
+        else raiz.removeAttribute('data-desplazado');
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (pendienteD) return;
+      pendienteD = true;
+      window.requestAnimationFrame(desplazado);
+    }, { passive: true });
+    desplazado();
     function marcar(v) {
       opciones.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-valor') === v)); });
       caja.setAttribute('data-actual', v);

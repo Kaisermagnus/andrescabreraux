@@ -294,12 +294,16 @@ export function buscador(pre, { limite = 0, etiqueta, clase = '', i = 'es' }) {
  * Ventana del buscador, la misma en todas las páginas de un idioma. Se abre con el botón del encabezado o con «/».
  * data-nosnippet: su texto es de interfaz, no de la página; Google no lo usa como texto del resultado.
  */
+// «Cerrar» va arriba a la derecha, en el renglón del título (Andrés, 21 de diciembre de 2026: en celular «cuesta saber
+// dónde puedo cerrar» y el teclado tapaba el botón, que estaba abajo). Es lo primero de la ventana para el teclado y el
+// lector de pantalla; el foco igual empieza en el campo.
+const equis = '<svg aria-hidden="true" class="bd-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>';
 export const dialogoBusqueda = (i = 'es') => `<dialog class="buscar-dialogo" aria-labelledby="bd-l" data-buscar-dialogo lang="${i === 'en' ? 'en-US' : 'es'}">
 <div class="bd-caja" data-nosnippet>
+  <button type="button" class="bd-cerrar" data-buscar-cerrar>${equis}${TB[i].cerrar}</button>
   ${buscador('bd', { limite: 7, etiqueta: TB[i].etiqueta, i })}
   <div class="bd-pie">
     <label class="bd-atajo"><input type="checkbox" data-atajo checked> ${TB[i].atajo} <kbd>/</kbd>${i === 'en' ? ' key' : ''}</label>
-    <button type="button" class="bd-cerrar" data-buscar-cerrar>${TB[i].cerrar}</button>
   </div>
 </div>
 </dialog>`;
