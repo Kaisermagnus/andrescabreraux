@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pend, conf, notaSimulado, avisoSimulacion } from '../components.mjs';
 import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso, loUsa, trCasos } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
+import { propuesta, GUIAS_PDF } from '../partials/propuesta.mjs';
 
 // El Caso 00 existe en español (/portfolio/guias-banxico/) y en inglés (/en/portfolio/banxico-guidelines/).
 // Cada texto va con su traducción al lado, t(español, inglés); marcado, ids y cifras son los mismos en las dos versiones
@@ -42,7 +43,7 @@ const CARRILES_EN = new Map([
   ['Autoriza con su factor', 'Authorizes with their factor'], ['si falla, reintenta', 'if it fails, retries'],
   ['Envía la orden', 'Sends the order'], ['Comprobante', 'Receipt'],
   ['Ve el estado', 'Sees the status'], ['folio, clave y CEP', 'number, key and CEP'],
-  ['Liquida y emite el CEP', 'Settles and issues the CEP'], ['el CEP puede tardar', 'the CEP may take a while'],
+  ['Liquida la transferencia', 'Settles the transfer'], ['y emite el CEP tras el abono', 'issues the CEP once credited'],
   ['¿Existe la', 'Does the'], ['cuenta?', 'account exist?'],
   ['Reintegra el saldo', 'Restores the balance'], ['y avisa «Devuelta»', 'and reports “Returned”'],
   ['Termina', 'Ends'], ['ofrece CLABE', 'offers CLABE'],
@@ -84,13 +85,13 @@ const TRAZA = [
   {
     id: 'R-01', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 1 (Inicio)',
+      fuente: 'Guías v1.1, Etapa 1 (Inicio), pp. 8, 10 y 19',
       req: 'El acceso dice «Transferencias», está a la vista sin desplazar y siempre en el mismo lugar.',
       ca: 'Dado que abrí la app con sesión iniciada, cuando veo la pantalla principal, entonces «Transferencias» está visible sin desplazar y con ese texto exacto.',
       cp: 'Pantalla de 360 × 640 px. Verificar texto y posición en tres sesiones seguidas del comercio ficticio «Comercio Unicuenta».',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 1 (Start)',
+      fuente: 'Guidelines v1.1, Stage 1 (Start), pp. 8, 10 and 19',
       req: `The entry point reads ${TRANSF}, is visible without scrolling and is always in the same place.`,
       ca: `Given I opened the app while signed in, when I see the main screen, then ${TRANSF} is visible without scrolling and with that exact text.`,
       cp: `A 360 × 640 px screen. Check the text and position across three consecutive sessions of the fictional merchant “${UNICUENTA}”.`,
@@ -99,13 +100,13 @@ const TRAZA = [
   {
     id: 'R-02', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 1 (Inicio)',
+      fuente: 'Guías v1.1, Etapa 1 (Inicio), pp. 10 y 19',
       req: 'Si «Transferencias» se toca en el inicio de sesión, primero se autentica y luego pasa directo a la captura.',
       ca: 'Dado que no he iniciado sesión, cuando toco «Transferencias», entonces me autentico y llego a la captura sin pasar por la pantalla principal.',
       cp: 'Autenticación válida y autenticación fallida con reintento. Esperado: Etapa 2 en ambos casos, nunca la pantalla principal.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 1 (Start)',
+      fuente: 'Guidelines v1.1, Stage 1 (Start), pp. 10 and 19',
       req: `If ${TRANSF} is tapped on the sign-in screen, the app authenticates first and then goes straight to entry.`,
       ca: `Given I haven’t signed in, when I tap ${TRANSF}, then I authenticate and reach the entry screen without going through the main screen.`,
       cp: 'Valid authentication and failed authentication with a retry. Expected: Stage 2 in both cases, never the main screen.',
@@ -114,13 +115,13 @@ const TRAZA = [
   {
     id: 'R-03', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 3 (Revisión)',
+      fuente: 'Guías v1.1, Etapa 3 (Revisión), pp. 25 y 26',
       req: 'La revisión muestra los siete datos con su rótulo y permite corregir sin reiniciar.',
       ca: 'Dado que capturé beneficiario, monto y concepto, cuando corrijo el monto desde la revisión, entonces regreso a la revisión con lo demás intacto.',
       cp: 'Monto de $1,250.00 a $1,520.00. Esperado: beneficiario, cuenta enmascarada •••• 9038 y concepto sin cambio.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 3 (Review)',
+      fuente: 'Guidelines v1.1, Stage 3 (Review), pp. 25 and 26',
       req: 'The review shows the seven details with their labels and allows corrections without starting over.',
       ca: 'Given I entered the recipient, amount and payment description, when I correct the amount from the review, then I return to the review with everything else intact.',
       cp: 'Amount from $1,250.00 MXN to $1,520.00 MXN. Expected: recipient, masked account •••• 9038 and payment description unchanged.',
@@ -129,13 +130,13 @@ const TRAZA = [
   {
     id: 'R-04', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 3 (Revisión)',
+      fuente: 'Guías v1.1, Etapa 3 (Revisión), p. 26',
       req: 'La revisión tiene un elemento para cancelar.',
       ca: 'Dado que estoy en la revisión, cuando cancelo, entonces regreso al inicio y no sale dinero.',
       cp: 'Saldo de $31,409.11 antes y después. Esperado: sin folio de envío ni movimiento nuevo.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 3 (Review)',
+      fuente: 'Guidelines v1.1, Stage 3 (Review), p. 26',
       req: 'The review has an element to cancel.',
       ca: 'Given I’m on the review screen, when I cancel, then I return to the start and no money leaves.',
       cp: 'A balance of $31,409.11 MXN before and after. Expected: no transfer confirmation number and no new transaction.',
@@ -174,13 +175,13 @@ const TRAZA = [
   {
     id: 'R-07', tag: 'norma',
     es: {
-      fuente: 'Guías v1.1, Etapa 4 (Notificación)',
+      fuente: 'Guías v1.1, Etapa 4 (Notificación), p. 28',
       req: 'En la notificación de envío, el monto es el dato más visible.',
       ca: 'Dado que la transferencia se envió, cuando veo la notificación, entonces el monto es el texto de mayor jerarquía de la pantalla.',
       cp: 'Monto de $1,234.56. Esperado: ningún otro texto de mayor tamaño o peso.',
     },
     en: {
-      fuente: 'Guidelines v1.1, Stage 4 (Notification)',
+      fuente: 'Guidelines v1.1, Stage 4 (Notification), p. 28',
       req: 'In the sent notification, the amount is the most visible detail.',
       ca: 'Given the transfer was sent, when I see the notification, then the amount is the highest-hierarchy text on the screen.',
       cp: 'An amount of $1,234.56 MXN. Expected: no other text is larger or heavier.',
@@ -204,16 +205,16 @@ const TRAZA = [
   {
     id: 'R-09', tag: 'mia',
     es: {
-      fuente: 'Sin requisito: decisión de diseño',
-      req: 'Si el celular del beneficiario no está registrado en Dimo, ofrecer CLABE en lugar de terminar el flujo.',
-      ca: 'Dado que capturé un celular que no está en Dimo, cuando el sistema responde, entonces puedo seguir con CLABE sin perder monto ni concepto.',
-      cp: 'Recorrido «Celular no registrado». Esperado: opción de CLABE con monto y concepto conservados.',
+      fuente: 'Guías v1.1, transferencia con celular, pp. 13, 22 y 33',
+      req: 'Si el celular del beneficiario no está en Dimo, la norma pide avisarlo; sin datos del beneficiario, «el flujo debe terminar». Ofrecer ahí mismo empezar otra transferencia con CLABE es decisión mía.',
+      ca: 'Dado que capturé un celular que no está en Dimo, cuando el sistema responde, entonces leo qué pasó y puedo empezar otra transferencia con CLABE sin regresar al inicio.',
+      cp: 'Recorrido «Celular no registrado». Esperado: aviso, fin de esa transferencia y botón para empezar otra con CLABE.',
     },
     en: {
-      fuente: 'No requirement: design decision',
-      req: 'If the recipient’s mobile number isn’t registered with Dimo, offer CLABE instead of ending the flow.',
-      ca: 'Given I entered a mobile number that isn’t in Dimo, when the system responds, then I can continue with CLABE without losing the amount or the payment description.',
-      cp: 'The “Mobile number not registered” journey. Expected: a CLABE option with the amount and payment description kept.',
+      fuente: 'Guidelines v1.1, transfer by mobile number, pp. 13, 22 and 33',
+      req: 'If the recipient’s mobile number isn’t in Dimo, the regulation asks the app to say so; without the recipient’s details, “<span lang="es-MX">el flujo debe terminar</span>” (the flow must end). Offering to start another transfer with CLABE right there is my decision.',
+      ca: 'Given I entered a mobile number that isn’t in Dimo, when the system responds, then I read what happened and can start another transfer with CLABE without going back to the start.',
+      cp: 'The “Mobile number not registered” journey. Expected: a notice, the end of that transfer and a button to start another with CLABE.',
     },
   },
 ];
@@ -238,8 +239,8 @@ const HISTORIAS = [
     es: { etapa: '1. Inicio', quiero: 'encontrar «Transferencias» siempre en el mismo lugar', para: 'transferir sin buscar, haya iniciado sesión o no' },
     en: { etapa: '1. Start', quiero: `find ${TRANSF} always in the same place`, para: 'transfer without searching, whether I’m signed in or not' } },
   { n: '02', reqs: ['R-09'],
-    es: { etapa: '2. Captura', quiero: 'elegir a quién transferir sin teclear de más', para: 'no perder el monto ni el concepto si un canal no responde' },
-    en: { etapa: '2. Entry', quiero: 'choose who to transfer to without extra typing', para: 'keep the amount and payment description if a channel doesn’t respond' } },
+    es: { etapa: '2. Captura', quiero: 'elegir a quién transferir sin teclear de más', para: 'poder pagarle aunque su celular no esté en Dimo' },
+    en: { etapa: '2. Entry', quiero: 'choose who to transfer to without extra typing', para: 'still pay them when their mobile number isn’t in Dimo' } },
   { n: '03', reqs: ['R-03', 'R-04', 'R-05'],
     es: { etapa: '3. Revisión', quiero: 'revisar los datos de mi transferencia antes de autorizarla', para: 'corregir un error sin empezar de nuevo y no mandar dinero a quien no es' },
     en: { etapa: '3. Review', quiero: 'review my transfer details before authorizing it', para: 'fix a mistake without starting over and avoid sending money to the wrong person' } },
@@ -276,11 +277,11 @@ const cuerpo = (i) => {
   const MIA = tagHtml('mia', i);
   const TOC = [
     ['resumen', t('Resumen ejecutivo', 'Executive summary')],
+    ['boceto', t('La propuesta en bocetos', 'The proposal in wireframes')],
     ['como-empezo', t('El reto', 'The challenge')],
     ['prd', t('La norma, en un documento de requisitos', 'The regulation, as a requirements document')],
-    ['laboratorio', t('Flujo, bocetos y casos de uso', 'Flow, wireframes and use cases'), [
+    ['laboratorio', t('Flujo y casos de uso', 'Flow and use cases'), [
       ['carriles', t('Diagrama de flujo', 'Flow diagram')],
-      ['boceto', t('Bocetos', 'Wireframes')],
       ['captura', t('Reglas de cada campo', 'Field rules')],
       ['recorridos', t('Casos de uso', 'Use cases')],
     ]],
@@ -351,6 +352,19 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
   </section>
 `, '')}</section>
 
+<section class="block capitulo" id="boceto" aria-labelledby="h-boceto">
+  <p class="cap-k">${t('Las pantallas', 'The screens')}</p>
+  <h2 class="h2" id="h-boceto">${t('La propuesta en bocetos, pantalla por pantalla', 'The proposal in wireframes, screen by screen')}</h2>
+  ${partePrd('Bocetos', i)}
+  <p class="intro">${t(
+    `Son bocetos de baja fidelidad: importa qué aparece, en qué orden y con qué palabras; el diseño visual viene después. En verde, con la etiqueta ${NORMA}, lo que piden las Guías. En cobre, con ${MIA}, lo que propongo yo.`,
+    `These are low-fidelity wireframes: what matters is what appears, in what order and in which words; visual design comes later. In green, labeled ${NORMA}, what the Guidelines ask for. In copper, labeled ${MIA}, what I propose.`)}</p>
+  ${propuesta(i, (tag) => tagHtml(tag, i))}
+  <p class="boceto-foot">${t(
+    `Nombres, cuentas y montos son ficticios. Cada página citada se leyó en el <a href="${GUIAS_PDF}">texto oficial de las Guías v1.1</a> el 23 de diciembre de 2026.`,
+    `Names, accounts and amounts are fictional; amounts are in Mexican pesos (MXN). Every page cited was read in the <a href="${GUIAS_PDF}" hreflang="es">official text of the Guidelines v1.1 <span class="en-es">(in Spanish)</span></a> on December 23, 2026.`)}</p>
+</section>
+
 <section class="block capitulo" id="como-empezo" aria-labelledby="h-empezo">
   <p class="cap-k">${t('El reto', 'The challenge')}</p>
   <h2 class="h2" id="h-empezo">${t('Una fecha, cuatro etapas y ninguna excepción', 'One date, four stages and no exceptions')}</h2>
@@ -398,7 +412,7 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
 </section>
 
 <section class="block capitulo" id="laboratorio" aria-labelledby="h-lab">
-  <p class="cap-k">${t('Flujo, bocetos y casos de uso', 'Flow, wireframes and use cases')}</p>
+  <p class="cap-k">${t('Flujo y casos de uso', 'Flow and use cases')}</p>
   <h2 class="h2" id="h-lab">${t('Ver el flujo funcionando antes de escribir una sola historia', 'Seeing the flow work before writing a single story')}</h2>
   <p class="intro">${t(
     'Cada etapa del PRD se prueba con tres vistas del mismo recorrido, conectadas: el diagrama de flujo, el boceto y los casos de uso. Al elegir un caso, el flujo marca el camino, el boceto muestra la pantalla de cada paso y el caso dice qué debe pasar. Así se discute sobre algo que funciona, no sobre un párrafo.',
@@ -424,12 +438,12 @@ ${t(`  <section aria-labelledby="h-en" class="en-summary" id="summary-en" lang="
       <ul class="lab-casos" aria-labelledby="lab-casos">
         <li><span class="k ok" aria-hidden="true"></span><span>${t('Enviada<small>Camino feliz</small>', 'Sent<small>Happy path</small>')}</span></li>
         <li><span class="k err" aria-hidden="true"></span><span>${t('Corrige en la revisión<small>Error recuperable</small>', 'Corrects on the review screen<small>Recoverable error</small>')}</span></li>
-        <li><span class="k alt" aria-hidden="true"></span><span>${t('Celular no registrado en Dimo<small>Ruta alterna: sigue con CLABE</small>', 'Mobile number not registered in Dimo<small>Alternate path: continues with CLABE</small>')}</span></li>
+        <li><span class="k alt" aria-hidden="true"></span><span>${t('Celular no registrado en Dimo<small>Ruta alterna: ofrece CLABE</small>', 'Mobile number not registered in Dimo<small>Alternate path: offers CLABE</small>')}</span></li>
         <li><span class="k alt" aria-hidden="true"></span><span>${t('Comprobante pendiente<small>Ruta alterna: dice cuándo estará</small>', 'Receipt pending<small>Alternate path: says when it will be ready</small>')}</span></li>
         <li><span class="k fin" aria-hidden="true"></span><span>${t('Rechazada o cancelada<small>Salida del recorrido</small>', 'Rejected or canceled<small>Exit from the journey</small>')}</span></li>
       </ul>
     </div>
-    <figcaption>${t('Una etapa en tres vistas: quién actúa y qué decide, qué ve en cada paso y qué debe pasar en cada camino.', 'One stage in three views: who acts and what they decide, what they see at each step and what must happen on each path.')}</figcaption>
+    <figcaption>${t('Una etapa en tres vistas: quién actúa y qué decide, qué ve en cada paso y qué debe pasar en cada camino. Las pantallas están en <a href="#boceto">La propuesta en bocetos</a>.', 'One stage in three views: who acts and what they decide, what they see at each step and what must happen on each path. The screens are in <a href="#boceto">The proposal in wireframes</a>.')}</figcaption>
   </figure>
 
 <section class="sub" id="carriles" aria-labelledby="h-carriles">
@@ -449,44 +463,6 @@ ${t(carriles, carrilesEn(carriles))}
   </div>
   <p class="scroll-hint">${t('Desliza el diagrama hacia los lados para verlo completo.', 'Swipe the diagram sideways to see all of it.')}</p>
   <p class="boceto-foot">${t('Los grupos de campos del diagrama se detallan en <a href="#captura">Qué se captura y quién lo llena</a>.', 'The diagram’s field groups are detailed in <a href="#captura">What gets entered and who fills it in</a>.')}</p>
-</section>
-
-<section class="sub" id="boceto" aria-labelledby="h-boceto">
-  <h3 class="h3c" id="h-boceto">${t('El boceto de la Etapa 1', 'The Stage 1 wireframe')}</h3>
-  ${partePrd('Bocetos', i)}
-  <p class="intro">${t('Boceto de baja fidelidad de la Etapa 1. Cada número explica si el elemento lo exige la norma o lo decidí yo.', 'A low-fidelity wireframe of Stage 1. Each number explains whether the regulation requires the element or I decided it.')}</p>
-  <div class="stage-area">
-    <ol aria-label="${t('Etapas del flujo', 'Stages of the flow')}" class="flowstrip">
-      <li><span class="fs-step" aria-current="step"><b>${t('1. Inicio', '1. Start')}</b><span>${t('Toca «Transferencias»', `Taps ${TRANSF}`)}</span></span><p class="fs-sys">${t('Sistema: si viene del inicio de sesión, primero autentica', 'System: if coming from sign-in, it authenticates first')}</p></li>
-      <li><span class="fs-step"><b>${t('2. Captura', '2. Entry')}</b><span>${t('Ordenante, beneficiario y transferencia', 'Sender, recipient and transfer')}</span></span><p class="fs-sys">${t('Sistema: pone la cuenta origen y resuelve la institución', 'System: fills in the source account and resolves the institution')}</p></li>
-      <li><span class="fs-step"><b>${t('3. Revisión', '3. Review')}</b><span>${t('Siete datos; corrige o cancela', 'Seven details; corrects or cancels')}</span></span><p class="fs-sys">${t('Sistema: valida saldo, límites y seguridad; pide el factor', 'System: validates balance, limits and security; asks for the factor')}</p></li>
-      <li><span class="fs-step"><b>${t('4. Notificación', '4. Notification')}</b><span>${t('Estado, folio y comprobante', 'Status, confirmation number and receipt')}</span></span></li>
-      <li class="fs-end">${t('Termina en: <b>Abonada</b>', 'Ends in: <b>Credited</b>')}</li>
-    </ol>
-    <div class="phone" role="img" aria-label="${t('Boceto de la pantalla principal de la app: saldo disponible, botón Transferencias, botón Cobrar con QR y botón Movimientos.', 'Wireframe of the app’s main screen: available balance, the Transferencias (Transfers) button, a Collect with QR button and an Activity button.')}">
-      <div class="ph-bar"><span>15:23</span><span>${t('Agregador', 'Aggregator')}</span></div>
-      <div class="wf">
-        <div class="ph-top"><b>${t('Comercio Unicuenta', UNICUENTA)}</b><span class="ph-step">${t('1 de 4', '1 of 4')}</span></div>
-        <div class="wf-box"><span aria-hidden="true" class="pin mia">1</span><span class="wf-k">${t('Saldo disponible', 'Available balance')}</span><span class="wf-big">$31,409.11</span><span class="wf-k mt">${t('Cuenta', 'Account')} •••• 9038</span></div>
-        <div class="wf-btn pri"><span aria-hidden="true" class="pin norma">2</span>${t('Transferencias', '<span lang="es-MX">Transferencias</span>')}</div>
-        <div class="wf-btn"><span aria-hidden="true" class="pin mia">3</span>${t('Cobrar con QR', 'Collect with QR')}</div>
-        <div class="wf-btn">${t('Movimientos', 'Activity')}</div>
-        <p class="wf-small"><span aria-hidden="true" class="pin norma">4</span>${t('El acceso no cambia de lugar entre sesiones.', 'The entry point doesn’t move between sessions.')}</p>
-      </div>
-    </div>
-    <div>
-      <p class="annots-h" id="annots-h">${t('Qué explica cada número', 'What each number explains')}</p>
-      <ol aria-labelledby="annots-h" class="annots">
-        <li><span aria-hidden="true" class="an-n mia">1</span><div>${MIA}${t('El saldo va antes del botón: la decisión de transferir empieza en saber cuánto hay. La Guía lo permite; no lo obliga.<small>Control percibido, Ajzen</small>', 'The balance comes before the button: the decision to transfer starts with knowing how much there is. The Guidelines allow it; they don’t require it.<small>Perceived control, Ajzen</small>')}</div></li>
-        <li><span aria-hidden="true" class="an-n norma">2</span><div>${NORMA}${t('El acceso dice «Transferencias», está a la vista sin desplazar y siempre en el mismo lugar.<small>Guías v1.1, Etapa 1 y principio de usabilidad</small>', `The entry point reads ${TRANSF} (Transfers), is visible without scrolling and is always in the same place.<small>Guidelines v1.1, Stage 1, and a usability principle</small>`)}</div></li>
-        <li><span aria-hidden="true" class="an-n mia">3</span><div>${MIA}${t('Un solo punto de entrada. La Guía permite más; varios caminos son flexibilidad para quien ya sabe y carga para quien no.<small>COGA, W3C</small>', 'A single entry point. The Guidelines allow more; several paths are flexibility for people who already know and a burden for people who don’t.<small>COGA, W3C</small>')}</div></li>
-        <li><span aria-hidden="true" class="an-n norma">4</span><div>${NORMA}${t('Si «Transferencias» se toca en la pantalla de inicio de sesión, primero se autentica y luego pasa directo a la captura.<small>Guías v1.1, Etapa 1</small>', `If ${TRANSF} is tapped on the sign-in screen, the app authenticates first and then goes straight to entry.<small>Guidelines v1.1, Stage 1</small>`)}</div></li>
-      </ol>
-    </div>
-  </div>
-  ${pend('caso01-etapas-2-4', t(
-    'Bocetos de las Etapas 2 a 4 y el controlador de recorridos (siete recorridos posibles). Los tengo como diseño en tu sistema; falta el texto de cada anotación de tu caso completo.',
-    'Wireframes for Stages 2 to 4 and the journey controller (seven possible journeys). I have them as designs in your system; the text of each annotation from your full case study is still missing.'), { lang: i })}
 </section>
 
 <section class="sub" id="captura" aria-labelledby="h-captura">
@@ -570,8 +546,8 @@ ${filasTraza(i)}
     </table>
   </div>
   <p class="sim-note">${t(
-    `Páginas verificadas el ${conf('guias-verificacion-2', '16 de noviembre de 2026')} donde se indican. Las filas sin página se verifican contra el texto oficial antes de publicar.`,
-    `Page numbers verified on ${conf('guias-verificacion-2', 'November 16, 2026')} where shown. Rows without a page number are checked against the official text before publishing.`)}</p>
+    `Páginas verificadas en el texto oficial: las de R-05 y R-06, el ${conf('guias-verificacion-2', '16 de noviembre de 2026')}; las demás, el 23 de diciembre de 2026.`,
+    `Page numbers verified in the official text: those for R-05 and R-06, on ${conf('guias-verificacion-2', 'November 16, 2026')}; the rest, on December 23, 2026.`)}</p>
   ${pend('caso01-prd', t(
     'El PRD completo como documento propio, con tu plantilla: métricas de éxito, decisiones y validaciones abiertas, y los casos de prueba de HU-01, HU-02 y HU-04. La estructura de este caso ya la sigue.',
     'The full PRD as its own document, with your template: success metrics, open decisions and validations, and the test cases for US-01, US-02 and US-04. This case study already follows its structure.'), { lang: i })}
@@ -708,7 +684,9 @@ ${filasTraza(i)}
   <ol class="fuentes">
     <li>${t('Banco de México', BDM)}. ${conf('guias-titulo', t(
       '«Guías para la homologación de la experiencia de usuario en transferencias electrónicas de fondos a través de dispositivos móviles», versión 1.1, 28 de agosto de 2026',
-      `“${TITULO_GUIAS}” (Guidelines for standardizing the user experience of electronic funds transfers through mobile devices), version 1.1, August 28, 2026`))}. ${t('Obligatorias desde el 14 de diciembre de 2026.', 'Mandatory as of December 14, 2026.')}</li>
+      `“${TITULO_GUIAS}” (Guidelines for standardizing the user experience of electronic funds transfers through mobile devices), version 1.1, August 28, 2026`))}. ${t(
+      `Obligatorias desde el 14 de diciembre de 2026. <a href="${GUIAS_PDF}">Texto oficial en el sitio de Banco de México</a>.`,
+      `Mandatory as of December 14, 2026. <a href="${GUIAS_PDF}" hreflang="es">Official text on ${BDM}’s site <span class="en-es">(in Spanish)</span></a>.`)}</li>
     <li>${t(
       'Banco de México. Circular 9/2026, que modifica la Circular 14/2017 (participantes del SPEI). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026">Diario Oficial de la Federación, 17 de junio de 2026</a>.',
       `${BDM}. Circular 9/2026, amending Circular 14/2017 (SPEI participants). <a href="https://dof.gob.mx/nota_detalle.php?codigo=5790862&amp;fecha=17/06/2026" hreflang="es">${DOF}, June 17, 2026 <span class="en-es">(in Spanish)</span></a>.`)}</li>
@@ -718,9 +696,6 @@ ${filasTraza(i)}
     <li>W3C. <a href="https://www.w3.org/TR/coga-usable/">Making Content Usable for People with Cognitive and Learning Disabilities</a> (COGA).</li>
     <li>Ajzen, I. (1991). The theory of planned behavior. <i>Organizational Behavior and Human Decision Processes</i>, 50(2), 179–211.</li>
   </ol>
-  ${pend('guias-url', t(
-    'Enlace oficial de Banco de México al documento de las Guías v1.1. Lo confirmo contra el sitio de Banxico antes de publicar.',
-    `${BDM}’s official link to the Guidelines v1.1 document. I’ll confirm it against Banxico’s site before publishing.`), { lang: i })}
   ${avisoSimulacion(i)}
 </section>
 </div>

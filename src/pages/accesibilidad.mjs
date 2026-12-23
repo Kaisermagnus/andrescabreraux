@@ -33,7 +33,7 @@ const body = `
   <h2>Limitaciones conocidas</h2>
   <ul>
     <li>El diagrama de carriles del caso de las Guías de Banxico se desplaza hacia los lados en pantallas angostas. Su contenido completo también está en texto en la descripción del diagrama y en las tablas del caso.</li>
-    <li>El boceto de baja fidelidad es una imagen con descripción; sus anotaciones están en una lista numerada junto a él.</li>
+    <li>Los bocetos de baja fidelidad del caso de las Guías de Banxico son imágenes con descripción. Lo que explica cada uno está en texto a su lado, y el número y la etiqueta «Norma» o «Decisión mía» dicen lo mismo que el color (WCAG 1.4.1).</li>
   </ul>
 
   <h2>Si algo no funciona para ti</h2>
