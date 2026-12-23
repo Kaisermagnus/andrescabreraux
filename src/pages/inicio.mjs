@@ -46,32 +46,30 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
 // 21 de diciembre de 2026; src/recomendaciones.mjs, TRADUCCIONES). Cada frase es un fragmento textual del texto en ese
 // idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
-// Orden (Andrés, 23 de diciembre de 2026, por voz: «si me interesa que estén en el hero…»): primero las nueve que nombró,
-// en su orden (Valeria Pérez Meraz, Sofia Ruiz, Carla Gutiérrez, Eri Muñoz, Fernanda Tafoya, Fernando Barradas, Kimberly
-// Tobias, Kay Johnson y Pedro Pérez Islas), luego el resto. Valeria pasó al hero y, como nadie se repite (Andrés: «no
-// repetir»), en «Recomendaciones profesionales» la reemplaza Martha Navarro para Mentoría. Son todas menos esas tres.
+// Cuáles y en qué orden (Andrés, 23 de diciembre de 2026, por voz): ocho, en el orden en que las fue nombrando: Valeria
+// Pérez Meraz, Carla Gutiérrez, Eri Muñoz, Fernando Barradas («pendiente para sacar»), Kimberly Tobias, Kay Johnson, Pedro
+// Pérez Islas y Alejandra Velásquez. Quitó del hero a Sofia Ruiz, Fernanda Tafoya, Claudia Berenice Becerra Mascot, María
+// Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son muchos perfiles»): siguen en Sobre mí.
+// Valeria pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza
+// Martha Navarro para Mentoría.
 // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre» y que llenen el espacio, como la de
-// Pedro): en celular de 375 a 430 px cada fragmento ocupa tres renglones, y sigue en tres hasta 376 px de ancho, para que
-// otro navegador (o la integración continua, que pinta un poco más ancho) no lo pase a cuatro. Se recorta, no se reescribe: cada uno es textual. Eri Muñoz y Julio Gálvez
-// son cortas y no llenan tres renglones sin cortar a media idea. verify mide los tres renglones en 390 px.
+// Pedro): en celular cada fragmento ocupa tres renglones. En el celular de Andrés el texto corre un poco más ancho que en
+// Chromium (la de Carla Gutiérrez y la de Kimberly Tobias se le veían en cuatro), así que cada fragmento debe seguir en
+// tres renglones hasta unos 350 px de ancho. Carla termina en «…contribuir en el equipo de trabajo», como él eligió; la de
+// Kimberly Tobias aún pasa a cuatro desde 362 px y él tiene una propuesta para cambiarla. Se recorta, no se reescribe:
+// cada uno es textual. Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres
+// renglones en 375 y 390 px.
 // Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
 // el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
 export const RECO_INICIO = [
   { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
-  { nombre: 'Sofia Ruiz', es: '¡Andrés es el ejemplo perfecto de un mentor extraordinario! Tuve la oportunidad de ser su mentoreada', en: "Andrés is the epitome of an extraordinary mentor! I had the opportunity to be his mentee and I couldn't be any luckier" },
-  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo en el que se encuentra', en: 'Besides his great work as a mentor, Andrés is a passionate UX researcher, willing to listen to ideas and to contribute' },
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
   { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
-  { nombre: 'Fernanda Tafoya', es: 'Aporta integridad e inteligencia a su trabajo de SEO e investigación UX, y su presencia tuvo un impacto positivo', en: 'He brings integrity and intelligence to his SEO and UX research work and his overall presence had a positive impact' },
-  { nombre: 'Fernando Barradas', es: 'Andrés es un verdadero jugador de equipo; su actitud para cooperar y trabajar con nuevos integrantes es muy buena.', en: 'Andres is a real team player, his attitude towards cooperating and working with new members is very good.' },
+  { nombre: 'Fernando Barradas', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros. También le apasiona mucho UX', en: 'He is always willing to share his knowledge and teach others. He is also very passionate about UX' },
   { nombre: 'Kimberly Tobias', es: 'Siempre está dispuesto a mejorar sus capacidades y a ayudar cuando se necesita. ¡Sin duda recomendaría trabajar con él!', en: 'He is always willing to improve his capabilities and help when needed. Would definitely recommend working with him!' },
   { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
   { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
   { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
-  { nombre: 'Claudia Berenice Becerra Mascot', es: 'Andrés estuvo a mi cargo como responsable de SEO/SEM/SMM y se mostró siempre muy proactivo', en: 'Andrés reported to me as the person responsible for SEO/SEM/SMM, and he was always very proactive' },
-  { nombre: 'María Fernanda Sánchez', es: 'Muy buena actitud, sabe lo que hace, siempre está en constante aprendizaje y a la hora de explicarte algún proceso', en: 'Great attitude, he knows what he is doing, he is always learning, and when explaining a process he is always willing to help' },
-  { nombre: 'Julio Gálvez', es: 'Andrés es un buen compañero de trabajo, muy dedicado y apasionado en sus actividades', en: 'Andrés is a good coworker, very dedicated and passionate about his work; always with a great attitude in every project.' },
-  { nombre: 'Jose Luis Saucedo López', es: 'Andres es excelente ser humano y el compañero ideal en el trabajo, logrando sinergia con los compañeros', en: 'Andrés is an excellent human being and the ideal coworker, creating synergy with his colleagues by working excellently' },
-  { nombre: 'Liliana Diaz', es: 'Es para mi un placer recomendar a Andrés como un profesional dedicado, con entusiasmo y pasión por su trabajo.', en: 'It is my pleasure to recommend Andrés as a dedicated professional, with enthusiasm and passion for his work.' },
 ];
 function recoInicio(i) {
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
