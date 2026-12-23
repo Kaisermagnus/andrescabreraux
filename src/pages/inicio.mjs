@@ -37,8 +37,10 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // profesionales». Es la empresa de esa persona, no un empleador de Andrés. verify revisa que cada frase sea textual.
 // Nunca la misma persona que en «Recomendaciones profesionales» (más abajo en la portada): el build se detiene si se repite.
 // Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un desvanecimiento». Cambian solas
-// cada 10 segundos (src/js/sitio.js, iniciarRecos) con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
-// con el foco dentro y no cambian si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
+// cada 8 segundos (src/js/sitio.js, iniciarRecos; Andrés, 23 de diciembre de 2026: «en vez de 10 segundos mejor 8») con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
+// con el foco dentro y no cambian solas si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
+// Andrés, 23 de diciembre de 2026: flechas para ir a la anterior o a la siguiente (también con «reducir movimiento»,
+// donde el cambio es al instante) y deslizar en pantallas táctiles.
 // Junto al botón, «Hablemos» lleva a Contacto (Andrés, 10 de diciembre de 2026: en la primera pantalla no había acceso a
 // una conversación). Es un enlace, no un segundo botón, y lleva a LinkedIn vía Contacto: sin correo ni teléfono.
 // Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
@@ -79,13 +81,17 @@ function recoInicio(i) {
         </figure>`;
   });
   const t = i === 'en'
-    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations` }
-    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones` };
+    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations`, ant: 'Previous recommendation', sig: 'Next recommendation' }
+    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
+  // Anterior y siguiente (Andrés, 23 de diciembre de 2026: «que uno pudiera hacer hacia adelante o atrás las
+  // recomendaciones»): flechas con nombre para el lector, el número de la que se ve y, en pantallas táctiles, deslizar.
+  const flecha = (dato, nombre, d) => `<button type="button" class="hero-reco-flecha" ${dato} aria-label="${nombre}"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="${d}"/></svg></button>`;
+  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
   return `<div class="hero-reco" role="group" aria-label="${t.grupo}" data-recos data-reanudar="${t.reanudar}" data-pausar="${t.pausar}">
         <div class="hero-reco-pila">
         ${citas.join('\n        ')}
         </div>
-        <p class="hero-reco-ctl"><button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
+        <p class="hero-reco-ctl">${nav}<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
       </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien

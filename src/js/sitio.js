@@ -404,45 +404,68 @@
 
 
   // Recomendaciones del inicio (Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un
-  // desvanecimiento»). Se turnan cada 10 segundos con un fundido: primero se va una y luego llega la otra.
+  // desvanecimiento»). Se turnan cada 8 segundos (Andrés, 23 de diciembre de 2026; antes 10) con un fundido: primero se
+  // va una y luego llega la otra.
   // - WCAG 2.2.2: se mueven más de 5 segundos, así que llevan botón de pausa. También esperan mientras el cursor está
-  //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 10 segundos,
-  //   cuando el verbo del titular ya se detuvo: nunca se mueven dos cosas a la vez.
-  // - Con «reducir movimiento» no cambian: queda la primera y no aparece el botón.
+  //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 8 segundos,
+  //   cuando el verbo del titular (menos de 5) ya se detuvo: nunca se mueven dos cosas a la vez.
+  // - Con «reducir movimiento» no cambian solas ni aparece el botón de pausa; las flechas sí, y el cambio es al instante.
   // - La que no se ve queda aria-hidden e inert: el lector de pantalla lee solo la que está a la vista, y no se anuncia
-  //   cada cambio (un anuncio cada 10 segundos interrumpiría lo que la persona esté leyendo).
+  //   cada cambio automático (un anuncio cada 8 segundos interrumpiría lo que la persona esté leyendo).
   // - Tocar en un celular no cuenta como «cursor encima»: si no, nunca volverían a moverse.
-  var RECOS_CADA = 10000;
+  var RECOS_CADA = 8000;
   var RECOS_FUNDIDO = 450;
   function iniciarRecos(caja) {
     var citas = caja.querySelectorAll('.hero-reco-cita');
+    var pila = caja.querySelector('.hero-reco-pila');
     var boton = caja.querySelector('[data-recos-pausa]');
     var texto = caja.querySelector('[data-recos-texto]');
-    if (citas.length < 2 || !boton || !texto || sinMovimiento()) return;
-    var actual = 0, pausado = false, encima = false, foco = false, visible = true, reloj = null;
+    var nav = caja.querySelector('[data-recos-nav]');
+    var cuenta = caja.querySelector('[data-recos-n]');
+    if (citas.length < 2 || !pila || !boton || !texto || !nav) return;
+    // Con «reducir movimiento» no cambian solas ni se desvanecen, pero las flechas siguen (el cambio es al instante).
+    var rota = !sinMovimiento();
+    var actual = 0, pausado = false, encima = false, foco = false, visible = true, reloj = null, llegada = null;
     cada(citas, function (c, n) {
       c.hidden = false;
       if (n) { c.setAttribute('aria-hidden', 'true'); c.inert = true; }
     });
-    caja.setAttribute('data-rota', '');
-    function detenido() { return pausado || encima || foco || !visible || document.hidden || sinMovimiento(); }
+    caja.setAttribute('data-recos-listo', '');
+    if (rota) caja.setAttribute('data-rota', '');
+    function detenido() { return !rota || pausado || encima || foco || !visible || document.hidden || sinMovimiento(); }
     function programar() {
       window.clearTimeout(reloj);
-      reloj = detenido() ? null : window.setTimeout(siguiente, RECOS_CADA);
+      // Mientras cambian solas, el lector de pantalla no las anuncia; detenidas, anuncia la que llega (patrón de
+      // carrusel de WAI-ARIA).
+      pila.setAttribute('aria-live', detenido() ? 'polite' : 'off');
+      reloj = detenido() ? null : window.setTimeout(function () { if (!detenido()) mostrar(actual + 1); }, RECOS_CADA);
     }
-    function siguiente() {
-      if (detenido()) return;
-      var sale = citas[actual];
-      actual = (actual + 1) % citas.length;
-      var entra = citas[actual];
-      sale.setAttribute('aria-hidden', 'true');
-      sale.inert = true;
-      window.setTimeout(function () {
-        entra.removeAttribute('aria-hidden');
-        entra.inert = false;
-      }, RECOS_FUNDIDO);
+    function mostrar(n) {
+      var destino = (n + citas.length) % citas.length;
+      if (destino === actual) return;
+      var entra = citas[destino];
+      actual = destino;
+      window.clearTimeout(llegada);
+      cada(citas, function (c) { if (c !== entra) { c.setAttribute('aria-hidden', 'true'); c.inert = true; } });
+      if (cuenta) cuenta.textContent = (actual + 1) + '/' + citas.length;
+      function llega() { entra.removeAttribute('aria-hidden'); entra.inert = false; }
+      if (sinMovimiento()) llega();
+      else llegada = window.setTimeout(llega, RECOS_FUNDIDO);
       programar();
     }
+    caja.querySelector('[data-recos-ant]').addEventListener('click', function () { mostrar(actual - 1); });
+    caja.querySelector('[data-recos-sig]').addEventListener('click', function () { mostrar(actual + 1); });
+    // Deslizar con el dedo (o la pluma) sobre la frase: a la izquierda la siguiente, a la derecha la anterior. Solo si el
+    // gesto es claramente horizontal, para no estorbar al desplazamiento de la página.
+    var x0 = null, y0 = 0;
+    pila.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+    pila.addEventListener('pointercancel', function () { x0 = null; });
+    pila.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrar(actual + (dx < 0 ? 1 : -1));
+    });
     boton.addEventListener('click', function () {
       pausado = !pausado;
       if (pausado) caja.setAttribute('data-pausado', '');
@@ -465,7 +488,8 @@
         programar();
       }).observe(caja);
     }
-    boton.hidden = false;
+    boton.hidden = !rota;
+    nav.hidden = false;
     programar();
   }
 

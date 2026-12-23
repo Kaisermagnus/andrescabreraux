@@ -381,13 +381,24 @@ main:focus{outline:none}
 .hero-reco-pausa .ico-seguir{fill:currentColor;stroke:none}
 .hero-reco:not([data-pausado]) .ico-seguir,.hero-reco[data-pausado] .ico-pausa{display:none}
 .hero-reco-pausa:hover{color:var(--ink);text-decoration-color:currentColor}
-/* El fundido: primero se va una y luego llega la otra (encimadas a la mitad se leerían las dos). Solo en pantalla: al
+/* Anterior y siguiente (Andrés, 23 de diciembre de 2026): flechas de 26 px (WCAG 2.5.8 pide 24) con el número de la que
+   se ve entre ellas. Deslizar con el dedo sobre la frase también cambia; el desplazamiento vertical sigue igual. */
+.hero-reco-nav{display:inline-flex;align-items:center;gap:6px}
+.hero-reco-nav[hidden]{display:none}
+.hero-reco-flecha{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-soft);cursor:pointer}
+.hero-reco-flecha svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.hero-reco-flecha:hover{color:var(--ink);border-color:currentColor}
+.hero-reco-n{min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+.hero-reco[data-recos-listo] .hero-reco-pila{touch-action:pan-y}
+/* La que no se ve queda oculta (también con «reducir movimiento», donde cambia al instante). El fundido, solo con
+   movimiento: primero se va una y luego llega la otra (encimadas a la mitad se leerían las dos). Solo en pantalla: al
    imprimir queda la que esté a la vista. */
-@media screen{
-  .hero-reco[data-rota] .hero-reco-cita{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear 0s}
-  .hero-reco[data-rota] .hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden;transition:opacity var(--t-recos,450ms) ease,visibility 0s linear var(--t-recos,450ms)}
+@media screen{.hero-reco[data-recos-listo] .hero-reco-cita[aria-hidden="true"]{opacity:0;visibility:hidden}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .hero-reco[data-recos-listo] .hero-reco-cita{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear 0s}
+  .hero-reco[data-recos-listo] .hero-reco-cita[aria-hidden="true"]{transition:opacity var(--t-recos,450ms) ease,visibility 0s linear var(--t-recos,450ms)}
 }
-@media print{.hero-reco-cita[aria-hidden="true"],.hero-reco-pausa{display:none}}
+@media print{.hero-reco-cita[aria-hidden="true"],.hero-reco-pausa,.hero-reco-nav{display:none}}
 /* Pie de cada recomendación en celular (Andrés, 21 de diciembre de 2026): el nombre en su renglón y debajo el cargo y
    la empresa, sin el punto medio, para leerlo más cómodo. En escritorio sigue en un renglón. Lo arma pieReco()
    en src/recomendaciones.mjs para el inicio, «Recomendaciones profesionales» y Sobre mí. */
