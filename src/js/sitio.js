@@ -1596,18 +1596,35 @@
     iniciarFlotante(enDialogo && !enPagina);
   }
 
-  // Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Sale al pasar la primera pantalla, para no tapar lo
-  // que se ve al llegar (el CV y los casos de la portada), y desde ahí acompaña al bajar. Aparece y se va sin animación.
-  // En páginas cortas sale desde el inicio. Solo donde la ventana funciona: en /preguntas/ el panel ya está en la página.
+  // Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Andrés, 24 de diciembre de 2026: que se vea desde
+  // el inicio. Donde cabe en el margen, a un lado de la columna de contenido (pantallas anchas), sale desde que llegas
+  // y nunca tapa nada. Donde no cabe, sale en cuanto empiezas a bajar: al llegar taparía «Ver el CV completo»
+  // (1280 × 720), un caso del Portfolio o «Pausar recomendaciones» (360 × 640); ya en movimiento, nada queda tapado
+  // quieto. En páginas cortas sale desde el inicio. Aparece y se va sin animación. Solo donde la ventana funciona: en
+  // /preguntas/ el panel ya está en la página.
   function iniciarFlotante(funciona) {
     var fl = document.querySelector('[data-preguntas-flotante]');
     if (!fl || !funciona) return;
     var raiz = document.documentElement;
+    var columna = document.querySelector('.site-head .wrap');
+    var AL_BAJAR = 80; // px: el primer movimiento, no un rebote
     var pendiente = false;
+    var alLado = false;
+    // ¿Cabe el botón entero a la derecha del contenido, con 16 px de aire? Se mide sin pintarlo (mismo cuadro).
+    function medir() {
+      if (!columna) { alLado = false; return; }
+      var estaba = fl.hidden;
+      fl.hidden = false;
+      var b = fl.getBoundingClientRect();
+      fl.hidden = estaba;
+      var c = columna.getBoundingClientRect();
+      var fin = c.right - (parseFloat(window.getComputedStyle(columna).paddingRight) || 0);
+      alLado = b.width > 0 && b.left - 16 >= fin;
+    }
     function decidir() {
       pendiente = false;
       var corta = raiz.scrollHeight <= window.innerHeight * 1.6;
-      var ver = corta || window.scrollY > window.innerHeight * 0.6;
+      var ver = alLado || corta || window.scrollY > AL_BAJAR;
       if (fl.hidden === ver) fl.hidden = !ver;
     }
     window.addEventListener('scroll', function () {
@@ -1615,7 +1632,7 @@
       pendiente = true;
       window.requestAnimationFrame(decidir);
     }, { passive: true });
-    window.addEventListener('resize', decidir);
+    window.addEventListener('resize', function () { medir(); decidir(); });
     // Con teclado, si el botón tapa algo pequeño recién enfocado, la página sube lo justo para dejarlo a la vista
     // (WCAG 2.4.11). No usa scroll-padding-bottom: las tarjetas altas de la portada ya no cabrían bajo el encabezado.
     document.addEventListener('focusin', function (e) {
@@ -1628,6 +1645,7 @@
       if (a.bottom > b.top - 8 && a.top < b.bottom && a.right > b.left && a.left < b.right) window.scrollBy(0, a.bottom - b.top + 16);
     });
     raiz.classList.add('con-flotante'); // deja aire al final de la página para que el botón no tape el pie
+    medir();
     decidir();
   }
 
