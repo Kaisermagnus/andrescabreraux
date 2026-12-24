@@ -378,6 +378,8 @@ const cuerpo = (i) => {
     `<span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span>`,
     `<span class="vh">${VERBS_READER} ${PHRASE}</span><span aria-hidden="true"><span class="verbo-fila"><span>I</span> <span class="verbo">${verbos.map((v) => `<span>${v}</span>`).join('')}</span></span> <span class="frase">${PHRASE}</span></span>`,
   );
+  // Botón del hero: «Ver portfolio» (Andrés, 23 de diciembre de 2026: «solo modificaría ligeramente el copy»; antes
+  // «Ver todo el portfolio»). «Hablemos →» se queda igual.
   const portfolio = destino(i, '/portfolio/');
   return `
 <section class="hero" aria-labelledby="h-hero">
@@ -392,7 +394,7 @@ const cuerpo = (i) => {
       </div>
       ${recoInicio(i)}
       <div class="btn-row">
-        <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver todo el portfolio', 'See the full portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+        <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver portfolio', 'View portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
         <a class="hero-hablemos" href="#contacto">${t('Hablemos', 'Let’s talk')}</a>
       </div>
     </div>
