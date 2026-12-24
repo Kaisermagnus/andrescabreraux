@@ -1378,8 +1378,12 @@ if (BROWSER) {
           const vistas = citas.filter((c) => !c.hidden && c.getAttribute('aria-hidden') !== 'true' && getComputedStyle(c).visibility !== 'hidden');
           return { n: vistas.length === 1 ? citas.indexOf(vistas[0]) : -1, cuantas: vistas.length, total: citas.length, cuenta: caja.querySelector('[data-recos-n]')?.textContent.trim() };
         });
-        const flechas = await pf.$$eval('.hero [data-recos-nav]:not([hidden]) button', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { nombre: b.getAttribute('aria-label'), w: r.width, h: r.height }; }));
+        // La pausa va en la misma pastilla que las flechas (Andrés, 23 de diciembre de 2026: versión A, «más limpia»).
+        const flechas = await pf.$$eval('.hero [data-recos-nav]:not([hidden]) .hero-reco-flecha', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { nombre: b.getAttribute('aria-label'), w: r.width, h: r.height }; }));
         if (flechas.length !== 2) { falla('faltan las flechas de anterior y siguiente en las recomendaciones'); await ctxF.close(); continue; }
+        const pausa = await pf.$$eval('.hero [data-recos-nav]:not([hidden]) [data-recos-pausa]:not([hidden])', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { w: r.width, h: r.height }; }));
+        if (!quieto && pausa.length !== 1) falla('el botón de pausa debe ir junto a las flechas, en la misma pastilla');
+        if (pausa.some((b) => b.w < 24 || b.h < 24)) falla(`el botón de pausa mide menos de 24 px (${pausa.map((b) => `${Math.round(b.w)}×${Math.round(b.h)}`).join(', ')})`);
         if (flechas[0].nombre !== ant || flechas[1].nombre !== sig) falla(`las flechas deben llamarse «${ant}» y «${sig}» (se llaman «${flechas.map((f) => f.nombre).join('», «')}»)`);
         if (flechas.some((f) => f.w < 24 || f.h < 24)) falla(`las flechas miden menos de 24 px (${flechas.map((f) => `${Math.round(f.w)}×${Math.round(f.h)}`).join(', ')})`);
         const tocar = async (sel) => { const bb = await pf.locator(sel).boundingBox(); await pf.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); };
