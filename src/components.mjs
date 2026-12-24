@@ -46,11 +46,11 @@ export const DOMINIO = [
 const A = site.anios;
 const RC = {
   es: {
-    titulo: 'Trayectoria en resumen', dominio: 'Dominio en servicios financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
+    titulo: 'Trayectoria en resumen', dominio: 'Experiencia en productos financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
     totalLector: `${A.mas ? 'Más de ' : ''}${A.total}`, total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', anios: 'años', en: 'en', ux: 'Diseño UX', growth: 'Growth Marketing', fin: 'Servicios financieros', finLector: `Más de ${A.fin}`,
   },
   en: {
-    titulo: 'Career at a glance', dominio: 'Financial services expertise', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
+    titulo: 'Career at a glance', dominio: 'Experience in financial products', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
     totalLector: `${A.mas ? 'More than ' : ''}${A.total}`, total: 'years in tech', desglose: 'Breakdown of the years in tech', anios: 'years', en: 'in', ux: 'UX Design', growth: 'Growth Marketing', fin: 'Financial services', finLector: `More than ${A.fin}`,
   },
 };
@@ -67,6 +67,9 @@ const RC = {
  * Andrés, 21 de diciembre de 2026: más peso a las disciplinas. Cada cifra con «años» arriba y debajo su nombre completo,
  * «Diseño UX» y «Growth Marketing» (el anglicismo se queda), igual que «Servicios financieros»; antes «años en servicios
  * financieros» era la etiqueta más larga y se sentía que abarcaba más que las otras dos.
+ * Andrés, 23 de diciembre de 2026 (comentario que recibió): un encabezado visible antes de la lista, «Experiencia en
+ * productos financieros». Antes era solo un aria-label («Dominio en servicios financieros»); ahora el mismo texto nombra la
+ * lista para todos (aria-labelledby).
  * Los 4+ suman el agregador bancario, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
  * diciembre de 2026). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
  */
@@ -83,7 +86,8 @@ export function comprobante(i = 'es') {
     <li><span class="rc-cifra"><span class="rc-sub num">${A.growth}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.growth}</span></li>
     <li class="rc-sector"><span class="rc-cifra"><span aria-hidden="true" class="rc-sub num">${A.fin}+</span><span class="vh">${t.finLector}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.fin}</span></li>
   </ul>
-  <ul aria-label="${t.dominio}" class="rc-dominio">
+  <p class="rc-dominio-t" id="rc-dom-t">${t.dominio}</p>
+  <ul aria-labelledby="rc-dom-t" class="rc-dominio">
     ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
