@@ -27,6 +27,7 @@ const body = `
     <li>Cada versión del sitio muestra las recomendaciones en su idioma. Un nombre propio en el otro idioma va marcado como tal, para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2).</li>
     <li>En el Mapa del ecosistema, cada botón anuncia si está presionado y el lector de pantalla oye por cuántas plataformas y módulos pasa lo que elegiste. Lo resaltado se marca con peso y borde, no solo con color, y sin JavaScript el mapa y su tabla se leen completos.</li>
     <li>En Cómo pienso, «Recorrer una decisión» es un elemento desplegable nativo: se abre con teclado, anuncia si está abierto y nombra en texto las disciplinas que resalta. Abierto, las marca con peso y borde, no solo con color (WCAG 1.4.1), y el lector de pantalla oye la marca. axe lo revisa abierto en claro y oscuro.</li>
+    <li>En la portada, en celular, los datos de cada público de «¿Qué te trae por aquí?» se abren con su flecha: es un elemento desplegable nativo, empieza cerrado, se abre con teclado y el lector de pantalla oye de qué público son y si están abiertos. Funciona sin JavaScript. En escritorio los datos se ven siempre.</li>
     <li>El CV se imprime en una sola columna, en orden de lectura, para que lo lean los sistemas de seguimiento de candidatos.</li>
   </ul>
   ${pend('accesibilidad-manual', 'Revisión manual con lector de pantalla (VoiceOver y NVDA) y con zoom al 200 %. Las pruebas automáticas encuentran solo una parte de los problemas.')}

@@ -42,7 +42,7 @@ export const TEMAS = {
  * tres públicos en vez de cinco perfiles). Cada uno junta las preguntas de sus temas, en el orden del banco.
  */
 export const PERFILES = [
-  { id: 'contratacion', nombre: 'Contratación y oportunidades', en: 'Hiring and opportunities', temas: ['reclutador', 'manager'] },
+  { id: 'contratacion', nombre: 'Contratación', en: 'Hiring', temas: ['reclutador', 'manager'] },
   { id: 'consultoria-de-producto', nombre: 'Consultoría de producto', en: 'Product consulting', temas: ['proyectos', 'consultoria'] },
   { id: 'mentoria', nombre: 'Mentoría', en: 'Mentoring', temas: ['mentoria'] },
 ];

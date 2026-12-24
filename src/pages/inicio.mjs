@@ -119,58 +119,49 @@ function recoInicio(i) {
       </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
-// llega sepa de un vistazo cuál es el suyo. Cada uno lleva, en este orden:
-// · su ícono y su nombre; debajo, quiénes son;
-// · cómo puedo ayudarte, en 20 palabras o menos y en dos renglones como máximo en escritorio (verify lo cuenta y lo mide
-//   en 1366 y 1440, en español y en inglés);
-// · a dónde ir: el texto dice lo que pasa al dar clic. «Pedir», no «Agendar»: no hay calendario, todo se pide por
-//   LinkedIn, sin correo ni teléfono.
-// Sin tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»).
-// La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs) y la bajada
-// de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
-// de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
-// Tablero por perfil (Andrés, comentarios en la vista previa del 20 de diciembre de 2026): en vez de un párrafo, «la
-// carnita» que cada perfil necesita encontrar para hacer clic. Cada público lleva un tablero de datos (dt/dd), sin línea
-// corta encima (Andrés: «no aporta absolutamente nada»), y sus enlaces van bajo quiénes son, no bajo el tablero: Contratación 3×2 (portfolio, experiencia, CV y modalidad, más inglés e
-// industrias); Consultoría, servicios y experiencia relevante, con su llamada a la acción hacia el contacto; Mentoría,
-// especialidades, trayectoria como mentor y sus números. Todo dato sale del CV, de Trabajemos o de site.anios: nunca uno
-// que no esté en el sitio. Mentoría ahora sí lleva cifras en la portada (las pidió Andrés; antes no las quería).
+// llega sepa de un vistazo cuál es el suyo. Sin tiempo de lectura (Andrés: «es ambiguo»).
+// Estructura de Andrés (24 de diciembre de 2026, escritorio y celular): cada público lleva, a la izquierda, su ícono, su
+// nombre, quiénes son y dos enlaces: el principal (en negritas, con flecha) y uno secundario (subrayado, sin flecha); a la
+// derecha, tres datos con su etiqueta. En celular los datos se despliegan con la flecha de cada público y empiezan
+// cerrados. «Solicitar», no «Agendar»: no hay calendario, todo se pide por LinkedIn, sin correo ni teléfono.
+// La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs).
+// Consultoría: usabilidad, accesibilidad y confianza, nunca asesoría legal ni de cumplimiento. Todo dato sale del CV, de
+// Trabajemos o de site.anios: nunca uno que no esté en el sitio (150+ personas en 20+ países y «desde 2018», de
+// Trabajemos; B2+ y «RR. HH. y nómina», del CV). Cada dato, 12 palabras o menos (verify).
 // «Proyectos destacados»: los casos con página, en el orden del portfolio (ver la sección más abajo).
 const DESTACADOS = ['00', '01', '04', '05'];
-const anios = (n) => `${n}${site.anios.mas ? '+' : ''}`;
 const RUTAS = [
   { clave: 'contratacion', icono: 'maletin',
-    es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo' },
-    en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers' },
+    es: { quien: 'Contratación', para: 'Reclutadores y líderes de equipo' },
+    en: { quien: 'Hiring', para: 'Recruiters and hiring managers' },
     ficha: [
-      { es: ['Portfolio', `${DESTACADOS.length} casos completos`], en: ['Portfolio', `${DESTACADOS.length} full case studies`] },
-      { es: ['Experiencia', `${anios(site.anios.total)} años en tecnología`], en: ['Experience', `${anios(site.anios.total)} years in tech`] },
-      { es: ['Servicios financieros', `${site.anios.fin}+ años`], en: ['Financial services', `${site.anios.fin}+ years`] },
-      { es: ['Otras industrias', 'Retail, educación, RR.\u00a0HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
+      { es: ['Modalidad', 'Remoto o híbrido desde Guadalajara'], en: ['Work model', 'Remote or hybrid from Guadalajara'] },
       { es: ['Inglés', 'Nivel B2+'], en: ['English', 'B2+ level'] },
-      { es: ['Modalidad', 'Remoto o híbrido, desde Guadalajara'], en: ['Work model', 'Remote or hybrid, from Guadalajara'] },
+      { es: ['Otras industrias', 'Retail, educación, RR.\u00a0HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
     ],
-    ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
-      { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
+    // En inglés, /cv/ lleva al Resume (su par): el enlace dice solo «resume».
+    ir: { href: '/cv/', es: 'Ver CV y Resume', en: 'See the resume' },
+    tambien: { href: '/portfolio/', es: `Ver los ${DESTACADOS.length} casos de estudio`, en: `See the ${DESTACADOS.length} case studies` } },
   { clave: 'consultoria', icono: 'edificio',
     es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores' },
     en: { quien: 'Product consulting', para: 'Companies, startups and founders' },
     ficha: [
-      { es: ['Servicios', 'Investigación y diseño de producto'], en: ['Services', 'Product research and design'] },
-      { es: ['Auditoría', 'Usabilidad, accesibilidad y seguridad'], en: ['Audits', 'Usability, accessibility and security'] },
-      { es: ['Experiencia en pagos', 'Terminal MPOS, checkout, link de cobro y Tap to Pay'], en: ['Payments experience', 'MPOS terminal, checkout, payment links and Tap to Pay'] },
+      { es: ['Investigación', 'Detectar por qué los usuarios abandonan un flujo'], en: ['Research', 'Find out why users abandon a flow'] },
+      { es: ['Diseño', 'Simplificar cobros, pagos y transferencias'], en: ['Design', 'Simplify how money is collected, paid and transferred'] },
+      { es: ['Evaluación UX', 'Revisar usabilidad, accesibilidad y confianza'], en: ['UX evaluation', 'Review usability, accessibility and trust'] },
     ],
-    ir: [{ href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
-      { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' }] },
+    ir: { href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
+    tambien: { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' } },
   { clave: 'mentoria', icono: 'brujula',
     es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer' },
     en: { quien: 'Mentoring', para: 'Professionals looking to grow' },
     ficha: [
-      { es: ['Especialidades', 'UX, Producto, Growth Marketing e IA'], en: ['Specialties', 'UX, Product, Growth Marketing and AI'] },
-      { es: ['Trayectoria', 'Desde 2018: ADPList y Laboratoria'], en: ['Track record', 'Since 2018: ADPList and Laboratoria'] },
-      { es: ['Personas mentoradas', '150+ en 20+ países; 15+ con su primer trabajo en UX'], en: ['People mentored', '150+ in 20+ countries; 15+ landed their first UX job'] },
+      { es: ['Temas', 'UX, IA, producto y Growth Marketing'], en: ['Topics', 'UX, AI, product and Growth Marketing'] },
+      { es: ['Trayectoria', 'Mentor desde 2018 · ADPList y Laboratoria'], en: ['Track record', 'Mentor since 2018 · ADPList and Laboratoria'] },
+      // La cifra que resume su alcance: en escritorio, más grande y en negritas.
+      { es: ['Alcance', '150+ personas en 20+ países'], en: ['Reach', '150+ people in 20+ countries'], cifra: true },
     ],
-    ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
+    ir: { href: '/trabajemos/#mentoria', es: 'Solicitar una mentoría', en: 'Request mentoring' } },
 ];
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
 // Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas ·
@@ -369,16 +360,24 @@ function pilar(i, p) {
     </article>`;
 }
 
-/** Un público de «¿Qué te trae por aquí?»: quién eres y a dónde ir, a la izquierda; el tablero de datos, a la derecha.
- *  Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva y aviso. */
+/** Flecha del despliegue en celular: apunta abajo cerrada y arriba abierta (lo gira el CSS). Decorativa: el resumen
+ *  lleva su nombre en texto para el lector de pantalla. */
+const FLECHA_DESPLIEGUE = '<svg class="ruta-flecha" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Un público de «¿Qué te trae por aquí?»: quién eres y a dónde ir, a la izquierda; sus tres datos, a la derecha.
+ *  Los datos van en un <details> nativo: en escritorio se ven siempre (el script lo abre y, sin script, el CSS muestra su
+ *  contenido donde el navegador lo permite); en celular empiezan cerrados y se abren con la flecha, con o sin script.
+ *  Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva, ícono y aviso. */
 function ruta(i, r) {
   const { quien, para } = r[i];
-  const ir = r.ir.map((x) => {
+  const enlaceRuta = (x, clase) => {
     const d = /^https?:/.test(x.href) ? { href: x.href, es: false } : destino(i, x.href);
-    return `<a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
-  });
-  const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd>${f[i][1]}</dd></div>`).join('');
-  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p><p class="ruta-ir">${ir.join(' ')}</p></div><div class="ruta-como"><dl class="ruta-ficha">${ficha}</dl></div></li>`;
+    return `<a class="${clase}" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
+  };
+  const ir = [enlaceRuta(r.ir, 'ruta'), ...(r.tambien ? [enlaceRuta(r.tambien, 'ruta ruta-otra')] : [])];
+  const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd${f.cifra ? ' class="ruta-cifra"' : ''}>${f[i][1]}</dd></div>`).join('');
+  const detalles = i === 'en' ? `${quien} details` : `Detalles de ${quien}`;
+  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p><p class="ruta-ir">${ir.join(' ')}</p></div><details class="ruta-como" data-ruta-datos><summary><span class="vh">${detalles}</span>${FLECHA_DESPLIEGUE}</summary><dl class="ruta-ficha">${ficha}</dl></details></li>`;
 }
 
 const cuerpo = (i) => {
@@ -414,12 +413,12 @@ const cuerpo = (i) => {
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Lo que cada perfil necesita encontrar, en un vistazo.', 'What each profile needs to find, at a glance.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2></hgroup>
   <div>
   <ul class="rutas">
     ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
   </ul>
-  ${cierre(t('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', 'Have a specific question? Fixed answers by profile, taken from this site.'), enlacePreguntas(undefined, i))}
+  ${cierre(t('¿Tienes alguna duda?', 'Have a question?'), enlacePreguntas(t('Preguntas por perfil', 'Questions by profile'), i))}
   </div>
 </section>
 
