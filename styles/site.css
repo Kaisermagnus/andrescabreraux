@@ -373,8 +373,12 @@ main:focus{outline:none}
    lo que la más larga y nada brinca al cambiar. Sin JavaScript solo se ve la primera (las demás llevan hidden). */
 .hero-reco-pila{display:grid}
 .hero-reco-cita{grid-area:1/1;margin:0;min-width:0}
-.hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
-.hero-reco-ctl>a{margin-left:auto;white-space:nowrap}
+.hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.hero-reco-ctl>a{white-space:nowrap}
+/* Después de la pastilla, una línea delgada y el enlace con flecha (Andrés, 24 de diciembre de 2026). */
+.hero-reco-linea{width:1px;height:18px;background:var(--line-strong)}
+.hero-reco-nav[hidden]+.hero-reco-linea{display:none}
+@media (max-width:560px){.hero-reco-largo{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* Controles en una sola pastilla (Andrés, 23 de diciembre de 2026: versión A, «más limpia»): pausa, flechas y número
    juntos; a la derecha el enlace. Botones de 28 px (WCAG 2.5.8 pide 24) sin borde propio: el borde es de la pastilla.
    Con «reducir movimiento» no hay pausa ni su divisor: quedan las flechas y el número. */
