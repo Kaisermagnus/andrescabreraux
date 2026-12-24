@@ -19,7 +19,7 @@ export const ICONOS = {
   // Recursos humanos: el reloj del checador de asistencia
   reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   // Públicos de «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026; antes, cinco perfiles)
-  // Contratación y oportunidades: el maletín del trabajo, el mismo trazo que el del titular de la portada
+  // Contratación: el maletín del trabajo, el mismo trazo que el del titular de la portada
   maletin: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M12 11.5v2"/>',
   // Consultoría de producto: el edificio de la empresa que llega con su proyecto
   edificio: '<path d="M2.5 20.5h19M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5M14.5 9.5h4A1.5 1.5 0 0 1 20 11v9.5M7.5 7.5h4M7.5 11h4M7.5 14.5h4M17.25 13h.01M17.25 16.5h.01"/>',

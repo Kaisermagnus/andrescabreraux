@@ -130,9 +130,11 @@ for (const [ruta, h] of html) {
 }
 
 // Portada: «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026) son tres públicos, cada uno con su ícono decorativo
-// (el texto de al lado dice lo mismo), quiénes son, a dónde ir y un tablero de datos. Sin tiempo de lectura: «es
-// ambiguo». Vale igual para la portada en inglés (/en/). Que cada enlace lleve a una página o un ancla que existe lo
-// revisa la pasada de enlaces.
+// (el texto de al lado dice lo mismo), quiénes son, a dónde ir y sus datos. Sin tiempo de lectura: «es ambiguo». Vale
+// igual para la portada en inglés (/en/). Que cada enlace lleve a una página o un ancla que existe lo revisa la pasada de
+// enlaces. Estructura de Andrés del 24 de diciembre de 2026: un enlace principal y, si hace falta, uno secundario, bajo
+// quiénes son; tres datos con etiqueta, en un <details> nativo que en celular empieza cerrado (sin «open» en el HTML) y
+// cuyo resumen dice en texto de qué público son los datos (la flecha sola no dice nada al lector de pantalla).
 for (const portada of ['/', '/en/']) {
   const sec = ((html.get(portada) ?? '').match(/<section[^>]*id="rutas"[\s\S]*?<\/section>/) || [])[0] ?? '';
   const publicos = [...sec.matchAll(/<li class="publico">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
@@ -141,14 +143,27 @@ for (const portada of ['/', '/en/']) {
     const nombre = textoPlano((r.match(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="ruta-nombre"><span class="ruta-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(r)) falla(portada, `el público «${nombre}» no lleva su ícono decorativo (aria-hidden)`);
     if (!/<p class="ruta-para">[^<]+<\/p>/.test(r)) falla(portada, `el público «${nombre}» no dice quiénes son`);
-    // Tablero por perfil (20 de diciembre de 2026): sin línea corta; al menos 3 datos, cada uno de 12 palabras o menos, y
-    // los enlaces bajo quiénes son (en la columna de la izquierda), no bajo el tablero.
-    const datos = [...r.matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => textoPlano(m[2]).trim());
-    if (!/<dl class="ruta-ficha">/.test(r) || datos.length < 3) falla(portada, `el público «${nombre}» debe llevar un tablero con al menos 3 datos`);
-    for (const d of datos) if (d.split(' ').filter(Boolean).length > 12) falla(portada, `el dato «${d}» de «${nombre}» pasa de 12 palabras`);
+    // Tres datos, cada uno con su etiqueta y de 12 palabras o menos.
+    const datos = [...r.matchAll(/<dt>([\s\S]*?)<\/dt><dd(?: class="ruta-cifra")?>([\s\S]*?)<\/dd>/g)].map((m) => [textoPlano(m[1]).trim(), textoPlano(m[2]).trim()]);
+    if (!/<dl class="ruta-ficha">/.test(r) || datos.length !== 3) falla(portada, `el público «${nombre}» debe llevar 3 datos con su etiqueta y lleva ${datos.length}`);
+    for (const [k, d] of datos) {
+      if (!k) falla(portada, `un dato de «${nombre}» no lleva etiqueta`);
+      if (d.split(' ').filter(Boolean).length > 12) falla(portada, `el dato «${d}» de «${nombre}» pasa de 12 palabras`);
+    }
     if (/<p class="ruta-que">/.test(r)) falla(portada, `el público «${nombre}» volvió a tener la línea corta (ruta-que), que Andrés pidió quitar`);
-    if (!/<div class="ruta-quien">[\s\S]*<p class="ruta-ir">[\s\S]*<\/div><div class="ruta-como">/.test(r)) falla(portada, `los enlaces de «${nombre}» deben ir bajo quiénes son, no bajo el tablero`);
-    if (!/<p class="ruta-ir"><a class="ruta" href="[^"]+"/.test(r)) falla(portada, `el público «${nombre}» no dice a dónde ir`);
+    // El despliegue: <details> sin «open» (en celular empieza cerrado) y un resumen que nombra al público.
+    const despliegue = r.match(/<details class="ruta-como" data-ruta-datos(\s+open)?><summary><span class="vh">([^<]+)<\/span><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/summary><dl class="ruta-ficha">/);
+    if (!despliegue) falla(portada, `los datos de «${nombre}» deben ir en <details class="ruta-como" data-ruta-datos> con un resumen que diga en texto de quién son y la flecha decorativa`);
+    else {
+      if (despliegue[1]) falla(portada, `los datos de «${nombre}» salen abiertos en el HTML; en celular empiezan cerrados (el script los abre en escritorio)`);
+      if (!despliegue[2].includes(nombre)) falla(portada, `el resumen del despliegue de «${nombre}» dice «${despliegue[2]}»: debe nombrar al público`);
+    }
+    if (!/<div class="ruta-quien">[\s\S]*<p class="ruta-ir">[\s\S]*<\/div><details class="ruta-como"/.test(r)) falla(portada, `los enlaces de «${nombre}» deben ir bajo quiénes son, no bajo los datos`);
+    // Un enlace principal (primero, con flecha o con el ícono de «sale del sitio») y como máximo uno secundario.
+    const ir = (r.match(/<p class="ruta-ir">([\s\S]*?)<\/p>/) || [])[1] ?? '';
+    const clases = [...ir.matchAll(/<a class="([^"]+)"/g)].map((m) => m[1]);
+    if (clases[0] !== 'ruta') falla(portada, `el público «${nombre}» no dice a dónde ir: falta su enlace principal (a.ruta)`);
+    if (clases.length > 2 || clases.slice(1).some((c) => c !== 'ruta ruta-otra')) falla(portada, `«${nombre}» lleva ${clases.length} enlaces: uno principal y, como máximo, uno secundario (ruta ruta-otra)`);
   }
   if (/data-lectura|ruta-t\b|minutos? de lectura|minute read/.test(sec)) falla(portada, '«¿Qué te trae por aquí?» volvió a mostrar tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»)');
 }
@@ -876,6 +891,13 @@ if (BROWSER) {
         }
         // A media sección, su rótulo sigue a la vista; cuando llega la siguiente, el anterior ya no está.
         for (const [i, s] of secs.entries()) {
+          // Excepción (Andrés, 24 de diciembre de 2026): en escritorio, la columna del título de «¿Qué te trae por aquí?»
+          // también lleva su cierre. Un título fijo lo taparía al bajar, así que ahí no se fija; abajo se revisa que no lo sea
+          // y que el cierre quede debajo del título.
+          if (v.fija === 'margen' && s.id === 'rutas') {
+            if (s.posicionCab === 'sticky') falla(donde, 'el título de #rutas se queda fijo en escritorio y taparía el cierre de su columna');
+            continue;
+          }
           const m = await pr.evaluate(({ id, sig }) => {
             const sec = document.getElementById(id);
             const cab = document.querySelector('.site-head').getBoundingClientRect().bottom;
@@ -978,7 +1000,15 @@ if (BROWSER) {
           const prev = c.previousElementSibling, ultimo = prev?.lastElementChild ?? prev;
           for (const el of [prev, ultimo]) { const b = el && parseFloat(getComputedStyle(el).borderBottomWidth); if (b >= 1) linea = el.getBoundingClientRect().bottom - b; }
         }
+        // En escritorio, el cierre de «¿Qué te trae por aquí?» va en la columna del título, debajo de él y sin línea
+        // (estructura de Andrés, 24 de diciembre de 2026): ahí se mide contra el título, no contra una línea.
+        const titulo = c.closest('#rutas')?.querySelector('.sec-label'), lista = c.closest('#rutas')?.querySelector('.rutas');
+        const margen = titulo && lista && rc.right <= lista.getBoundingClientRect().left ? (() => {
+          const rt = titulo.getBoundingClientRect();
+          return { bajoTitulo: Math.round(rx.top - rt.bottom), izq: Math.round(rx.left - rt.left) };
+        })() : null;
         return {
+          margen,
           texto: a.textContent.trim(),
           estilo: [cc.fontSize, cc.color, cc.fontWeight, ca.fontSize, ca.fontWeight, ca.color, ca.textDecorationLine].join(' | '),
           flecha: flecha.includes('→'),
@@ -992,8 +1022,13 @@ if (BROWSER) {
       if (cierres.length < 5) falla(donde, `se esperaban 5 cierres de bloque y hay ${cierres.length}`);
       const estilos = new Set(cierres.map((c) => c.estilo));
       if (estilos.size > 1) falla(donde, `no todos se ven igual: ${[...estilos].join(' ≠ ')}`);
-      const aires = new Set(cierres.map((c) => c.aire));
-      if (aires.size > 1 || aires.has(null)) falla(donde, `la distancia entre la línea y el texto cambia (${cierres.map((c) => `${c.texto}: ${c.aire ?? 'sin línea'}`).join(', ')})`);
+      const conLinea = cierres.filter((c) => !c.margen);
+      const aires = new Set(conLinea.map((c) => c.aire));
+      if (aires.size > 1 || aires.has(null)) falla(donde, `la distancia entre la línea y el texto cambia (${conLinea.map((c) => `${c.texto}: ${c.aire ?? 'sin línea'}`).join(', ')})`);
+      const deRutas = cierres.find((c) => c.margen);
+      if (combo.viewport.width > 860 && !deRutas) falla(donde, 'en escritorio, el cierre de «¿Qué te trae por aquí?» debe ir en la columna del título, a la izquierda de la lista');
+      if (deRutas && (deRutas.margen.bajoTitulo < 8 || deRutas.margen.bajoTitulo > 48)) falla(donde, `el cierre «${deRutas.texto}» queda a ${deRutas.margen.bajoTitulo} px del título; debe ir debajo, a entre 8 y 48 px`);
+      if (deRutas && deRutas.margen.izq !== 0) falla(donde, `el cierre «${deRutas.texto}» no arranca en el borde izquierdo del título (${deRutas.margen.izq} px)`);
       for (const c of cierres) {
         if (!c.flecha) falla(donde, `«${c.texto}» no lleva su flecha`);
         if (c.izq !== 0) falla(donde, `«${c.texto}» no arranca en el borde izquierdo de su contexto (${c.izq} px)`);
@@ -1001,6 +1036,24 @@ if (BROWSER) {
         if (c.alto < 24) falla(donde, `«${c.texto}» mide ${c.alto} px de alto; el mínimo es 24 (WCAG 2.5.8)`);
       }
       await ctxC.close();
+    }
+    // «¿Qué te trae por aquí?» entre el celular y la laptop ancha: los datos nunca se enciman ni se salen de su columna
+    // (con 900 px de ancho, lado a lado, cada columna medía 70 px y las palabras se montaban). Entre 861 y 1199 px van
+    // debajo de los enlaces.
+    {
+      const ctxA = await browser.newContext({ reducedMotion: 'reduce' });
+      const pa = await ctxA.newPage();
+      for (const inicio of ['/', '/en/']) {
+        for (const width of [900, 1024, 1199, 1280, 1440]) {
+          await pa.setViewportSize({ width, height: 900 });
+          await pa.goto(base + inicio);
+          const malos = await pa.evaluate(() => [...document.querySelectorAll('#rutas .ruta-ficha > div')]
+            .filter((x) => x.checkVisibility() && (x.scrollWidth > x.clientWidth + 1 || x.getBoundingClientRect().width < 120))
+            .map((x) => x.querySelector('dt').textContent.trim()));
+          if (malos.length) falla(`«¿Qué te trae por aquí?» de ${inicio} en ${width} px`, `los datos ${malos.join(', ')} no caben en su columna (menos de 120 px o se salen)`);
+        }
+      }
+      await ctxA.close();
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
@@ -1106,12 +1159,18 @@ if (BROWSER) {
           // Renglón de perfil: cuántos renglones ocupa y su color frente al del lugar.
           perfil: (() => { const r = document.querySelector('.hero-role'), d = r?.querySelectorAll('.hero-dato') ?? []; if (!r || d.length < 2) return null; const t = [...d].map((x) => Math.round(x.getBoundingClientRect().top)); return { renglones: new Set(t).size, color: getComputedStyle(d[0]).color, colorLugar: getComputedStyle(d[1]).color, peso: Number(getComputedStyle(d[0]).fontWeight), pesoLugar: Number(getComputedStyle(d[1]).fontWeight) }; })(),
           cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
-          rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => {
-            // Cada enlace de un público; el mensaje se mide una vez por público, con su primer enlace.
-            const fila = a.closest('li.publico'), que = fila?.querySelector('.ruta-que'), rango = document.createRange();
-            if (que) rango.selectNodeContents(que);
-            const renglones = que && a === fila.querySelector('a.ruta') ? new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size : 0;
-            return { dest: a.querySelector('.ruta-dest')?.textContent, quien: fila?.querySelector('.ruta-nombre')?.textContent.trim(), alto: caja(a).height, renglones };
+          rutas: [...document.querySelectorAll('#rutas a.ruta')].map((a) => ({ dest: a.querySelector('.ruta-dest')?.textContent, alto: caja(a).height })),
+          // Datos de cada público: en escritorio, abiertos y sin flecha; en celular, cerrados al llegar, con la flecha de
+          // 44 × 44 px a la altura del nombre. checkVisibility() dice si el dato de verdad se ve (no solo si existe).
+          despliegues: [...document.querySelectorAll('#rutas details[data-ruta-datos]')].map((d) => {
+            const s = d.querySelector('summary'), rs = s.getBoundingClientRect(), n = d.closest('li').querySelector('.ruta-nombre');
+            const rn = n.getBoundingClientRect();
+            return {
+              quien: n.textContent.trim(),
+              abierto: d.open,
+              flecha: s.checkVisibility() ? { ancho: Math.round(rs.width), alto: Math.round(rs.height), alNombre: rs.top <= rn.bottom && rs.bottom >= rn.top } : null,
+              datos: [...d.querySelectorAll('.ruta-ficha > div')].filter((x) => x.checkVisibility()).length,
+            };
           }),
           pilares: [...document.querySelectorAll('#que-hago article')].map((a) => {
             const renglones = (el) => { if (!el) return 0; const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
@@ -1200,9 +1259,31 @@ if (BROWSER) {
       if (!hero.cv) falla('Portada', 'la tarjeta «Trayectoria en resumen» ya no lleva al CV: es el único acceso al CV desde el inicio');
       // A dónde ir, en «¿Qué te trae por aquí?»: cada enlace es fácil de tocar (WCAG 2.5.8 pide 24 px; el sitio da 32).
       for (const r of hero.rutas) if (r.alto < 24) falla('Portada', `en ${nombre} el enlace «${r.dest}» mide ${Math.round(r.alto)} px de alto; el mínimo es 24`);
-      // Andrés, 10 de diciembre de 2026: cada descripción de «¿Qué te trae por aquí?» cabe en dos renglones en escritorio,
-      // como la de Proyectos, «para que no se sienta pesado». En celular la columna es angosta y puede usar más.
-      if (width >= 1280) for (const r of hero.rutas) if (r.renglones > 2) falla('Portada', `en ${nombre} la descripción de «${r.quien}» ocupa ${r.renglones} renglones; el máximo es 2`);
+      // Datos de «¿Qué te trae por aquí?» (Andrés, 24 de diciembre de 2026): en escritorio se ven siempre; en celular
+      // empiezan cerrados y se abren con la flecha, con el dedo o con el teclado.
+      if (hero.despliegues.length !== 3) falla('Portada', `en ${nombre} «¿Qué te trae por aquí?» debe tener 3 despliegues de datos y tiene ${hero.despliegues.length}`);
+      for (const d of hero.despliegues) {
+        if (width > 860) {
+          if (!d.abierto || d.datos !== 3) falla('Portada', `en ${nombre} los datos de «${d.quien}» no se ven (${d.datos} de 3): en escritorio van siempre abiertos`);
+          if (d.flecha) falla('Portada', `en ${nombre} se ve la flecha de «${d.quien}»: en escritorio no hay nada que desplegar`);
+        } else {
+          if (d.abierto || d.datos) falla('Portada', `en ${nombre} los datos de «${d.quien}» salen abiertos: en celular empiezan cerrados`);
+          if (!d.flecha) falla('Portada', `en ${nombre} «${d.quien}» no tiene flecha para ver sus datos`);
+          else {
+            if (d.flecha.ancho < 44 || d.flecha.alto < 44) falla('Portada', `en ${nombre} la flecha de «${d.quien}» mide ${d.flecha.ancho} × ${d.flecha.alto} px; el mínimo es 44 × 44`);
+            if (!d.flecha.alNombre) falla('Portada', `en ${nombre} la flecha de «${d.quien}» no está a la altura de su nombre`);
+          }
+        }
+      }
+      if (width <= 860 && hero.despliegues.length) {
+        const ultimo = pp.locator('#rutas details[data-ruta-datos] > summary').last();
+        await ultimo.click();
+        const tocado = await pp.evaluate(() => { const d = [...document.querySelectorAll('#rutas details[data-ruta-datos]')].at(-1); return { abierto: d.open, datos: [...d.querySelectorAll('.ruta-ficha > div')].filter((x) => x.checkVisibility()).length }; });
+        if (!tocado.abierto || tocado.datos !== 3) falla('Portada', `en ${nombre}, al tocar la flecha de «${hero.despliegues.at(-1).quien}» no se ven sus 3 datos (${tocado.datos})`);
+        await ultimo.focus();
+        await pp.keyboard.press('Enter');
+        if (await pp.evaluate(() => [...document.querySelectorAll('#rutas details[data-ruta-datos]')].at(-1).open)) falla('Portada', `en ${nombre}, con el teclado (Enter) la flecha de «${hero.despliegues.at(-1).quien}» no cierra sus datos`);
+      }
       // Andrés, 12, 13 y 17 de diciembre de 2026: en «Lo que hago», en escritorio, cada «¿Cuándo lo necesitas?» ocupa 3
       // renglones, cómo lo hago son 3 pasos de un renglón cada uno, «Qué obtienes» cabe en uno y los métodos y las
       // herramientas ocupan, cada grupo, 3 filas de chips como máximo. Así los tres pilares se leen parejos y ligeros.

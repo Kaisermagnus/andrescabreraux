@@ -7,6 +7,7 @@
 // 6. Preguntas rápidas: respuestas fijas por perfil, tomadas del sitio (pie, portada y /preguntas/). No es IA.
 // 7. Idioma: ofrece el otro idioma si el navegador lo prefiere y recuerda lo que la persona elige (antes de pintar).
 // 8. Al cambiar de idioma, la página nueva abre en la misma sección y el mismo punto de lectura, no arriba.
+// 9. «¿Qué te trae por aquí?»: en escritorio, los datos de cada público se ven siempre; en celular empiezan cerrados.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 // Sin JavaScript, cambiar de idioma abre la otra página arriba, como cualquier enlace.
@@ -415,6 +416,21 @@
   // - Tocar en un celular no cuenta como «cursor encima»: si no, nunca volverían a moverse.
   var RECOS_CADA = 8000;
   var RECOS_FUNDIDO = 450;
+  // «¿Qué te trae por aquí?» (Andrés, 24 de diciembre de 2026): los datos de cada público van en un <details> nativo.
+  // En escritorio se ven siempre (abierto, y el CSS esconde la flecha); en celular empiezan cerrados y cada quien los
+  // abre con su flecha. Si la ventana cruza el ancho (tableta que gira), vuelven al estado de ese ancho. Sin script, el
+  // <details> se abre y cierra solo y el CSS muestra los datos en escritorio.
+  function iniciarDatosRutas(lista) {
+    var mq = window.matchMedia ? window.matchMedia('(min-width: 861px)') : null;
+    function ajustar() {
+      var ancho = !mq || mq.matches;
+      cada(lista, function (d) { d.open = ancho; });
+    }
+    ajustar();
+    if (mq && mq.addEventListener) mq.addEventListener('change', ajustar);
+    else if (mq && mq.addListener) mq.addListener(ajustar);
+  }
+
   function iniciarRecos(caja) {
     var citas = caja.querySelectorAll('.hero-reco-cita');
     var pila = caja.querySelector('.hero-reco-pila');
@@ -1801,6 +1817,8 @@
     if (cifras.length) iniciarConteos(cifras);
     var recos = document.querySelector('[data-recos]');
     if (recos) iniciarRecos(recos);
+    var datosRutas = document.querySelectorAll('[data-ruta-datos]');
+    if (datosRutas.length) iniciarDatosRutas(datosRutas);
     // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
     var hoja = document.querySelector('[data-titulo-pdf]');
     if (hoja) {

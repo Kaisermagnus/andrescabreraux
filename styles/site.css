@@ -115,31 +115,72 @@ main:focus{outline:none}
 .traza td:first-child{min-width:150px}
 .traza .ca-id{display:block;font:600 12.5px/1.3 var(--font-mono);color:var(--ink-mute);margin-bottom:4px}
 
-/* «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): un público por fila. A la izquierda, quién eres (ícono,
-   nombre y quiénes son); a la derecha, cómo puedo ayudarte y, debajo, a dónde ir. Sin tiempo de lectura. */
+/* «¿Qué te trae por aquí?» (Andrés, 12 y 24 de diciembre de 2026): un público por fila. A la izquierda, quién eres
+   (ícono, nombre y quiénes son) y a dónde ir; a la derecha, tres datos con su etiqueta. Sin tiempo de lectura. */
 .rutas{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
-.rutas li{display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:8px 28px;align-items:baseline;margin:0;padding:20px 6px;border-bottom:1px solid var(--line)}
+.rutas li{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:8px 32px;align-items:start;margin:0;padding:24px 6px;border-bottom:1px solid var(--line)}
 /* Ícono decorativo, del mismo set y trazo que los de la tarjeta «Trayectoria en resumen». Sangría colgante: si el nombre
    ocupa dos renglones, el segundo y la línea de quiénes son se alinean con el texto, no con el ícono. */
 .ruta-nombre{margin:0;font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1.2;padding-left:34px;text-indent:-34px}
 .ruta-ico{display:inline-block;width:22px;height:22px;margin-right:12px;vertical-align:-3px;text-indent:0;color:var(--slate)}
 .ruta-ico svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ruta-para{margin:6px 0 0;padding-left:34px;font:500 14.5px/1.35 var(--font-sans);color:var(--ink-mute)}
-.ruta-que{margin:0;color:var(--ink-soft);text-wrap:pretty}
-/* A dónde ir: bajo quiénes son (Andrés: debajo del tablero «se pierde»), en fila, cada uno con su flecha y al menos 32 px de alto para el dedo (WCAG 2.5.8 pide 24) */
-.ruta-ir{display:flex;flex-wrap:wrap;gap:0 24px;margin:10px 0 0;padding-left:34px}
-.ruta{display:inline-flex;align-items:center;min-height:32px;font-weight:600;color:var(--slate);text-decoration:none}
+/* A dónde ir, bajo quiénes son: el enlace principal en negritas y con flecha (o con el ícono de «sale del sitio», sin
+   flecha), y debajo el secundario, subrayado y sin flecha. Cada uno mide 28 px de alto o más (WCAG 2.5.8 pide 24). */
+.ruta-ir{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:8px 0 0;padding-left:34px}
+.ruta{display:inline-flex;align-items:center;min-height:32px;font-size:16.5px;font-weight:700;color:var(--slate);text-decoration:none}
 .ruta:is(:focus-visible,:active) .ruta-dest{text-decoration:underline;text-underline-offset:3px}
 @media (hover:hover){.ruta:hover .ruta-dest{text-decoration:underline;text-underline-offset:3px}}
+.ruta[target="_blank"] .ruta-dest::after{content:none}
+.ruta.ruta-otra{min-height:28px;font-size:15px;font-weight:500}
+.ruta-otra .ruta-dest{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ruta-otra .ruta-dest::after{content:none}
 .ruta .en-es{margin-left:6px;font:500 13.5px/1.2 var(--font-sans)}
-@media (max-width:860px){.rutas li{grid-template-columns:1fr}.ruta-como{padding-left:34px}}
-/* Tablero por perfil: lo que cada público necesita encontrar, en datos cortos (dt arriba en mono, dd abajo). Tres por
-   renglón; en celular, dos, y si el último queda solo ocupa el renglón entero. */
-.ruta-ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin:0}
-.ruta-ficha>div{margin:0;padding:8px 0 0;border-top:1px solid var(--line)}
-.ruta-ficha dt{margin:0;font:500 11.5px/1.3 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-mute)}
-.ruta-ficha dd{margin:4px 0 0;font:500 15px/1.35 var(--font-sans);color:var(--ink);text-wrap:pretty}
-@media (max-width:560px){.ruta-ficha{grid-template-columns:repeat(2,minmax(0,1fr))}.ruta-ficha>div:last-child:nth-child(odd){grid-column:1/-1}}
+/* Los tres datos: etiqueta en mono arriba y el dato abajo, en tres columnas. La cifra de alcance va más grande. En
+   escritorio (y al imprimir) el despliegue no se usa: el script lo abre y esconde la flecha; sin script, el CSS muestra
+   su contenido donde el navegador sabe hacerlo (::details-content) y, donde no, deja la flecha para abrirlo. */
+@media (width > 860px){.ruta-como[open]>summary{display:none}}
+@supports selector(::details-content){
+  @media print,(width > 860px){.rutas .ruta-como>summary{display:none}.ruta-como::details-content{content-visibility:visible}}
+}
+.ruta-ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0}
+.ruta-ficha>div{margin:0}
+.ruta-ficha dt{margin:0;font:500 11.5px/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.ruta-ficha dd{margin:6px 0 0;font:500 15.5px/1.4 var(--font-sans);color:var(--ink);text-wrap:pretty}
+.ruta-ficha .ruta-cifra{font-size:17px;font-weight:700;line-height:1.3}
+/* Escritorio: el cierre («¿Tienes alguna duda?») va en la columna del título, debajo de él, sin línea arriba. El orden de
+   lectura no cambia (lista y luego cierre). Como esa columna ya lleva un enlace, el título no se queda fijo al bajar:
+   taparía el cierre, y la sección cabe casi entera en una pantalla. */
+@media (width > 860px){
+  #rutas{grid-template-rows:auto 1fr}
+  #rutas>div{display:contents}
+  #rutas .rutas{grid-column:2;grid-row:1/span 2}
+  #rutas .cierre{grid-column:1;grid-row:2;align-self:start;margin:var(--s-4) 0 0;padding:0;border:0}
+}
+/* Laptop angosta y tableta acostada (861 a 1199 px): no caben las dos partes lado a lado; los tres datos van debajo de
+   los enlaces, alineados con el texto, todavía en tres columnas. */
+@media (860px < width < 1200px){
+  .rutas li{grid-template-columns:1fr}
+  .ruta-ficha{margin-top:12px;padding-left:34px}
+}
+/* Celular y tableta: un público debajo de otro y los datos en un despliegue que empieza cerrado. La flecha (el resumen
+   del <details>, 44 × 44 px) va arriba a la derecha, a la altura del nombre; abierto, los datos van en una caja con tinte,
+   uno debajo de otro con una línea fina entre ellos. */
+@media (width <= 860px){
+  .rutas li{position:relative;grid-template-columns:1fr;gap:0;padding:20px 0}
+  .ruta-quien{padding-right:44px}
+  .ruta-como>summary{position:absolute;top:12px;right:-8px;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-s);color:var(--slate);cursor:pointer;list-style:none}
+  .ruta-como>summary::-webkit-details-marker{display:none}
+  .ruta-flecha{width:24px;height:24px}
+  .ruta-como[open] .ruta-flecha{transform:rotate(180deg)}
+  .ruta-ficha{grid-template-columns:1fr;gap:0;margin:14px 0 0;padding:6px 18px;background:var(--slate-soft);border-radius:var(--r-s)}
+  .ruta-ficha>div{padding:10px 0}
+  .ruta-ficha>div+div{border-top:1px solid var(--line)}
+  .ruta-ficha dt{font:700 15.5px/1.35 var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+  .ruta-ficha dd{margin:2px 0 0;color:var(--ink-soft)}
+  .ruta-ficha .ruta-cifra{font-size:15.5px;font-weight:500;line-height:1.4}
+}
+@media screen and (width <= 860px) and (prefers-reduced-motion:no-preference){.ruta-flecha{transition:transform var(--t-medio) var(--curva)}}
 
 /* Una decisión vista desde cada disciplina, cada una con su evidencia */
 .decision{margin:0 0 22px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);max-width:78ch}
@@ -521,6 +562,7 @@ main:focus{outline:none}
 :root{--alto-rotulo:47px}
 @media screen and (width > 860px) and (min-height:480px){
   .sec-cab{position:sticky;top:calc(var(--alto-cabecera) + 22px);align-self:start}
+  #rutas .sec-cab{position:static}
 }
 @media screen and (width <= 860px) and (min-height:480px){
   .sec{display:flex;flex-direction:column;gap:0}
