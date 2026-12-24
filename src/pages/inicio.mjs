@@ -46,30 +46,40 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
 // 21 de diciembre de 2026; src/recomendaciones.mjs, TRADUCCIONES). Cada frase es un fragmento textual del texto en ese
 // idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
-// Cuáles y en qué orden (Andrés, 23 de diciembre de 2026, por voz): ocho, en el orden en que las fue nombrando: Valeria
-// Pérez Meraz, Carla Gutiérrez, Eri Muñoz, Fernando Barradas («pendiente para sacar»), Kimberly Tobias, Kay Johnson, Pedro
-// Pérez Islas y Alejandra Velásquez. Quitó del hero a Sofia Ruiz, Fernanda Tafoya, Claudia Berenice Becerra Mascot, María
-// Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son muchos perfiles»): siguen en Sobre mí.
-// Valeria pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza
-// Martha Navarro para Mentoría.
+// Cuáles (Andrés, 23 de diciembre de 2026, por voz): las que fue nombrando. Quitó del hero a Sofia Ruiz, Fernanda Tafoya,
+// Claudia Berenice Becerra Mascot, María Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son
+// muchos perfiles») y después a Fernando Barradas, que había quedado «pendiente para sacar»: siguen en Sobre mí. Valeria
+// pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza Martha
+// Navarro para Mentoría.
+// En qué orden (Andrés, 23 de diciembre de 2026, según una auditoría): primero quien recomienda desde un cargo de
+// liderazgo o gestión (Head, Director, Manager, Lead) y al final los operativos; dentro de cada grupo, por el tipo de
+// recomendación que domina en la reseña completa: 1 resolución de problemas complejos de producto, 2 estrategia y visión
+// de negocio, 3 investigación y comprensión de usuarios, 4 colaboración con producto y desarrollo, 5 liderazgo y
+// autonomía, 6 comunicación y responsabilidad, 7 mentoría y desarrollo profesional. Cuenta el cargo que muestra la tarjeta.
 // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre» y que llenen el espacio, como la de
 // Pedro): en celular cada fragmento ocupa tres renglones. En el celular de Andrés el texto corre un poco más ancho que en
 // Chromium (la de Carla Gutiérrez y la de Kimberly Tobias se le veían en cuatro), así que cada fragmento debe seguir en
 // tres renglones hasta unos 350 px de ancho. Carla termina en «…contribuir en el equipo de trabajo», como él eligió; la de
 // Kimberly Tobias abre con su primera frase y corta en «Siempre está dispuesto…» (Andrés aprobó ese extracto el 23 de
-// diciembre de 2026: «Me parece bien. Publícalo»). Se recorta, no se reescribe: cada uno es textual. Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres
-// renglones en 375 y 390 px.
+// diciembre de 2026: «Me parece bien. Publícalo»). Se recorta, no se reescribe: cada uno es textual.
+// Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres renglones en 375 y 390 px.
 // Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
 // el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
 export const RECO_INICIO = [
-  { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
-  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
-  { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
-  { nombre: 'Fernando Barradas', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros. También le apasiona mucho UX', en: 'He is always willing to share his knowledge and teach others. He is also very passionate about UX' },
-  { nombre: 'Kimberly Tobias', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto', en: 'Andres is a very committed, self-driven, and proactive team member. He is always willing to improve' },
-  { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
-  { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
+  // UX Product Design Lead · 1 «un proyecto que él lideró… resolver problemas»
   { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
+  // Gerente UX · 3 «UX Research apasionado»
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
+  // Lead UX Consultant · 5 «automotivado y proactivo»
+  { nombre: 'Kimberly Tobias', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto', en: 'Andres is a very committed, self-driven, and proactive team member. He is always willing to improve' },
+  // Head · 6 «muy responsable, responde rápido»
+  { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
+  // Service Delivery Manager · 6 «muy comprometida»
+  { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
+  // UX Manager · 7 «fue y sigue siendo mi mentor»
+  { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
+  // operativo (QA) · 1 «resolver problemas reales»
+  { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
 ];
 function recoInicio(i) {
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];

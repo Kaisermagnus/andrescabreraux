@@ -1159,9 +1159,9 @@ if (BROWSER) {
         // escribió y sin repetir a nadie de «Recomendaciones profesionales».
         const nombres = hero.reco.citas.map((c) => c.nombre);
         if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
-        // Cuáles y en qué orden (Andrés, 23 de diciembre de 2026, por voz): las ocho que dejó, en su orden. Las demás siguen
-        // en Sobre mí.
-        const HERO = ['Valeria Pérez Meraz', 'Carla Gutiérrez', 'Eri Muñoz', 'Fernando Barradas', 'Kimberly Tobias', 'Kay Johnson', 'Pedro Pérez Islas', 'Alejandra Velásquez'];
+        // Cuáles y en qué orden (Andrés, 23 de diciembre de 2026): las que dejó, primero liderazgo o gestión y al final los
+        // operativos, y dentro de cada grupo por tipo de recomendación (ver RECO_INICIO). Las demás siguen en Sobre mí.
+        const HERO = ['Alejandra Velásquez', 'Carla Gutiérrez', 'Kimberly Tobias', 'Kay Johnson', 'Eri Muñoz', 'Valeria Pérez Meraz', 'Pedro Pérez Islas'];
         if (nombres.join() !== HERO.join()) falla('Portada', `el inicio debe llevar ${HERO.join(', ')}, en ese orden, y lleva ${nombres.join(', ')}`);
         if (new Set(nombres).size !== nombres.length) falla('Portada', `el inicio repite una recomendación (${nombres.join(', ')})`);
         for (const c of hero.reco.citas) {
