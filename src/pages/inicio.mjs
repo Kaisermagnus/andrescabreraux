@@ -95,17 +95,24 @@ function recoInicio(i) {
         </figure>`;
   });
   const t = i === 'en'
-    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations`, ant: 'Previous recommendation', sig: 'Next recommendation' }
-    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
+    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `See all ${RECOMENDACIONES.length}`, ant: 'Previous recommendation', sig: 'Next recommendation' }
+    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length}`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
   // Anterior y siguiente (Andrés, 23 de diciembre de 2026: «que uno pudiera hacer hacia adelante o atrás las
   // recomendaciones»): flechas con nombre para el lector, el número de la que se ve y, en pantallas táctiles, deslizar.
+  // Controles agrupados (Andrés eligió la versión A el 23 de diciembre de 2026, tras la observación «cinco elementos…
+  // experimentar con una versión más limpia»): pausa, flechas y número en una sola pastilla, y a la derecha «Ver las 18 →».
+  // La pausa es solo ícono a la vista; para el lector se llama «Pausar recomendaciones» o «Reanudar recomendaciones».
+  // Sigue siendo obligatoria mientras cambien solas (WCAG 2.2.2). El enlace se oye completo: «Ver las 18 recomendaciones».
   const flecha = (dato, nombre, d) => `<button type="button" class="hero-reco-flecha" ${dato} aria-label="${nombre}"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="${d}"/></svg></button>`;
-  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
+  const pausa = `<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span class="vh"><span data-recos-texto>${t.pausar}</span>${t.que}</span></button><span class="hero-reco-div" aria-hidden="true"></span>`;
+  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${pausa}${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
+  // En inglés Sobre mí solo está en español: enlace() agrega «(in Spanish)» y la flecha va al final, después de eso.
+  const ver = enlace(i, '/sobre-mi/#recomendaciones', `${t.ver}<span class="vh">${t.que}</span>`).replace(/<\/a>$/, '<span aria-hidden="true"> →</span></a>');
   return `<div class="hero-reco" role="group" aria-label="${t.grupo}" data-recos data-reanudar="${t.reanudar}" data-pausar="${t.pausar}">
         <div class="hero-reco-pila">
         ${citas.join('\n        ')}
         </div>
-        <p class="hero-reco-ctl">${nav}<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
+        <p class="hero-reco-ctl">${nav}${ver}</p>
       </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien

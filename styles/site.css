@@ -373,21 +373,21 @@ main:focus{outline:none}
    lo que la más larga y nada brinca al cambiar. Sin JavaScript solo se ve la primera (las demás llevan hidden). */
 .hero-reco-pila{display:grid}
 .hero-reco-cita{grid-area:1/1;margin:0;min-width:0}
-.hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s-4);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
-.hero-reco-pausa{display:inline-flex;align-items:center;gap:6px;min-height:24px;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--ink-soft);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
-.hero-reco-pausa[hidden]{display:none}
-.hero-reco-pausa svg{width:14px;height:14px;flex:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+.hero-reco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin:var(--s-2) 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.hero-reco-ctl>a{margin-left:auto;white-space:nowrap}
+/* Controles en una sola pastilla (Andrés, 23 de diciembre de 2026: versión A, «más limpia»): pausa, flechas y número
+   juntos; a la derecha el enlace. Botones de 28 px (WCAG 2.5.8 pide 24) sin borde propio: el borde es de la pastilla.
+   Con «reducir movimiento» no hay pausa ni su divisor: quedan las flechas y el número. */
+.hero-reco-nav{display:inline-flex;align-items:center;gap:0;padding:1px 4px;border:1px solid var(--line-strong);border-radius:999px}
+.hero-reco-nav[hidden]{display:none}
+.hero-reco-pausa,.hero-reco-flecha{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--ink-soft);cursor:pointer}
+.hero-reco-pausa[hidden],.hero-reco-pausa[hidden]+.hero-reco-div{display:none}
+.hero-reco-pausa svg,.hero-reco-flecha svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .hero-reco-pausa .ico-seguir{fill:currentColor;stroke:none}
 .hero-reco:not([data-pausado]) .ico-seguir,.hero-reco[data-pausado] .ico-pausa{display:none}
-.hero-reco-pausa:hover{color:var(--ink);text-decoration-color:currentColor}
-/* Anterior y siguiente (Andrés, 23 de diciembre de 2026): flechas de 26 px (WCAG 2.5.8 pide 24) con el número de la que
-   se ve entre ellas. Deslizar con el dedo sobre la frase también cambia; el desplazamiento vertical sigue igual. */
-.hero-reco-nav{display:inline-flex;align-items:center;gap:6px}
-.hero-reco-nav[hidden]{display:none}
-.hero-reco-flecha{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-soft);cursor:pointer}
-.hero-reco-flecha svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.hero-reco-flecha:hover{color:var(--ink);border-color:currentColor}
-.hero-reco-n{min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+.hero-reco-pausa:hover,.hero-reco-flecha:hover{color:var(--ink)}
+.hero-reco-div{width:1px;height:16px;margin:0 4px;background:var(--line-strong)}
+.hero-reco-n{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}
 .hero-reco[data-recos-listo] .hero-reco-pila{touch-action:pan-y}
 /* La que no se ve queda oculta (también con «reducir movimiento», donde cambia al instante). El fundido, solo con
    movimiento: primero se va una y luego llega la otra (encimadas a la mitad se leerían las dos). Solo en pantalla: al
