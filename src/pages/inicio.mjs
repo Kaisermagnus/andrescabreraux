@@ -56,8 +56,8 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Pedro): en celular cada fragmento ocupa tres renglones. En el celular de Andrés el texto corre un poco más ancho que en
 // Chromium (la de Carla Gutiérrez y la de Kimberly Tobias se le veían en cuatro), así que cada fragmento debe seguir en
 // tres renglones hasta unos 350 px de ancho. Carla termina en «…contribuir en el equipo de trabajo», como él eligió; la de
-// Kimberly Tobias aún pasa a cuatro desde 362 px y él tiene una propuesta para cambiarla. Se recorta, no se reescribe:
-// cada uno es textual. Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres
+// Kimberly Tobias abre con su primera frase y corta en «Siempre está dispuesto…» (Andrés aprobó ese extracto el 23 de
+// diciembre de 2026: «Me parece bien. Publícalo»). Se recorta, no se reescribe: cada uno es textual. Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres
 // renglones en 375 y 390 px.
 // Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
 // el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
@@ -66,7 +66,7 @@ export const RECO_INICIO = [
   { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
   { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
   { nombre: 'Fernando Barradas', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros. También le apasiona mucho UX', en: 'He is always willing to share his knowledge and teach others. He is also very passionate about UX' },
-  { nombre: 'Kimberly Tobias', es: 'Siempre está dispuesto a mejorar sus capacidades y a ayudar cuando se necesita. ¡Sin duda recomendaría trabajar con él!', en: 'He is always willing to improve his capabilities and help when needed. Would definitely recommend working with him!' },
+  { nombre: 'Kimberly Tobias', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto', en: 'Andres is a very committed, self-driven, and proactive team member. He is always willing to improve' },
   { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
   { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
   { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
