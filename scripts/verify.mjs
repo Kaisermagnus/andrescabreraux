@@ -316,7 +316,7 @@ for (const [ruta, pagina] of html) {
 
 // Pie de cada recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular): nombre y, separado por
 // .reco-sep, el cargo y la empresa. Así la hoja de estilos puede poner el nombre en su renglón y esconder el punto medio
-// en celular. Lo arma pieReco() de src/recomendaciones.mjs en el inicio, «Recomendaciones profesionales» y Sobre mí.
+// en celular. Lo arma pieReco() de src/recomendaciones.mjs en el inicio y Sobre mí.
 for (const [ruta, pagina] of html) {
   for (const m of pagina.matchAll(/<figure class="(?:hero-reco-cita|reco)\b[^"]*"[^>]*>[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>/g)) {
     if (!/^(?:<span lang="[^"]+">)?<b(?: lang="[^"]+")?>[^<]+<\/b>(?:<span class="reco-sep"> · <\/span>|(?:<\/span>)?$)/.test(m[1])) { falla(ruta, `el pie de una recomendación no separa el nombre del cargo con .reco-sep («${textoPlano(m[1]).trim()}»): usa pieReco()`); break; }
@@ -512,13 +512,14 @@ const seo = await import('./verify-seo.mjs');
 seo.estatico({ html, falla, DIST, SITE: site.url });
 
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados · Impacto y
-// resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas · Contacto. Las
-// Notas solo existen en español. La sección Portfolio salió: sus casos en preparación siguen en /portfolio/.
+// resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Las Notas solo existen en español. La
+// sección Portfolio salió: sus casos en preparación siguen en /portfolio/. «Recomendaciones profesionales» salió el 27 de
+// diciembre de 2026.
 const EMPRESAS = /\b(?:Kubik|Worky|Coppel|Espiralapp|AMCO|Bioma Digital|Estrasol|Grupo Insoft|Inteco|Fairplay|BluePixel|Create for Life|Ganabet)\b/i;
 for (const portada of ['/', '/en/']) {
   const inicio = html.get(portada) ?? '';
   const orden = [...inicio.matchAll(/<section\b[^>]*class="sec"[^>]*id="([^"]+)"/g)].map((m) => m[1]);
-  const esperado = ['rutas', 'proyectos', 'impacto', 'que-hago', 'mapa', 'como-pienso', 'recomendaciones', ...(portada === '/' ? ['notas'] : []), 'contacto'];
+  const esperado = ['rutas', 'proyectos', 'impacto', 'que-hago', 'mapa', 'como-pienso', ...(portada === '/' ? ['notas'] : []), 'contacto'];
   if (orden.join() !== esperado.join()) falla(portada, `las secciones van en otro orden: ${orden.join(' · ')} (se esperaba ${esperado.join(' · ')})`);
   const seccion = (id) => (inicio.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`)) || [])[0] ?? '';
 
@@ -569,10 +570,9 @@ for (const portada of ['/', '/en/']) {
   if (empresaI) falla(portada, `«Impacto y resultados» nombra dónde trabajé («${empresaI[0]}»): el lugar se describe y la empresa vive en el CV`);
   if (/mentor/i.test(textoPlano(impacto))) falla(portada, '«Impacto y resultados» lleva cifras de mentoría: en la portada no van (Andrés, 9 de diciembre de 2026)');
 
-  // Recomendaciones profesionales: una por público, en el orden de «¿Qué te trae por aquí?», textual y en su idioma.
-  const nombres = [...seccion('rutas').matchAll(/<h3 class="ruta-nombre">([\s\S]*?)<\/h3>/g)].map((m) => textoPlano(m[1]).trim());
-  const recos = [...seccion('recomendaciones').matchAll(/<figure class="reco reco-portada">\s*<p class="reco-para">([\s\S]*?)<\/p>\s*<blockquote lang="(en|es-MX)">[\s\S]*?<\/blockquote>\s*<figcaption>(?:<span lang="(?:en|es-MX)">)?<b(?: lang="es-MX")?>[^<]+<\/b>/g)].map((m) => textoPlano(m[1]).trim());
-  if (recos.join('|') !== nombres.join('|')) falla(portada, `«Recomendaciones profesionales» debe llevar una por público, en el orden de «¿Qué te trae por aquí?» (${nombres.join(', ')}); lleva: ${recos.join(', ') || 'ninguna'}`);
+  // Las recomendaciones de la portada van solo en el hero (Andrés, 27 de diciembre de 2026: «me comentaron que con el hero,
+  // basta»). La sección «Recomendaciones profesionales» salió; las 18 completas viven en Sobre mí.
+  if (/<figure class="reco\b/.test(inicio)) falla(portada, 'volvió a mostrar tarjetas de recomendación fuera del hero: en la portada van solo en el hero y las 18 completas, en Sobre mí');
 }
 
 // ---------- 4d. Idiomas: lang de cada página, pares hreflang, selector, enlaces a páginas sin traducción ----------
@@ -1165,9 +1165,8 @@ if (BROWSER) {
             citas: [...reco.querySelectorAll('figure.hero-reco-cita')].map((f) => ({ cita: f.querySelector('blockquote')?.textContent.trim(), pie: f.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim(), nombre: f.querySelector('figcaption b')?.textContent.trim(), vista: getComputedStyle(f).display !== 'none' && getComputedStyle(f).visibility !== 'hidden' })),
             enlace: reco.querySelector('.hero-reco-ctl a')?.getAttribute('href'),
             rota: reco.hasAttribute('data-rota'), pausa: !!reco.querySelector('[data-recos-pausa]:not([hidden])'), flechas: !!reco.querySelector('[data-recos-nav]:not([hidden])'),
-            profesionales: [...document.querySelectorAll('#recomendaciones figure.reco figcaption b')].map((b) => b.textContent.trim()),
             // Pie de cada recomendación: el nombre como bloque y el punto medio a la vista, o no.
-            pies: [...document.querySelectorAll('.hero-reco figcaption, figure.reco figcaption')].map((c) => ({ b: getComputedStyle(c.querySelector('b')).display, sep: c.querySelector('.reco-sep') ? getComputedStyle(c.querySelector('.reco-sep')).display : null })),
+            pies: [...document.querySelectorAll('.hero-reco figcaption')].map((c) => ({ b: getComputedStyle(c.querySelector('b')).display, sep: c.querySelector('.reco-sep') ? getComputedStyle(c.querySelector('.reco-sep')).display : null })),
           } : null,
           botones: document.querySelectorAll('.hero .btn-row .btn, .hero .btn-row button').length,
           hablemos: (() => { const a = document.querySelector('.hero .btn-row a.hero-hablemos'); return a ? { href: a.getAttribute('href'), bottom: caja(a).bottom } : null; })(),
@@ -1232,8 +1231,8 @@ if (BROWSER) {
       if (!hero.reco || !hero.reco.citas.length) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
       else {
         // Andrés, 21 de diciembre de 2026: «me gustaría que estuvieran cambiando por medio de un desvanecimiento». Varias
-        // recomendaciones del idioma de la página, cada una textual (o un fragmento textual), con dónde trabaja quien la
-        // escribió y sin repetir a nadie de «Recomendaciones profesionales».
+        // recomendaciones del idioma de la página, cada una textual (o un fragmento textual) y con dónde trabaja quien la
+        // escribió.
         const nombres = hero.reco.citas.map((c) => c.nombre);
         if (nombres.length < 2) falla('Portada', `el inicio debe ir cambiando entre varias recomendaciones y tiene ${nombres.length}`);
         // Cuáles y en qué orden (Andrés, 23 de diciembre de 2026): las que dejó, primero liderazgo o gestión y al final los
@@ -1247,10 +1246,9 @@ if (BROWSER) {
           if (!r) { falla('Portada', `la recomendación del inicio es de «${c.nombre}», que no está en src/recomendaciones.mjs`); continue; }
           // En el idioma de la página: textual en el original o en su traducción (Andrés, 21 de diciembre de 2026).
           if (!cita || !textoEn(r, inicio === '/' ? 'es' : 'en').join(' ').includes(cita)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no es textual en el idioma de la página: dice «${cita}»`);
-          // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan», como en «Recomendaciones profesionales».
+          // Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan».
           const empresa = inicio === '/en/' ? r.empresaEn || r.empresa : r.empresa;
           if (empresa && !c.pie.includes(empresa)) falla('Portada', `la recomendación de ${c.nombre} en el inicio no dice dónde trabaja (${empresa})`);
-          if (hero.reco.profesionales.includes(c.nombre)) falla('Portada', `${c.nombre} está en el inicio y en «Recomendaciones profesionales»: no se repite`);
         }
         // Con movimiento reducido no cambian solas: se ve solo la primera y no hace falta el botón de pausa, pero las flechas
         // de anterior y siguiente sí están (Andrés, 23 de diciembre de 2026).
@@ -1260,8 +1258,7 @@ if (BROWSER) {
         if (hero.reco.bottom > limite) falla('Portada', `en ${nombre} la recomendación queda abajo del primer pliegue`);
         // Andrés, 21 de diciembre de 2026, en celular: «en vez del puntito en medio… salto de línea y ya, lo que tiene
         // escrito, su posición y de qué empresa». En celular el nombre va en su renglón y sin punto medio; en escritorio,
-        // «Nombre · Cargo · Empresa» en un renglón (punto medio entre cargo y empresa desde el 23 de diciembre de 2026). Vale
-        // para el inicio y para «Recomendaciones profesionales».
+        // «Nombre · Cargo · Empresa» en un renglón (punto medio entre cargo y empresa desde el 23 de diciembre de 2026).
         const celular = width <= 560;
         const malPie = hero.reco.pies.find((p) => p.sep !== null && (celular ? p.b !== 'block' || p.sep !== 'none' : p.b === 'block' || p.sep === 'none'));
         if (malPie) falla('Portada', `en ${nombre} el pie de las recomendaciones debe ir ${celular ? 'con el nombre en su renglón y sin el punto medio' : 'en un renglón: «Nombre · Cargo · Empresa»'}`);
