@@ -95,6 +95,16 @@ Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la 
 - **Recorrer una decisión**: un `<details>` nativo cuenta la decisión del caso de Banxico y nombra sus disciplinas (`d: true` en `src/marco.mjs`); abierto, el árbol las resalta con peso, borde y color. La página la cuenta completa en `#una-decision` y el build se detiene si las dos listas no coinciden.
 - **Palabras**: «disciplina», nunca «vertical»; «agente de IA», nunca «agente» solo ni «skill». `npm run verify` lo revisa, junto con las cuentas del árbol, los dos tramos, que cada descripción tenga 30 palabras o menos, el enlace a cada agente y la forma en escritorio y celular.
 
+### Notas, redactadas por un agente de IA
+
+Las Notas no las escribe Andrés: las redacta un agente de IA (`.claude/agents/notas-regulatorias.md`) y él las aprueba. Cada una dice qué cambió en una norma, el Antes y el Después en un flujo, una pantalla o una estructura de datos, y qué revisar según la industria.
+
+- **Una nota es un archivo de datos:** `src/notas/<slug>.json`. El agente no escribe código ni HTML; `src/partials/nota.mjs` la dibuja siempre igual y escapa todo el texto.
+- **El build la rechaza** (`src/notas.mjs`) si una fuente no es oficial, si dice «Obligatorio» y su cita no dice «deberá», «no podrá» o equivalente, si una recomendación se hace pasar por norma, si el Antes sin fuente no va como ejemplo ilustrativo o si está en primera persona.
+- **Sin aprobación no se publica:** `"revisada": null` dibuja «En revisión», y `npm run verify` falla en `main` mientras quede una así. La fecha se pone solo con el visto bueno de Andrés.
+- **Filtro por industria:** botones de opción y CSS (`:has()`), sin JavaScript. `sitio.js` solo lleva la elección de la lista a la nota (`?para=bancos`) y la anuncia. Una industria nueva se suma en `INDUSTRIAS` y con su regla en `styles/site.css`; verify avisa si falta.
+- **Datos estructurados:** la nota declara a Andrés como `editor`, nunca como `author`.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:

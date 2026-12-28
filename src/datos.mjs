@@ -2,7 +2,9 @@
 // qué hace y qué es cada página. Un solo grafo por página, armado al compilar con todas las páginas a la vista:
 //   · portada (/ y /en/): ProfilePage con la persona como entidad principal y el WebSite. La persona vive en
 //     src/pages/inicio.mjs (la portada es la verdad); aquí solo se le pone su @id para que las demás páginas la citen;
-//   · casos y notas: Article (BlogPosting en notas) con autor, imagen para compartir, fechas e idioma;
+//   · casos y notas: Article (BlogPosting en notas) con autor, imagen para compartir, fechas e idioma. Las notas que redacta
+//     el agente de IA (p.agente) no llevan a Andrés como autor: él es el editor, y creditText dice quién hizo qué. Google
+//     pide no declarar una autoría que engañe;
 //   · toda página menos la portada: migas de pan (Inicio › Portfolio › Caso);
 //   · la página que ya trae sus datos (Sobre mí: AboutPage; CV y Resume: WebPage) los conserva, con su dateModified.
 // Solo se declara lo que la página muestra: Google pide que los datos estructurados coincidan con el contenido visible.
@@ -78,7 +80,7 @@ export function grafoDe(p, { imagen, titulos, titulo, actualizado }) {
       '@type': nota ? 'BlogPosting' : 'Article', '@id': `${url}#articulo`, mainEntityOfPage: url,
       headline: p.title.length <= 110 ? p.title : p.title.slice(0, 109) + '…', description: p.description,
       ...(imagen ? { image: [urlImagen(imagen)] } : {}),
-      author: autor(i), publisher: autor(i), datePublished: publicado, dateModified: actualizado > publicado ? actualizado : publicado,
+      ...(p.agente ? { editor: autor(i), creditText: `Redactada por un agente de IA y revisada por ${site.nombre}` } : { author: autor(i) }), publisher: autor(i), datePublished: publicado, dateModified: actualizado > publicado ? actualizado : publicado,
       inLanguage: lang, isPartOf: sitio,
     });
   }

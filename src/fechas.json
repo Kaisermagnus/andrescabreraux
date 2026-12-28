@@ -1,15 +1,15 @@
 {
   "/": {
-    "huella": "63113a941e74",
+    "huella": "aa110be515f6",
     "fecha": "2026-12-27"
   },
   "/accesibilidad/": {
-    "huella": "77f0e7421f2e",
+    "huella": "eef4a38bd7d2",
     "fecha": "2026-12-27"
   },
   "/como-pienso/": {
-    "huella": "1a2364fa1d04",
-    "fecha": "2026-12-20"
+    "huella": "971759b751c0",
+    "fecha": "2026-12-27"
   },
   "/cv/": {
     "huella": "9eb12b766e3a",
@@ -52,16 +52,28 @@
     "fecha": "2026-12-21"
   },
   "/en/work-with-me/": {
-    "huella": "df87b2c3faba",
-    "fecha": "2026-12-21"
+    "huella": "9764e6bc1a6d",
+    "fecha": "2026-12-27"
   },
   "/notas/": {
-    "huella": "647c79d64491",
-    "fecha": "2026-12-10"
+    "huella": "7f9830fa6746",
+    "fecha": "2026-12-27"
+  },
+  "/notas/deposito-el-mismo-dia/": {
+    "huella": "69960d5b8710",
+    "fecha": "2026-12-27"
+  },
+  "/notas/nivel-2-bis/": {
+    "huella": "22b53816d5d1",
+    "fecha": "2026-12-27"
   },
   "/notas/podra-no-es-debera/": {
-    "huella": "f7a49ebcff40",
-    "fecha": "2026-12-12"
+    "huella": "2cba5ec77a90",
+    "fecha": "2026-12-27"
+  },
+  "/notas/qr-para-recibir/": {
+    "huella": "28f734a3e84a",
+    "fecha": "2026-12-27"
   },
   "/portfolio/": {
     "huella": "34e47c5c9654",
@@ -96,7 +108,7 @@
     "fecha": "2026-12-24"
   },
   "/trabajemos/": {
-    "huella": "acd3bad88e56",
-    "fecha": "2026-12-21"
+    "huella": "db8fc696b2bf",
+    "fecha": "2026-12-27"
   }
 }

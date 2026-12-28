@@ -8,6 +8,8 @@
 // 7. Idioma: ofrece el otro idioma si el navegador lo prefiere y recuerda lo que la persona elige (antes de pintar).
 // 8. Al cambiar de idioma, la página nueva abre en la misma sección y el mismo punto de lectura, no arriba.
 // 9. «¿Qué te trae por aquí?»: en escritorio, los datos de cada público se ven siempre; en celular empiezan cerrados.
+// 10. Notas: el filtro por industria es CSS y funciona solo; aquí la elección pasa de la lista a la nota por la dirección
+//     (?para=bancos), sin guardar nada, y el lector de pantalla oye cuántos resultados quedan.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 // Sin JavaScript, cambiar de idioma abre la otra página arriba, como cualquier enlace.
@@ -1825,12 +1827,46 @@
     caja.hidden = false;
   }
 
+  // ---------- 10. Notas: filtro por industria ----------
+  function iniciarPara(raiz) {
+    var opciones = raiz.querySelectorAll('input[name="para"]');
+    var cuenta = raiz.querySelector('[data-para-cuenta]');
+    // Solo los del sitio: las direcciones del DOF (sidof…/notas/…) también dicen «/notas/» y no se tocan.
+    var enlaces = [].filter.call(document.querySelectorAll('main a[href*="/notas/"]'), function (a) { return a.origin === window.location.origin; });
+    var pedida = (/[?&]para=([a-z]+)/.exec(window.location.search) || [])[1] || '';
+    function elegida() {
+      for (var n = 0; n < opciones.length; n++) if (opciones[n].checked) return opciones[n];
+      return null;
+    }
+    function llevar() {
+      // Una nota de una sola industria no trae filtro: solo conserva lo elegido para el regreso a la lista.
+      var v = elegida() ? elegida().value : pedida;
+      var buscar = v ? '?para=' + v : '';
+      enlaces.forEach(function (a) { a.search = buscar; });
+      return buscar;
+    }
+    opciones.forEach(function (o) { if (o.value === pedida) o.checked = true; });
+    llevar();
+    raiz.addEventListener('change', function (e) {
+      if (e.target.name !== 'para') return;
+      var buscar = llevar();
+      // La dirección se puede compartir con la industria elegida. Donde el navegador no deja cambiarla, el filtro sigue igual.
+      try { window.history.replaceState(window.history.state, '', window.location.pathname + buscar + window.location.hash); } catch (err) { /* sin historial */ }
+      var total = 0;
+      raiz.querySelectorAll('[data-para][data-cuenta]').forEach(function (li) { if (li.getClientRects().length) total++; });
+      var nombres = cuenta.getAttribute('data-para-cuenta').split('|');
+      cuenta.textContent = total + ' ' + nombres[total === 1 ? 0 : 1] + ', ' + elegida().parentNode.textContent.trim();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (document.querySelector('[data-indice]')) iniciarIndice();
     var tema = document.querySelector('[data-tema]');
     if (tema) iniciarApariencia(tema);
     var mapa = document.querySelector('[data-mapa]');
     if (mapa) iniciarMapa(mapa);
+    var para = document.querySelector('.por-industria');
+    if (para) iniciarPara(para);
     var cifras = document.querySelectorAll('[data-contar]');
     if (cifras.length) iniciarConteos(cifras);
     var recos = document.querySelector('[data-recos]');

@@ -1,4 +1,4 @@
-import { site } from '../site.mjs';
+import { site, fechaLarga } from '../site.mjs';
 import { comprobante, cierre, esc } from '../components.mjs';
 import { mapa } from '../partials/mapa.mjs';
 import { arbol } from '../partials/arbol.mjs';
@@ -7,6 +7,7 @@ import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaProyecto } from '../casos.mjs';
 import { RECOMENDACIONES, pieReco, textoEn, fraseEn } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
+import { NOTAS } from '../notas.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
 
@@ -21,6 +22,8 @@ import { destino, enlace } from '../i18n.mjs';
 // se ve sin animación: con «reducir movimiento», al imprimir y si no carga el CSS de movimiento.
 // El lector de pantalla oye la frase completa con los cinco verbos, en el orden del proceso.
 // «Prototipo» se descartó: al inicio de la frase se lee como sustantivo; «Pruebo» no se presta a dos lecturas.
+// La nota más reciente de las que redacta el agente de IA (src/notas/).
+const [ULTIMA] = NOTAS;
 const VERBOS = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino'];
 const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
 const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';
@@ -474,17 +477,17 @@ ${mapa(i)}
 </section>
 ${t(`
 <section aria-labelledby="h-notas" class="sec" id="notas" data-sin-par>
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Regulación, usabilidad, ciberseguridad y accesibilidad. Cada quince días.</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-notas">Notas</h2><p class="sec-bajada">Qué cambió en la regulación y qué revisar en tu sistema.</p></hgroup>
   <div>
-    <a class="nota-card con-ilu" href="/notas/podra-no-es-debera/">
-      ${ilustracion('podra')}
+    <a class="nota-card con-ilu" href="${ULTIMA.ruta}">
+      ${ilustracion(ULTIMA.ilustracion)}
       <div>
-      <p class="nota-meta"><span class="tag norma">Regulación</span><time datetime="2026-11-16">16 de noviembre de 2026</time></p>
-      <h3>«Podrá» no es «deberá»</h3>
-      <p>En las Guías de Banxico, obligatorias el 14 de diciembre de 2026, una sola palabra decide si tu pantalla de revisión advierte o hace ruido.</p>
+      <p class="nota-meta"><span class="tag norma">Regulación</span><time datetime="${ULTIMA.redactada}">${fechaLarga(ULTIMA.redactada)}</time><span>Redactada por un agente de IA</span></p>
+      <h3>${esc(ULTIMA.titulo)}</h3>
+      <p>${esc(ULTIMA.bajada)}</p>
       </div>
     </a>
-    ${cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['Todas las notas', '/notas/'])}
+    ${cierre('Diseñé el agente de IA que las redacta con fuentes oficiales, y las reviso antes de publicarlas.', ['Todas las notas', '/notas/'])}
   </div>
 </section>
 `, '')}

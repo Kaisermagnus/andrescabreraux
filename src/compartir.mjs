@@ -23,8 +23,8 @@ export const CARPETA = 'compartir';
 export const ESPECIALIDAD = { es: 'en pagos y servicios financieros', en: 'in payments and financial services' };
 const CIUDAD = { es: site.ciudad, en: 'Guadalajara, Jalisco, Mexico' };
 const L = {
-  es: { nota: 'Nota', participacion: 'Mi participación', simulado: 'Datos simulados', retro: 'Retrospectiva', codigo: 'Código público' },
-  en: { nota: 'Note', participacion: 'My role', simulado: 'Simulated data', retro: 'Retrospective', codigo: 'Public code' },
+  es: { nota: 'Nota redactada por un agente de IA', participacion: 'Mi participación', simulado: 'Datos simulados', retro: 'Retrospectiva', codigo: 'Código público' },
+  en: { nota: 'Note drafted by an AI agent', participacion: 'My role', simulado: 'Simulated data', retro: 'Retrospective', codigo: 'Public code' },
 };
 
 /**
@@ -187,7 +187,8 @@ export function tarjetasDe(paginas) {
       const [id, idioma] = RUTAS_CASO.get(p.path);
       t = conHuella(tarjetaDeCaso(id, idioma), nombreBase(p.path));
     } else if (/^\/notas\/[^/]+\/$/.test(p.path)) {
-      // Una nota: su título y la primera frase de su descripción, que dice de qué trata.
+      // Una nota: quién la redactó (arriba va el nombre de Andrés y en LinkedIn se leería como suya), su título y la
+      // primera frase de su descripción, que dice de qué trata.
       const bajada = p.description.split(/(?<=\.)\s/)[0].replace(/\.$/, '');
       t = conHuella({ i, tipo: 'pagina', kicker: L[i].nota, titulo: p.title, bajada: { texto: bajada } }, nombreBase(p.path));
     }
