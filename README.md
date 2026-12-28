@@ -41,6 +41,8 @@ El título de cada sección `.sec` acompaña mientras la recorres: en celular se
 </section>
 ```
 
+Si hay algo que saber antes de leer la sección, va al final de la cabecera como nota, separada por una línea y con un ícono: `<p class="sec-nota">${svgIcono('candado', 'sec-nota-ico')}<span>…</span></p>`. Hoy solo la usa «Proyectos destacados».
+
 `npm run verify` revisa esa forma, que el título se quede a la vista y ceda su lugar, que ocupe un renglón en celular y que nada fijo tape el elemento con foco al recorrer la página con Tab y Mayús+Tab (WCAG 2.4.11).
 
 ### Vista previa al compartir
