@@ -1,0 +1,112 @@
+{
+  "slug": "deposito-el-mismo-dia",
+  "titulo": "«El mismo día» no es el día de la venta",
+  "bajada": "Desde el 30 de septiembre de 2027, el dinero de un cobro con tarjeta debe depositarse al comercio el mismo día en que le llega a quien procesa el pago. Ese plazo no se cuenta desde la venta.",
+  "descripcion": "CNBV y Banxico ponen plazo al depósito de los cobros con tarjeta. Antes y después del flujo y del informe al comercio, y qué revisar en tu sistema.",
+  "redactada": "2026-12-27",
+  "verificada": "2026-12-27",
+  "revisada": "2026-12-27",
+  "huella": "e68792e1405c",
+  "ilustracion": "deposito",
+  "norma": "Disposiciones de carácter general aplicables a las redes de medios de disposición",
+  "vigencia": [
+    { "fecha": "2026-12-03", "que": "entran en vigor las disposiciones, pero no todo se exige ese día. Desde entonces, el contrato que se firme con el comercio debe explicar las retenciones. El plazo del depósito, la cuenta exclusiva y el informe se exigen en septiembre de 2027; la fecha para informar en qué va cada aclaración está por confirmar." },
+    { "fecha": "2027-03-30", "que": "último día para que adquirentes y agregadores presenten su cronograma de actualización a las autoridades." },
+    { "fecha": "2027-09-30", "que": "se exigen el plazo del depósito, no condicionarlo, las cuentas exclusivas y el nuevo informe al comercio." }
+  ],
+  "resumen": {
+    "que": "El dinero de un cobro con tarjeta debe depositarse al comercio, a más tardar, el mismo día natural en que lo recibe quien le procesa los pagos.",
+    "quien": "A los adquirentes, que procesan los pagos con tarjeta, y a los agregadores, que se apoyan en un adquirente para dar el servicio al comercio."
+  },
+  "explica": "Cuando hay un agregador, los plazos son dos: el adquirente le paga al agregador el mismo día hábil en que recibe el dinero, y el agregador le deposita al comercio el mismo día natural en que lo recibe. Sin agregador, el adquirente le deposita al comercio el mismo día natural. Un día natural es cualquiera del calendario, también sábados, domingos y festivos. La Cámara de Compensación de la cita es la que procesa los pagos con tarjeta entre el banco de quien paga y el adquirente.",
+  "citas": [
+    { "id": "dia", "texto": "a más tardar, el mismo día natural en que la Cámara de Compensación para Pagos con Tarjetas, o el Adquirente tratándose de Agregadores, le entregue los recursos correspondientes", "donde": "Artículo 31, fracción III", "fuente": "redes", "destacada": true },
+    { "id": "habil", "texto": "deberá efectuarse en el mismo Día Hábil en que el Adquirente reciba los recursos correspondientes", "donde": "Artículo 31, fracción III", "fuente": "redes" },
+    { "id": "condicion", "texto": "no podrán condicionarla, total o parcialmente, a la contratación de otros servicios o productos financieros", "donde": "Artículo 31, fracción III", "fuente": "redes" },
+    { "id": "separadas", "texto": "Los Adquirentes y Agregadores […] deberán: […] Recibir los recursos derivados de la liquidación de los Pagos con Tarjetas en cuentas destinadas exclusivamente para este fin, las cuales deberán estar segregadas de aquellas otras cuentas que utilicen para su propia operación", "donde": "Artículo 31, fracción IV", "fuente": "redes" },
+    { "id": "retener", "texto": "Los Adquirentes y Agregadores deberán establecer en el contrato que suscriban con los Receptores de Pagos con Tarjetas […] las políticas y los procesos para llevar a cabo, previo aviso, las retenciones de fondos en casos de contracargos, devoluciones", "donde": "Artículo 39", "fuente": "redes" },
+    { "id": "estado", "texto": "Los Adquirentes y Agregadores están obligados a proporcionar a los Receptores de Pagos con Tarjetas, en términos del artículo 5 y Anexo 2 de estas Disposiciones, lo siguiente: […] El estado que guardan los procesos a que se refiere la fracción I de este artículo.", "donde": "Artículo 40, fracción II", "fuente": "redes" },
+    { "id": "informe", "texto": "La información correspondiente a las secciones I, II y IV del presente documento deberá ser reportada con una periodicidad no mayor a un mes. […] Comisión adicional cobrada […] Monto depositado al Receptor de Pagos con Tarjetas", "donde": "Anexo 2", "fuente": "redes" },
+    { "id": "octavo", "texto": "Los Participantes en Redes de Pagos con Tarjetas deberán dar cumplimiento a los artículos 30, 31, fracciones II, III, IV y V, y 32 de las presentes Disposiciones, a partir del 30 de septiembre de 2027.", "donde": "Transitorio octavo", "fuente": "redes" },
+    { "id": "cronograma", "texto": "los Adquirentes y Agregadores, respectivamente, deberán presentar ante las Autoridades, a más tardar el 30 de marzo de 2027, a través de los medios y formatos que estas les informen, un cronograma de actualización gradual", "donde": "Transitorio octavo", "fuente": "redes" },
+    { "id": "anexos", "texto": "deberán dar cumplimiento a lo previsto en los Anexos 2, 3 y 4, a más tardar el 30 de septiembre de 2027.", "donde": "Transitorio décimo", "fuente": "redes" }
+  ],
+  "comparaciones": [
+    {
+      "forma": "flujo",
+      "titulo": "Del cobro al depósito, con un agregador",
+      "antes": {
+        "origen": "ilustrativo",
+        "frase": "En este ejemplo, el plazo depende del contrato.",
+        "piezas": [
+          { "t": "El cliente paga con tarjeta", "cambio": "igual" },
+          { "t": "El adquirente le paga al agregador", "d": "En la fecha que acordaron.", "cambio": "igual" },
+          { "t": "El agregador le deposita al comercio", "d": "Dos días hábiles después de la venta, según el contrato de este ejemplo.", "cambio": "igual" },
+          { "t": "Depósito el mismo día, solo si contrata otro producto", "d": "Situación inventada para mostrar lo que la norma prohíbe.", "cambio": "quita", "tipo": "obligatorio", "cita": "condicion" }
+        ]
+      },
+      "despues": {
+        "frase": "El plazo empieza cuando llega el dinero. Se exige desde el 30 de septiembre de 2027.",
+        "piezas": [
+          { "t": "El cliente paga con tarjeta", "d": "Aquí todavía no corre el plazo.", "cambio": "igual" },
+          { "t": "El adquirente le paga al agregador", "d": "El mismo día hábil en que recibe el dinero.", "cambio": "cambia", "tipo": "obligatorio", "cita": "habil" },
+          { "t": "El agregador le deposita al comercio", "d": "El mismo día natural en que recibe el dinero del adquirente.", "cambio": "cambia", "tipo": "obligatorio", "cita": "dia" },
+          { "t": "El depósito no depende de otro producto", "d": "Ni todo ni una parte. Ofrecer otros servicios se permite si son opcionales, se contratan aparte y no cambian el monto ni el plazo del depósito.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "condicion" },
+          { "t": "El comercio ve las tres fechas", "d": "Cuándo cobró, cuándo llegó el dinero y cuándo se le depositó.", "cambio": "nuevo", "tipo": "recomendado" }
+        ]
+      }
+    },
+    {
+      "forma": "datos",
+      "titulo": "El informe al comercio, por marca de tarjeta o producto",
+      "antes": {
+        "origen": "norma",
+        "fuente": "antes",
+        "piezas": [
+          { "campo": "monto_facturado_total", "cambio": "igual" },
+          { "campo": "numero_de_pagos", "cambio": "igual" },
+          { "campo": "tasa_de_descuento", "valor": "% y pesos", "d": "Lo que se le cobra al comercio por cada pago.", "cambio": "igual" },
+          { "campo": "cuota_de_intercambio", "valor": "% y pesos", "d": "Lo que recibe el banco que emitió la tarjeta. Al agregador no se le pedía el monto. Esta columna y las cuatro que siguen dejan de exigirse cuando entregas el formato nuevo, no antes.", "cambio": "omite", "cita": "informe" },
+          { "campo": "ruteo_compensacion_y_liquidacion", "d": "Solo se le pedía al adquirente.", "cambio": "omite", "cita": "informe" },
+          { "campo": "uso_de_marca", "d": "Solo se le pedía al adquirente.", "cambio": "omite", "cita": "informe" },
+          { "campo": "otros_conceptos_o_penalizaciones", "cambio": "omite", "cita": "informe" },
+          { "campo": "monto_total_por_el_servicio", "cambio": "omite", "cita": "informe" }
+        ]
+      },
+      "despues": {
+        "frase": "A más tardar el 30 de septiembre de 2027. Hasta que entregues este formato sigue vigente el anterior, completo, por el transitorio segundo. El nuevo pide menos columnas y suma dos: la comisión adicional, con su desglose, y cuánto se depositó. Las comisiones periódicas van en una sección aparte. Los nombres de los campos son de ejemplo.",
+        "piezas": [
+          { "campo": "monto_facturado_total", "cambio": "igual" },
+          { "campo": "numero_de_pagos", "cambio": "igual" },
+          { "campo": "tasa_de_descuento", "valor": "% y pesos", "d": "Lo que se le cobra al comercio por cada pago.", "cambio": "igual" },
+          { "campo": "comision_adicional", "valor": "pesos", "d": "Con su desglose: transacción, comisión cobrada y descripción.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "informe" },
+          { "campo": "monto_depositado", "valor": "pesos", "d": "Permite comparar el informe con el estado de cuenta.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "informe" }
+        ]
+      }
+    }
+  ],
+  "industrias": {
+    "agregadores": { "alcance": "directo", "porque": "Te toca cumplir el plazo, recibir el dinero en una cuenta exclusiva y entregar el informe." },
+    "bancos": { "alcance": "directo", "porque": "Aplica solo si tu banco también procesa pagos con tarjeta para comercios, es decir, si es adquirente." },
+    "comercios": { "alcance": "indirecto", "porque": "La obligación es de quien te procesa los pagos, y el plazo del depósito se exige desde el 30 de septiembre de 2027. Mientras tanto, puedes preguntarle cómo lo va a cumplir." }
+  },
+  "revisar": [
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["agregadores", "bancos"], "t": "Que el cronograma de actualización de tus sistemas esté listo para presentarlo a las autoridades a más tardar el 30 de marzo de 2027.", "cita": "cronograma", "hasta": "2027-03-30" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["agregadores", "bancos"], "t": "Que el dinero quede en la cuenta del comercio, a más tardar, el mismo día natural en que te llega, también en sábado, domingo o festivo.", "cita": "dia", "desde": "2027-09-30" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["agregadores", "bancos"], "t": "Que el pago al agregador se haga el mismo día hábil en que recibes el dinero, si eres adquirente.", "cita": "habil", "desde": "2027-09-30" },
+    { "tipo": "obligatorio", "toca": "contrato", "industrias": ["agregadores", "bancos"], "t": "Que el depósito en ese plazo no dependa de que el comercio abra una cuenta o contrate otro producto contigo.", "cita": "condicion", "desde": "2027-09-30" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["agregadores", "bancos"], "t": "Que el dinero de los cobros llegue a una cuenta que solo se use para eso, separada de las de tu operación.", "cita": "separadas", "desde": "2027-09-30" },
+    { "tipo": "obligatorio", "toca": "contrato", "industrias": ["agregadores", "bancos"], "t": "Que el contrato explique cómo retienes fondos, por ejemplo por contracargos o devoluciones, y que avisas antes de hacerlo. Un contracargo es un cobro que se regresa porque el titular de la tarjeta no lo reconoce.", "cita": "retener", "desde": "2026-12-03" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["agregadores", "bancos"], "t": "Que el comercio pueda saber en qué va cada aclaración, contracargo o devolución. El artículo 40 está vigente desde el 3 de diciembre de 2026, pero remite al Anexo 2, que se exige a más tardar el 30 de septiembre de 2027. Confirma la fecha con tu área de cumplimiento.", "cita": "estado", "desde": "por confirmar" },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["agregadores", "bancos"], "t": "Que puedas entregarle al comercio, al menos una vez al mes, el informe con sus ventas, lo que le cobraste y lo que le depositaste.", "cita": "informe", "hasta": "2027-09-30" },
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["agregadores", "bancos"], "t": "Revisa si guardas la fecha y la hora en que recibes el dinero de cada cobro y en que queda en la cuenta del comercio. Con esos datos puedes calcular si cumpliste el plazo." },
+    { "tipo": "recomendado", "toca": "contrato", "industrias": ["agregadores", "bancos"], "t": "Pregunta a tu área de cumplimiento qué sigue vigente de la norma anterior. Según el transitorio segundo, los contratos ya firmados valen hasta que venzan o se cumplan los plazos nuevos, y el informe de antes se entrega hasta que empiece el nuevo." },
+    { "tipo": "recomendado", "toca": "contrato", "industrias": ["comercios"], "t": "Busca en tu contrato tres cosas: el plazo del depósito, cuándo te pueden retener dinero y si el depósito a tiempo depende de otro producto." },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["comercios"], "t": "Revisa si el monto depositado del informe nuevo coincide con tu estado de cuenta. Esa columna no venía en el formato anterior." }
+  ],
+  "fuentes": [
+    { "id": "redes", "titulo": "Disposiciones de carácter general aplicables a las redes de medios de disposición, CNBV y Banco de México (DOF, 2 de diciembre de 2026)", "corto": "Disposiciones de redes de medios de disposición, 2026", "url": "https://sidof.segob.gob.mx/notas/docFuente/5806331" },
+    { "id": "antes", "titulo": "Disposiciones de redes de medios de disposición anteriores, Anexo 3, Formato A", "corto": "Disposiciones anteriores", "url": "https://www.banxico.org.mx/marco-normativo/normativa-emitida-por-el-banco-de-mexico/reglas-conjuntas-redes-de-medios-de-disposicion/%7B794002B6-5DA6-BEBA-08AD-F210963C1E11%7D.pdf" }
+  ],
+  "en": "Mexico’s new card network rules set a deadline for paying merchants: the same calendar day the money reaches their processor, not the day of the sale. That payout can’t depend on buying another product. The deadline and the new merchant statement apply from September 30, 2027."
+}

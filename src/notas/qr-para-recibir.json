@@ -1,0 +1,114 @@
+{
+  "slug": "qr-para-recibir",
+  "titulo": "La app debe generar un QR para recibir",
+  "bajada": "En junio, las Guías de Banxico ya pedían leer códigos QR para pagar. La versión de agosto pide además generar uno para recibir dinero, y leerlo con reglas que antes eran solo de CoDi, su servicio de cobro. Todo es obligatorio desde el 14 de diciembre de 2026.",
+  "descripcion": "La versión 1.1 de las Guías de Banxico pide que la app genere un QR para recibir transferencias. Antes y después de la pantalla, y qué revisar.",
+  "redactada": "2026-12-27",
+  "verificada": "2026-12-27",
+  "revisada": "2026-12-27",
+  "huella": "cedc9a6491a3",
+  "ilustracion": "qr",
+  "norma": "Guías para la homologación de la experiencia de usuario, versión 1.1, de Banco de México",
+  "vigencia": [
+    { "fecha": "2026-08-28", "que": "se publica la versión 1.1, que agrega el QR para recibir." },
+    { "fecha": "2026-12-14", "que": "las Guías son obligatorias." }
+  ],
+  "resumen": {
+    "que": "La app debe generar un código QR con los datos de la cuenta para recibir transferencias, y leerlo al pagar. La versión de junio de las Guías ya pedía leer códigos QR, pero no generarlos, y solo detallaba el pago con los de CoDi, el servicio de cobro con QR de Banco de México.",
+    "quien": "A las entidades que participan en el SPEI, el sistema de Banco de México para transferencias electrónicas, de forma directa o por medio de otro participante, y que ofrecen a personas físicas transferencias desde una app."
+  },
+  "explica": "Si tu equipo trabajó con la versión de junio, le faltan dos cosas que agregó la versión 1.1: generar el código y leerlo con las reglas que antes solo eran para CoDi. La fecha de cumplimiento siguió siendo el 14 de diciembre de 2026.",
+  "citas": [
+    { "id": "boton", "texto": "Las Entidades deben mostrar un Elemento Interactivo que detone la generación del código QR con el identificador de cuenta", "donde": "Página 20", "fuente": "guias", "destacada": true },
+    { "id": "icono", "texto": "El Elemento Interactivo deberá identificarse con un ícono que aluda a un código QR", "donde": "Página 20", "fuente": "guias" },
+    { "id": "tecnica", "texto": "las Entidades deberán desplegar un código QR que cumpla con las especificaciones técnicas señaladas por Banco de México", "donde": "Página 23", "fuente": "guias" },
+    { "id": "auto", "texto": "el cual deberá mostrarse de manera automática sin intervención adicional del usuario", "donde": "Página 23", "fuente": "guias" },
+    { "id": "clabe", "texto": "El código QR debe construirse con la CLABE asociada a la cuenta principal, predeterminada o favorita del usuario, como configuración predeterminada.", "donde": "Página 23", "fuente": "guias" },
+    { "id": "texto", "texto": "las Entidades deben desplegar el contenido del campo identificador de la cuenta en texto legible", "donde": "Página 23", "fuente": "guias" },
+    { "id": "imagen", "texto": "Adicionalmente, las Entidades deberán: […] Representar el código QR como una imagen descargable que permita al cliente compartirla", "donde": "Página 23", "fuente": "guias" },
+    { "id": "cuenta", "texto": "Adicionalmente, las Entidades deberán: […] Cuando el usuario mantenga más de una cuenta que le permita recibir transferencias, permitir al usuario seleccionar cualquiera de las cuentas disponibles para generar el QR", "donde": "Página 23", "fuente": "guias" },
+    { "id": "identificador", "texto": "permitir al usuario la generación del QR utilizando el identificador que seleccione entre aquellos disponibles […] correspondientes a la CLABE, dígitos de la tarjeta o número de teléfono. […] Tratándose del número de teléfono, este deberá corresponder al registrado en el esquema Dimo", "donde": "Página 23", "fuente": "guias" },
+    { "id": "monto", "texto": "En el evento de que el usuario desee agregar dentro del código QR los campos monto, concepto o referencia numérica, la Entidad debe permitir incluirlos", "donde": "Página 23", "fuente": "guias" },
+    { "id": "revisar", "texto": "ésta deberá ser desplegada al cliente, únicamente para su revisión mas no para su edición", "donde": "Página 43", "fuente": "guias" },
+    { "id": "beneficiario", "texto": "no se permite editar los datos del beneficiario que fueron extraídos automáticamente del referido QR", "donde": "Página 45", "fuente": "guias" }
+  ],
+  "comparaciones": [
+    {
+      "forma": "pantalla",
+      "titulo": "La pantalla para recibir dinero",
+      "antes": {
+        "origen": "ilustrativo",
+        "frase": "La persona copia su CLABE, la clave de 18 dígitos de su cuenta, y la manda por mensaje.",
+        "piezas": [
+          { "k": "Cuenta principal", "v": "Papelería Ejemplo", "cambio": "igual" },
+          { "k": "CLABE", "v": "000 000 0000 0004 4417", "cambio": "igual" },
+          { "v": "Copiar CLABE", "boton": "principal", "cambio": "igual" }
+        ]
+      },
+      "despues": {
+        "frase": "Así queda después de tocar el botón con el ícono de QR, que también es obligatorio: el código aparece sin más pasos.",
+        "piezas": [
+          { "k": "Cuenta principal", "v": "Papelería Ejemplo", "cambio": "igual" },
+          { "qr": true, "v": "Código QR. De inicio, con la CLABE de la cuenta principal", "cambio": "nuevo", "tipo": "obligatorio", "cita": "clabe" },
+          { "k": "CLABE", "v": "000 000 0000 0004 4417", "cambio": "igual" },
+          { "v": "Copiar CLABE", "boton": "secundario", "cambio": "igual" },
+          { "v": "Descargar imagen", "boton": "principal", "cambio": "nuevo", "tipo": "obligatorio", "cita": "imagen" },
+          { "v": "Usar otra cuenta", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "cuenta" },
+          { "v": "Usar tarjeta o celular", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "identificador" },
+          { "v": "Agregar monto, concepto o referencia", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "monto" }
+        ]
+      }
+    },
+    {
+      "forma": "flujo",
+      "titulo": "Lo que hace quien paga, sin código y con código",
+      "antes": {
+        "origen": "ilustrativo",
+        "frase": "Sin código. Este camino sigue existiendo.",
+        "piezas": [
+          { "t": "Copia la CLABE de un mensaje", "cambio": "igual" },
+          { "t": "Escribe el nombre de quien recibe", "cambio": "igual" },
+          { "t": "Escribe el monto y el concepto", "cambio": "igual" },
+          { "t": "Revisa y confirma", "cambio": "igual" }
+        ]
+      },
+      "despues": {
+        "frase": "Con código. En junio la regla era para los códigos de CoDi; en agosto se extendió al QR para recibir. Quien paga escribe menos y no puede cambiar por error los datos de quien recibe.",
+        "piezas": [
+          { "t": "Lee el código o carga la imagen", "d": "Los datos de quien recibe se llenan solos y no se editan.", "cambio": "cambia", "tipo": "obligatorio", "cita": "beneficiario" },
+          { "t": "Monto, concepto y referencia", "d": "Si venían en el código, solo se leen. Si no venían, se escriben.", "cambio": "cambia", "tipo": "obligatorio", "cita": "revisar" },
+          { "t": "Revisa y confirma", "cambio": "igual" }
+        ]
+      }
+    }
+  ],
+  "industrias": {
+    "agregadores": { "alcance": "indirecto", "porque": "La obligación es de la entidad que participa en el SPEI, aunque la app donde se hace la transferencia sea tuya. Si tú participas en el SPEI, de forma directa o por medio de otro participante, la obligación es tuya." },
+    "bancos": { "alcance": "directo", "porque": "Aplica si participas en el SPEI y las personas físicas hacen transferencias desde tu app." },
+    "comercios": { "alcance": "indirecto", "porque": "La obligación es de la app donde tienes tu cuenta, no tuya. Te sirve si cobras por transferencia como persona física. Esta nota no trata los cobros con CoDi." },
+    "ifpe": { "alcance": "directo", "porque": "Aplica si participas en el SPEI, de forma directa o por medio de otro participante, y las personas físicas hacen transferencias desde tu app." },
+    "sofipos": { "alcance": "directo", "porque": "Aplica si participas en el SPEI, de forma directa o por medio de otro participante, y las personas físicas hacen transferencias desde tu app." }
+  },
+  "revisar": [
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que exista el botón para generar el código y que su ícono se reconozca como un QR.", "cita": "icono", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que al tocar ese botón el código aparezca de inmediato, sin pedir otro dato ni otro paso.", "cita": "auto", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que el código cumpla las especificaciones técnicas de Banco de México, que están en el Apéndice AS del Manual de Operación del SPEI. Un QR que solo trae la CLABE puede no bastar.", "cita": "tecnica", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que el dato con el que se armó el código aparezca también como texto que se pueda leer.", "cita": "texto", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que el código se pueda descargar como imagen para compartirlo.", "cita": "imagen", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la persona pueda elegir con cuál de sus cuentas se genera el código, si tiene más de una.", "cita": "cuenta", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que pueda elegir con qué dato se arma, si la cuenta tiene más de uno: CLABE, tarjeta o celular. El celular debe ser el registrado en Dimo, el servicio para transferir con ese número.", "cita": "identificador", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que pueda agregar monto, concepto o referencia antes de compartirlo.", "cita": "monto", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que al pagar con un código no se puedan cambiar los datos de quien recibe.", "cita": "beneficiario", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que el monto, el concepto y la referencia que ya venían en el código solo se lean al pagar, sin poder cambiarlos.", "cita": "revisar", "desde": "2026-12-14" },
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Revisa qué pasa con un código ya descargado si la cuenta se cierra. En las Guías no apareció una regla sobre cuánto dura el código; busca también en las especificaciones técnicas." },
+    { "tipo": "recomendado", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Revisa si el nombre de la cuenta se ve arriba del código: así es más difícil compartir la equivocada." },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["comercios"], "t": "Revisa si tu app te deja armar un código con monto y concepto: así quien paga no los escribe." },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["agregadores"], "t": "Pregunta a la entidad que te da el servicio de transferencias qué puntos de esta nota debe cumplir tu app. Con «Todas» ves la lista completa." }
+  ],
+  "fuentes": [
+    { "id": "guias", "titulo": "Guías para la homologación de la experiencia de usuario en transferencias electrónicas de fondos a través de dispositivos móviles, versión 1.1, Banco de México (28 de agosto de 2026)", "corto": "Guías de Banxico, versión 1.1", "url": "https://www.banxico.org.mx/marco-normativo/normativa-emitida-por-el-banco-de-mexico/circular-14-2017/%7BFBF220A3-C5B8-268A-C57B-A00CD109BA63%7D.pdf" },
+    { "id": "guias10", "titulo": "Las mismas Guías, versión 1.0, Banco de México (16 de junio de 2026)", "corto": "Guías de Banxico, versión 1.0", "url": "https://www.banxico.org.mx/marco-normativo/normativa-emitida-por-el-banco-de-mexico/circular-14-2017/%7B470203D9-2C3C-1E33-A51E-3AE1DE2DE6FF%7D.pdf" },
+    { "id": "c9", "titulo": "Circular 9/2026 de Banco de México, que modifica la Circular 14/2017 (DOF, 17 de junio de 2026)", "corto": "Circular 9/2026 de Banco de México", "url": "https://sidof.segob.gob.mx/notas/docFuente/5790862" }
+  ],
+  "en": "Banco de México’s mobile transfer guidelines, version 1.1, require apps that offer SPEI transfers to individuals to generate a QR code for receiving money, not just to read one. It must show automatically, use the main account’s CLABE by default and be downloadable. Mandatory as of December 14, 2026."
+}
