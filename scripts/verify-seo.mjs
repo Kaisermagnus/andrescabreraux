@@ -5,7 +5,7 @@
 //     noindex salvo la búsqueda y la página de error, y robots.txt no bloquea nada;
 //   · mapa del sitio: exactamente las páginas que Google podrá guardar al publicar (sin noindex propio y con canónica propia);
 //   · datos estructurados (JSON-LD): válidos; la portada declara ProfilePage con la persona (titular de la portada) y el
-//     WebSite; cada caso y nota, su Article o BlogPosting con autor, imagen y fechas; las demás, sus migas de pan; toda
+//     WebSite; cada caso, su Article con autor, y cada nota, su BlogPosting con editor (la redacta un agente de IA), con imagen y fechas; las demás, sus migas de pan; toda
 //     dirección es del sitio; y tampoco dicen «Product Engineer», «ingeniero», «fintech», un correo ni «Lead UX Researcher»;
 //   · el título de la portada dice «Product Designer» y «México», como se busca;
 //   · fechas (src/fechas.mjs): el mapa del sitio, el pie y los datos estructurados dicen la misma fecha de cada página;
@@ -142,7 +142,11 @@ export function estatico({ html, falla, DIST, SITE }) {
       if (!a) { falla(ruta, `un ${esNota ? 'nota' : 'caso'} debe declarar ${esNota ? 'BlogPosting' : 'Article'}`); continue; }
       if (!a.headline || a.headline.length > 110) falla(ruta, 'el titular del artículo falta o pasa de 110 caracteres');
       if (!a.image?.length) falla(ruta, 'el artículo debe llevar su imagen');
-      if (a.author?.name !== site.nombre) falla(ruta, 'el autor del artículo debe ser la persona del sitio');
+      // Las Notas las redacta el agente de IA (src/notas.mjs): Andrés va como editor, nunca como autor.
+      if (esNota) {
+        if (a.author) falla(ruta, 'la nota la redactó un agente de IA: no puede declarar autor a una persona');
+        if (a.editor?.name !== site.nombre || !/agente de IA/.test(a.creditText ?? '')) falla(ruta, 'la nota debe declarar a su editor y decir en creditText que la redactó un agente de IA');
+      } else if (a.author?.name !== site.nombre) falla(ruta, 'el autor del artículo debe ser la persona del sitio');
       if (!FECHA.test(a.datePublished ?? '') || !FECHA.test(a.dateModified ?? '') || a.dateModified < a.datePublished) falla(ruta, 'fechas del artículo: datePublished y dateModified en AAAA-MM-DD, y la de cambio no antes de la de publicación');
       for (const [prop, valor] of [['article:published_time', a.datePublished], ['article:modified_time', a.dateModified]]) {
         const og = (cabeza.match(new RegExp(`<meta property="${prop}" content="([^"]+)">`)) || [])[1];

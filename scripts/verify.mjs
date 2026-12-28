@@ -236,7 +236,7 @@ for (const portada of ['/', '/en/']) {
 // Cada fase trae su descripción corta, de 30 palabras o menos (Andrés, 20 de diciembre de 2026), y el tronco va en dos
 // tramos rotulados: Construir (fases 1 a 4) y Verificar (5 y 6).
 {
-  const { FASES, TRONCO, TOTAL_DISCIPLINAS, CON_AGENTE, disciplinasDe } = await import('../src/marco.mjs');
+  const { FASES, TRONCO, TOTAL_DISCIPLINAS, CON_AGENTE, AGENTES_APARTE, disciplinasDe } = await import('../src/marco.mjs');
   for (const f of FASES) {
     for (const i of ['es', 'en']) {
       const n = (f.desc?.[i] ?? '').trim().split(/\s+/).filter(Boolean).length;
@@ -244,7 +244,7 @@ for (const portada of ['/', '/en/']) {
       else if (n > 30) falla('Árbol de fases', `la descripción de «${f.es}» en ${i === 'en' ? 'inglés' : 'español'} tiene ${n} palabras; el máximo es 30`);
     }
   }
-  const agentes = (await readdir(join(ROOT, '.claude', 'agents'))).filter((f) => f.endsWith('.md'));
+  const agentes = (await readdir(join(ROOT, '.claude', 'agents'))).filter((f) => f.endsWith('.md') && !AGENTES_APARTE.has(f));
   if (CON_AGENTE !== agentes.length) falla('Árbol de fases', `hay ${agentes.length} agentes en .claude/agents/ y ${CON_AGENTE} fases marcadas con agente de IA`);
   const marcadas = FASES.flatMap(disciplinasDe).filter((d) => d.d);
   const palabras = (ruta, texto) => {
@@ -582,6 +582,10 @@ idiomas.estatico({ html, falla, BASE, SITE: site.url });
 // ---------- 4c. Preguntas rápidas: banco publicado, enlaces y página sin JavaScript (scripts/verify-preguntas.mjs) ----------
 const preguntasRapidas = await import('./verify-preguntas.mjs');
 await preguntasRapidas.estatico({ DIST, html, ids, falla });
+
+// ---------- 4h. Notas que redacta el agente de IA: autoría, aprobación y filtro por industria (scripts/verify-notas.mjs) ----------
+const notas = await import('./verify-notas.mjs');
+await notas.estatico({ DIST, html, falla });
 
 // ---------- 4d. Cierres de bloque: un solo estándar (src/components.mjs, cierre()) ----------
 // Andrés, 9 de diciembre de 2026: la línea que va debajo de cada bloque y lleva a otra página tiene una sola forma.
@@ -1927,6 +1931,7 @@ if (BROWSER) {
 
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
+    await notas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {

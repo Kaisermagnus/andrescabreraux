@@ -1072,6 +1072,7 @@ html.salto-directo{scroll-behavior:auto}
 .ilu .trazo{fill:none;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ilu .palomita{fill:none;stroke:var(--slate-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .ilu .lente{fill:none;stroke:var(--ink);stroke-width:6}
+.ilu .manecillas{fill:none;stroke:var(--pine);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .ilu .mango{stroke:var(--ink);stroke-width:12;stroke-linecap:round}
 .ilu .b-tinta-s{fill:var(--ink-soft)}
 .ilu .s-dato{fill:var(--slate-soft)}
@@ -1202,3 +1203,120 @@ html.salto-directo{scroll-behavior:auto}
 @media (forced-colors:active){.bo-lam{border:1px solid CanvasText}.bo-z{border-color:CanvasText}.bo-lam::before,.bo-lam::after{display:none}.bo-ok{border:2px solid CanvasText}.bo-ok svg,.bo-ok.no svg{stroke:CanvasText}}
 /* Al imprimir sin fondos, el botón principal no se queda en blanco sobre blanco y cada zona conserva su contorno */
 @media print{.bo-paso,.bo-var{break-inside:avoid}.bo-h,.bo-h+.cap-p{break-after:avoid}.bo-ok{background:none;border:2px solid var(--ink)}.bo-ok svg{stroke:var(--ink)}.bo-btn.pri{background:none;color:var(--ink)}.bo-z{border-color:var(--line-strong)}.bo-tel .pin,.bo-txt .an-n,.bo-var .an-n{background:none;color:var(--ink);box-shadow:none;border:1px solid var(--ink)}.bo-tel .pin{background:var(--surface)}}
+
+/* Notas que redacta el agente de IA (src/notas.mjs, Andrés, 27 de diciembre de 2026): quién la hizo, el resumen, el Antes y
+   el Después y qué revisar según la industria. Verde = lo exige la norma; azul = lo propone el agente; gris = la norma lo
+   permite. El cobre no aparece: es la decisión de Andrés, y aquí no hay opinión suya. */
+.n-autoria{font-size:15px;line-height:1.5;color:var(--ink-soft);margin:0 0 30px}
+.nota .n-autoria{margin:0 0 16px}
+.n-autoria b{color:var(--ink)}
+.n-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;margin:0 0 34px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
+.n-resumen dt{font:600 14px/1.3 var(--font-sans);color:var(--ink-mute)}
+.n-resumen dd{margin:4px 0 0;font-size:15.5px;line-height:1.45}
+.n-resumen dd+dd{margin-top:10px}
+.n-resumen time{font-weight:600}
+@media (max-width:700px){.n-resumen{grid-template-columns:1fr}}
+.nota .n-ir{margin:-18px 0 22px}
+.n-ir a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.n-tipos{display:grid;gap:8px;margin:0 0 26px;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.n-tipos>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.n-tipos dt,.n-tipos dd{margin:0}
+@media (max-width:420px){.n-tipos>div{grid-template-columns:1fr}}
+
+/* Filtro por industria: botones de opción de verdad (teclado y lector de pantalla sin nada extra) con forma de píldora */
+.para{border:0;margin:0;padding:0;min-width:0}
+/* Cuántas notas o puntos quedan: a la vista y para el lector de pantalla. El alto está reservado para que nada brinque. */
+.nota .para-cuenta,.para-cuenta{min-height:1.5em;margin:10px 0 18px;font-size:15px;line-height:1.5;color:var(--ink-soft)}
+.para legend{padding:0;margin:0 0 10px;font:600 16px/1.35 var(--font-sans);color:var(--ink)}
+.para-ops{display:flex;flex-wrap:wrap;gap:8px}
+.para-op{position:relative;display:inline-flex}
+.para-op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.para-op span{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:8px 16px;border:1px solid var(--control);border-radius:var(--r-pill);font:600 15px/1.25 var(--font-sans);color:var(--ink-soft)}
+.para-op input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.para-op input:focus-visible+span{outline:3px solid var(--slate);outline-offset:3px}
+@media (hover:hover){.para-op:hover input:not(:checked)+span{border-color:var(--slate);color:var(--ink)}}
+@media (forced-colors:active){.para-op input:checked+span{background:Highlight;color:HighlightText;forced-color-adjust:none}}
+/* Una regla por industria de src/notas.mjs (verify revisa que estén todas). Sin :has() no se filtra: se ve todo, con el
+   nombre de la industria en cada punto. */
+.por-industria:has(input[value="bancos"]:checked) [data-para]:not([data-para~="bancos"]){display:none}
+.por-industria:has(input[value="agregadores"]:checked) [data-para]:not([data-para~="agregadores"]){display:none}
+.por-industria:has(input[value="comercios"]:checked) [data-para]:not([data-para~="comercios"]){display:none}
+.por-industria:has(input[value="ifpe"]:checked) [data-para]:not([data-para~="ifpe"]){display:none}
+.por-industria:has(input[value="sofipos"]:checked) [data-para]:not([data-para~="sofipos"]){display:none}
+/* Con una industria elegida, su nombre ya no se repite en cada punto */
+.por-industria:has(input[name="para"]:not([value=""]):checked) .n-punto-i{display:none}
+.lista .n-para{margin-top:10px;font-size:14.5px;color:var(--ink-mute)}
+
+/* Antes y Después: lado a lado en escritorio, un poco más ancho que la columna de lectura; en celular, uno sobre otro */
+.nota .n-sec h2{font:500 clamp(26px,3vw,32px)/1.15 var(--font-serif);color:var(--ink);margin:0 0 14px}
+.nota .n-sec h3{font:600 18px/1.3 var(--font-sans);margin:0 0 16px}
+.ad+.ad{margin-top:44px}
+.ad-forma{display:block;font:600 13px/1.3 var(--font-sans);color:var(--ink-mute);margin-bottom:6px}
+.ad-lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ad-lado{min-width:0;padding:18px;border-radius:var(--r-l);border:1px solid var(--line-strong)}
+.ad-antes{border-style:dashed}
+.ad-despues{background:var(--surface);border-color:var(--ink)}
+.nota .ad-lado h4{font:600 16px/1.25 var(--font-sans);margin:0}
+.nota .ad-sub{margin:4px 0 16px;font-size:14px;line-height:1.45;color:var(--ink-mute)}
+.ad-flujo,.ad-datos,.ad-pantalla{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ad-flujo{counter-reset:paso}
+.ad-flujo>li,.ad-datos>li{margin:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:var(--r-s);background:var(--paper)}
+.ad-flujo>li{position:relative;padding-left:46px;counter-increment:paso}
+.ad-flujo>li::before{content:counter(paso);position:absolute;left:12px;top:12px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--surface-3);color:var(--ink);font:600 12.5px/1 var(--font-sans)}
+.nota :is(.ad-t,.ad-campo){margin:0;font-size:15.5px;line-height:1.4;font-weight:600;color:var(--ink)}
+.nota .ad-campo{font-weight:500}
+.ad-campo code{font:500 14px/1.4 var(--font-mono);overflow-wrap:anywhere}
+.ad-valor{margin-left:4px;font:400 14px/1.4 var(--font-mono);color:var(--ink-soft)}
+.nota .ad-d{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.ad-marca{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font:500 13px/1.3 var(--font-sans);color:var(--ink-soft)}
+.ad-cambio{font-weight:600;color:var(--ink)}
+.ad-donde{font-size:13px;color:var(--ink-mute)}
+:is(.ad-flujo,.ad-datos)>li.de-norma{border-left-color:var(--pine)}
+:is(.ad-flujo,.ad-datos)>li.de-agente{border-left-color:var(--slate)}
+:is(.ad-flujo,.ad-datos)>li.de-sim{border-left-color:var(--control)}
+:is(.ad-flujo,.ad-datos)>li:is(.ad-quita,.ad-omite){border-style:dashed}
+:is(.ad-quita,.ad-omite) :is(.ad-t,.ad-campo,.ad-v,.bo-monto){text-decoration:line-through;text-decoration-thickness:1px}
+/* La pantalla va en el teléfono de los bocetos (.bo-*) */
+.ad-lado .bo-lam{padding:22px 14px 0}
+.ad-pantalla{gap:12px}
+.ad-pantalla>li{margin:0;min-width:0}
+.ad-pantalla .ad-v{display:block;overflow-wrap:anywhere}
+.ad-pantalla>li:not(.ad-igual){padding:9px 10px;border-radius:9px;border:1px solid var(--line-strong)}
+.ad-pantalla>li.de-norma{background:var(--pine-soft);border-color:transparent}
+.ad-pantalla>li.de-agente{background:var(--slate-soft);border-color:transparent}
+.ad-pantalla>li.de-sim{background:var(--surface-2);border-color:transparent}
+.ad-pantalla>li:is(.ad-quita,.ad-omite){border-style:dashed}
+.ad-pantalla .ad-donde{color:var(--ink-soft)}
+.ad-qr{display:block;width:132px;height:132px;margin:4px auto 10px}
+.ad-qr .b-norma{fill:var(--pine)}
+.ad-qr .s-norma{fill:var(--pine-soft)}
+@media (min-width:1080px){.ad-lados{margin-inline:-120px;gap:28px}}
+@media (max-width:640px){.ad-lados{grid-template-columns:minmax(0,1fr)}.ad-lado{padding:16px 14px}}
+
+.n-alcance,.n-puntos{list-style:none;margin:0;padding:0}
+.nota .n-nota{margin:0 0 20px;font-size:15.5px;color:var(--ink-soft)}
+.n-citas{margin:18px 0 0}
+.n-citas summary{cursor:pointer;padding:8px 0;font-weight:600;color:var(--slate);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:3px}
+.n-citas summary:is(:focus-visible,:active){text-decoration-color:currentColor}
+@media (hover:hover){.n-citas summary:hover{text-decoration-color:currentColor}}
+.n-citas ol{display:grid;gap:12px;margin:10px 0 0;padding-left:22px;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
+.n-citas .ad-donde{display:block}
+.n-alcance{display:grid;gap:8px;margin:0 0 20px;font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
+.n-alcance li,.n-puntos li{margin:0}
+.n-alcance b{color:var(--ink)}
+.n-puntos li{padding:16px 0;border-top:1px solid var(--line)}
+.nota .n-punto-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px}
+.n-punto-m .chip{padding:4px 8px}
+.n-cuando{font:600 14px/1.3 var(--font-sans);color:var(--ink)}
+.nota .n-punto-t{margin:0;font-size:17px;line-height:1.5}
+.nota .n-punto-i{margin:6px 0 0;font-size:14px;color:var(--ink-mute)}
+
+/* Cómo trabaja el agente de IA (lista de Notas) */
+.n-agente{margin-top:52px}
+.n-pasos{list-style:none;margin:18px 0 22px;padding:0;display:grid;gap:0;counter-reset:paso}
+.n-pasos li{display:grid;grid-template-columns:30px minmax(0,140px) minmax(0,1fr);gap:4px 14px;align-items:baseline;margin:0;padding:14px 0;border-top:1px solid var(--line);counter-increment:paso}
+.n-pasos li::before{content:counter(paso);font:600 15px/1.3 var(--font-mono);color:var(--slate)}
+.n-pasos h3{font:600 17px/1.3 var(--font-sans);margin:0}
+.n-pasos p{margin:0;color:var(--ink-soft)}
+@media (max-width:560px){.n-pasos li{grid-template-columns:30px minmax(0,1fr)}.n-pasos p{grid-column:2}}
+@media print{.para,.para-cuenta:empty,.n-ir{display:none}.ad-lado,.n-puntos li{break-inside:avoid}}

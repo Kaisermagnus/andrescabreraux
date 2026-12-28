@@ -95,6 +95,17 @@ Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la 
 - **Recorrer una decisión**: un `<details>` nativo cuenta la decisión del caso de Banxico y nombra sus disciplinas (`d: true` en `src/marco.mjs`); abierto, el árbol las resalta con peso, borde y color. La página la cuenta completa en `#una-decision` y el build se detiene si las dos listas no coinciden.
 - **Palabras**: «disciplina», nunca «vertical»; «agente de IA», nunca «agente» solo ni «skill». `npm run verify` lo revisa, junto con las cuentas del árbol, los dos tramos, que cada descripción tenga 30 palabras o menos, el enlace a cada agente y la forma en escritorio y celular.
 
+### Notas, redactadas por un agente de IA
+
+Las Notas no las escribe Andrés: las redacta un agente de IA (`.claude/agents/notas-regulatorias.md`) y él las aprueba. Cada una dice qué cambió en una norma, el Antes y el Después en un flujo, una pantalla o una estructura de datos, y qué revisar según la industria.
+
+- **Una nota es un archivo de datos:** `src/notas/<slug>.json`. El agente de IA no escribe código ni HTML; `src/partials/nota.mjs` la dibuja siempre igual y escapa todo el texto.
+- **Sus límites no dependen de que obedezca:** antes de cada escritura o página web, `scripts/limites-notas.mjs` bloquea lo que no sea `src/notas/<slug>.json` o un sitio oficial de `src/oficiales.mjs`. Claude Code se salta estos ganchos si la carpeta no es de confianza, así que antes de guardar su trabajo se revisa que `git status` solo traiga archivos de `src/notas/` y que ninguno que él haya tocado traiga `huella`.
+- **El build la rechaza** (`src/notas.mjs`) si una fuente no es oficial, si dice «Obligatorio» y su cita no dice «deberá», «no podrá» o equivalente, si un punto obligatorio no dice desde cuándo, si una recomendación se hace pasar por norma, si el Antes sin fuente no va como ejemplo ilustrativo o si está en primera persona.
+- **Sin aprobación no se publica:** `"revisada": null` dibuja «En revisión» y deja en rojo la verificación de GitHub, también en la propuesta de cambio. Con el visto bueno de Andrés se corre `npm run aprobar -- <slug>@<versión>`, con la versión que dice «En revisión» en la página que leyó, y luego `npm run fechas`: guarda la fecha y la huella de lo que leyó. Si después cambia una sola letra, el build se detiene hasta que la vuelva a leer.
+- **Filtro por industria:** botones de opción y CSS (`:has()`), sin JavaScript. `sitio.js` solo lleva la elección de la lista a la nota (`#para=bancos`, que el navegador no manda al servidor) y dice cuántos resultados quedan. Una industria nueva se suma en `INDUSTRIAS` y con su regla en `styles/site.css`; verify avisa si falta.
+- **Datos estructurados:** la nota declara a Andrés como `editor`, nunca como `author`.
+
 ## Reglas de contenido
 
 La verificación hace cumplir las que se pueden revisar con código:
@@ -128,7 +139,7 @@ Ver [SECURITY.md](SECURITY.md). Para reportar una vulnerabilidad, usa el reporte
 
 **Qué protege hoy, en GitHub Pages.** Pages no deja enviar cabeceras propias e ignora `public/_headers`. Lo que llega a quien visita es la política de contenido en `<meta>` (primera etiqueta después de `charset`, para cubrir todo lo que carga la página) y la política de referencia, también en `<meta>`. El bloqueo de marcos (`frame-ancestors`), HSTS propio, `nosniff` y la política de permisos llegan con el dominio propio y un hosting que lea `_headers`. `site.cabeceras` (en `src/site.mjs`) lo decide a partir de `SITE_URL`: con una dirección `*.github.io`, `npm run serve` y `npm run verify` sirven el sitio como Pages: sin cabeceras de seguridad y solo con su caché de 10 minutos, y la verificación falla si el servidor de prueba manda una política de contenido por cabecera. Así la prueba mide lo que está en vivo, no lo que el archivo promete.
 
-**Al migrar al dominio propio:** cambiar `SITE_URL` y `BASE_PATH` en el flujo de verificación, actualizar el hospedaje en el aviso de privacidad (`src/pages/privacidad.mjs`) y en `SECURITY.md`, verificar el dominio en GitHub y activar «Enforce HTTPS».
+**Al migrar al dominio propio:** cambiar `SITE_URL` y `BASE_PATH` en el flujo de verificación, actualizar el hospedaje en el aviso de privacidad (`src/pages/privacidad.mjs`) y en `SECURITY.md`, verificar el dominio en GitHub y activar «Enforce HTTPS». Publicar siempre después de `npm run check`, nunca solo con `npm run build`: el candado de las Notas sin aprobar vive en la verificación.
 
 ## Derechos
 

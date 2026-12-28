@@ -13,10 +13,11 @@
     "compartir": "node scripts/compartir.mjs",
     "build": "node scripts/build.mjs",
     "fechas": "node scripts/build.mjs --fechas",
+    "aprobar": "node scripts/aprobar.mjs",
     "serve": "node scripts/serve.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:release": "node scripts/verify.mjs --release",
-    "check": "npm run build && npm run verify"
+    "check": "npm run build && npm run verify -- --publicar"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

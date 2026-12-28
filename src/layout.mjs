@@ -44,6 +44,8 @@ const T = {
     codigo: 'Código del sitio',
     ficticio: 'Los casos usan un agregador bancario ficticio y datos simulados: ninguna institución, socio o dato corresponde a una organización real. Las referencias regulatorias son reales y llevan fecha de verificación.',
     opiniones: 'Opiniones personales. No representan a mi empleador ni a sus socios.',
+    // En una nota no hay opiniones de Andrés: las redacta el agente de IA.
+    notaAgente: 'Nota redactada por un agente de IA. No es una opinión personal ni representa a mi empleador ni a sus socios.',
     // La fecha es la de esta página (src/fechas.mjs), no la del sitio: «Página actualizada» lo dice sin ambigüedad.
     actualizado: (f) => `Página actualizada el ${f}.`,
     apariencia: 'Apariencia',
@@ -155,7 +157,7 @@ function encabezado(path, i, cambio) {
  * Pie (Andrés, 20 de diciembre de 2026): sin la frase de Contacto, que repetía la llamada a la acción de arriba, y con
  * los enlaces separados por tipo: conocerme, contactarme y lo que rige el sitio. Debajo, la letra pequeña.
  */
-function pie(i, actualizado) {
+function pie(i, actualizado, agente) {
   const t = T[i];
   const grupo = (n, items) => `<div class="foot-grupo">
         <p class="foot-t" id="pie-${n}">${t.grupos[n]}</p>
@@ -176,7 +178,7 @@ function pie(i, actualizado) {
     </div>
     <div class="foot-legal">
       <p>${t.ficticio}</p>
-      <p>${t.opiniones}</p>
+      <p>${agente ? t.notaAgente : t.opiniones}</p>
       <p>© 2026 ${site.nombre}. ${t.actualizado(fecha(i, actualizado))}</p>
     </div>
   </div>
@@ -203,13 +205,14 @@ export function tituloPestana({ path, title, pestana }) {
  * @param {string} p.body contenido de <main>
  * @param {string} [p.lang] idioma del contenido; por defecto, el del sitio según la ruta (es-MX o en-US)
  * @param {string} [p.canonical] ruta principal si esta página repite otra (por ejemplo, /cv/resume/ → /en/resume/)
+ * @param {boolean} [p.agente] la página es una nota que redactó el agente de IA: el pie no habla de «opiniones personales»
  * @param {boolean} [p.bilingue] la página ya habla los dos idiomas (404): sin aviso de idioma
  * @param {object} [p.jsonld] datos estructurados
  * @param {object} [p.imagen] tarjeta para compartir (src/compartir.mjs): la imagen que muestran LinkedIn, WhatsApp, X…
  * @param {object} p.assets rutas con huella de CSS y JS
  * @param {string} p.actualizado fecha de la última actualización de la página (AAAA-MM-DD, src/fechas.mjs)
  */
-export function layout({ path, title, pestana, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false }) {
+export function layout({ path, title, pestana, description, body, lang, jsonld, assets, imagen, actualizado, noindex = false, csp = true, lectura = false, canonical: principal, bilingue = false, agente = false }) {
   const i = idiomaDeRuta(path);
   const idioma = IDIOMAS[i];
   lang ??= idioma.lang;
@@ -283,7 +286,7 @@ ${bilingue ? '' : avisoIdioma(i, par) + '\n'}${encabezado(path, i, cambio)}
 <main id="contenido" tabindex="-1">
 ${body}
 </main>
-${pie(i, actualizado)}
+${pie(i, actualizado, agente)}
 ${dialogoBusqueda(i)}
 ${botonPreguntas(i)}
 ${dialogoPreguntas(i)}

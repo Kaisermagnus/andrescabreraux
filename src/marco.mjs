@@ -22,6 +22,7 @@
 // Qué fase tiene agente de IA no se escribe a mano: se lee de .claude/agents/ al compilar. Cada agente dice en su
 // descripción «Especialista en la fase X del marco»; X debe ser el nombre de una fase (campo `skill`). Si un agente
 // nombra una fase que no existe, el build se detiene. Al sumar un agente, el árbol se actualiza solo.
+// Un agente de IA que no es de una fase, como el que redacta las Notas, va en AGENTES_APARTE: no marca ninguna.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { site } from './site.mjs';
 
@@ -299,7 +300,9 @@ function leerAgentes() {
     return { archivo, fase };
   });
 }
-export const AGENTES = leerAgentes();
+/** Agentes de IA con otra tarea, que no son especialistas de una fase: el que redacta las Notas (src/notas.mjs). */
+export const AGENTES_APARTE = new Set(['notas-regulatorias.md']);
+export const AGENTES = leerAgentes().filter((a) => !AGENTES_APARTE.has(a.archivo));
 for (const a of AGENTES) {
   if (!a.fase) throw new Error(`.claude/agents/${a.archivo}: la descripción no dice «Especialista en la fase X del marco»`);
   if (!FASES.some((f) => f.skill === a.fase)) throw new Error(`.claude/agents/${a.archivo}: la fase «${a.fase}» no existe en src/marco.mjs`);
