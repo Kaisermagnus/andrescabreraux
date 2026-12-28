@@ -11,6 +11,9 @@ import { NOTAS } from '../notas.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
 
+// La nota más reciente de las que redacta el agente de IA (src/notas/).
+const [ULTIMA] = NOTAS;
+
 // La portada existe en español (/) y en inglés (/en/). Cada texto va con su traducción al lado, t(español, inglés):
 // quien cambie uno ve en el mismo lugar el otro. Las dos versiones comparten marcado, ids y cifras.
 
@@ -22,8 +25,6 @@ import { destino, enlace } from '../i18n.mjs';
 // se ve sin animación: con «reducir movimiento», al imprimir y si no carga el CSS de movimiento.
 // El lector de pantalla oye la frase completa con los cinco verbos, en el orden del proceso.
 // «Prototipo» se descartó: al inicio de la frase se lee como sustantivo; «Pruebo» no se presta a dos lecturas.
-// La nota más reciente de las que redacta el agente de IA (src/notas/).
-const [ULTIMA] = NOTAS;
 const VERBOS = ['Diseño', 'Pruebo', 'Simplifico', 'Investigo', 'Defino'];
 const VERBOS_LECTOR = 'Investigo, defino, diseño, pruebo y simplifico';
 const FRASE = 'cómo se cobra, se paga y se transfiere dinero en México.';

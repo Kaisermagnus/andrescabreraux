@@ -10,14 +10,14 @@
   "norma": "Circular 11/2026 de Banco de México",
   "vigencia": [
     { "fecha": "2026-06-18", "que": "entra en vigor la circular de Banxico que crea el nivel." },
-    { "fecha": "2026-07-11", "que": "entra en vigor la resolución de la Secretaría de Hacienda y Crédito Público (SHCP). Da 18 meses, hasta enero de 2028, para tener lista la prueba de vida." },
-    { "fecha": "2026-07-15", "que": "entra en vigor la resolución de la CNBV sobre cómo identificar a distancia a quien abre la cuenta." }
+    { "fecha": "2026-07-11", "que": "entra en vigor la resolución de la Secretaría de Hacienda y Crédito Público (SHCP). Hasta enero de 2028 pide la prueba de vida solo si falla la verificación de la identificación o de la CURP; después, en toda apertura a distancia. Al terminar ese plazo da seis meses para actualizar los expedientes de las cuentas ya abiertas." },
+    { "fecha": "2026-07-15", "que": "entra en vigor la resolución de la Comisión Nacional Bancaria y de Valores (CNBV). Desde ese día, abrir a distancia una cuenta de este nivel exige la prueba de vida, sin esperar a 2028." }
   ],
   "resumen": {
     "que": "Las cuentas de depósito pasan de cuatro a cinco niveles, cada uno con un tope de dinero que puede recibir al mes. El nuevo, 2 Bis, recibe hasta 15,000 UDIS, de las cuales solo 3,000 pueden ser en efectivo. La UDI es una unidad de inversión: su valor en pesos lo publica Banco de México y cambia con la inflación.",
     "quien": "A los bancos que abran cuentas de este nivel. En los textos consultados no aparece la obligación expresa de ofrecerlo."
   },
-  "explica": "El 2 Bis va entre el 2 y el 3, pero su tope es el segundo más alto: solo el nivel 4 puede recibir más. La prueba de vida, que comprueba que hay una persona frente a la cámara, tiene un periodo de ajuste. Hasta enero de 2028 solo es obligatoria si falla la verificación de la identificación o de la CURP; después, en toda apertura a distancia.",
+  "explica": "El 2 Bis va entre el 2 y el 3, pero su tope es el segundo más alto: solo el nivel 4 puede recibir más. La prueba de vida, que comprueba que hay una persona frente a la cámara, la piden dos autoridades. La CNBV la incluye desde el 15 de julio de 2026 en sus reglas para identificar a distancia. La SHCP tiene una regla temporal: hasta enero de 2028 solo la exige si falla la verificación de la identificación o de la CURP, y después, en toda apertura a distancia.",
   "citas": [
     { "id": "tope", "texto": "En las Cuentas clasificadas como nivel 2 Bis, la suma de los abonos en el transcurso de un mes calendario no podrá exceder el equivalente en moneda nacional a quince mil UDIS", "donde": "Artículo 14, fracción II Bis", "fuente": "c11", "destacada": true },
     { "id": "efectivo", "texto": "de los cuales solo el equivalente en moneda nacional a tres mil UDIS podrá corresponder a la recepción de recursos en efectivo para abono en Cuenta.", "donde": "Artículo 14, fracción II Bis", "fuente": "c11" },
@@ -28,6 +28,8 @@
     { "id": "vida", "texto": "Cuando las Entidades abran una cuenta de forma remota, estas estarán obligadas a obtener una prueba de vida", "donde": "Disposición 14ª Bis, fracción II Bis", "fuente": "shcp" },
     { "id": "ajuste", "texto": "cuando alguna de las verificaciones señaladas no sea exitosa, las Entidades estarán obligadas a obtener una prueba de vida", "donde": "Transitoria Tercera, segundo párrafo", "fuente": "shcp" },
     { "id": "reclasificar", "texto": "Las Entidades que durante el plazo señalado en la Disposición Transitoria Tercera no hubieran desarrollado los mecanismos tecnológicos relativos a la prueba de vida […] deberán reclasificar las cuentas que hubieran abierto a cuentas nivel 2 establecidas por el Banco de México", "donde": "Transitoria Cuarta, segundo párrafo", "fuente": "shcp" },
+    { "id": "general", "texto": "Realizar una Prueba de Vida al solicitante durante la implementación de los mecanismos tecnológicos", "donde": "Artículo 51 Bis 6, fracción VII, inciso e", "fuente": "cnbv" },
+    { "id": "vidacnbv", "texto": "Dichos mecanismos deberán considerar, al menos, lo siguiente: […] b) Realizar una Prueba de Vida al solicitante o Usuario.", "donde": "Artículo 51 Bis 6, fracción VII Bis", "fuente": "cnbv" },
     { "id": "hora", "texto": "Dichos mecanismos deberán considerar, al menos, lo siguiente: a) Registrar la fecha y hora en que se realice el procedimiento, obtenidas de un servidor de tiempo protegido", "donde": "Artículo 51 Bis 6, fracción VII Bis", "fuente": "cnbv" }
   ],
   "comparaciones": [
@@ -39,7 +41,7 @@
         "frase": "Los topes son los de la Circular 3/2012; los campos son inventados para explicar.",
         "piezas": [
           { "campo": "nivel", "valor": "1, 2, 3, 4", "d": "Se guarda como número: a mayor nivel, mayor tope.", "cambio": "igual" },
-          { "campo": "tope_abonos_mes", "valor": "750 · 3,000 · 10,000 · sin límite", "d": "En UDIS, en el orden de los niveles.", "cambio": "igual" },
+          { "campo": "tope_abonos_mes", "valor": "1: 750 · 2: 3,000 · 3: 10,000 · 4: sin límite", "d": "En UDIS, por nivel.", "cambio": "igual" },
           { "campo": "abonos_mes", "valor": "suma de abonos", "d": "Un solo contador por cuenta.", "cambio": "igual" }
         ]
       },
@@ -47,7 +49,7 @@
         "frase": "Un nivel nuevo con el segundo tope más alto, y un tope aparte para el efectivo.",
         "piezas": [
           { "campo": "nivel", "valor": "\"1\", \"2\", \"2_BIS\", \"3\", \"4\"", "d": "Una clave, no un número: nada se calcula comparando niveles.", "cambio": "cambia", "tipo": "recomendado" },
-          { "campo": "tope_abonos_mes", "valor": "2_BIS: 15,000", "d": "En UDIS. Los topes generales de los otros niveles no cambian.", "cambio": "cambia", "tipo": "obligatorio", "cita": "tope" },
+          { "campo": "tope_abonos_mes", "valor": "1: 750 · 2: 3,000 · 2_BIS: 15,000 · 3: 10,000 · 4: sin límite", "d": "En UDIS. Los topes generales de los otros niveles no cambian.", "cambio": "cambia", "tipo": "obligatorio", "cita": "tope" },
           { "campo": "tope_efectivo_mes", "valor": "2_BIS: 3,000", "d": "El efectivo cuenta para los dos topes.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "efectivo" },
           { "campo": "abonos_mes", "valor": "suma de abonos", "cambio": "igual" },
           { "campo": "abonos_efectivo_mes", "valor": "suma de abonos en efectivo", "d": "El segundo contador, para comparar contra el tope de efectivo.", "cambio": "nuevo", "tipo": "recomendado" },
@@ -63,38 +65,42 @@
         "frase": "Una apertura a distancia antes de que existiera este nivel.",
         "piezas": [
           { "t": "Datos personales", "d": "Nombre, CURP y domicilio.", "cambio": "igual" },
-          { "t": "RFC con homoclave", "d": "En este ejemplo, la app se lo pide a todas las personas.", "cambio": "quita" },
+          { "t": "RFC con homoclave", "d": "En este ejemplo, la app se lo pide a todas las personas.", "cambio": "omite", "cita": "rfc" },
           { "t": "Foto de la identificación oficial", "cambio": "igual" },
           { "t": "Selfie", "d": "Una foto fija que se compara con la identificación.", "cambio": "igual" },
           { "t": "Cuenta abierta", "cambio": "igual" }
         ]
       },
       "despues": {
-        "frase": "En este nivel no hace falta pedir el RFC con homoclave, y a la selfie se suma la prueba de vida.",
+        "frase": "En este nivel no hace falta pedir el RFC con homoclave, y a la selfie se suma la prueba de vida. El dibujo no trae todos los requisitos: la SHCP también pide, por ejemplo, que la persona declare que actúa por cuenta propia.",
         "piezas": [
+          { "t": "Nacionalidad y residencia", "d": "Se confirman antes de ofrecer la cuenta: este nivel es solo para personas mexicanas que residen en México.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "personas" },
           { "t": "Datos personales", "d": "Nombre, CURP y domicilio. Pedir el RFC con homoclave es decisión del banco.", "cambio": "cambia", "tipo": "permitido", "cita": "rfc" },
           { "t": "Foto de la identificación oficial", "cambio": "igual" },
-          { "t": "Selfie con prueba de vida", "d": "La foto se sigue comparando con la identificación y, además, se comprueba que hay una persona frente a la cámara. Hasta enero de 2028 solo es obligatoria si falla una verificación.", "cambio": "cambia", "tipo": "obligatorio", "cita": "vida" },
+          { "t": "Selfie con prueba de vida", "d": "La foto se sigue comparando con la identificación y se comprueba que hay una persona frente a la cámara. La CNBV la pide desde el 15 de julio de 2026; la SHCP, en todas las aperturas a distancia desde enero de 2028.", "cambio": "cambia", "tipo": "obligatorio", "cita": "vida" },
           { "t": "Cuenta abierta, con sus dos topes a la vista", "d": "Cuánto puede recibir al mes y cuánto de eso en efectivo.", "cambio": "cambia", "tipo": "recomendado" }
         ]
       }
     }
   ],
   "industrias": {
-    "bancos": { "alcance": "directo", "porque": "Aplica si abres cuentas nivel 2 Bis. Los topes valen para todas; la prueba de vida, para las que se abren a distancia." }
+    "bancos": { "alcance": "directo", "porque": "Aplica si abres cuentas nivel 2 Bis: te toca cumplir los topes y pedir la prueba de vida." }
   },
   "revisar": [
-    { "tipo": "obligatorio", "toca": "datos", "industrias": ["bancos"], "t": "Que el sistema lleve dos contadores al mes para el nivel 2 Bis: todos los abonos, con tope de 15,000 UDIS, y los abonos en efectivo, con tope de 3,000.", "cita": "efectivo" },
-    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que el nivel 2 Bis solo aparezca como opción para personas físicas mexicanas que residen en México.", "cita": "personas" },
-    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que hoy se pida la prueba de vida si falla la verificación de la identificación o de la CURP.", "cita": "ajuste" },
-    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que desde enero de 2028 se pida la prueba de vida en toda apertura a distancia.", "cita": "vida" },
-    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["bancos"], "t": "Qué harías con las cuentas 2 Bis ya abiertas si la prueba de vida no está lista al terminar los 18 meses: el banco debe reclasificarlas a nivel 2, con tope de 3,000 UDIS al mes.", "cita": "reclasificar" },
-    { "tipo": "obligatorio", "toca": "datos", "industrias": ["bancos"], "t": "Si usas el mecanismo alterno que permite la CNBV para identificar a distancia: que la fecha y la hora vengan de un servidor de tiempo protegido, no del reloj del celular.", "cita": "hora" },
-    { "tipo": "permitido", "toca": "datos", "industrias": ["bancos"], "t": "Si tu contador de abonos incluye los intereses. La circular permite dejarlos fuera del tope, igual que las devoluciones de transferencias y otras bonificaciones.", "cita": "intereses" },
-    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Pregunta a tu área de cumplimiento cómo se suma el tope si una persona tiene más de una cuenta 2 Bis: Banco de México lo mide en la cuenta y la SHCP lo menciona «por Cliente»." },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["bancos"], "t": "Que una cuenta 2 Bis no reciba en un mes calendario más de 15,000 UDIS en total, ni más de 3,000 de esas en efectivo.", "cita": "efectivo", "desde": "2026-06-18" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que el nivel 2 Bis solo aparezca como opción para personas físicas mexicanas que residen en México.", "cita": "personas", "desde": "2026-06-18" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que la apertura a distancia de una cuenta 2 Bis incluya la prueba de vida, aunque ninguna verificación falle. Es la regla de la CNBV. Vale para su mecanismo general (fracción VII, inciso e) y para el alterno (fracción VII Bis).", "cita": "vidacnbv", "desde": "2026-07-15" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que al abrir una cuenta 2 Bis, a distancia o en sucursal, se pida la prueba de vida si falla la verificación de la identificación o de la CURP. Es la regla temporal de la SHCP, hasta enero de 2028.", "cita": "ajuste", "desde": "2026-07-11" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos"], "t": "Que toda apertura a distancia de una cuenta 2 Bis incluya la prueba de vida también por la regla de la SHCP: desde enero de 2028 ya no depende de que falle una verificación.", "cita": "vida", "desde": "2028-01" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["bancos"], "t": "Que las cuentas 2 Bis ya abiertas pasen a nivel 2, con tope de 3,000 UDIS al mes, si la prueba de vida no está lista cuando termine el plazo de la SHCP, en enero de 2028.", "cita": "reclasificar", "desde": "2028-01" },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["bancos"], "t": "Que la fecha y la hora vengan de un servidor de tiempo protegido, no del reloj del celular, si usas el mecanismo alterno que permite la CNBV para identificar a distancia.", "cita": "hora", "desde": "2026-07-15" },
+    { "tipo": "permitido", "toca": "datos", "industrias": ["bancos"], "t": "Revisa si tu contador de abonos incluye los intereses. La circular permite dejarlos fuera del tope, igual que las devoluciones de transferencias y otras bonificaciones.", "cita": "intereses" },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["bancos"], "t": "Pregunta a tu área de cumplimiento cómo conviven, hasta enero de 2028, la regla temporal de la SHCP y la de la CNBV sobre la prueba de vida." },
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Pregunta también cómo se suma el tope si una persona tiene más de una cuenta 2 Bis: Banco de México lo mide en la cuenta y la SHCP lo menciona «por Cliente»." },
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Revisa si tu sistema suma aparte los abonos en efectivo. Sin ese segundo contador no puede saber cuándo una cuenta llega a 3,000 UDIS en efectivo." },
     { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Busca en tu código comparaciones como «nivel mayor o igual a 3». Con el nivel 2 Bis, el número ya no dice cuánto puede recibir la cuenta." },
-    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Guarda en cada cuenta el resultado de la prueba de vida, para poder consultarlo después." },
-    { "tipo": "recomendado", "toca": "pantalla", "industrias": ["bancos"], "t": "Muestra en pesos cuánto puede recibir todavía la persona este mes, en total y en efectivo. El tope está en UDIS: convertirlo le toca a la app, no a la persona." }
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["bancos"], "t": "Revisa si guardas en cada cuenta el resultado de la prueba de vida. Así podrás consultarlo después." },
+    { "tipo": "recomendado", "toca": "pantalla", "industrias": ["bancos"], "t": "Revisa si la app muestra en pesos cuánto puede recibir todavía la persona este mes, en total y en efectivo. El tope está en UDIS: convertirlo le toca a la app, no a la persona." }
   ],
   "fuentes": [
     { "id": "c11", "titulo": "Circular 11/2026 de Banco de México, que modifica la Circular 3/2012 (DOF, 17 de junio de 2026)", "corto": "Circular 11/2026 de Banco de México", "url": "https://sidof.segob.gob.mx/notas/docFuente/5790864" },

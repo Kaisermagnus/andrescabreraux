@@ -24,7 +24,7 @@ const body = `
   <h1 class="display">Notas</h1>
   <p class="dek">Qué cambió en la regulación de pagos y servicios financieros en México, cómo se ve en un flujo, una pantalla o un dato, y qué revisar en tu sistema.</p>
   <p class="n-autoria">Las redacta un <a href="#agente">agente de IA</a> que diseñé, y las reviso antes de publicarlas.</p>
-  ${filtro(claves, '¿A qué se dedica tu negocio?')}
+  ${filtro(claves, 'nota|notas')}
   <ol class="lista" reversed>
     ${NOTAS.map((n) => `<li data-cuenta data-para="${Object.keys(n.industrias).join(' ')}"><a class="con-ilu" href="${n.ruta}">
       ${ilustracion(n.ilustracion)}
@@ -32,14 +32,13 @@ const body = `
       <div><h2>${esc(n.titulo)}</h2><p>${esc(n.bajada)}</p><p class="n-para">Para: ${paraQuien(n)}</p></div>
     </a></li>`).join('\n    ')}
   </ol>
-  <p class="vh" role="status" data-para-cuenta="nota|notas"></p>
 
   <section class="n-agente" id="agente" aria-labelledby="h-agente">
     <h2 class="h2" id="h-agente">Cómo trabaja el agente de IA</h2>
     <ol class="n-pasos" role="list">
       ${PASOS.map(([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`).join('\n      ')}
     </ol>
-    <p>No opina, no da asesoría legal y no publica. Lo que propone y la norma no pide va marcado como «Recomendado».</p>
+    <p>No da asesoría legal y no publica. Cuando propone algo que la norma no pide, lo marca como «Recomendado».</p>
     <p><a href="${AGENTE}">Ver las instrucciones del agente de IA en GitHub</a></p>
   </section>
   <p class="en" lang="en">Notes are written in Spanish by an AI agent and reviewed by Andrés Cabrera. Each one ends with a short summary in English.</p>

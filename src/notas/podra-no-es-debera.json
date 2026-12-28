@@ -34,7 +34,7 @@
         "frase": "El mismo aviso en cada envío.",
         "piezas": [
           { "k": "Monto", "v": "$1,250.00", "grande": true, "cambio": "igual" },
-          { "v": "Atención: el nombre no está validado. Revisa bien antes de continuar.", "cambio": "quita" },
+          { "v": "Atención: el nombre no está validado. Revisa bien antes de continuar.", "cambio": "igual" },
           { "k": "Beneficiario", "v": "Papelería Ejemplo", "cambio": "igual" },
           { "k": "Cuenta", "v": "CLABE •••• 4417", "cambio": "igual" },
           { "k": "Institución", "v": "Banco Ejemplo B", "cambio": "igual" },
@@ -69,39 +69,41 @@
         "piezas": [
           { "campo": "nombre", "valor": "texto", "cambio": "igual" },
           { "campo": "clabe", "valor": "18 dígitos", "d": "La clave de la cuenta de quien recibe.", "cambio": "igual" },
-          { "campo": "mostrar_aviso", "valor": "siempre", "cambio": "quita" }
+          { "campo": "mostrar_aviso", "valor": "siempre", "cambio": "igual" }
         ]
       },
       "despues": {
-        "frase": "Con dos datos más, el sistema sabe si toca el aviso completo o solo la marca.",
+        "frase": "En lugar de avisar siempre, con dos datos más el sistema sabe si toca el aviso completo o solo la marca.",
         "piezas": [
           { "campo": "nombre", "valor": "texto", "cambio": "igual" },
           { "campo": "clabe", "valor": "18 dígitos", "d": "La clave de la cuenta de quien recibe.", "cambio": "igual" },
           { "campo": "origen_del_nombre", "valor": "escrito | dimo | qr | notificacion", "d": "Escrito a mano o recibido de otro sistema. Dimo es el servicio para transferir con el número de celular.", "cambio": "nuevo", "tipo": "recomendado" },
-          { "campo": "primer_envio", "valor": "fecha", "d": "La primera vez que esta persona le envía a esta cuenta.", "cambio": "nuevo", "tipo": "recomendado" }
+          { "campo": "primer_envio", "valor": "fecha", "d": "La primera vez que esta persona le envía a esta cuenta. Sale del caso de las Guías de Banxico de Andrés Cabrera.", "cambio": "nuevo", "tipo": "recomendado" }
         ]
       }
     }
   ],
   "industrias": {
+    "agregadores": { "alcance": "indirecto", "porque": "La obligación es de la entidad que participa en el SPEI, aunque la app donde se hace la transferencia sea tuya. Si tú participas en el SPEI, de forma directa o por medio de otro participante, la obligación es tuya." },
     "bancos": { "alcance": "directo", "porque": "Aplica si participas en el SPEI y las personas físicas hacen transferencias desde tu app." },
     "ifpe": { "alcance": "directo", "porque": "Aplica si participas en el SPEI, de forma directa o por medio de otro participante, y las personas físicas hacen transferencias desde tu app." },
     "sofipos": { "alcance": "directo", "porque": "Aplica si participas en el SPEI, de forma directa o por medio de otro participante, y las personas físicas hacen transferencias desde tu app." }
   },
   "revisar": [
-    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la revisión muestre los siete datos con su rótulo: Monto, Beneficiario, Cuenta, Institución, Referencia, Concepto y Desde. La lista aplica cuando la persona captura los datos y también en Dimo.", "cita": "campos" },
-    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que se vea de qué cuenta sale el dinero, enmascarada o con sus últimos dígitos.", "cita": "origen" },
-    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la persona pueda corregir ahí mismo los datos que escribió, sin empezar de nuevo.", "cita": "corregir" },
-    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que en Dimo el nombre salga con parte de las letras ocultas, tal como llegó de la consulta, y que no se pueda editar.", "cita": "dimo" },
-    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que al pagar con un código QR tampoco se editen los datos de quien recibe: llegan del código.", "cita": "qr" },
-    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la revisión tenga una forma de continuar y otra de cancelar.", "cita": "cancelar" },
-    { "tipo": "permitido", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Si avisas que el nombre no está validado cuando la persona lo escribió a mano, y en qué envíos.", "cita": "nombre" },
-    { "tipo": "recomendado", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Muestra el aviso completo en el primer envío a cada cuenta y una marca discreta en los siguientes. Un aviso que sale siempre corre el riesgo de que la gente deje de leerlo." },
-    { "tipo": "recomendado", "toca": "proceso", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Deja por escrito quién decidió cuándo mostrar el aviso y con qué criterio, para que el equipo pueda explicarlo después." }
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la revisión muestre los siete datos con su rótulo: Monto, Beneficiario, Cuenta, Institución, Referencia, Concepto y Desde. La lista aplica cuando la persona captura los datos y también en Dimo.", "cita": "campos", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que se vea de qué cuenta sale el dinero, enmascarada o con sus últimos dígitos.", "cita": "origen", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la persona pueda corregir ahí mismo los datos que escribió, sin empezar de nuevo.", "cita": "corregir", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que en Dimo el nombre salga con parte de las letras ocultas, tal como llegó de la consulta, y que no se puedan editar el nombre, la cuenta ni la institución.", "cita": "dimo", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que al pagar con un código QR tampoco se editen los datos de quien recibe: llegan del código. Lo mismo vale para una notificación de cobro (página 53).", "cita": "qr", "desde": "2026-12-14" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Que la revisión tenga una forma de continuar y otra de cancelar.", "cita": "cancelar", "desde": "2026-12-14" },
+    { "tipo": "permitido", "toca": "pantalla", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Revisa si avisas que el nombre no está validado cuando la persona lo escribió a mano, y en qué envíos. Lo decide tu equipo.", "cita": "nombre" },
+    { "tipo": "recomendado", "toca": "flujo", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Revisa si el aviso completo sale en todos los envíos: la gente puede dejar de leerlo. En su caso de las Guías de Banxico, Andrés Cabrera decidió mostrarlo completo solo en el primer envío a cada cuenta y dejar una marca discreta en los siguientes." },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["bancos", "ifpe", "sofipos"], "t": "Revisa si quedó por escrito quién decidió cuándo mostrar el aviso y con qué criterio, para que el equipo pueda explicarlo después." },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["agregadores"], "t": "Pregunta a la entidad que te da el servicio de transferencias qué puntos de esta nota debe cumplir tu app. Con «Todas» ves la lista completa." }
   ],
   "fuentes": [
     { "id": "guias", "titulo": "Guías para la homologación de la experiencia de usuario en transferencias electrónicas de fondos a través de dispositivos móviles, versión 1.1, Banco de México (28 de agosto de 2026)", "corto": "Guías de Banxico, versión 1.1", "url": "https://www.banxico.org.mx/marco-normativo/normativa-emitida-por-el-banco-de-mexico/circular-14-2017/%7BFBF220A3-C5B8-268A-C57B-A00CD109BA63%7D.pdf" }
   ],
   "relacionado": { "texto": "Leer el caso de las Guías de Banxico", "ruta": "/portfolio/guias-banxico/" },
-  "en": "Banco de México’s mobile transfer guidelines, mandatory as of December 14, 2026, say a payee name typed by the user “may” be flagged as not validated: permission, not obligation. Flagging it on every review can turn it into noise, so the AI agent suggests the full warning only on the first transfer to an account."
+  "en": "Banco de México’s mobile transfer guidelines, mandatory as of December 14, 2026, say a payee name typed by the user “may” be flagged as not validated: permission, not obligation. Flagging it on every review can turn it into noise. In his Banxico case, Andrés Cabrera chose to show the full warning only on the first transfer to an account."
 }

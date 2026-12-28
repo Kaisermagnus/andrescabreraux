@@ -335,3 +335,5 @@ export function ilustracion(clave) {
 export const dibujoQR = () => `<svg class="ad-qr" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${codigoQR(0, 0, 100)}</svg>`;
 
 export const ILUSTRACIONES = Object.keys(DIBUJOS);
+/** Las que puede usar una nota: sin cobre, que en el sistema es una decisión de Andrés. */
+export const ILUSTRACIONES_NOTA = ILUSTRACIONES.filter((k) => !/\b[bs]-mia\b/.test(DIBUJOS[k]));
