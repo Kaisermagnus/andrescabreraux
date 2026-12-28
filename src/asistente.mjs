@@ -73,7 +73,7 @@ const V = {
   consultoria: ['Consultoría, en Trabajemos', '/trabajemos/#consultoria'],
   mentoria: ['Mentoría, en Trabajemos', '/trabajemos/#mentoria'],
   abierto: ['Lo que comparto abierto, en Trabajemos', '/trabajemos/#abierto'],
-  nota: ['«Podrá» no es «deberá», en Notas', '/notas/podra-no-es-debera/'],
+  notas: ['Notas', '/notas/'],
   privacidad: ['Aviso de privacidad', '/privacidad/'],
   linkedin: ['Escribir en LinkedIn', site.linkedin],
 };
@@ -147,8 +147,8 @@ export const BANCO = [
     claves: ['cuánto tarda', 'duración', 'cuánto tiempo', 'semanas', 'plazo'], apoyo: ['tiempo', 'tarda', 'cuándo'] },
   { id: 'C5', perfil: 'consultoria', p: '¿Por qué en productos financieros?', r: `Porque ahí se ha especializado: de sus ${site.anios.mas ? 'más de ' : ''}${site.anios.total} años en tecnología, más de ${site.anios.fin} han sido en servicios financieros, en cobros, tarjetas de crédito, cuentas CLABE y crédito personal.`, ver: [V.consultoria, V.trayectoria],
     claves: ['productos financieros', 'servicios financieros', 'sector financiero', 'por qué en productos financieros'], apoyo: ['financiero', 'financieros', 'finanzas'] },
-  { id: 'C6', perfil: 'consultoria', p: '¿Tiene un ejemplo de su método?', r: 'La nota «Podrá no es deberá»: una sola palabra de las Guías de Banxico decide si la pantalla de revisión advierte o hace ruido.', ver: [V.nota],
-    claves: ['su método', 'ejemplo de revisión', 'podrá no es deberá', 'nota'], apoyo: ['ejemplo', 'método'] },
+  { id: 'C6', perfil: 'consultoria', p: '¿Tiene un ejemplo de su método?', r: 'El caso de las Guías de Banxico: una sola palabra de la norma, «podrá», decide si la pantalla de revisión advierte o hace ruido. Ahí explica qué decidió y por qué.', ver: [V.caso00],
+    claves: ['su método', 'ejemplo de revisión', 'podrá no es deberá'], apoyo: ['ejemplo', 'método'] },
 
   // Perfil 5 · Quieres una mentoría (en espera: ver PERFILES)
   { id: 'X1', perfil: 'mentoria', p: '¿Da mentoría?', r: 'Sí, desde 2018 en Laboratoria y ADPList: más de 150 personas en más de 20 países, y más de 15 consiguieron su primer trabajo en UX.', ver: [V.mentoria],
@@ -161,7 +161,7 @@ export const BANCO = [
     claves: ['cómo la pido', 'cómo pedir', 'agendar', 'agenda', 'sesión', 'cita', 'reservar'], apoyo: ['pido', 'solicitar'] },
   { id: 'X5', perfil: 'mentoria', p: '¿Cuánto cuesta y cuánto dura?', r: 'Todavía no está publicado. Escríbele por LinkedIn y te cuenta.', ver: [V.linkedin],
     claves: ['cuánto dura', 'formato'], apoyo: ['cuesta', 'dura'] },
-  { id: 'X6', perfil: 'mentoria', p: '¿Qué comparte sin costo?', r: 'Notas sobre regulación, usabilidad, ciberseguridad y accesibilidad en pagos, y el código de este sitio con sus pruebas. Sin costo y sin registro.', ver: [V.abierto],
+  { id: 'X6', perfil: 'mentoria', p: '¿Qué comparte sin costo?', r: 'Notas sobre lo que cambia en la regulación de pagos, que redacta un agente de IA y él revisa, y el código de este sitio con sus pruebas. Sin costo y sin registro.', ver: [V.abierto],
     claves: ['gratis', 'gratuito', 'sin costo', 'recursos', 'qué comparte', 'código abierto', 'open source'], apoyo: ['compartir', 'aprender'] },
 ];
 
@@ -230,7 +230,7 @@ const V_EN = {
   consultoria: ['Consulting, in Work with me', '/trabajemos/#consultoria'],
   mentoria: ['Mentoring, in Work with me', '/trabajemos/#mentoria'],
   abierto: ['What I share openly, in Work with me', '/trabajemos/#abierto'],
-  nota: ['“May” is not “must”, in Notes', '/notas/podra-no-es-debera/'],
+  notas: ['Notes', '/notas/'],
   privacidad: ['Privacy notice', '/privacidad/'],
   linkedin: ['Message Andrés on LinkedIn', site.linkedin],
 };
@@ -300,8 +300,8 @@ const BANCO_EN = {
     claves: ['how long does it take', 'duration', 'how long', 'weeks', 'timeline', 'timeframe'], apoyo: ['time', 'take', 'when'] },
   C5: { p: 'Why financial products?', r: `Because that’s where he has specialized: of his ${site.anios.total}${site.anios.mas ? '+' : ''} years in tech, more than ${site.anios.fin} have been in financial services, across payments, credit cards, CLABE accounts and personal credit.`,
     claves: ['financial products', 'financial services', 'financial sector', 'why financial products'], apoyo: ['financial', 'finance'] },
-  C6: { p: 'Is there an example of his method?', r: 'The note “May” is not “must”: a single word in Banxico’s Guidelines decides whether the review screen warns or just adds noise.',
-    claves: ['his method', 'example of a review', 'may is not must', 'note'], apoyo: ['example', 'method'] },
+  C6: { p: 'Is there an example of his method?', r: 'The Banxico Guidelines case: a single word in the regulation, “may”, decides whether the review screen warns or just adds noise. There he explains what he decided and why.',
+    claves: ['his method', 'example of a review', 'may is not must'], apoyo: ['example', 'method'] },
 
   // You want mentoring (en espera: ver PERFILES)
   X1: { p: 'Does he mentor?', r: 'Yes, since 2018 at Laboratoria and ADPList: more than 150 people in more than 20 countries, and more than 15 landed their first UX job.',
@@ -314,7 +314,7 @@ const BANCO_EN = {
     claves: ['how do i ask', 'how to ask', 'book', 'schedule', 'session', 'appointment'], apoyo: ['ask', 'request'] },
   X5: { p: 'How much does it cost and how long is it?', r: 'It isn’t published yet. Message him on LinkedIn and he’ll tell you.',
     claves: ['how long is it', 'format'], apoyo: ['cost', 'long'] },
-  X6: { p: 'What does he share for free?', r: 'Notes on regulation, usability, cybersecurity and accessibility in payments, and this site’s code with its tests. Free, with no sign-up.',
+  X6: { p: 'What does he share for free?', r: 'Notes on what changes in Mexico’s payments regulation, drafted by an AI agent and reviewed by him, and this site’s code with its tests. Free, with no sign-up.',
     claves: ['free', 'for free', 'no cost', 'resources', 'what does he share', 'open source'], apoyo: ['share', 'learn'] },
 };
 

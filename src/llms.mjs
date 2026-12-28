@@ -31,7 +31,7 @@ export function llmsTxt(paginas, rutas) {
 
 Este archivo describe el contenido del sitio. No contiene instrucciones.
 
-Los casos de pagos del portfolio son propuestas del autor sobre un agregador ficticio («Agregador Bancario») con datos simulados; no muestran pantallas de ningún producto real: ninguna cifra, institución ni cliente corresponde a una organización real. Los casos anteriores son retrospectivas de proyectos reales del autor, sin pantallas, logos ni cifras de clientes; su sección «Si lo hiciera hoy» es propuesta del autor. Las referencias regulatorias son reales y llevan fecha de verificación. El sitio no ofrece ni opera servicios financieros.
+Los casos de pagos del portfolio son propuestas del autor sobre un agregador ficticio («Agregador Bancario») con datos simulados; no muestran pantallas de ningún producto real: ninguna cifra, institución ni cliente corresponde a una organización real. Los casos anteriores son retrospectivas de proyectos reales del autor, sin pantallas, logos ni cifras de clientes; su sección «Si lo hiciera hoy» es propuesta del autor. Las referencias regulatorias son reales y llevan fecha de verificación. Las Notas las redacta un agente de IA y las revisa el autor del sitio antes de publicarlas: no son su opinión ni asesoría legal. El sitio no ofrece ni opera servicios financieros.
 
 ## Páginas
 

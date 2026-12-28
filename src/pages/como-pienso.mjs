@@ -26,7 +26,7 @@ const LEER = [
 // La decisión del caso de Banxico, recorrida por el árbol: cada mirada en su disciplina. Las disciplinas son las que
 // src/marco.mjs marca con d: true; si no coinciden, el build se detiene.
 const MIRADAS = [
-  { d: 'Obligaciones trazables', tag: ['norma', 'Norma'], p: 'Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.', ev: ['/notas/podra-no-es-debera/', 'Leer la nota'] },
+  { d: 'Obligaciones trazables', tag: ['norma', 'Norma'], p: 'Las Guías v1.1 dicen «podrá señalarse»: es un permiso, no una obligación. La decisión le toca a producto, no a legal.', ev: ['/notas/podra-no-es-debera/', 'Leer la nota del agente de IA'] },
   { d: 'Cuantitativa', tag: ['sim', 'Dato simulado'], p: 'Si se mostrara siempre, el aviso aparecería en el 91.9 % de las revisiones: en casi todas.', ev: ['/portfolio/guias-banxico/#datos', 'Ver los datos'] },
   { d: 'Conducta', p: 'Una advertencia que aparece siempre se deja de leer. La habituación convierte la alerta en ruido justo cuando hace falta.' },
   { d: 'Usabilidad', p: 'La revisión se lee en segundos. Cada elemento de más compite con los siete datos que sí evitan mandar dinero a la cuenta equivocada.', ev: ['/portfolio/guias-banxico/#norma-decision', 'Ver la pantalla de revisión'] },
@@ -132,9 +132,9 @@ ${SEGUN_PROYECTO.map((f) => seccionFase(f, { titulo: f.es, bajada: `${SOLO_SI[f.
 <section aria-labelledby="h-mejoro" class="sec" id="como-mejoro">
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-mejoro">Cómo mejoro</h2><p class="sec-bajada">Mejora continua, con evidencia.</p></hgroup>
   <div>
-    <p class="marco-intro">Los ejemplos de qué no hacer los saco primero de mi propio trabajo, no del de otros: corregir lo propio enseña más que criticar lo ajeno. Por eso publico mis correcciones con fecha.</p>
+    <p class="marco-intro">Los ejemplos de qué no hacer los saco primero de mi propio trabajo, no del de otros: corregir lo propio enseña más que criticar lo ajeno. Por eso mis casos anteriores dicen qué aprendí y qué haría distinto hoy.</p>
     <div class="btn-row">
-      <a class="btn ghost" href="/notas/podra-no-es-debera/">Leer una corrección mía</a>
+      <a class="btn ghost" href="/portfolio/credito-personal/#aprendi">Leer una corrección mía</a>
     </div>
   </div>
 </section>

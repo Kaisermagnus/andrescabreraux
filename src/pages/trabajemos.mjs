@@ -99,8 +99,8 @@ const cuerpo = (i) => {
   <hgroup class="sec-cab"><h2 class="sec-label" id="h-abierto">${t('Lo que comparto abierto', 'What I share openly')}</h2><p class="sec-bajada">${t('Sin costo y sin registro.', 'Free, with no sign-up.')}</p></hgroup>
   <div class="oferta">
     <div><h3>${t('Notas', 'Notes')}</h3><p>${t(
-      `Regulación, usabilidad, ciberseguridad y accesibilidad en pagos, cada quince días y con fuente primaria. ${enlace(i, '/notas/', 'Leer las notas')}`,
-      `Regulation, usability, cybersecurity and accessibility in payments, every two weeks and with a primary source. ${enlace(i, '/notas/', 'Read the notes')}`)}</p></div>
+      `Qué cambió en la regulación de pagos, el antes y el después, y qué revisar en tu sistema. Las redacta un agente de IA y las reviso antes de publicarlas. ${enlace(i, '/notas/', 'Leer las notas')}`,
+      `What changed in Mexico’s payments regulation, before and after, and what to check in your system. An AI agent drafts them and I review them before they go live. ${enlace(i, '/notas/', 'Read the notes')}`)}</p></div>
     <div><h3>${t('El código de este sitio', 'This site’s code')}</h3><p>${t(
       'Público, con sus pruebas de accesibilidad y seguridad, para que lo revises o lo uses de referencia.',
       'Public, with its accessibility and security tests, for you to review or use as a reference.')} <a href="${site.repo}">${t('Ver el repositorio', 'See the repository')}</a></p></div>

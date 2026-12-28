@@ -7,7 +7,7 @@ import caso01 from './pages/caso-01.mjs';
 import caso04 from './pages/caso-04.mjs';
 import caso05 from './pages/caso-05.mjs';
 import notas from './pages/notas.mjs';
-import notaPodra from './pages/nota-podra.mjs';
+import { PAGINAS_NOTA } from './pages/nota.mjs';
 import cv from './pages/cv.mjs';
 import resume from './pages/resume.mjs';
 import privacidad from './pages/privacidad.mjs';
@@ -17,7 +17,7 @@ import trabajemos from './pages/trabajemos.mjs';
 import comoPienso from './pages/como-pienso.mjs';
 import sobreMi from './pages/sobre-mi.mjs';
 
-export const PAGES = [inicio, portfolio, caso00, caso01, caso04, caso05, sobreMi, comoPienso, trabajemos, notas, notaPodra, cv, resume, privacidad, accesibilidad, noEncontrada];
+export const PAGES = [inicio, portfolio, caso00, caso01, caso04, caso05, sobreMi, comoPienso, trabajemos, notas, ...PAGINAS_NOTA, cv, resume, privacidad, accesibilidad, noEncontrada];
 // Páginas en inglés (/en/): cada módulo con traducción se llama con 'en'. Su par se declara en src/i18n.mjs (PARES).
 export const PAGES_EN = [inicio, portfolio, caso00, caso01, caso04, caso05, trabajemos, resume];
 
