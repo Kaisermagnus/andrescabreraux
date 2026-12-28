@@ -1,4 +1,4 @@
-import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, hechoEntregado, encabezadoPagina, indiceCaso } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
 
 // Caso 04: primera retrospectiva del bloque «Casos anteriores» (Andrés, 9 de diciembre de 2026).
@@ -84,6 +84,7 @@ const cuerpo = (i) => {
     <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una agencia digital', 'A digital agency')}</dd></div>
     <div><dt>${t('Cliente', 'Client')}</dt><dd>${t('Una financiera de crédito personal en Guadalajara', 'A personal loan lender in Guadalajara')}</dd></div>
     <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Investigación, arquitectura de información, flujo de registro y wireframes', 'Research, information architecture, sign-up flow and wireframes')}</dd></div>
+    ${hechoEntregado('04', i)}
   </dl>
 </header>
 
