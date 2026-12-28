@@ -523,16 +523,34 @@ for (const portada of ['/', '/en/']) {
   if (orden.join() !== esperado.join()) falla(portada, `las secciones van en otro orden: ${orden.join(' · ')} (se esperaba ${esperado.join(' · ')})`);
   const seccion = (id) => (inicio.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`)) || [])[0] ?? '';
 
-  // Proyectos destacados: los casos con página, cada uno con su tipo (que nadie lea una simulación como un resultado
-  // medido), el reto, mi participación y qué entregué; toda la tarjeta es un solo enlace a la página del caso.
+  // Proyectos destacados (Andrés, 27 de diciembre de 2026: tarjeta simple, detalle en el caso). Cada caso con página lleva
+  // título corto, su procedencia destacada (que nadie lea una simulación como un resultado medido), una descripción breve
+  // y un enlace con sus propias palabras. Plataforma, alcance, mi rol y qué entregué no van en la tarjeta: están en la
+  // ficha de su página, y aquí se revisa que no se pierdan. Toda la tarjeta es un solo enlace.
   const proyectos = seccion('proyectos');
   const tarjetas = [...proyectos.matchAll(/<a class="caso-feature proyecto" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/li>/g)];
   if (tarjetas.length !== 4) falla(portada, `«Proyectos destacados» debe tener los 4 casos con página y tiene ${tarjetas.length}`);
+  const FICHA = portada === '/' ? ['Tipo de caso', 'Plataforma', 'Alcance', 'Mi rol', 'Qué entregué'] : ['Type of case', 'Platform', 'Scope', 'My role', 'What I delivered'];
+  const enlacesP = new Set();
   for (const [, href, a] of tarjetas) {
-    const titulo = textoPlano((a.match(/<h3 class="proyecto-t">([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
-    if (!/\/portfolio\/[^/]+\/$/.test(href.replace(BASE, ''))) falla(portada, `el proyecto «${titulo}» no lleva a la página de su caso`);
-    if (!/<p class="proyecto-tipo">[^<]+<\/p>/.test(a)) falla(portada, `el proyecto «${titulo}» no dice qué tipo de caso es (propuesta con datos simulados, proyecto propio o real)`);
-    if ((a.match(/<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>/g) || []).length < 3) falla(portada, `el proyecto «${titulo}» no cuenta el reto, mi participación y qué entregué`);
+    const parte = (re) => textoPlano((a.match(re) || [])[1] ?? '').trim();
+    const titulo = parte(/<h3 class="proyecto-t">([\s\S]*?)<\/h3>/);
+    const ruta = href.replace(BASE, '');
+    if (!/\/portfolio\/[^/]+\/$/.test(ruta)) falla(portada, `el proyecto «${titulo}» no lleva a la página de su caso`);
+    if (!titulo || titulo.length > 40) falla(portada, `el título «${titulo}» del proyecto tiene ${titulo.length} caracteres (de 1 a 40, un renglón en escritorio)`);
+    // La ficha de su página: rótulo → dato. La procedencia de la tarjeta debe decir lo mismo que su «Tipo de caso».
+    const ficha = new Map([...((html.get(ruta) ?? '').match(/<dl class="facts">([\s\S]*?)<\/dl>/)?.[1] ?? '').matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => [m[1], textoPlano(m[2]).trim()]));
+    for (const dato of FICHA) if (!ficha.get(dato)) falla(ruta, `la ficha del caso no dice «${dato}», que la portada ya no cuenta`);
+    const [, clase = '', proc = ''] = a.match(/<p class="procedencia (simulado|propio|real)">([\s\S]*?)<\/p>/) || [];
+    if (!/^.+ · .+$/.test(textoPlano(proc).trim())) falla(portada, `el proyecto «${titulo}» no dice su procedencia (propuesta con datos simulados, proyecto propio o real)`);
+    const simula = (t) => /simulad|simulated/i.test(t);
+    if (simula(textoPlano(proc)) !== (clase === 'simulado') || simula(ficha.get(FICHA[0]) ?? '') !== (clase === 'simulado')) falla(portada, `la procedencia del proyecto «${titulo}» («${textoPlano(proc).trim()}») no coincide con el tipo de caso de su página («${ficha.get(FICHA[0]) ?? ''}»)`);
+    const palabras = parte(/<p class="proyecto-d">([\s\S]*?)<\/p>/).split(/\s+/).filter(Boolean).length;
+    if (!palabras || palabras > 28) falla(portada, `la descripción del proyecto «${titulo}» tiene ${palabras} palabras (de 1 a 28)`);
+    if (/<d[ltd]\b|class="chip/.test(a)) falla(portada, `el proyecto «${titulo}» vuelve a llevar datos con rótulo o chips: van en la página del caso`);
+    const cta = parte(/<span class="caso-cta">([\s\S]*?)<\/span>/);
+    if (!cta || enlacesP.has(cta) || /^((leer|ver) (el caso|m[aá]s)|(read|view|see) (the )?case study|(read|learn|see) more)$/i.test(cta)) falla(portada, `el enlace del proyecto «${titulo}» dice «${cta}»: cada proyecto dice qué se ve adentro, sin repetirse`);
+    enlacesP.add(cta);
     if (/<a\b/.test(a)) falla(portada, `el proyecto «${titulo}» tiene un enlace dentro de otro`);
   }
   const empresaP = textoPlano(proyectos).match(EMPRESAS);
@@ -1559,8 +1577,8 @@ if (BROWSER) {
           if (mueve[0] !== 'none') falla(`${donde}, reducir movimiento`, `se desplaza (${mueve[0]})`);
         }
         // Las flechas nuevas no cambian lo que oye el lector de pantalla
-        // («Ver el CV completo» es todo el enlace; «Leer el caso» va al final de la tarjeta, que es un solo enlace).
-        for (const [nombre, re] of ruta === '/' ? [['Ver el CV completo', /^Ver el CV completo$/], ['Leer el caso', /Leer el caso$/]] : [['See the full resume', /^See the full resume$/], ['Read the case study', /Read the case study$/]]) {
+        // («Ver el CV completo» es todo el enlace; «Ver cómo apliqué las Guías» va al final de la tarjeta, que es un solo enlace).
+        for (const [nombre, re] of ruta === '/' ? [['Ver el CV completo', /^Ver el CV completo$/], ['Ver cómo apliqué las Guías', /Ver cómo apliqué las Guías$/]] : [['See the full resume', /^See the full resume$/], ['See how I applied the Guidelines', /See how I applied the Guidelines$/]]) {
           if (!(await pp.getByRole('link', { name: re }).count())) falla(`${MI}, ${ruta}`, `ningún enlace se llama o termina en «${nombre}»`);
         }
         if (await pp.getByRole('link', { name: /→/ }).count()) falla(`${MI}, ${ruta}`, 'el lector de pantalla oye una flecha «→» en un enlace');

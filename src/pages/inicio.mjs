@@ -167,9 +167,10 @@ const RUTAS = [
 // salió (sus casos en preparación siguen en /portfolio/). Las voces de terceros van solo en el hero: «Recomendaciones
 // profesionales», entre Cómo pienso y Notas, salió el 27 de diciembre de 2026 a pedido de Andrés.
 
-// «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice qué tipo de caso es
-// (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva) y cuenta el reto, mi participación y
-// qué entregué (src/casos.mjs, tarjetaProyecto). Los que no tienen página («En preparación») no son destacados.
+// «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice de dónde sale el caso
+// (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva), cuenta el reto y mi participación en
+// una descripción breve y cierra con su propio enlace (src/casos.mjs, tarjetaProyecto). Plataforma, alcance y entregables
+// viven en la página de cada caso. Los que no tienen página («En preparación») no son destacados.
 // (DESTACADOS se define arriba de RUTAS: el tablero de Contratación cuenta sus casos.)
 
 // «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
@@ -373,7 +374,7 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-proyectos" class="sec" id="proyectos">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos destacados', 'Featured projects')}</h2><p class="sec-bajada">${t('Cuatro casos completos, cada uno con su reto, mi participación y lo que entregué. Sin pantallas ni datos de ningún empleador.', 'Four complete case studies, each with its challenge, my role and what I delivered. No screens or data from any employer.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos destacados', 'Featured projects')}</h2><p class="sec-bajada">${t('Cuatro casos completos: una propuesta con datos simulados, este sitio y dos retrospectivas de proyectos reales. Sin pantallas ni datos de ningún empleador.', 'Four complete case studies: one proposal with simulated data, this site and two retrospectives of real projects. No screens or data from any employer.')}</p></hgroup>
   <div>
     <ul class="proyectos" role="list">
       ${DESTACADOS.map((id) => `<li>${tarjetaProyecto(id, i)}</li>`).join('\n      ')}

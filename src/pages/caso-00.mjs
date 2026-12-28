@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pend, conf, notaSimulado, avisoSimulacion } from '../components.mjs';
-import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso, loUsa, trCasos } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, hechoEntregado, encabezadoPagina, indiceCaso, loUsa, trCasos } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
 import { propuesta, GUIAS_PDF } from '../partials/propuesta.mjs';
 
@@ -305,13 +305,14 @@ const cuerpo = (i) => {
     `A redesign of the mobile transfer flow adapted to ${BDM}’s Guidelines, mandatory on December 14, 2026. Built on 670 simulated transfers, with every design decision kept apart from every requirement, and every requirement traced to the test case that verifies it.`)}</p>
   <dl class="facts">
     ${hechosEtiquetas('00', i)}
-    <div><dt>${t('Tipo de caso', 'Case type')}</dt><dd>${t('Propuesta de autor con datos simulados', 'Author proposal with simulated data')}</dd></div>
+    <div><dt>${t('Tipo de caso', 'Type of case')}</dt><dd>${t('Propuesta de autor con datos simulados', 'Author proposal with simulated data')}</dd></div>
     <div><dt>${t('Norma', 'Regulation')}</dt><dd>${conf('guias-version', t('Guías v1.1 de Banco de México', `${BDM}’s Guidelines v1.1`))}</dd></div>
     <div><dt>${t('Publicadas', 'Published')}</dt><dd>${conf('guias-fecha', t('28 de agosto de 2026', 'August 28, 2026'))}</dd></div>
     <div><dt>${t('Obligatorias', 'Mandatory')}</dt><dd>${t('14 de diciembre de 2026', 'December 14, 2026')}</dd></div>
     <div><dt>${t('Verificadas', 'Verified')}</dt><dd>${conf('guias-verificacion', t('16 de noviembre de 2026', 'November 16, 2026'))}</dd></div>
     <div><dt>${t('Datos', 'Data')}</dt><dd>${t('670 transferencias simuladas en 19 meses', '670 simulated transfers over 19 months')}</dd></div>
     <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Investigación, producto, flujo, modelo de datos y prototipo', 'Research, product, flow, data model and prototype')}</dd></div>
+    ${hechoEntregado('00', i)}
   </dl>
   ${t('<p class="en-link" lang="en"><a href="#summary-en">English summary</a></p>\n', '')}</header>
 

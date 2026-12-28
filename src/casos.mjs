@@ -3,7 +3,7 @@
 // 5 de diciembre de 2026). La clave de cada caso ('00', '01'…) es interna y solo fija el orden: el visitante no ve
 // números (Andrés, 12 de diciembre de 2026: «no aporta nada, la gente lo ignora»). Cada caso se nombra por su título
 // o su tema, y verify falla si «Caso 00», «Case 01»… vuelve a publicarse.
-// Cada tarjeta se lee en el mismo orden (decidido por Andrés, 4 de diciembre de 2026):
+// Cada tarjeta del portfolio se lee en el mismo orden; la de la portada es más simple, ver tarjetaProyecto (decidido por Andrés, 4 de diciembre de 2026):
 //   ícono y tema → título que dice qué es → descripción de 30 palabras o menos → plataforma, alcance y estado.
 // Tema: el riel de pago o el hilo del Mapa del ecosistema; si el caso es un producto completo, el producto.
 // Los casos de pagos ('00' a '03') cuentan experiencia propia como propuesta de autor con datos simulados: lo que sé hacer,
@@ -13,7 +13,7 @@
 // Su tema es la industria, porque el Mapa del ecosistema solo tiene rieles de pago; `retro` es el año del proyecto.
 // Ningún caso nombra dónde trabajó Andrés (13 de diciembre de 2026): el lugar se describe y las empresas viven en el CV.
 import { HILOS, PLATAFORMAS, tr as trMapa } from './partials/mapa.mjs';
-import { ICONOS } from './iconos.mjs';
+import { ICONOS, svgIcono } from './iconos.mjs';
 import { destino, enlace } from './i18n.mjs';
 import { ilustracion, ILUSTRACIONES } from './ilustraciones.mjs';
 
@@ -54,29 +54,36 @@ const PARTES_SITIO = ['Sistema de diseño', 'Código', 'Pruebas automáticas', '
 /**
  * Participación en cada caso (Andrés, 10 de diciembre de 2026): en vez de chips de habilidades, que se leían ambiguos,
  * un texto corto que dice qué hizo él. Solo lo que el caso respalda, sin inflar el alcance. Máximo 45 caracteres: va en un
- * renglón de la imagen para compartir y en «Proyectos destacados» (hasta el 21 de diciembre de 2026 también iba en las
- * tarjetas del inicio).
+ * renglón de la imagen para compartir. En la portada, «Proyectos destacados» ya la cuenta dentro de su descripción breve.
  */
 const MAX_PARTICIPACION = 45;
 
 /**
- * «Proyectos destacados» de la portada (Andrés, 20 de diciembre de 2026: sección nueva, tercera, «crear desde cero»).
- * Cada caso con página se cuenta en tres tiempos que cualquier perfil lee igual: el reto (qué había que resolver, en
- * lenguaje de todos los días), mi participación (la misma de la imagen para compartir) y qué entregué (un hecho, nunca un
- * hallazgo: los del caso de Banxico salen de datos simulados y en la portada se leerían como medidos).
- * Medidas para que las cuatro tarjetas queden parejas en dos columnas: reto de 22 palabras o menos y entregable de 16.
+ * «Proyectos destacados» de la portada (Andrés, 27 de diciembre de 2026, con comentarios que le hicieron): la tarjeta se
+ * lee de un vistazo y el detalle vive en la página del caso. Cada caso con página lleva:
+ *   corto     el título de la tarjeta: qué es, sin el complemento (el título completo es el de la página). El mismo
+ *             nombre con que «Lo que hago» cita el caso en la portada. Máximo 40 caracteres: un renglón en escritorio.
+ *   breve     el reto y mi participación en una sola descripción, en ese orden. Máximo 28 palabras. Cuenta qué había que
+ *             resolver y qué hice; nunca un hallazgo: los del caso de Banxico salen de datos simulados y en la portada se
+ *             leerían como medidos.
+ *   cta       a dónde lleva, con sus propias palabras. No se repite entre casos y promete solo lo que su página muestra.
+ *   entregue  lo que entregué: ya no va en la tarjeta, es la fila «Qué entregué» de la ficha de su página. Máximo 16 palabras.
+ * Plataforma y alcance tampoco van en la tarjeta: abren la ficha de cada caso (hechosEtiquetas).
  */
-const MAX_RETO = 22;
+const MAX_CORTO = 40;
+const MAX_BREVE = 28;
 const MAX_ENTREGUE = 16;
 
 // pestana (Posicionamiento · etiquetas SEO, 20 de diciembre de 2026): el título corto de la pestaña y del resultado en
 // Google. Google corta el título al ancho del dispositivo y pide títulos concisos; con «· Andrés Cabrera» al final,
-// cada caso cabe en 60 caracteres y el nombre no se pierde. El título largo sigue en el h1, la tarjeta y al compartir.
+// cada caso cabe en 60 caracteres y el nombre no se pierde. El título largo sigue en el h1, la
+// tarjeta del portfolio y al compartir; la tarjeta de la portada usa `corto`.
 
 export const CASOS = {
   '00': {
     href: '/portfolio/guias-banxico/', tema: 'spei', icono: 'transferencia',
     titulo: 'Transferencias móviles adaptadas a las nuevas Guías de Banxico',
+    corto: 'Transferencias con las Guías de Banxico',
     pestana: 'Guías de Banxico: transferencias móviles',
     descripcion: 'Son obligatorias desde el 14 de diciembre de 2026. Las convertí en un documento de requisitos, probé el flujo antes de escribir historias y rastreé cada requisito hasta su prueba.',
     plataforma: 'App móvil', alcance: 'Flujo',
@@ -84,38 +91,41 @@ export const CASOS = {
     etapas: ['Inicio', 'Captura', 'Revisión', 'Notificación'],
     entregable: ['Documento de requisitos', ['Resumen ejecutivo', 'Diagramas de flujo', 'Historias de usuario', 'Bocetos', 'Casos de uso', 'Reglas de cada campo', 'Reglas del sistema']],
     participacion: 'Investigación UX y definición de requisitos',
-    reto: 'Cumplir a tiempo un flujo obligatorio de cuatro etapas sin sumar pasos que nadie lee ni avisos que se vuelven ruido.',
-    entregue: 'Documento de requisitos: flujos, historias, bocetos, casos de uso y reglas de cada campo.',
-    cta: 'Leer el caso',
+    breve: 'El reto: adaptar el flujo a una norma obligatoria sin llenarlo de pasos y avisos que nadie lee. Hice la investigación UX y definí los requisitos.',
+    entregue: 'Documento de requisitos: flujos, historias, bocetos, casos de uso y reglas de cada campo',
+    cta: 'Ver cómo apliqué las Guías',
     en: {
       titulo: 'Mobile transfers adapted to Banxico’s new Guidelines',
+      corto: 'Transfers under Banxico’s Guidelines',
       pestana: 'Banxico Guidelines: mobile transfers',
       descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a requirements document, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
-      reto: 'Meeting a mandatory four-stage flow on time without adding steps nobody reads or warnings that turn into noise.',
-      entregue: 'Requirements document: flows, stories, wireframes, use cases and field rules.',
-      cta: 'Read the case study',
+      breve: 'The challenge: adapt the flow to a mandatory regulation without filling it with steps and warnings nobody reads. I did the UX research and defined the requirements.',
+      entregue: 'Requirements document: flows, stories, wireframes, use cases and field rules',
+      cta: 'See how I applied the Guidelines',
     },
   },
   '01': {
     href: '/portfolio/este-sitio/', tema: 'marca', icono: 'sitio', codigoPublico: true,
     titulo: 'Este sitio, diseñado y programado de punta a punta con IA',
+    corto: 'Este sitio, de punta a punta',
     pestana: 'Este sitio, diseñado y programado con IA',
     descripcion: 'Lo llevé de la investigación al despliegue con IA como copiloto: diseño, código, pruebas y seguridad, cada fase con su comprobante público en el repositorio.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     ilustracion: 'sitio',
     entregable: ['El sitio en producción', ['Sistema de diseño', 'Código', 'Pruebas automáticas', 'Seguridad']],
     participacion: 'Diseño accesible y desarrollo asistido por IA',
-    reto: 'Demostrar con un sitio real lo que digo que sé hacer, con cada fase revisable en público.',
-    entregue: 'Sistema de diseño, código, pruebas automáticas de accesibilidad y seguridad, en un repositorio público.',
+    breve: 'Quise demostrar con un sitio real lo que digo que sé hacer. Lo diseñé accesible y lo programé con IA como copiloto.',
+    entregue: 'Sistema de diseño, código, pruebas automáticas de accesibilidad y seguridad, en un repositorio público',
     cta: 'Ver cómo se construye',
     en: {
       titulo: 'This site, designed and coded end to end with AI',
+      corto: 'This site, end to end',
       pestana: 'This site, designed and coded with AI',
       descripcion: 'I took it from research to deployment with AI as a copilot: design, code, testing and security, each phase with its public proof in the repository.',
       participacion: 'Accessible design and AI-assisted development',
-      reto: 'Showing with a real site what I say I can do, with every phase open to public review.',
-      entregue: 'Design system, code, automated accessibility tests and security, in a public repository.',
+      breve: 'I wanted a real site to show what I say I can do. I designed it to be accessible and coded it with AI as a copilot.',
+      entregue: 'Design system, code, automated accessibility tests and security, in a public repository',
       cta: 'See how it’s built',
     },
   },
@@ -144,20 +154,24 @@ export const CASOS = {
   '04': {
     href: '/portfolio/credito-personal/', tema: 'credito', icono: 'moneda', retro: 2018,
     titulo: 'Crédito personal en línea: la solicitud empieza en la calculadora',
+    corto: 'Crédito personal en línea',
     pestana: 'Crédito personal en línea',
     descripcion: 'Investigué qué necesita quien pide un préstamo en línea, ordené el sitio alrededor de la calculadora y lo probé en tres rondas cortas con el equipo de desarrollo.',
     plataforma: 'Sitio web', alcance: 'End-to-end',
     ilustracion: 'credito',
     participacion: 'Investigación, flujo de registro y prototipos',
-    reto: 'La gente no sabía cuánto podía pedir ni en cuánto tiempo pagar, y se iba antes de empezar.',
-    entregue: 'La calculadora como puerta de entrada y un registro en cuatro pasos, probados en tres rondas.',
+    breve: 'La gente se iba sin saber cuánto podía pedir ni en cuánto tiempo pagar. Investigué qué necesitaba, puse la calculadora al inicio y diseñé el registro.',
+    entregue: 'La calculadora como puerta de entrada, probada en tres rondas, y un registro en cuatro pasos',
+    cta: 'Ver por qué la calculadora va primero',
     en: {
       titulo: 'Online personal loans: the application starts at the calculator',
+      corto: 'Online personal loans',
       pestana: 'Online personal loans',
       descripcion: 'I researched what people need when they apply for a loan online, built the site around the calculator and tested it in three short rounds with the development team.',
       participacion: 'Research, sign-up flow and prototypes',
-      reto: 'People didn’t know how much they could borrow or how long they had to pay, and left before they started.',
-      entregue: 'The calculator as the front door and a four-step sign-up, tested in three rounds.',
+      breve: 'People left without knowing how much they could borrow or for how long. I researched what they needed, put the calculator first and designed the sign-up flow.',
+      entregue: 'The calculator as the front door, tested in three rounds, and a four-step sign-up',
+      cta: 'See why the calculator comes first',
     },
   },
   // Retrospectiva de 2022 bajo acuerdo de confidencialidad (Andrés, 12 de diciembre de 2026): sin cifras, pantallas
@@ -165,20 +179,24 @@ export const CASOS = {
   '05': {
     href: '/portfolio/checador-de-asistencia/', tema: 'rh', icono: 'reloj', retro: 2022,
     titulo: 'Checador de asistencia: escuchar a quien registra y a quien revisa',
+    corto: 'Checador de asistencia',
     pestana: 'Checador de asistencia: empleados y RH',
     descripcion: 'Investigué por qué el checador de una plataforma de RH frustraba a empleados y a RH, prioricé sus fricciones y convertí la investigación en decisiones para Producto, Ventas y Marketing.',
     plataforma: 'App móvil y web', alcance: 'Módulo',
     ilustracion: 'checador',
     participacion: 'Investigación UX y priorización de fricciones',
-    reto: 'El checador fallaba para quien registra y para RH, y nadie sabía qué arreglar primero.',
-    entregue: 'Una tabla de fricciones priorizadas por urgencia y un entregable para cada área.',
+    breve: 'El checador les fallaba a los empleados y a RH, y nadie sabía qué arreglar primero. Escuché a los dos lados y ordené las fricciones por urgencia.',
+    entregue: 'Una tabla de fricciones priorizadas por urgencia y un entregable para cada área',
+    cta: 'Ver qué necesitaba cada lado',
     en: {
       titulo: 'Time clock: listening to those who clock in and those who review',
+      corto: 'Employee time clock',
       pestana: 'Time clock: employees and HR',
       descripcion: 'I researched why an HR platform’s time clock frustrated employees and HR, prioritized their pain points and turned the research into decisions for Product, Sales and Marketing.',
       participacion: 'UX research and pain point prioritization',
-      reto: 'The time clock failed both those who clock in and HR, and nobody knew what to fix first.',
-      entregue: 'A table of pain points prioritized by urgency and a deliverable for each team.',
+      breve: 'The time clock was failing both employees and HR, and nobody knew what to fix first. I listened to both sides and ranked the pain points by urgency.',
+      entregue: 'A table of pain points prioritized by urgency and a deliverable for each team',
+      cta: 'See what each side needed',
     },
   },
 };
@@ -192,19 +210,25 @@ for (const [id, c] of Object.entries(CASOS)) {
     ...(c.entregable ? c.entregable[1].filter((p) => !PARTES.has(p)).map((p) => `parte «${p}»`) : []),
     ...(ICONOS[c.icono] ? [] : [`ícono «${c.icono}»`]),
     ...(c.ilustracion && !ILUSTRACIONES.includes(c.ilustracion) ? [`ilustración «${c.ilustracion}»`] : []),
-    ...(c.participacion && !c.en?.participacion ? ['sin participación en inglés'] : []),
     ...[c.participacion, c.en?.participacion].filter((t) => t && t.length > MAX_PARTICIPACION).map((t) => `participación «${t}» de más de ${MAX_PARTICIPACION} caracteres`),
     ...(c.descripcion.split(/\s+/).length > 30 ? ['descripción de más de 30 palabras'] : []),
     ...(c.en ? [] : ['sin textos en inglés (en)']),
     ...(c.en && c.en.descripcion.split(/\s+/).length > 30 ? ['descripción en inglés de más de 30 palabras'] : []),
-    ...(c.cta && !c.en?.cta ? ['sin cta en inglés'] : []),
-    ...(c.href && !(c.reto && c.entregue && c.participacion) ? ['caso con página sin reto, entregable o participación (Proyectos destacados)'] : []),
-    ...(c.reto && !(c.en?.reto && c.en?.entregue) ? ['sin reto o entregable en inglés'] : []),
-    ...[c.reto, c.en?.reto].filter((t) => t && t.split(/\s+/).length > MAX_RETO).map((t) => `reto «${t}» de más de ${MAX_RETO} palabras`),
+    ...(c.href ? ['corto', 'breve', 'cta', 'participacion', 'entregue'].flatMap((k) => [
+      ...(c[k] ? [] : [`caso con página sin «${k}» (Proyectos destacados y ficha del caso)`]),
+      ...(c.en?.[k] ? [] : [`caso con página sin «${k}» en inglés`]),
+    ]) : []),
+    ...[c.corto, c.en?.corto].filter((t) => t && t.length > MAX_CORTO).map((t) => `título corto «${t}» de más de ${MAX_CORTO} caracteres`),
+    ...[c.breve, c.en?.breve].filter((t) => t && t.split(/\s+/).length > MAX_BREVE).map((t) => `descripción breve «${t}» de más de ${MAX_BREVE} palabras`),
     ...[c.entregue, c.en?.entregue].filter((t) => t && t.split(/\s+/).length > MAX_ENTREGUE).map((t) => `entregable «${t}» de más de ${MAX_ENTREGUE} palabras`),
     ...(c.retro !== undefined && !/^(19|20)\d\d$/.test(String(c.retro)) ? [`año de retrospectiva «${c.retro}»`] : []),
   ];
   if (mal.length) throw new Error(`Caso ${id}: ${mal.join(', ')} no cumple el vocabulario de src/casos.mjs`);
+}
+// Cada caso dice a dónde lleva con sus propias palabras: dos enlaces iguales no ayudan a elegir.
+for (const [idioma, ctas] of [['español', Object.values(CASOS).map((c) => c.cta)], ['inglés', Object.values(CASOS).map((c) => c.en?.cta)]]) {
+  const repetido = ctas.filter(Boolean).find((t, n, todos) => todos.indexOf(t) !== n);
+  if (repetido) throw new Error(`Casos: el enlace «${repetido}» se repite en ${idioma}; cada caso lleva el suyo`);
 }
 
 // ---------- Inglés ----------
@@ -252,12 +276,12 @@ export const trCasos = (i, s) => tr(i, s);
 /** Texto de un caso en el idioma: el español vive en el caso y el inglés en su campo `en`. */
 const texto = (id, campo, i) => (i === 'en' ? CASOS[id].en[campo] : CASOS[id][campo]);
 const L = {
-  es: { plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', retro: 'Retrospectiva', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable', participacion: 'Mi participación',
-    reto: 'El reto', entregue: 'Qué entregué', cta: 'Leer el caso',
-    tipo: { simulado: 'Propuesta de autor con datos simulados', propio: 'Proyecto propio con código público', real: 'Proyecto real, contado en retrospectiva' } },
-  en: { plataforma: 'Platform', alcance: 'Scope', estado: 'Status', retro: 'Retrospective', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable', participacion: 'My role',
-    reto: 'The challenge', entregue: 'What I delivered', cta: 'Read the case study',
-    tipo: { simulado: 'Author’s proposal with simulated data', propio: 'Personal project with public code', real: 'Real project, told as a retrospective' } },
+  es: { plataforma: 'Plataforma', alcance: 'Alcance', estado: 'Estado', retro: 'Retrospectiva', tema: 'Tema', etapas: (n) => `Las ${n} etapas que fija la norma`, entregable: 'Entregable',
+    entregue: 'Qué entregué',
+    tipo: { simulado: ['Propuesta de autor', 'Datos simulados'], propio: ['Proyecto propio', 'Código público'], real: ['Proyecto real', (a) => `Retrospectiva de ${a}`] } },
+  en: { plataforma: 'Platform', alcance: 'Scope', estado: 'Status', retro: 'Retrospective', tema: 'Topic', etapas: (n) => `The ${n} stages the regulation sets`, entregable: 'Deliverable',
+    entregue: 'What I delivered',
+    tipo: { simulado: ['Author proposal', 'Simulated data'], propio: ['Personal project', 'Public code'], real: ['Real project', (a) => `${a} retrospective`] } },
 };
 
 /** «End-to-end» se marca en inglés para que el lector de pantalla lo pronuncie bien (WCAG 3.1.2). */
@@ -348,39 +372,40 @@ export function tarjetaCaso(id, i = 'es') {
 
 
 /**
- * Qué tipo de caso es, dicho en la tarjeta para que nadie lea una simulación como un resultado medido: los de pagos son
- * propuestas de autor con datos simulados; este sitio, un proyecto propio con su código a la vista; los anteriores,
- * proyectos reales contados en retrospectiva (su año va en las etiquetas).
+ * Procedencia: de dónde sale el caso, dicho en la tarjeta para que nadie lea una simulación como un resultado medido. Los
+ * de pagos son propuestas de autor con datos simulados; este sitio, un proyecto propio con su código a la vista; los
+ * anteriores, proyectos reales contados en retrospectiva, con su año. Va destacada (Andrés, 27 de diciembre de 2026) con
+ * la forma de las etiquetas de procedencia de «Comprobante»: qué es, en negritas, y con qué se cuenta. El ícono y las
+ * palabras la distinguen; el color solo acompaña.
  */
-const tipoCaso = (id, i = 'es') => {
-  const c = CASOS[id], l = L[i].tipo;
-  if (c.retro) return l.real;
-  return c.tema === 'marca' ? l.propio : l.simulado;
-};
+const PROCEDENCIA = { simulado: 'lapiz', propio: 'codigo', real: 'maletin' };
+function procedencia(id, i = 'es') {
+  const c = CASOS[id];
+  const clase = c.retro ? 'real' : c.codigoPublico ? 'propio' : 'simulado';
+  const [que, detalle] = L[i].tipo[clase];
+  return `<p class="procedencia ${clase}">${svgIcono(PROCEDENCIA[clase], 'proc-ico')}<span><b>${que}</b> · <span class="proc-con">${typeof detalle === 'function' ? detalle(c.retro) : detalle}</span></span></p>`;
+}
+
+/** Fila «Qué entregué» de la ficha (dl.facts) en la página de cada caso. */
+export const hechoEntregado = (id, i = 'es') => `<div><dt>${L[i].entregue}</dt><dd>${texto(id, 'entregue', i)}</dd></div>`;
 
 /**
  * Tarjeta de «Proyectos destacados» (portada): como la del portfolio, toda la tarjeta es un solo enlace a la página del
  * caso, sin enlaces dentro, y lleva la clase .caso-feature para responder igual al cursor, al teclado y al dedo.
- * Orden de lectura: ícono y tema → título → tipo de caso → el reto, mi participación y qué entregué (dl: cada rótulo
- * nombra su dato para el lector de pantalla) → plataforma, alcance y año → a dónde lleva.
+ * Orden de lectura: portada ilustrada → ícono y tema → título corto → procedencia → descripción breve (el reto y mi
+ * participación) → a dónde lleva. Plataforma, alcance y entregables están en la ficha de la página del caso.
  */
 export function tarjetaProyecto(id, i = 'es') {
   const c = CASOS[id];
-  const l = L[i];
-  if (!c.href || !c.reto) throw new Error(`Caso ${id}: un proyecto destacado necesita página propia, reto y entregable`);
+  if (!c.href) throw new Error(`Caso ${id}: un proyecto destacado necesita página propia`);
   const d = destino(i, c.href);
   return `<a class="caso-feature proyecto" href="${d.href}"${hreflang(d)}>
         ${c.ilustracion ? ilustracion(c.ilustracion) : ''}
         ${encabezado(id, i)}
-        <h3 class="proyecto-t">${texto(id, 'titulo', i)}</h3>
-        <p class="proyecto-tipo">${tipoCaso(id, i)}</p>
-        <dl class="proyecto-dl">
-          <div><dt>${l.reto}</dt><dd>${texto(id, 'reto', i)}</dd></div>
-          <div><dt>${l.participacion}</dt><dd>${texto(id, 'participacion', i)}</dd></div>
-          <div><dt>${l.entregue}</dt><dd>${texto(id, 'entregue', i)}</dd></div>
-        </dl>
-        ${etiquetas(id, i)}
-        <span class="caso-cta">${c.cta ? texto(id, 'cta', i) : l.cta}${enEspanol(d)}</span>
+        <h3 class="proyecto-t">${texto(id, 'corto', i)}</h3>
+        ${procedencia(id, i)}
+        <p class="proyecto-d">${texto(id, 'breve', i)}</p>
+        <span class="caso-cta">${texto(id, 'cta', i)}${enEspanol(d)}</span>
       </a>`;
 }
 
