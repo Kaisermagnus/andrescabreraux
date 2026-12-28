@@ -46,30 +46,40 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Las recomendaciones van en el idioma de la página: las que se escribieron en el otro, traducidas y sin marca (Andrés,
 // 21 de diciembre de 2026; src/recomendaciones.mjs, TRADUCCIONES). Cada frase es un fragmento textual del texto en ese
 // idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
-// Cuáles y en qué orden (Andrés, 23 de diciembre de 2026, por voz): ocho, en el orden en que las fue nombrando: Valeria
-// Pérez Meraz, Carla Gutiérrez, Eri Muñoz, Fernando Barradas («pendiente para sacar»), Kimberly Tobias, Kay Johnson, Pedro
-// Pérez Islas y Alejandra Velásquez. Quitó del hero a Sofia Ruiz, Fernanda Tafoya, Claudia Berenice Becerra Mascot, María
-// Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son muchos perfiles»): siguen en Sobre mí.
-// Valeria pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza
-// Martha Navarro para Mentoría.
+// Cuáles (Andrés, 23 de diciembre de 2026, por voz): las que fue nombrando. Quitó del hero a Sofia Ruiz, Fernanda Tafoya,
+// Claudia Berenice Becerra Mascot, María Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son
+// muchos perfiles») y después a Fernando Barradas, que había quedado «pendiente para sacar»: siguen en Sobre mí. Valeria
+// pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza Martha
+// Navarro para Mentoría.
+// En qué orden (Andrés, 23 de diciembre de 2026, según una auditoría): primero quien recomienda desde un cargo de
+// liderazgo o gestión (Head, Director, Manager, Lead) y al final los operativos; dentro de cada grupo, por el tipo de
+// recomendación que domina en la reseña completa: 1 resolución de problemas complejos de producto, 2 estrategia y visión
+// de negocio, 3 investigación y comprensión de usuarios, 4 colaboración con producto y desarrollo, 5 liderazgo y
+// autonomía, 6 comunicación y responsabilidad, 7 mentoría y desarrollo profesional. Cuenta el cargo que muestra la tarjeta.
 // Tres renglones (Andrés, 23 de diciembre de 2026: «que sean tres líneas siempre» y que llenen el espacio, como la de
 // Pedro): en celular cada fragmento ocupa tres renglones. En el celular de Andrés el texto corre un poco más ancho que en
 // Chromium (la de Carla Gutiérrez y la de Kimberly Tobias se le veían en cuatro), así que cada fragmento debe seguir en
 // tres renglones hasta unos 350 px de ancho. Carla termina en «…contribuir en el equipo de trabajo», como él eligió; la de
 // Kimberly Tobias abre con su primera frase y corta en «Siempre está dispuesto…» (Andrés aprobó ese extracto el 23 de
-// diciembre de 2026: «Me parece bien. Publícalo»). Se recorta, no se reescribe: cada uno es textual. Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres
-// renglones en 375 y 390 px.
+// diciembre de 2026: «Me parece bien. Publícalo»). Se recorta, no se reescribe: cada uno es textual.
+// Eri Muñoz es corta y no llena tres renglones sin cortar a media idea. verify mide los tres renglones en 375 y 390 px.
 // Todas se apilan en el mismo lugar desde que carga la página (las que no se ven quedan invisibles, aria-hidden e inert):
 // el bloque mide lo de la más alta desde el principio y no crece al empezar a rotar, sea cual sea el orden.
 export const RECO_INICIO = [
-  { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
-  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
-  { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
-  { nombre: 'Fernando Barradas', es: 'Siempre está dispuesto a compartir su conocimiento y enseñar a otros. También le apasiona mucho UX', en: 'He is always willing to share his knowledge and teach others. He is also very passionate about UX' },
-  { nombre: 'Kimberly Tobias', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto', en: 'Andres is a very committed, self-driven, and proactive team member. He is always willing to improve' },
-  { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
-  { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
+  // UX Product Design Lead · 1 «un proyecto que él lideró… resolver problemas»
   { nombre: 'Alejandra Velásquez', es: 'Andrés es una persona muy proactiva y empática, y ha demostrado tener un amplio conocimiento en métodos', en: 'Andrés is a very proactive and empathetic person, and he has shown broad knowledge of research methods' },
+  // Gerente UX · 3 «UX Research apasionado»
+  { nombre: 'Carla Gutiérrez', es: 'Andrés es un UX Research apasionado, dispuesto a escuchar ideas y contribuir en el equipo de trabajo', en: 'Andrés is a passionate UX researcher, willing to listen to ideas and to contribute to the team' },
+  // Lead UX Consultant · 5 «automotivado y proactivo»
+  { nombre: 'Kimberly Tobias', es: 'Andrés es un integrante del equipo muy comprometido, automotivado y proactivo. Siempre está dispuesto', en: 'Andres is a very committed, self-driven, and proactive team member. He is always willing to improve' },
+  // Head · 6 «muy responsable, responde rápido»
+  { nombre: 'Kay Johnson', es: 'Andrés es reflexivo, cuidadoso, minucioso e incansablemente proactivo. Es muy responsable, responde rápido', en: 'Andres is thoughtful, deliberate, thorough, and endlessly proactive. He is highly responsible and responsive' },
+  // Service Delivery Manager · 6 «muy comprometida»
+  { nombre: 'Eri Muñoz', es: '¡Cada vez que tuve la oportunidad de verlo trabajar me impresionó todo el conocimiento que tiene!', en: 'Every time I had the chance to see him working I was impressed by all the knowledge he has!' },
+  // UX Manager · 7 «fue y sigue siendo mi mentor»
+  { nombre: 'Valeria Pérez Meraz', es: 'Andrés fue y sigue siendo mi mentor. Además de ser un excelente UX Researcher es empático y comprensivo.', en: 'Andrés was, and still is, my mentor. Besides being an excellent UX Researcher, he is empathetic and understanding.' },
+  // operativo (QA) · 1 «resolver problemas reales»
+  { nombre: 'Pedro Pérez Islas', es: 'Su empatía con clientes y compañeros de equipo es auténtica y su mirada está puesta en resolver problemas reales.', en: 'His empathy with clients and team members is clean and his eyes are focused on resolving actual real problems.' },
 ];
 function recoInicio(i) {
   const [abre, cierra] = i === 'en' ? ['\u201c', '\u201d'] : ['«', '»'];
@@ -85,72 +95,73 @@ function recoInicio(i) {
         </figure>`;
   });
   const t = i === 'en'
-    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length} recommendations`, ant: 'Previous recommendation', sig: 'Next recommendation' }
-    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length} recomendaciones`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
+    ? { grupo: 'Recommendations', pausar: 'Pause', reanudar: 'Resume', que: ' recommendations', ver: `All ${RECOMENDACIONES.length}`, ant: 'Previous recommendation', sig: 'Next recommendation' }
+    : { grupo: 'Recomendaciones', pausar: 'Pausar', reanudar: 'Reanudar', que: ' recomendaciones', ver: `Ver las ${RECOMENDACIONES.length}`, ant: 'Recomendación anterior', sig: 'Recomendación siguiente' };
   // Anterior y siguiente (Andrés, 23 de diciembre de 2026: «que uno pudiera hacer hacia adelante o atrás las
   // recomendaciones»): flechas con nombre para el lector, el número de la que se ve y, en pantallas táctiles, deslizar.
+  // Controles agrupados (Andrés eligió la versión A el 23 de diciembre de 2026, tras la observación «cinco elementos…
+  // experimentar con una versión más limpia»): pausa, flechas y número en una sola pastilla, y a la derecha «Ver las 18 →».
+  // La pausa es solo ícono a la vista; para el lector se llama «Pausar recomendaciones» o «Reanudar recomendaciones».
+  // Sigue siendo obligatoria mientras cambien solas (WCAG 2.2.2). El enlace se oye completo: «Ver las 18 recomendaciones».
   const flecha = (dato, nombre, d) => `<button type="button" class="hero-reco-flecha" ${dato} aria-label="${nombre}"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="${d}"/></svg></button>`;
-  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
+  const pausa = `<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span class="vh"><span data-recos-texto>${t.pausar}</span>${t.que}</span></button><span class="hero-reco-div" aria-hidden="true"></span>`;
+  const nav = `<span class="hero-reco-nav" data-recos-nav hidden>${pausa}${flecha('data-recos-ant', t.ant, 'M10 3.5 5.5 8l4.5 4.5')}<span class="hero-reco-n num" data-recos-n aria-hidden="true">1/${citas.length}</span>${flecha('data-recos-sig', t.sig, 'M6 3.5 10.5 8 6 12.5')}</span>`;
+  // Junto a la pastilla, una línea delgada y el enlace completo con flecha (Andrés, 24 de diciembre de 2026, con una
+  // imagen: «después de la pastilla sería algo como esto… y con su flechita»). En celular (≤560 px) no cabe en el mismo
+  // renglón: se ve «Ver las 18 →» y el lector sigue oyendo «Ver las 18 recomendaciones».
+  // En inglés Sobre mí solo está en español: enlace() agrega «(in Spanish)» y la flecha va al final, después de eso.
+  const ver = `<span class="hero-reco-linea" aria-hidden="true"></span>${enlace(i, '/sobre-mi/#recomendaciones', `${t.ver}<span class="hero-reco-largo">${t.que}</span>`).replace(/<\/a>$/, '<span aria-hidden="true"> →</span></a>')}`;
   return `<div class="hero-reco" role="group" aria-label="${t.grupo}" data-recos data-reanudar="${t.reanudar}" data-pausar="${t.pausar}">
         <div class="hero-reco-pila">
         ${citas.join('\n        ')}
         </div>
-        <p class="hero-reco-ctl">${nav}<button type="button" class="hero-reco-pausa" data-recos-pausa hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path class="ico-pausa" d="M5 3.5v9M11 3.5v9"/><path class="ico-seguir" d="M5 3.2v9.6L12.5 8z"/></svg><span data-recos-texto>${t.pausar}</span><span class="vh">${t.que}</span></button>${enlace(i, '/sobre-mi/#recomendaciones', t.ver)}</p>
+        <p class="hero-reco-ctl">${nav}${ver}</p>
       </div>`;
 }
 // «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026): tres públicos en vez de cinco perfiles, para que quien
-// llega sepa de un vistazo cuál es el suyo. Cada uno lleva, en este orden:
-// · su ícono y su nombre; debajo, quiénes son;
-// · cómo puedo ayudarte, en 20 palabras o menos y en dos renglones como máximo en escritorio (verify lo cuenta y lo mide
-//   en 1366 y 1440, en español y en inglés);
-// · a dónde ir: el texto dice lo que pasa al dar clic. «Pedir», no «Agendar»: no hay calendario, todo se pide por
-//   LinkedIn, sin correo ni teléfono.
-// Sin tiempo de lectura (Andrés, 12 de diciembre de 2026: «es ambiguo»).
-// La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs) y la bajada
-// de Mentoría en Trabajemos repite su mensaje. Consultoría: usabilidad, accesibilidad y seguridad, nunca asesoría legal ni
-// de cumplimiento. «Investigo y diseño», no «construyo»: construye de punta a punta solo si es un proyecto web.
-// Tablero por perfil (Andrés, comentarios en la vista previa del 20 de diciembre de 2026): en vez de un párrafo, «la
-// carnita» que cada perfil necesita encontrar para hacer clic. Cada público lleva un tablero de datos (dt/dd), sin línea
-// corta encima (Andrés: «no aporta absolutamente nada»), y sus enlaces van bajo quiénes son, no bajo el tablero: Contratación 3×2 (portfolio, experiencia, CV y modalidad, más inglés e
-// industrias); Consultoría, servicios y experiencia relevante, con su llamada a la acción hacia el contacto; Mentoría,
-// especialidades, trayectoria como mentor y sus números. Todo dato sale del CV, de Trabajemos o de site.anios: nunca uno
-// que no esté en el sitio. Mentoría ahora sí lleva cifras en la portada (las pidió Andrés; antes no las quería).
+// llega sepa de un vistazo cuál es el suyo. Sin tiempo de lectura (Andrés: «es ambiguo»).
+// Estructura de Andrés (24 de diciembre de 2026, escritorio y celular): cada público lleva, a la izquierda, su ícono, su
+// nombre, quiénes son y dos enlaces: el principal (en negritas, con flecha) y uno secundario (subrayado, sin flecha); a la
+// derecha, tres datos con su etiqueta. En celular los datos se despliegan con la flecha de cada público y empiezan
+// cerrados. «Solicitar», no «Agendar»: no hay calendario, todo se pide por LinkedIn, sin correo ni teléfono.
+// La portada es la verdad: «Preguntas rápidas» usa estos mismos tres nombres (PERFILES en src/asistente.mjs).
+// Consultoría: usabilidad, accesibilidad y confianza, nunca asesoría legal ni de cumplimiento. Todo dato sale del CV, de
+// Trabajemos o de site.anios: nunca uno que no esté en el sitio (150+ personas en 20+ países y «desde 2018», de
+// Trabajemos; B2+ y «RR. HH. y nómina», del CV). Cada dato, 12 palabras o menos (verify).
 // «Proyectos destacados»: los casos con página, en el orden del portfolio (ver la sección más abajo).
 const DESTACADOS = ['00', '01', '04', '05'];
-const anios = (n) => `${n}${site.anios.mas ? '+' : ''}`;
 const RUTAS = [
   { clave: 'contratacion', icono: 'maletin',
-    es: { quien: 'Contratación y oportunidades', para: 'Reclutadores y líderes de equipo' },
-    en: { quien: 'Hiring and opportunities', para: 'Recruiters and hiring managers' },
+    es: { quien: 'Contratación', para: 'Reclutadores y líderes de equipo' },
+    en: { quien: 'Hiring', para: 'Recruiters and hiring managers' },
     ficha: [
-      { es: ['Portfolio', `${DESTACADOS.length} casos completos`], en: ['Portfolio', `${DESTACADOS.length} full case studies`] },
-      { es: ['Experiencia', `${anios(site.anios.total)} años en tecnología`], en: ['Experience', `${anios(site.anios.total)} years in tech`] },
-      { es: ['Servicios financieros', `${site.anios.fin}+ años`], en: ['Financial services', `${site.anios.fin}+ years`] },
-      { es: ['Otras industrias', 'Retail, educación, RR.\u00a0HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
+      { es: ['Modalidad', 'Remoto o híbrido desde Guadalajara'], en: ['Work model', 'Remote or hybrid from Guadalajara'] },
       { es: ['Inglés', 'Nivel B2+'], en: ['English', 'B2+ level'] },
-      { es: ['Modalidad', 'Remoto o híbrido, desde Guadalajara'], en: ['Work model', 'Remote or hybrid, from Guadalajara'] },
+      { es: ['Otras industrias', 'Retail, educación, RR.\u00a0HH. y nómina'], en: ['Other industries', 'Retail, education, HR and payroll'] },
     ],
-    ir: [{ href: '/portfolio/', es: 'Ver el portfolio', en: 'See the portfolio' },
-      { href: '/cv/', es: 'Ver el CV y Resume', en: 'See the resume' }] },
+    // En inglés, /cv/ lleva al Resume (su par): el enlace dice solo «resume».
+    ir: { href: '/cv/', es: 'Ver CV y Resume', en: 'See the resume' },
+    tambien: { href: '/portfolio/', es: `Ver los ${DESTACADOS.length} casos de estudio`, en: `See the ${DESTACADOS.length} case studies` } },
   { clave: 'consultoria', icono: 'edificio',
     es: { quien: 'Consultoría de producto', para: 'Empresas, startups y fundadores' },
     en: { quien: 'Product consulting', para: 'Companies, startups and founders' },
     ficha: [
-      { es: ['Servicios', 'Investigación y diseño de producto'], en: ['Services', 'Product research and design'] },
-      { es: ['Auditoría', 'Usabilidad, accesibilidad y seguridad'], en: ['Audits', 'Usability, accessibility and security'] },
-      { es: ['Experiencia en pagos', 'Terminal MPOS, checkout, link de cobro y Tap to Pay'], en: ['Payments experience', 'MPOS terminal, checkout, payment links and Tap to Pay'] },
+      { es: ['Investigación', 'Detectar por qué los usuarios abandonan un flujo'], en: ['Research', 'Find out why users abandon a flow'] },
+      { es: ['Diseño', 'Simplificar cobros, pagos y transferencias'], en: ['Design', 'Simplify how money is collected, paid and transferred'] },
+      { es: ['Evaluación UX', 'Revisar usabilidad, accesibilidad y confianza'], en: ['UX evaluation', 'Review usability, accessibility and trust'] },
     ],
-    ir: [{ href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
-      { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' }] },
+    ir: { href: site.linkedin, es: 'Escríbeme en LinkedIn', en: 'Message me on LinkedIn' },
+    tambien: { href: '/trabajemos/#empezar', es: 'Cómo empezamos', en: 'How we start' } },
   { clave: 'mentoria', icono: 'brujula',
     es: { quien: 'Mentoría', para: 'Profesionales que buscan crecer' },
     en: { quien: 'Mentoring', para: 'Professionals looking to grow' },
     ficha: [
-      { es: ['Especialidades', 'UX, Producto, Growth Marketing e IA'], en: ['Specialties', 'UX, Product, Growth Marketing and AI'] },
-      { es: ['Trayectoria', 'Desde 2018: ADPList y Laboratoria'], en: ['Track record', 'Since 2018: ADPList and Laboratoria'] },
-      { es: ['Personas mentoradas', '150+ en 20+ países; 15+ con su primer trabajo en UX'], en: ['People mentored', '150+ in 20+ countries; 15+ landed their first UX job'] },
+      { es: ['Temas', 'UX, IA, producto y Growth Marketing'], en: ['Topics', 'UX, AI, product and Growth Marketing'] },
+      { es: ['Trayectoria', 'Mentor desde 2018 · ADPList y Laboratoria'], en: ['Track record', 'Mentor since 2018 · ADPList and Laboratoria'] },
+      // La cifra que resume su alcance: en escritorio, más grande y en negritas.
+      { es: ['Alcance', '150+ personas en 20+ países'], en: ['Reach', '150+ people in 20+ countries'], cifra: true },
     ],
-    ir: [{ href: '/trabajemos/#mentoria', es: 'Pedir una mentoría', en: 'Request mentoring' }] },
+    ir: { href: '/trabajemos/#mentoria', es: 'Solicitar una mentoría', en: 'Request mentoring' } },
 ];
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
 // Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas ·
@@ -349,16 +360,24 @@ function pilar(i, p) {
     </article>`;
 }
 
-/** Un público de «¿Qué te trae por aquí?»: quién eres y a dónde ir, a la izquierda; el tablero de datos, a la derecha.
- *  Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva y aviso. */
+/** Flecha del despliegue en celular: apunta abajo cerrada y arriba abierta (lo gira el CSS). Decorativa: el resumen
+ *  lleva su nombre en texto para el lector de pantalla. */
+const FLECHA_DESPLIEGUE = '<svg class="ruta-flecha" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Un público de «¿Qué te trae por aquí?»: quién eres y a dónde ir, a la izquierda; sus tres datos, a la derecha.
+ *  Los datos van en un <details> nativo: en escritorio se ven siempre (el script lo abre y, sin script, el CSS muestra su
+ *  contenido donde el navegador lo permite); en celular empiezan cerrados y se abren con la flecha, con o sin script.
+ *  Un enlace externo (LinkedIn) va tal cual: src/enlaces.mjs le pone pestaña nueva, ícono y aviso. */
 function ruta(i, r) {
   const { quien, para } = r[i];
-  const ir = r.ir.map((x) => {
+  const enlaceRuta = (x, clase) => {
     const d = /^https?:/.test(x.href) ? { href: x.href, es: false } : destino(i, x.href);
-    return `<a class="ruta" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
-  });
-  const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd>${f[i][1]}</dd></div>`).join('');
-  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p><p class="ruta-ir">${ir.join(' ')}</p></div><div class="ruta-como"><dl class="ruta-ficha">${ficha}</dl></div></li>`;
+    return `<a class="${clase}" href="${d.href}"${d.es ? ' hreflang="es"' : ''}><span class="ruta-dest">${x[i]}</span>${d.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>`;
+  };
+  const ir = [enlaceRuta(r.ir, 'ruta'), ...(r.tambien ? [enlaceRuta(r.tambien, 'ruta ruta-otra')] : [])];
+  const ficha = r.ficha.map((f) => `<div><dt>${f[i][0]}</dt><dd${f.cifra ? ' class="ruta-cifra"' : ''}>${f[i][1]}</dd></div>`).join('');
+  const detalles = i === 'en' ? `${quien} details` : `Detalles de ${quien}`;
+  return `<li class="publico"><div class="ruta-quien"><h3 class="ruta-nombre">${svgIcono(r.icono, 'ruta-ico')}${quien}</h3><p class="ruta-para">${para}</p><p class="ruta-ir">${ir.join(' ')}</p></div><details class="ruta-como" data-ruta-datos><summary><span class="vh">${detalles}</span>${FLECHA_DESPLIEGUE}</summary><dl class="ruta-ficha">${ficha}</dl></details></li>`;
 }
 
 const cuerpo = (i) => {
@@ -368,6 +387,8 @@ const cuerpo = (i) => {
     `<span class="vh">${VERBOS_LECTOR} ${FRASE}</span><span aria-hidden="true"><span class="verbo">${VERBOS.map((v) => `<span>${v}</span>`).join('')}</span> <span class="frase">${FRASE_VISIBLE}</span></span>`,
     `<span class="vh">${VERBS_READER} ${PHRASE}</span><span aria-hidden="true"><span class="verbo-fila"><span>I</span> <span class="verbo">${verbos.map((v) => `<span>${v}</span>`).join('')}</span></span> <span class="frase">${PHRASE}</span></span>`,
   );
+  // Botón del hero: «Ver portfolio» (Andrés, 23 de diciembre de 2026: «solo modificaría ligeramente el copy»; antes
+  // «Ver todo el portfolio»). «Hablemos →» se queda igual.
   const portfolio = destino(i, '/portfolio/');
   return `
 <section class="hero" aria-labelledby="h-hero">
@@ -382,7 +403,7 @@ const cuerpo = (i) => {
       </div>
       ${recoInicio(i)}
       <div class="btn-row">
-        <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver todo el portfolio', 'See the full portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+        <a class="btn" href="${portfolio.href}"${portfolio.es ? ' hreflang="es"' : ''}>${t('Ver portfolio', 'View portfolio')}${portfolio.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
         <a class="hero-hablemos" href="#contacto">${t('Hablemos', 'Let’s talk')}</a>
       </div>
     </div>
@@ -392,12 +413,12 @@ const cuerpo = (i) => {
 
 <div class="wrap">
 <section aria-labelledby="h-rutas" class="sec" id="rutas">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2><p class="sec-bajada">${t('Lo que cada perfil necesita encontrar, en un vistazo.', 'What each profile needs to find, at a glance.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-rutas">${t('¿Qué te trae por aquí?', 'What brings you here?')}</h2></hgroup>
   <div>
   <ul class="rutas">
     ${RUTAS.map((r) => ruta(i, r)).join('\n    ')}
   </ul>
-  ${cierre(t('¿Tienes una pregunta concreta? Respuestas fijas por perfil, tomadas de este sitio.', 'Have a specific question? Fixed answers by profile, taken from this site.'), enlacePreguntas(undefined, i))}
+  ${cierre(t('¿Tienes alguna duda?', 'Have a question?'), enlacePreguntas(t('Preguntas por perfil', 'Questions by profile'), i))}
   </div>
 </section>
 

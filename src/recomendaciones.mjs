@@ -102,7 +102,8 @@ export const RECOMENDACIONES = [
   },
   {
     nombre: "Alejandra Velásquez",
-    cargo: "UX Product Design Lead en Coppel",
+    // LinkedIn dice «UX Product Design Lead en Coppel»: la empresa va aparte, tras el punto medio, como en todas.
+    cargo: "UX Product Design Lead",
     empresa: "Coppel",
     fecha: "2021-11",
     idioma: "es",
