@@ -278,18 +278,17 @@ export const RECOMENDACIONES = [
   }
 ];
 
-// Cargo y dónde trabaja quien recomienda, igual en el inicio, en «Recomendaciones profesionales» y en Sobre mí (Andrés,
-// 21 de diciembre de 2026: en el inicio «debe verse dónde trabajan»). Si el cargo ya nombra la empresa, va tal cual.
+// Cargo y dónde trabaja quien recomienda, igual en el inicio y en Sobre mí (Andrés, 21 de diciembre de 2026: en el inicio
+// «debe verse dónde trabajan»). Si el cargo ya nombra la empresa, va tal cual.
 // Cargo y empresa se separan con punto medio (Andrés, 23 de diciembre de 2026: «Builder · Independiente»).
 export const empresaDe = (r, pagina = 'es') => (pagina === 'en' && r.empresaEn) || r.empresa;
 
 // Pie de una recomendación (Andrés, 21 de diciembre de 2026, viendo el sitio en celular: «en vez del puntito en medio…
 // salto de línea y ya, lo que tiene escrito, su posición y de qué empresa»). En escritorio va en un renglón,
 // «Nombre · Cargo · Empresa»; en celular (≤560 px) el nombre va en su renglón y debajo el cargo y la empresa, sin el punto
-// medio: la hoja de estilos esconde .reco-sep y vuelve bloque el <b>. Si hay año, va después del cargo con su punto
-// medio; sin cargo, el año ocupa el lugar del cargo. verify revisa los tres lugares que lo usan (inicio,
-// «Recomendaciones profesionales» y Sobre mí).
-export const pieReco = (r, { anio, lang = '', pagina = 'es' } = {}) => {
+// medio: la hoja de estilos esconde .reco-sep y vuelve bloque el <b>. verify revisa los dos lugares que lo usan (inicio y
+// Sobre mí).
+export const pieReco = (r, { lang = '', pagina = 'es' } = {}) => {
   const e = empresaDe(r, pagina);
   const langPagina = pagina === 'en' ? 'en' : 'es-MX';
   // Una empresa que escribió Andrés («Independiente») va en el idioma de la página aunque el pie esté marcado en otro.
@@ -300,8 +299,7 @@ export const pieReco = (r, { anio, lang = '', pagina = 'es' } = {}) => {
   // como español, se marca él solo: así el lector de pantalla lo pronuncia bien y verify-idiomas no lo toma por texto suelto.
   const langNombre = pagina === 'en' && !lang && /[áéíóúñü]/i.test(r.nombre) ? ' lang="es-MX"' : '';
   const quien = `<b${langNombre}>${esc(r.nombre)}</b>${cargo ? `${sep}${cargo}` : ''}`;
-  const envuelto = lang ? `<span lang="${lang}">${quien}</span>` : quien;
-  return anio == null ? envuelto : `${envuelto}${cargo ? ' · ' : sep}${anio}`;
+  return lang ? `<span lang="${lang}">${quien}</span>` : quien;
 };
 
 // Traducciones (Andrés, 21 de diciembre de 2026: cada versión del sitio muestra las 18 recomendaciones en su idioma, sin
