@@ -5,7 +5,7 @@ import { arbol } from '../partials/arbol.mjs';
 import { frasesAgentes } from '../marco.mjs';
 import { enlacePreguntas } from '../asistente.mjs';
 import { tarjetaProyecto } from '../casos.mjs';
-import { RECOMENDACIONES, pieReco, textoEn, fraseEn } from '../recomendaciones.mjs';
+import { RECOMENDACIONES, pieReco, textoEn } from '../recomendaciones.mjs';
 import { ilustracion } from '../ilustraciones.mjs';
 import { svgIcono } from '../iconos.mjs';
 import { destino, enlace } from '../i18n.mjs';
@@ -33,9 +33,10 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // Recomendaciones del inicio (Andrés, 20 de diciembre de 2026). Antes iban dos tarjetas de casos, pero quienes revisaron
 // el sitio «prefieren verlas en "Míralo en el caso"» de «Lo que hago»; en su lugar, la prueba la da otra persona: frases
 // textuales de recomendaciones de LinkedIn (src/recomendaciones.mjs), en el idioma de la página, con nombre, cargo y dónde
-// trabaja quien recomienda (Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan»), igual que en «Recomendaciones
-// profesionales». Es la empresa de esa persona, no un empleador de Andrés. verify revisa que cada frase sea textual.
-// Nunca la misma persona que en «Recomendaciones profesionales» (más abajo en la portada): el build se detiene si se repite.
+// trabaja quien recomienda (Andrés, 21 de diciembre de 2026: «debe verse dónde trabajan»). Es la empresa de esa persona,
+// no un empleador de Andrés. verify revisa que cada frase sea textual.
+// Son las únicas de la portada: la sección «Recomendaciones profesionales» salió (Andrés, 27 de diciembre de 2026: «me
+// comentaron que con el hero, basta»). Las 18 completas viven en Sobre mí, a un clic desde aquí.
 // Andrés, 21 de diciembre de 2026: «me gustarían que estuvieran cambiando por medio de un desvanecimiento». Cambian solas
 // cada 8 segundos (src/js/sitio.js, iniciarRecos; Andrés, 23 de diciembre de 2026: «en vez de 10 segundos mejor 8») con botón de pausa (WCAG 2.2.2); se detienen con el cursor encima o
 // con el foco dentro y no cambian solas si el sistema pide reducir movimiento. Sin JavaScript se ve solo la primera.
@@ -48,9 +49,7 @@ const FRASE_VISIBLE = FRASE.replace(/\bse /g, 'se&nbsp;');
 // idioma, corto para que quepa sobre el pliegue en 1366×768 y en celular.
 // Cuáles (Andrés, 23 de diciembre de 2026, por voz): las que fue nombrando. Quitó del hero a Sofia Ruiz, Fernanda Tafoya,
 // Claudia Berenice Becerra Mascot, María Fernanda Sánchez, Julio Gálvez, Jose Luis Saucedo López y Liliana Diaz («ya son
-// muchos perfiles») y después a Fernando Barradas, que había quedado «pendiente para sacar»: siguen en Sobre mí. Valeria
-// pasó al hero y, como nadie se repite (Andrés: «no repetir»), en «Recomendaciones profesionales» la reemplaza Martha
-// Navarro para Mentoría.
+// muchos perfiles») y después a Fernando Barradas, que había quedado «pendiente para sacar»: siguen en Sobre mí.
 // En qué orden (Andrés, 23 de diciembre de 2026, según una auditoría): primero quien recomienda desde un cargo de
 // liderazgo o gestión (Head, Director, Manager, Lead) y al final los operativos; dentro de cada grupo, por el tipo de
 // recomendación que domina en la reseña completa: 1 resolución de problemas complejos de producto, 2 estrategia y visión
@@ -88,7 +87,6 @@ function recoInicio(i) {
     if (!r || !frase) throw new Error(`Inicio: la recomendación de ${nombre} debe existir y tener frase en ${i}`);
     // Textual en el texto completo: LinkedIn partió en renglones algunas frases (Liliana Diaz), así que se unen con un espacio.
     if (!textoEn(r, i).join(' ').includes(frase)) throw new Error(`Inicio: la frase de ${nombre} no es textual en ${i}`);
-    if (RECOS_PORTADA.some((x) => x.nombre === r.nombre)) throw new Error(`Inicio: ${r.nombre} ya está en «Recomendaciones profesionales»; el inicio no la repite`);
     return `<figure class="hero-reco-cita"${n ? ' aria-hidden="true" inert' : ''}>
           <blockquote><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
           <figcaption>${pieReco(r, { lang: r.idioma === i ? '' : r.idioma === 'en' ? 'en' : 'es-MX', pagina: i })}</figcaption>
@@ -164,10 +162,10 @@ const RUTAS = [
     ir: { href: '/trabajemos/#mentoria', es: 'Solicitar una mentoría', en: 'Request mentoring' } },
 ];
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
-// Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Recomendaciones profesionales · Notas ·
-// Contacto. Primero la evidencia (qué hice y qué logré) y después el cómo; las voces de terceros, antes de cerrar.
-// Proyectos destacados, Impacto y resultados y Recomendaciones profesionales son secciones nuevas; la de Portfolio salió
-// (sus casos en preparación siguen en /portfolio/).
+// Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Primero la evidencia (qué
+// hice y qué logré) y después el cómo. Proyectos destacados e Impacto y resultados son secciones nuevas; la de Portfolio
+// salió (sus casos en preparación siguen en /portfolio/). Las voces de terceros van solo en el hero: «Recomendaciones
+// profesionales», entre Cómo pienso y Notas, salió el 27 de diciembre de 2026 a pedido de Andrés.
 
 // «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice qué tipo de caso es
 // (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva) y cuenta el reto, mi participación y
@@ -202,54 +200,6 @@ function impacto(i, x) {
   const cifra = Array.isArray(x.cifra) ? t(...x.cifra) : x.cifra;
   const n = x.lector ? `<b aria-hidden="true" class="num">${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num">${cifra}</b>`;
   return `<li><p class="imp-n">${n} <span>${que}</span></p><p class="imp-como">${como}</p><p class="imp-donde">${donde} · ${cuando}</p></li>`;
-}
-
-// «Recomendaciones profesionales»: una por cada público de «¿Qué te trae por aquí?», en el mismo orden, para que cada
-// quien encuentre una voz que le hable a lo suyo. Salen de las 18 de LinkedIn (src/recomendaciones.mjs), en el idioma de
-// la página (la traducción, sin marca, si se escribió en el otro); la frase es un fragmento textual (el build se detiene
-// si no está palabra por palabra en la recomendación o su traducción, o si esa persona no está marcada para ese público). Elección de Claude, sin confirmar con Andrés:
-// Contratación, la de un Product Designer que habla de producto, negocio y desarrollo a la vez; Consultoría, la más
-// reciente; Mentoría, la de alguien a quien mentoró y hoy es UX Manager. Las 18 completas viven en Sobre mí.
-const RECOS_PORTADA = [
-  { publico: 'contratacion', nombre: 'Jorge Vargas',
-    en: 'He understands the importance and empathy of delivering a better product or service to users, making a positive impact for the business, and making everything viable and understandable for developers and project managers.',
-    es: 'Entiende la importancia y la empatía de entregar un mejor producto o servicio a los usuarios, de generar un impacto positivo para el negocio y de hacer que todo sea viable y comprensible para desarrolladores y project managers.' },
-  { publico: 'consultoria', nombre: 'Melynna Torrez' },
-  // Mentoría: Martha Navarro desde el 23 de diciembre de 2026 (Valeria Pérez Meraz pasó al hero y nadie se repite; elección
-  // de Claude). Su frase habla de enseñar a quien quiere aprender. En inglés se corta antes de «or people they want to learn».
-  { publico: 'mentoria', nombre: 'Martha Navarro',
-    es: 'Siempre está abierto a aprender y a enseñar a todas las personas que tiene a su cargo o que quieren aprender.',
-    en: 'He is always open to learn and teach all the people that he has in charge' },
-].map((x) => {
-  const r = RECOMENDACIONES.find((y) => y.nombre === x.nombre);
-  if (!r) throw new Error(`Portada: no hay recomendación de «${x.nombre}»`);
-  if (!r.publicos.includes(x.publico)) throw new Error(`Portada: la recomendación de ${x.nombre} no está marcada para «${x.publico}»`);
-  // Una frase por idioma (la de la página), textual en el original o en su traducción.
-  const frases = Object.fromEntries(['es', 'en'].map((i) => {
-    const frase = x[i] ?? fraseEn(r, i);
-    if (!frase) throw new Error(`Portada: falta la frase de «${x.nombre}» en ${i}`);
-    if (!textoEn(r, i).some((p) => p.includes(frase))) throw new Error(`Portada: la frase de ${x.nombre} no es textual en ${i}`);
-    return [i, frase];
-  }));
-  return { ...x, r, frases };
-});
-const anio = (r) => Number(r.fecha.slice(0, 4));
-
-/** Una recomendación de la portada: a qué público le habla, la frase textual y quién la escribió. */
-function recoPortada(i, { publico, r, frases }) {
-  const ruta = RUTAS.find((x) => x.clave === publico);
-  const frase = frases[i];
-  const lang = r.idioma === 'en' ? 'en' : 'es-MX';
-  const langCita = i === 'en' ? 'en' : 'es-MX';
-  const [abre, cierra] = i === 'en' ? ['“', '”'] : ['«', '»'];
-  // Nombre y cargo van como esa persona los escribió en LinkedIn: si están en el otro idioma de la página, se marcan para
-  // que el lector de pantalla los pronuncie bien (WCAG 3.1.2). El año queda fuera: es igual en los dos idiomas.
-  const otroLang = (r.idioma === 'en') === (i === 'en') ? '' : lang;
-  return `<li><figure class="reco reco-portada">
-        <p class="reco-para">${svgIcono(ruta.icono, 'ruta-ico')}${ruta[i].quien}</p>
-        <blockquote lang="${langCita}"><p>${abre}${esc(frase)}${/[.!?]$/.test(frase) ? '' : '…'}${cierra}</p></blockquote>
-        <figcaption>${pieReco(r, { anio: anio(r), lang: otroLang, pagina: i })}</figcaption>
-      </figure></li>`;
 }
 
 const ICO_ROL = '<svg aria-hidden="true" class="hero-ico" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
@@ -459,16 +409,6 @@ ${mapa(i)}
   <div>
     ${arbol(i)}
     ${cierre(t('El marco completo: cada disciplina con su organización de referencia, sus cinco autores y la pregunta que le hago a cada decisión.', 'The full framework: each discipline with its reference organization, its five authors and the question I ask of every decision.'), enlace(i, '/como-pienso/', t('Cómo pienso y cómo construyo', 'How I think and how I build')))}
-  </div>
-</section>
-
-<section aria-labelledby="h-recomendaciones" class="sec" id="recomendaciones">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-recomendaciones">${t('Recomendaciones<span class="rot-largo"> profesionales</span>', 'Recommendations')}</h2><p class="sec-bajada">${t('Una por cada camino de «¿Qué te trae por aquí?», tal como la escribieron en LinkedIn.', 'One for each path in “What brings you here?”, exactly as they wrote it on LinkedIn.')}</p></hgroup>
-  <div>
-    <ul class="recos recos-portada" role="list">
-      ${RECOS_PORTADA.map((x) => recoPortada(i, x)).join('\n      ')}
-    </ul>
-    ${cierre(t(`Las ${RECOMENDACIONES.length} recomendaciones completas, de ${Math.min(...RECOMENDACIONES.map(anio))} a ${Math.max(...RECOMENDACIONES.map(anio))}.`, `All ${RECOMENDACIONES.length} recommendations in full, from ${Math.min(...RECOMENDACIONES.map(anio))} to ${Math.max(...RECOMENDACIONES.map(anio))}.`), enlace(i, '/sobre-mi/#recomendaciones', t('Lo que dicen de mí', 'What people say about me')))}
   </div>
 </section>
 ${t(`
