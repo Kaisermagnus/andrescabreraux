@@ -1079,10 +1079,12 @@ if (BROWSER) {
     }
     // Impacto y resultados (boceto de Andrés, 28 de diciembre de 2026): el logro se lee primero. La cifra va en verde
     // (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide; lo que mide va en negritas. En cada ancho,
-    // las cuatro se acomodan igual: todas al lado o todas debajo, y nada se sale de su columna.
+    // las cuatro se acomodan igual: al lado donde la columna da para la más larga (AL_LADO) y debajo en los demás; nada se
+    // sale de su columna.
     {
       const ctxI = await browser.newContext({ reducedMotion: 'reduce' });
       const pi = await ctxI.newPage();
+      const AL_LADO = new Set([700, 1199, 1280, 1366, 1920]);
       for (const inicio of ['/', '/en/']) {
         for (const width of [320, 375, 430, 700, 768, 1024, 1199, 1280, 1366, 1920]) {
           await pi.setViewportSize({ width, height: 900 });
@@ -1104,7 +1106,8 @@ if (BROWSER) {
             }) };
           });
           const donde = `Impacto y resultados de ${inicio} en ${width} px`;
-          if (new Set(cifras.map((c) => c.alLado)).size > 1) falla(donde, `unas cifras llevan lo que miden al lado y otras debajo (${cifras.map((c) => `${c.texto}: ${c.alLado ? 'al lado' : 'debajo'}`).join(', ')})`);
+          if (cifras.length < 3) falla(donde, `se esperaban de 3 a 5 cifras y se midieron ${cifras.length}`);
+          if (cifras.some((c) => c.alLado !== AL_LADO.has(width))) falla(donde, `las cifras deben llevar lo que miden ${AL_LADO.has(width) ? 'al lado' : 'debajo'} (${cifras.map((c) => `${c.texto}: ${c.alLado ? 'al lado' : 'debajo'}`).join(', ')})`);
           for (const c of cifras) {
             if (c.color !== verde) falla(donde, `«${c.texto}» no va en verde (--pine): ${c.color}`);
             if (c.razon < 3) falla(donde, `«${c.texto}» mide ${c.razon.toFixed(1)} veces lo que su rótulo; debe ser al menos el triple para leerse primero`);
