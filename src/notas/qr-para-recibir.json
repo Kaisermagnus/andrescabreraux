@@ -5,7 +5,8 @@
   "descripcion": "La versión 1.1 de las Guías de Banxico pide que la app genere un QR para recibir transferencias. Antes y después de la pantalla, y qué revisar.",
   "redactada": "2026-12-27",
   "verificada": "2026-12-27",
-  "revisada": null,
+  "revisada": "2026-12-27",
+  "huella": "cedc9a6491a3",
   "ilustracion": "qr",
   "norma": "Guías para la homologación de la experiencia de usuario, versión 1.1, de Banco de México",
   "vigencia": [
