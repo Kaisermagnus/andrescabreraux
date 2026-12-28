@@ -1073,6 +1073,45 @@ if (BROWSER) {
       }
       await ctxA.close();
     }
+    // Impacto y resultados (boceto de Andrés, 28 de diciembre de 2026): el logro se lee primero. La cifra va en verde
+    // (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide; lo que mide va en negritas. En cada ancho,
+    // las cuatro se acomodan igual: todas al lado o todas debajo, y nada se sale de su columna.
+    {
+      const ctxI = await browser.newContext({ reducedMotion: 'reduce' });
+      const pi = await ctxI.newPage();
+      for (const inicio of ['/', '/en/']) {
+        for (const width of [320, 375, 430, 700, 768, 1024, 1199, 1280, 1366, 1920]) {
+          await pi.setViewportSize({ width, height: 900 });
+          await pi.goto(base + inicio);
+          const { verde, cifras } = await pi.evaluate(() => {
+            const sonda = document.body.appendChild(document.createElement('i'));
+            sonda.style.color = 'var(--pine)';
+            const verde = getComputedStyle(sonda).color;
+            sonda.remove();
+            return { verde, cifras: [...document.querySelectorAll('.impacto-l>li')].map((li) => {
+              const b = li.querySelector('.imp-n b'), que = li.querySelector('.imp-n>span:not(.vh)');
+              const cb = getComputedStyle(b), cq = getComputedStyle(que), rq = que.getBoundingClientRect(), rb = b.getBoundingClientRect();
+              const r = document.createRange(); r.selectNodeContents(b);
+              return {
+                texto: b.textContent, color: cb.color, razon: parseFloat(cb.fontSize) / parseFloat(cq.fontSize), peso: Number(cq.fontWeight),
+                renglones: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, alLado: rq.left >= rb.left + r.getBoundingClientRect().width,
+                unRenglon: rq.height < parseFloat(cq.fontSize) * 2, sale: li.scrollWidth > li.clientWidth + 1 || r.getBoundingClientRect().right > li.getBoundingClientRect().right + 1,
+              };
+            }) };
+          });
+          const donde = `Impacto y resultados de ${inicio} en ${width} px`;
+          if (new Set(cifras.map((c) => c.alLado)).size > 1) falla(donde, `unas cifras llevan lo que miden al lado y otras debajo (${cifras.map((c) => `${c.texto}: ${c.alLado ? 'al lado' : 'debajo'}`).join(', ')})`);
+          for (const c of cifras) {
+            if (c.color !== verde) falla(donde, `«${c.texto}» no va en verde (--pine): ${c.color}`);
+            if (c.razon < 3) falla(donde, `«${c.texto}» mide ${c.razon.toFixed(1)} veces lo que su rótulo; debe ser al menos el triple para leerse primero`);
+            if (c.peso < 700) falla(donde, `lo que mide «${c.texto}» va a peso ${c.peso}, no en negritas`);
+            if (c.renglones !== 1 || !c.unRenglon) falla(donde, `«${c.texto}» o lo que mide se parte en dos renglones`);
+            if (c.sale) falla(donde, `«${c.texto}» se sale de su columna`);
+          }
+        }
+      }
+      await ctxI.close();
+    }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
     await page.waitForTimeout(400);
