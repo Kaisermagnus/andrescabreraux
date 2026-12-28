@@ -66,7 +66,7 @@ export function cuerpoDeNota(n, { relacionado = null } = {}) {
   <dl class="n-resumen">
     <div><dt>Qué cambia</dt><dd>${esc(n.resumen.que)}</dd></div>
     <div><dt>A quién obliga</dt><dd>${esc(n.resumen.quien)}</dd></div>
-    <div><dt>Desde cuándo</dt><dd>${n.vigencia.map((v) => `<time datetime="${v.fecha}">${fechaLarga(v.fecha)}</time>: ${esc(v.que)}`).join('<br>')}</dd></div>
+    <div><dt>Desde cuándo</dt>${n.vigencia.map((v) => `<dd><time datetime="${v.fecha}">${fechaLarga(v.fecha)}</time>: ${esc(v.que)}</dd>`).join('')}</div>
   </dl>
 
   <section class="n-sec" aria-labelledby="n-dice" id="norma">
@@ -89,7 +89,7 @@ export function cuerpoDeNota(n, { relacionado = null } = {}) {
       ${claves.map((k) => `<li data-para="${k}"><b>${INDUSTRIAS[k]}. ${ALCANCES[n.industrias[k].alcance]}.</b> ${esc(n.industrias[k].porque)}</li>`).join('\n      ')}
     </ul>
     <ul class="n-puntos" role="list">
-      ${puntos.map((r) => `<li data-cuenta data-para="${r.industrias.join(' ')}"><p class="n-punto-m">${tag(r.tipo)}<span class="chip">${TOCA[r.toca]}</span>${donde(n, r)}</p><p class="n-punto-t">${esc(r.t)}</p><p class="n-punto-i">${Object.keys(INDUSTRIAS).filter((k) => r.industrias.includes(k)).map((k) => INDUSTRIAS[k]).join(' · ')}</p></li>`).join('\n      ')}
+      ${puntos.map((r) => `<li data-cuenta data-para="${r.industrias.join(' ')}"><p class="n-punto-m">${tag(r.tipo)}<span class="chip">${TOCA[r.toca]}</span>${donde(n, r)}</p><p class="n-punto-t">${esc(r.t)}</p>${claves.length > 1 ? `<p class="n-punto-i">${claves.filter((k) => r.industrias.includes(k)).map((k) => INDUSTRIAS[k]).join(' · ')}</p>` : ''}</li>`).join('\n      ')}
     </ul>
     <p class="vh" role="status" data-para-cuenta="punto que revisar|puntos que revisar"></p>
   </section>

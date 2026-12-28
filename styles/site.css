@@ -48,10 +48,10 @@
 .casos-lista{display:grid;gap:24px}
 .casos-lista .caso-feature{max-width:860px}
 
-/* ---------- Portada: Proyectos destacados, Impacto y resultados, Recomendaciones profesionales ----------
-   (Andrés, 20 de diciembre de 2026: secciones nuevas.) Las tres usan piezas del sistema: la tarjeta de caso, la tira de
-   cifras sobre regla de cuenta y la tarjeta de recomendación. Las tarjetas de una misma fila quedan del mismo alto y su
-   pie (enlace, autor) se alinea abajo, para que la fila se lea de un vistazo. */
+/* ---------- Portada: Proyectos destacados, Impacto y resultados ----------
+   (Andrés, 20 de diciembre de 2026: secciones nuevas.) Las dos usan piezas del sistema: la tarjeta de caso y la tira de
+   cifras sobre regla de cuenta. Las tarjetas de una misma fila quedan del mismo alto y su pie (enlace) se alinea
+   abajo, para que la fila se lea de un vistazo. */
 .proyectos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
 .proyectos>li{margin:0;display:grid}
 .proyecto{display:flex;flex-direction:column;padding:clamp(20px,2.2vw,26px)}
@@ -80,17 +80,6 @@
 .imp-como{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:var(--ink-soft);max-width:46ch}
 .imp-donde{margin:auto 0 0;font:500 13.5px/1.35 var(--font-sans);color:var(--ink-mute)}
 @media (max-width:760px){.impacto-l{grid-template-columns:minmax(0,1fr)}}
-
-.recos-portada{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-.recos-portada>li{margin:0;display:grid}
-.reco-portada .reco-para{display:flex;align-items:center;gap:8px;margin:0;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
-.reco-portada .ruta-ico,.reco-portada .ruta-ico svg{width:18px;height:18px;margin:0}
-.reco-portada blockquote p{font-size:17px}
-.reco-portada figcaption{margin-top:auto}
-@media (max-width:1100px){.recos-portada{grid-template-columns:minmax(0,1fr)}}
-/* «Recomendaciones profesionales» no cabe en un renglón del rótulo fijo en un celular: ahí se lee «Recomendaciones» y el
-   lector de pantalla sigue oyendo el título completo (mismo recurso que .vh). */
-@media (max-width:420px){.rot-largo{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .page-head{padding:40px 0 28px}
 .page-head h1{margin:0 0 16px}
 .page-head .dek{max-width:62ch;margin:0}
@@ -450,7 +439,7 @@ main:focus{outline:none}
 @media print{.hero-reco-cita[aria-hidden="true"],.hero-reco-pausa,.hero-reco-nav{display:none}}
 /* Pie de cada recomendación en celular (Andrés, 21 de diciembre de 2026): el nombre en su renglón y debajo el cargo y
    la empresa, sin el punto medio, para leerlo más cómodo. En escritorio sigue en un renglón. Lo arma pieReco()
-   en src/recomendaciones.mjs para el inicio, «Recomendaciones profesionales» y Sobre mí. */
+   en src/recomendaciones.mjs para el inicio y Sobre mí. */
 @media (max-width:560px){.hero-reco figcaption b,.reco figcaption b{display:block}.reco-sep{display:none}}
 /* Laptop con poca altura (1366×768 con la barra del navegador): el aire de arriba baja a s-6 y entre bloques a s-5,
    para que el botón no salga del primer pliegue. En pantallas altas el hero conserva su aire. */
@@ -690,7 +679,7 @@ main:focus{outline:none}
 @supports (animation-timeline:view()){
   @media screen and (prefers-reduced-motion:no-preference){
     /* Aparece al entrar en pantalla: sube 24 px y se asienta */
-    .hago article,.caso-feature,.proximo,.plataforma,.rutas li,.impacto-l>li,.recos-portada>li,.resumen>div,.cifras>div,.marco>li,.miradas>li,.impacto>div,.alcances li,.oferta>div,.nota-card,.lab-mini,.eslabon,.hu-card,.cinco>div,.lectores li,.distinto li,.decision,.lab-casos li,.anatomia li{
+    .hago article,.caso-feature,.proximo,.plataforma,.rutas li,.impacto-l>li,.resumen>div,.cifras>div,.marco>li,.miradas>li,.impacto>div,.alcances li,.oferta>div,.nota-card,.lab-mini,.eslabon,.hu-card,.cinco>div,.lectores li,.distinto li,.decision,.lab-casos li,.anatomia li{
       animation-name:revela;animation-duration:auto;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;animation-timeline:view();animation-range:entry 0% entry 55%}
     @keyframes revela{from{opacity:0;translate:0 24px}to{opacity:1;translate:none}}
     /* Laboratorio: un paso a la vez se enciende mientras bajas, como si el flujo avanzara contigo.
@@ -1216,6 +1205,8 @@ html.salto-directo{scroll-behavior:auto}
 .n-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;margin:0 0 34px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
 .n-resumen dt{font:600 14px/1.3 var(--font-sans);color:var(--ink-mute)}
 .n-resumen dd{margin:4px 0 0;font-size:15.5px;line-height:1.45}
+.n-resumen dd+dd{margin-top:10px}
+.n-resumen time{font-weight:600}
 @media (max-width:700px){.n-resumen{grid-template-columns:1fr}}
 .n-tipos{display:grid;gap:8px;margin:0 0 26px;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
 .n-tipos>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 10px;align-items:baseline}
