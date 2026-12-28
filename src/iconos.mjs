@@ -1,7 +1,8 @@
 // Íconos de línea del sitio: 24 × 24, trazo redondeado, sin relleno. Siempre decorativos (aria-hidden):
 // el texto de al lado dice lo mismo. Sin logos de marcas (Visa, Google, bancos): solo objetos genéricos.
 // Los usan las tarjetas de los casos (src/casos.mjs), el dominio de la tarjeta «Trayectoria en resumen» (src/components.mjs)
-// los tres públicos de «¿Qué te trae por aquí?» y los tres pilares de «Lo que hago» en la portada (src/pages/inicio.mjs).
+// los tres públicos de «¿Qué te trae por aquí?», la nota al margen de «Proyectos destacados» y los tres pilares de «Lo que
+// hago» en la portada (src/pages/inicio.mjs).
 
 export const ICONOS = {
   sitio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
@@ -22,6 +23,9 @@ export const ICONOS = {
   // vista. El proyecto real usa el maletín del trabajo.
   lapiz: '<path d="M4 20l.9-4.1L16.3 4.5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.1 19.1zM14.3 6.5l3.2 3.2"/>',
   codigo: '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/>',
+  // Confidencialidad: el candado de la nota al margen de «Proyectos destacados» (boceto de Andrés, 27 de diciembre de
+  // 2026). La cerradura es un hueco del cuerpo, así que también se lee cuando el estilo lo rellena (.sec-nota-ico).
+  candado: '<path d="M7.75 10.5V7.75a4.25 4.25 0 0 1 8.5 0v2.75"/><path class="cuerpo" fill-rule="evenodd" d="M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 13.4a1.6 1.6 0 0 0-.8 3v1.6h1.6v-1.6a1.6 1.6 0 0 0-.8-3z"/>',
   // Públicos de «¿Qué te trae por aquí?» (Andrés, 12 de diciembre de 2026; antes, cinco perfiles)
   // Contratación: el maletín del trabajo, el mismo trazo que el del titular de la portada
   maletin: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M12 11.5v2"/>',

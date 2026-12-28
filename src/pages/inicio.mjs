@@ -379,7 +379,7 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-proyectos" class="sec" id="proyectos">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos destacados', 'Featured projects')}</h2><p class="sec-bajada">${t('Cuatro casos completos: una propuesta con datos simulados, este sitio y dos retrospectivas de proyectos reales. Sin pantallas ni datos de ningún empleador.', 'Four complete case studies: one proposal with simulated data, this site and two retrospectives of real projects. No screens or data from any employer.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-proyectos">${t('Proyectos destacados', 'Featured projects')}</h2><p class="sec-bajada">${t('Cuatro casos para conocer cómo investigo, diseño y desarrollo productos.', 'Four case studies on how I research, design and build products.')}</p><p class="sec-nota">${svgIcono('candado', 'sec-nota-ico')}<span>${t('Los casos profesionales se presentan sin pantallas ni datos internos de las empresas.', 'Professional case studies are shown without the companies’ screens or internal data.')}</span></p></hgroup>
   <div>
     <ul class="proyectos" role="list">
       ${DESTACADOS.map((id) => `<li>${tarjetaProyecto(id, i)}</li>`).join('\n      ')}
