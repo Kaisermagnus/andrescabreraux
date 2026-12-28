@@ -571,6 +571,19 @@ main:focus{outline:none}
   .sec .sec-label{scroll-margin-top:0}
 }
 
+/* Nota al margen (boceto de Andrés, 27 de diciembre de 2026): lo que hay que saber antes de leer la sección, aparte de su
+   bajada. Va al final de la cabecera, tras una línea, con un ícono que la anuncia; hoy la lleva «Proyectos destacados».
+   El candado va lleno como en su boceto; su cerradura es un hueco, así que se lee en claro, oscuro, impreso y con
+   colores forzados. */
+.sec-nota{display:flex;gap:8px;margin:18px 0 0;padding-top:18px;border-top:1px solid var(--line);font:500 13.5px/1.5 var(--font-sans);color:var(--ink-mute);text-wrap:balance}
+/* -4 px: el dibujo deja aire a los lados; así su borde queda al ras del título y de la línea */
+.sec-nota-ico{flex:none;width:20px;height:20px;margin:0 0 0 -4px;color:var(--pine)}
+.sec-nota-ico svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sec-nota-ico .cuerpo{fill:currentColor;stroke:none}
+@media (max-width:860px){.sec-nota{margin-top:14px;padding-top:14px}}
+/* Donde solo se fija el título, la bajada ya trae 8 px abajo (ver arriba): 8 + 6 = los mismos 14 px */
+@media screen and (width <= 860px) and (min-height:480px){.sec-nota{margin:6px 0 8px}}
+
 /* ---------- Movimiento con intención ----------
    Cada movimiento responde a algo que hiciste: pasar el cursor, presionar, elegir o cambiar de apariencia.
    Nada se mueve solo ni en bucle. Con «reducir movimiento» activo en el sistema, todo cambia al instante.

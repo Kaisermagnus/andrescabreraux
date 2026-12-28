@@ -553,6 +553,19 @@ for (const portada of ['/', '/en/']) {
     enlacesP.add(cta);
     if (/<a\b/.test(a)) falla(portada, `el proyecto «${titulo}» tiene un enlace dentro de otro`);
   }
+  // Columna izquierda (boceto de Andrés, 27 de diciembre de 2026): título, frase corta y, tras una línea, la nota con candado.
+  // La frase dice cuántos casos hay. La nota habla por los casos reales, así que cada uno debe decirlo también en su página:
+  // sin pantallas y sin cifras o datos internos, en la misma frase.
+  const [, bajadaP = '', notaP = ''] = proyectos.match(/<hgroup class="sec-cab"><h2[\s\S]*?<\/h2><p class="sec-bajada">([^<]+)<\/p><p class="sec-nota"><span class="sec-nota-ico" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span><span>([^<]+)<\/span><\/p><\/hgroup>/) || [];
+  if (!bajadaP || !notaP) falla(portada, 'la columna izquierda de «Proyectos destacados» lleva título, frase corta y nota con candado, en ese orden');
+  const NUMEROS = { tres: 3, cuatro: 4, cinco: 5, seis: 6, three: 3, four: 4, five: 5, six: 6 };
+  const dichos = bajadaP.toLowerCase().split(/[^\p{L}\d]+/u).map((p) => NUMEROS[p] ?? Number(p || NaN)).find((n) => !Number.isNaN(n));
+  if (bajadaP && dichos !== tarjetas.length) falla(portada, `la frase de «Proyectos destacados» («${bajadaP}») ${dichos ? `dice ${dichos}` : 'no dice cuántos casos hay'} y hay ${tarjetas.length} tarjetas`);
+  const RESERVA = portada === '/' ? /No muestro pantallas[^.]*(?:cifras|datos internos)/ : /I don[’']t show [^.]*screens[^.]*(?:figures|internal data)/;
+  for (const [, href, a] of tarjetas) {
+    const ruta = href.replace(BASE, '');
+    if (a.includes('class="procedencia real"') && !RESERVA.test(textoPlano(html.get(ruta) ?? ''))) falla(ruta, 'la nota de la portada dice que los casos profesionales van sin pantallas ni datos internos, y este caso no lo dice en su página');
+  }
   const empresaP = textoPlano(proyectos).match(EMPRESAS);
   if (empresaP) falla(portada, `«Proyectos destacados» nombra dónde trabajé («${empresaP[0]}»): el lugar se describe`);
 
