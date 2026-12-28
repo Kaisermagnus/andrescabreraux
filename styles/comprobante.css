@@ -206,7 +206,7 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0 0 20px;counter-reset:e}
 .etapas li{counter-increment:e;margin:0;font:600 13px/1.25 var(--font-sans);padding:10px 10px 9px;background:var(--surface-2);border-radius:4px}
 .etapas li::before{content:counter(e);display:block;font-family:var(--font-serif);font-weight:500;font-size:22px;line-height:1;color:var(--slate);margin-bottom:5px}
-.caso-cta{display:inline-block;margin-top:20px;font-weight:600;color:var(--slate)}
+.caso-cta{display:inline-block;margin-top:20px;font-weight:600;color:var(--slate);text-wrap:balance}
 .caso-cta::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
 .proximo{padding:18px 0;border-top:1px solid var(--line)}
 .proximo:first-of-type{border-top:0;padding-top:4px}

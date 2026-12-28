@@ -1,5 +1,5 @@
 import { conf } from '../components.mjs';
-import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, hechoEntregado, encabezadoPagina, indiceCaso } from '../casos.mjs';
 import { destino } from '../i18n.mjs';
 
 // Retrospectiva de 2022: el checador de asistencia de una startup de software de RH y nómina (bloque «Casos anteriores»).
@@ -81,6 +81,7 @@ const cuerpo = (i) => {
     <div><dt>${t('Dónde', 'Where')}</dt><dd>${t('Una startup de software de RH y nómina, como UX Researcher', 'An HR and payroll software startup, as a UX Researcher')}</dd></div>
     <div><dt>${t('Equipo', 'Team')}</dt><dd>${t('UX Researcher (yo), UI Designer, desarrollo front y back, QA y Product Manager', 'UX Researcher (me), UI Designer, front-end and back-end development, QA and Product Manager')}</dd></div>
     <div><dt>${t('Mi rol', 'My role')}</dt><dd>${t('Estrategia de investigación, entrevistas, encuestas, análisis y reportes', 'Research strategy, interviews, surveys, analysis and reports')}</dd></div>
+    ${hechoEntregado('05', i)}
   </dl>
 </header>
 

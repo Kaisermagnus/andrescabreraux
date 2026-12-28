@@ -1,6 +1,6 @@
 import { site } from '../site.mjs';
 import { pend } from '../components.mjs';
-import { CASOS, hechosEtiquetas, encabezadoPagina, indiceCaso } from '../casos.mjs';
+import { CASOS, hechosEtiquetas, hechoEntregado, encabezadoPagina, indiceCaso } from '../casos.mjs';
 import { fecha, destino } from '../i18n.mjs';
 
 // El Caso 01 existe en español (/portfolio/este-sitio/) y en inglés (/en/portfolio/this-site/).
@@ -43,11 +43,15 @@ const cuerpo = (i) => {
     'A design is put to the test when it reaches production. I took this site from research to deployment with AI as a copilot, and every phase leaves public proof in its repository.')}</p>
   <dl class="facts">
     ${hechosEtiquetas('01', i)}
+    <div><dt>${t('Tipo de caso', 'Type of case')}</dt><dd>${t('Proyecto propio con código público', 'Personal project with public code')}</dd></div>
     <div><dt>${t('Inicio', 'Started')}</dt><dd>${fecha(i, '2026-12-03')}</dd></div>
     <div><dt>${t('Código', 'Code')}</dt><dd><a href="${site.repo}">${t('Repositorio público', 'Public repository')}</a></dd></div>
     <div><dt>${t('Cómo se hace', 'How it’s made')}</dt><dd>${t('Con IA como copiloto; yo decido, reviso y apruebo', 'With AI as a copilot; I decide, review and approve')}</dd></div>
     <div><dt>${t('Accesibilidad', 'Accessibility')}</dt><dd>${t('WCAG 2.1 AA y COGA del W3C', 'WCAG 2.1 AA and W3C COGA')}</dd></div>
     <div><dt>${t('Sistema de diseño', 'Design system')}</dt><dd>${t('«Comprobante», propio', '“<span lang="es-MX">Comprobante</span>”, my own')}</dd></div>
+    <div><dt>${t('El reto', 'The challenge')}</dt><dd>${t('Demostrar con un sitio real lo que digo que sé hacer, con cada fase revisable en público', 'Showing with a real site what I say I can do, with every phase open to public review')}</dd></div>
+    <div><dt>${t('Mi rol', 'My role')}</dt><dd>${caso.participacion}</dd></div>
+    ${hechoEntregado('01', i)}
   </dl>
 </header>
 
