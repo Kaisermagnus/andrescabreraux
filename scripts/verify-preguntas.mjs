@@ -415,8 +415,9 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
   await ctx.close();
 
   // 2c. Botón flotante y ventana a pantalla completa (Andrés, 23 de diciembre de 2026), en escritorio y celular.
-  //     Sale al pasar la primera pantalla, abre la ventana con teclado, la ventana ocupa toda la pantalla con «Cerrar»
-  //     arriba, Esc regresa el foco al botón, no tapa el pie al final, no se imprime y no sale en /preguntas/.
+  //     Donde no cabe en el margen sale al empezar a bajar, abre la ventana con teclado, la ventana ocupa toda la
+  //     pantalla con «Cerrar» arriba, Esc regresa el foco al botón, no tapa el pie al final, no se imprime y no sale en
+  //     /preguntas/.
   for (const [nombre, vista] of [['escritorio', { width: 1280, height: 900 }], ['celular', { width: 360, height: 640 }]]) {
     const cf = await browser.newContext({ viewport: vista, reducedMotion: 'reduce' });
     const pf = await cf.newPage();
@@ -425,8 +426,8 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     try {
       await pf.goto(base + '/portfolio/');
       const F = '[data-preguntas-flotante]';
-      if (await pf.isVisible(F)) falla(donde, 'se ve en la primera pantalla; debe salir al bajar');
-      await pf.evaluate(() => window.scrollTo(0, window.innerHeight));
+      if (await pf.isVisible(F)) falla(donde, 'se ve al llegar aunque no cabe en el margen; debe salir al empezar a bajar');
+      await pf.evaluate(() => window.scrollTo(0, 120));
       await pf.waitForSelector(F, { state: 'visible' }).catch(() => falla(donde, 'no aparece al bajar'));
       const caja = await pf.locator(F).boundingBox();
       if (!caja || caja.width < 44 || caja.height < 44) falla(donde, 'mide menos de 44 × 44 px');
@@ -469,6 +470,61 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
       falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
     }
     await cf.close();
+  }
+
+  // 2d. Desde el inicio donde cabe en el margen (Andrés, 24 de diciembre de 2026). En pantallas anchas se ve al llegar
+  //     y no tapa nada del contenido en ningún punto de la página. En 1280 × 720 no sale al llegar, porque taparía
+  //     «Ver el CV completo» de la portada.
+  for (const vista of [{ width: 1440, height: 900 }, { width: 2508, height: 1243 }]) {
+    const ca = await browser.newContext({ viewport: vista, reducedMotion: 'reduce' });
+    const pa = await ca.newPage();
+    pa.setDefaultTimeout(5000);
+    for (const ruta of ['/', '/portfolio/', '/portfolio/guias-banxico/', '/cv/', '/sobre-mi/', '/en/']) {
+      const donde = `Botón flotante en ${vista.width} × ${vista.height}, ${ruta}`;
+      try {
+        await pa.goto(base + ruta);
+        if (!(await pa.isVisible('[data-preguntas-flotante]'))) { falla(donde, 'no se ve al llegar, aunque cabe en el margen'); continue; }
+        for (const donde2 of [0, 0.5, 1]) {
+          await pa.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), donde2);
+          await pa.waitForTimeout(80);
+          const tapa = await pa.evaluate(() => {
+            const b = document.querySelector('[data-preguntas-flotante]').getBoundingClientRect();
+            // Lo que se ve de cada elemento: un diagrama que se desplaza de lado se recorta en el borde de su caja
+            const visible = (e) => {
+              const k = e.getBoundingClientRect();
+              const r = { l: k.left, r: k.right, t: k.top, b: k.bottom };
+              for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+                const cs = getComputedStyle(a);
+                if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+                const c = a.getBoundingClientRect();
+                r.l = Math.max(r.l, c.left); r.r = Math.min(r.r, c.right); r.t = Math.max(r.t, c.top); r.b = Math.min(r.b, c.bottom);
+              }
+              return r;
+            };
+            return [...document.querySelectorAll('main a, main button, main input, main summary, main p, main li, main h1, main h2, main h3, main img, main svg, main table, main blockquote, footer a')].filter((e) => {
+              const r = visible(e);
+              return r.r > r.l && r.b > r.t && r.r > b.left - 8 && r.l < b.right && r.b > b.top && r.t < b.bottom;
+            }).map((e) => (e.textContent || e.getAttribute('alt') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40));
+          });
+          if (tapa.length) { falla(donde, `tapa «${tapa[0]}»`); break; }
+        }
+      } catch (e) {
+        falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+      }
+    }
+    await ca.close();
+  }
+  {
+    const cn = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const pn = await cn.newPage();
+    pn.setDefaultTimeout(5000);
+    try {
+      await pn.goto(base + '/');
+      if (await pn.isVisible('[data-preguntas-flotante]')) falla('Botón flotante en 1280 × 720, /', 'se ve al llegar y tapa «Ver el CV completo»; debe salir al empezar a bajar');
+    } catch (e) {
+      falla('Botón flotante en 1280 × 720, /', `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+    }
+    await cn.close();
   }
 
   // 3. Sin JavaScript: la página muestra todas las respuestas y esconde el panel, que no funcionaría
