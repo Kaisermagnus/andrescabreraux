@@ -1137,6 +1137,39 @@ if (BROWSER) {
         }
       }
       await ctxI.close();
+      // Con movimiento, las cifras cuentan desde cero al llegar a ellas (Andrés, 28 de diciembre de 2026: la animación del
+      // caso, también en la portada). El lector de pantalla tiene el valor final desde el inicio, lo que mide cada cifra no
+      // se mueve mientras cuenta y todas terminan en su valor.
+      for (const inicio of ['/', '/en/']) {
+        for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+          const ctxN = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+          const pn = await ctxN.newPage();
+          await pn.goto(base + inicio);
+          const donde = `Impacto y resultados de ${inicio} en ${viewport.width} px, con movimiento`;
+          const antes = await pn.evaluate(() => [...document.querySelectorAll('.impacto-l [data-conteo]')].map((v) => ({ ahora: v.textContent, fin: v.previousElementSibling.textContent, lector: v.previousElementSibling.className, oculta: v.getAttribute('aria-hidden') })));
+          if (antes.length !== 4) falla(donde, `cuentan ${antes.length} cifras de 4`);
+          for (const c of antes) {
+            if (c.ahora !== c.fin.replace(/\d+/, '0')) falla(donde, `«${c.fin}» debe empezar en cero y empieza en «${c.ahora}»`);
+            if (c.lector !== 'vh' || c.oculta !== 'true') falla(donde, `el lector de pantalla no oye «${c.fin}» desde el inicio`);
+          }
+          const { brinco, quedaron } = await pn.evaluate(async () => {
+            const cuadro = () => new Promise((r) => requestAnimationFrame(r));
+            const lis = [...document.querySelectorAll('.impacto-l>li')];
+            const x = () => lis.map((li) => { const q = li.querySelector('.imp-n>span:not(.vh)').getBoundingClientRect(); return [q.left, q.width, li.getBoundingClientRect().height]; }).flat();
+            const faltan = () => lis.map((li) => li.querySelector('[data-conteo]')).filter((v) => v && v.textContent !== v.previousElementSibling.textContent);
+            const inicio = x();
+            let brinco = 0;
+            for (const li of lis) {
+              li.scrollIntoView({ block: 'center', behavior: 'instant' });
+              for (let t = performance.now(); performance.now() - t < 5000 && faltan().some((v) => li.contains(v));) { await cuadro(); x().forEach((v, i) => { brinco = Math.max(brinco, Math.abs(v - inicio[i])); }); }
+            }
+            return { brinco, quedaron: faltan().map((v) => `${v.textContent} en vez de ${v.previousElementSibling.textContent}`) };
+          });
+          if (brinco > 0.5) falla(donde, `algo se mueve ${brinco.toFixed(1)} px mientras las cifras cuentan`);
+          if (quedaron.length) falla(donde, `cifras que no llegaron a su valor: ${quedaron.join(', ')}`);
+          await ctxN.close();
+        }
+      }
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
@@ -1181,6 +1214,7 @@ if (BROWSER) {
     await quieto.goto(base + '/');
     await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
+    if (await quieto.locator('.impacto-l [data-conteo]').count()) falla('Reducir movimiento', 'las cifras de «Impacto y resultados» cuentan desde cero');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];

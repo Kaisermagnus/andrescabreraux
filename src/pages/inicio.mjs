@@ -204,7 +204,8 @@ function impacto(i, x) {
   const t = (es, en) => (i === 'en' ? en : es);
   const { que, como, donde, cuando } = x[i];
   const cifra = Array.isArray(x.cifra) ? t(...x.cifra) : x.cifra;
-  const n = x.lector ? `<b aria-hidden="true" class="num">${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num">${cifra}</b>`;
+  // data-contar: cuenta desde cero al llegar a ella, igual que las cifras del caso de Banxico (src/js/sitio.js, iniciarConteos)
+  const n = x.lector ? `<b aria-hidden="true" class="num" data-contar>${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num" data-contar>${cifra}</b>`;
   return `<li><p class="imp-n">${n} <span>${que}</span></p><p class="imp-como">${como}</p><p class="imp-donde">${donde} · ${cuando}</p></li>`;
 }
 
