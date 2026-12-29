@@ -513,8 +513,12 @@
   // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
   // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
   // data-fin guarda ese valor: en la portada, site.css lo usa para apartar su ancho y que el texto de al lado no se mueva.
+  // Empieza en cero, o en lo que diga data-contar: los años de experiencia corren desde 1 (Andrés, 28 de diciembre de 2026:
+  // «del 1 al 17, pero rápido»), así la tarjeta nunca dice «0 años».
   // Al terminar vuelve el texto original: si quedaran las dos copias, quien copie la sección pegaría «50 %50 %».
-  function iniciarConteos(cifras) {
+  // La tarjeta de la portada se ve al abrir la página: si se esperara a que termine de cargar, se alcanzaría a ver «17+»
+  // antes de volver a 1. Por eso cada cifra se prepara en cuanto el navegador la lee y antes de que la pinte.
+  function iniciarConteos() {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
       return n.toLocaleString(EN ? 'en-US' : 'es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
@@ -522,7 +526,8 @@
     // Escribe la cifra con su avance (de 0 a 1) y lo que la rodea: el signo antes («+6 %») y el resto después.
     var escribir = function (v, avance) {
       var meta = v.getAttribute('data-conteo');
-      v.textContent = v.getAttribute('data-antes') + formato(parseFloat(meta) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
+      var desde = parseFloat(v.getAttribute('data-desde'));
+      v.textContent = v.getAttribute('data-antes') + formato(desde + (parseFloat(meta) - desde) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
     };
     var terminar = function (v) { if (v.parentNode) v.parentNode.textContent = v.getAttribute('data-fin'); };
     var obs = new IntersectionObserver(function (entradas) {
@@ -546,8 +551,10 @@
     window.addEventListener('beforeprint', function () {
       cada(document.querySelectorAll('[data-conteo]'), terminar);
     });
-    cada(cifras, function (b) {
+    var preparar = function (b) {
+      var desde = parseFloat(b.getAttribute('data-contar')) || 0;
       var texto = b.textContent;
+      b.removeAttribute('data-contar'); // cada cifra se prepara una sola vez
       var m = texto.match(/^(\+?)([\d,]+(?:\.\d+)?)(.*)$/);
       if (!m) return;
       b.textContent = '';
@@ -557,6 +564,7 @@
       var visible = document.createElement('span');
       visible.setAttribute('aria-hidden', 'true');
       visible.setAttribute('data-conteo', m[2].replace(/,/g, ''));
+      visible.setAttribute('data-desde', desde);
       visible.setAttribute('data-antes', m[1]);
       visible.setAttribute('data-resto', m[3]);
       visible.setAttribute('data-fin', texto);
@@ -564,8 +572,19 @@
       b.appendChild(lector);
       b.appendChild(visible);
       obs.observe(b);
+    };
+    // Mientras la página llega, una cifra está completa cuando ya hay algo después de ella.
+    var buscar = function (todas) {
+      cada(document.querySelectorAll('[data-contar]'), function (b) { if (todas || b.nextSibling) preparar(b); });
+    };
+    var vigia = 'MutationObserver' in window ? new MutationObserver(function () { buscar(false); }) : null;
+    if (vigia) vigia.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () {
+      if (vigia) vigia.disconnect();
+      buscar(true);
     });
   }
+  iniciarConteos();
 
   // 5. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
   //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
@@ -1887,8 +1906,6 @@
     if (mapa) iniciarMapa(mapa);
     var para = document.querySelector('.por-industria');
     if (para) iniciarPara(para);
-    var cifras = document.querySelectorAll('[data-contar]');
-    if (cifras.length) iniciarConteos(cifras);
     var recos = document.querySelector('[data-recos]');
     if (recos) iniciarRecos(recos);
     var datosRutas = document.querySelectorAll('[data-ruta-datos]');

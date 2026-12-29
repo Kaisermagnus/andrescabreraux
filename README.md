@@ -80,12 +80,12 @@ cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['T
 
 ### Microinteracciones
 
-Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (la única excepción es el verbo del titular). Las reglas viven en `styles/site.css` («Movimiento con intención» y «Microinteracciones»):
+Cada movimiento responde a algo que hiciste; nada se mueve solo ni en bucle (las excepciones están en el inicio de la portada: el verbo del titular, los años de «Trayectoria en resumen», que corren una vez al abrir, y las recomendaciones, que llevan botón de pausa). Las reglas viven en `styles/site.css` («Movimiento con intención» y «Microinteracciones»):
 
 - **El mismo gesto con cursor, teclado o dedo.** Un enlace que lleva a otro lugar responde igual al pasar el cursor, al llegar con Tab y mientras lo presionas: la tarjeta se levanta 3 px y al presionarla se asienta, la flecha avanza hacia donde vas y el ícono de «sale del sitio» se asoma en diagonal.
 - **Pasar el cursor, solo donde hay cursor**: todo `:hover` nuevo va dentro de `@media (hover:hover)`, con su par en `:focus-visible` y `:active`. En una pantalla táctil el estado de hover se queda pegado después de tocar. `src/js/sitio.js` escucha `touchstart` (pasivo, sin hacer nada) porque Safari en iPhone no aplica `:active` sin él.
 - **Solo en pantalla**: el movimiento va en `@media screen and (prefers-reduced-motion:no-preference)`. Al imprimir, todo sale en su estado final aunque no lo hayas visto al bajar. Con «reducir movimiento», el estado se queda (color y subrayado) y nada se desplaza.
-- **Cifras que cuentan** (`data-contar`): al llegar a ellas suben desde cero hasta su valor en 0.9 s, una sola vez, en «Impacto y resultados» y en el caso de Banxico. El HTML trae el valor final, así que sin JavaScript, con «reducir movimiento», al imprimir y para el lector de pantalla la cifra siempre es la real; mientras cuenta ya ocupa su ancho final y lo que va al lado no se mueve.
+- **Cifras que cuentan** (`data-contar`): al llegar a ellas suben desde cero hasta su valor en 0.9 s, una sola vez, en «Impacto y resultados» y en el caso de Banxico; en «Trayectoria en resumen», desde 1 (`data-contar="1"`). La tarjeta se ve al abrir la página, por eso el script prepara cada cifra en cuanto el navegador la lee: nadie alcanza a ver «17+» antes de que empiece a correr. El HTML trae el valor final, así que sin JavaScript, con «reducir movimiento», al imprimir y para el lector de pantalla la cifra siempre es la real; mientras cuenta ya ocupa su ancho final y lo que va al lado no se mueve.
 - **Sin sombras sueltas**: la única sombra del sistema es la del papel (`--shadow-paper`).
 
 `npm run verify` revisa que nada siga animado al imprimir, que el anillo de foco de las tarjetas estrella quepa completo en el carrusel del celular sin mover el pliegue, que cursor y teclado den el mismo estado, que nada se quede pegado al tocar y que al presionar sí responda.

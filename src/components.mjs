@@ -80,11 +80,11 @@ export function comprobante(i = 'es') {
   <div class="rc-head">
     <p class="rc-title" id="rc-t">${t.titulo}</p>
   </div>
-  <p class="rc-total">${A.mas ? `<span aria-hidden="true" class="rc-amount num">${A.total}+</span><span class="vh">${t.totalLector}</span>` : `<span class="rc-amount num">${A.total}</span>`} <span class="rc-total-t">${t.total}</span></p>
+  <p class="rc-total">${A.mas ? `<span aria-hidden="true" class="rc-amount num" data-contar="1">${A.total}+</span><span class="vh">${t.totalLector}</span>` : `<span class="rc-amount num" data-contar="1">${A.total}</span>`} <span class="rc-total-t">${t.total}</span></p>
   <ul aria-label="${t.desglose}" class="rc-desglose">
-    <li><span class="rc-cifra"><span class="rc-sub num">${A.ux}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.ux}</span></li>
-    <li><span class="rc-cifra"><span class="rc-sub num">${A.growth}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.growth}</span></li>
-    <li class="rc-sector"><span class="rc-cifra"><span aria-hidden="true" class="rc-sub num">${A.fin}+</span><span class="vh">${t.finLector}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.fin}</span></li>
+    <li><span class="rc-cifra"><span class="rc-sub num" data-contar="1">${A.ux}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.ux}</span></li>
+    <li><span class="rc-cifra"><span class="rc-sub num" data-contar="1">${A.growth}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.growth}</span></li>
+    <li class="rc-sector"><span class="rc-cifra"><span aria-hidden="true" class="rc-sub num" data-contar="1">${A.fin}+</span><span class="vh">${t.finLector}</span> ${t.anios}</span> <span class="rc-area"><span class="vh">${t.en} </span>${t.fin}</span></li>
   </ul>
   <p class="rc-dominio-t" id="rc-dom-t">${t.dominio}</p>
   <ul aria-labelledby="rc-dom-t" class="rc-dominio">
