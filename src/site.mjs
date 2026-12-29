@@ -20,6 +20,9 @@ export const site = {
   titular: 'Product Designer',
   cargo: 'Lead UX Researcher',
   ciudad: 'Guadalajara, Jalisco, México',
+  // Domicilio del responsable en el aviso de privacidad (Andrés, 28 de diciembre de 2026). Va aparte de `ciudad`, que es la
+  // de la portada y el CV: cambiar uno no cambia el otro.
+  domicilioAviso: 'Zapopan, Jalisco, México',
   linkedin: 'https://www.linkedin.com/in/andrescabrerauxr',
   linkedinTexto: 'linkedin.com/in/andrescabrerauxr',
   // Correo para derechos ARCO (Andrés, 15 de diciembre de 2026: «de momento pongamos este correo»). Solo vive en el aviso
@@ -35,7 +38,7 @@ export const site = {
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
   // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).
-  privacidadActualizado: '2026-12-20',
+  privacidadActualizado: '2026-12-29',
   // Años de experiencia (Andrés, 12 de diciembre de 2026): más de 17 en tecnología («17+», «más de 17»), 7 en UX y 10 en
   // Growth Marketing, y más de 4 de esos años en servicios financieros. Una sola fuente para la tarjeta de la portada, el
   // CV, el Resume, Sobre mí y Preguntas rápidas: si cambia una cifra, cambia aquí y verify revisa que todas las páginas
