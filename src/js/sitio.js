@@ -411,7 +411,7 @@
   // va una y luego llega la otra.
   // - WCAG 2.2.2: se mueven más de 5 segundos, así que llevan botón de pausa. También esperan mientras el cursor está
   //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 8 segundos,
-  //   cuando el verbo del titular (menos de 5) ya se detuvo: nunca se mueven dos cosas a la vez.
+  //   cuando el verbo del titular (menos de 5) ya se detuvo: las dos cosas nunca se mueven a la vez.
   // - Con «reducir movimiento» no cambian solas ni aparece el botón de pausa; las flechas sí, y el cambio es al instante.
   // - La que no se ve queda aria-hidden e inert: el lector de pantalla lee solo la que está a la vista, y no se anuncia
   //   cada cambio automático (un anuncio cada 8 segundos interrumpiría lo que la persona esté leyendo).
@@ -516,8 +516,8 @@
   // Empieza en cero, o en lo que diga data-contar: los años de experiencia corren desde 1 (Andrés, 28 de diciembre de 2026:
   // «del 1 al 17, pero rápido»), así la tarjeta nunca dice «0 años».
   // Al terminar vuelve el texto original: si quedaran las dos copias, quien copie la sección pegaría «50 %50 %».
-  // La tarjeta de la portada se ve al abrir la página: si se esperara a que termine de cargar, se alcanzaría a ver «17+»
-  // antes de volver a 1. Por eso cada cifra se prepara en cuanto el navegador la lee y antes de que la pinte.
+  // En escritorio la tarjeta de la portada se ve al abrir la página, antes de que termine de cargar. Para que no se alcance a
+  // ver «17+» y luego 1, .por-contar (site.css) deja las cifras ocultas, en su lugar, hasta que están listas para contar.
   function iniciarConteos() {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
@@ -554,7 +554,6 @@
     var preparar = function (b) {
       var desde = parseFloat(b.getAttribute('data-contar')) || 0;
       var texto = b.textContent;
-      b.removeAttribute('data-contar'); // cada cifra se prepara una sola vez
       var m = texto.match(/^(\+?)([\d,]+(?:\.\d+)?)(.*)$/);
       if (!m) return;
       b.textContent = '';
@@ -573,15 +572,10 @@
       b.appendChild(visible);
       obs.observe(b);
     };
-    // Mientras la página llega, una cifra está completa cuando ya hay algo después de ella.
-    var buscar = function (todas) {
-      cada(document.querySelectorAll('[data-contar]'), function (b) { if (todas || b.nextSibling) preparar(b); });
-    };
-    var vigia = 'MutationObserver' in window ? new MutationObserver(function () { buscar(false); }) : null;
-    if (vigia) vigia.observe(document.documentElement, { childList: true, subtree: true });
+    root.classList.add('por-contar');
     document.addEventListener('DOMContentLoaded', function () {
-      if (vigia) vigia.disconnect();
-      buscar(true);
+      root.classList.remove('por-contar');
+      cada(document.querySelectorAll('[data-contar]'), preparar);
     });
   }
   iniciarConteos();

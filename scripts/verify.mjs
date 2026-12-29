@@ -1212,7 +1212,7 @@ if (BROWSER) {
               const c = [...document.querySelectorAll('.receipt .rc-amount, .receipt .rc-sub')];
               if (c.length) {
                 const cajas = [...document.querySelectorAll('.receipt .rc-total-t, .receipt .rc-cifra, .receipt .rc-area')].flatMap((e) => { const r = e.getBoundingClientRect(), t = document.querySelector('.receipt').getBoundingClientRect(); return [r.left - t.left, r.top - t.top, r.width, r.height]; });
-                window.cuadros.push({ quieta: document.readyState === 'complete' && document.fonts.status === 'loaded', textos: c.map((e) => (e.querySelector('[data-conteo]') || e).textContent), cajas });
+                window.cuadros.push({ quieta: document.readyState === 'complete' && document.fonts.status === 'loaded', textos: c.map((e) => (getComputedStyle(e).visibility === 'hidden' ? '' : (e.querySelector('[data-conteo]') || e).textContent)), cajas });
               }
               requestAnimationFrame(anotar);
             };
@@ -1230,10 +1230,11 @@ if (BROWSER) {
             await pt.waitForTimeout(1500);
           }
           const { cuadros, oye } = await pt.evaluate(() => ({ cuadros: window.cuadros, oye: [...document.querySelectorAll('.receipt .rc-total, .receipt .rc-cifra')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }) }));
-          const primeros = finales.map((f, i) => cuadros.find((c) => c.textos[i] !== undefined)?.textos[i]);
+          const primeros = finales.map((f, i) => cuadros.find((c) => c.textos[i])?.textos[i]);
           primeros.forEach((p, i) => { if (p !== finales[i].replace(/\d+/, '1')) falla(donde, `«${finales[i]}» se alcanza a ver como «${p}» antes de correr; debe empezar en 1`); });
           if (cuadros.at(-1).textos.join() !== finales.join()) falla(donde, `las cifras terminan en ${cuadros.at(-1).textos.join(', ')} y deben terminar en ${finales.join(', ')}`);
-          finales.forEach((f, i) => { if (new Set(cuadros.map((c) => c.textos[i])).size < 3) falla(donde, `«${f}» salta a su valor sin correr`); });
+          // Solo el total: «4+» pasa por dos números y una máquina lenta puede no pintarlos.
+          if (new Set(cuadros.map((c) => c.textos[0]).filter(Boolean)).size < 3) falla(donde, `«${finales[0]}» salta a su valor sin correr`);
           // Solo cuadros con la página y las tipografías ya cargadas: lo que se acomoda antes no es por las cifras.
           const completos = cuadros.filter((c) => c.quieta);
           const brinco = Math.max(...completos.flatMap((c) => c.cajas.map((v, i) => Math.abs(v - cuadros.at(-1).cajas[i]))));
