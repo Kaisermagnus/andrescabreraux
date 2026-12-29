@@ -1201,6 +1201,51 @@ if (BROWSER) {
           await ctxN.close();
         }
       }
+      // Los años de «Trayectoria en resumen» corren desde 1 (Andrés, 28 de diciembre de 2026: «del 1 al 17, pero rápido»).
+      // En escritorio la tarjeta se ve al abrir: ningún cuadro puede mostrar «17+» antes de que empiece a correr, y todo
+      // termina cuando el verbo apenas hace su primer cambio. En su celular (360 px) esperan a que llegues. Se anota lo que
+      // hay en cada cuadro, desde el primero.
+      for (const inicio of ['/', '/en/']) {
+        for (const viewport of [{ width: 1366, height: 768 }, { width: 360, height: 640 }]) {
+          const ctxT = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+          const pt = await ctxT.newPage();
+          await pt.addInitScript(() => {
+            window.cuadros = [];
+            const anotar = () => {
+              const c = [...document.querySelectorAll('.receipt .rc-amount, .receipt .rc-sub')];
+              if (c.length) {
+                const cajas = [...document.querySelectorAll('.receipt .rc-total-t, .receipt .rc-cifra, .receipt .rc-area')].flatMap((e) => { const r = e.getBoundingClientRect(), t = document.querySelector('.receipt').getBoundingClientRect(); return [r.left - t.left, r.top - t.top, r.width, r.height]; });
+                window.cuadros.push({ quieta: document.readyState === 'complete' && document.fonts.status === 'loaded', textos: c.map((e) => (getComputedStyle(e).visibility === 'hidden' ? '' : (e.querySelector('[data-conteo]') || e).textContent)), cajas });
+              }
+              requestAnimationFrame(anotar);
+            };
+            requestAnimationFrame(anotar);
+          });
+          await pt.goto(base + inicio);
+          const donde = `Trayectoria en resumen de ${inicio} en ${viewport.width} px, con movimiento`;
+          const A = site.anios, finales = [`${A.total}${A.mas ? '+' : ''}`, `${A.ux}`, `${A.growth}`, `${A.fin}+`];
+          await pt.waitForTimeout(1500);
+          if (viewport.width === 360) {
+            const abajo = await pt.evaluate(() => document.querySelector('.receipt .rc-total').getBoundingClientRect().top >= innerHeight);
+            const espera = await pt.evaluate(() => window.cuadros.at(-1).textos);
+            if (abajo && espera.some((x) => !/^1\+?$/.test(x))) falla(donde, `las cifras corren antes de que llegues a la tarjeta (${espera.join(', ')})`);
+            await pt.evaluate(() => document.querySelector('.receipt .rc-total').scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await pt.waitForTimeout(1500);
+          }
+          const { cuadros, oye } = await pt.evaluate(() => ({ cuadros: window.cuadros, oye: [...document.querySelectorAll('.receipt .rc-total, .receipt .rc-cifra')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }) }));
+          const primeros = finales.map((f, i) => cuadros.find((c) => c.textos[i])?.textos[i]);
+          primeros.forEach((p, i) => { if (p !== finales[i].replace(/\d+/, '1')) falla(donde, `«${finales[i]}» se alcanza a ver como «${p}» antes de correr; debe empezar en 1`); });
+          if (cuadros.at(-1).textos.join() !== finales.join()) falla(donde, `las cifras terminan en ${cuadros.at(-1).textos.join(', ')} y deben terminar en ${finales.join(', ')}`);
+          // Solo el total: «4+» pasa por dos números y una máquina lenta puede no pintarlos.
+          if (new Set(cuadros.map((c) => c.textos[0]).filter(Boolean)).size < 3) falla(donde, `«${finales[0]}» salta a su valor sin correr`);
+          // Solo cuadros con la página y las tipografías ya cargadas: lo que se acomoda antes no es por las cifras.
+          const completos = cuadros.filter((c) => c.quieta);
+          const brinco = Math.max(...completos.flatMap((c) => c.cajas.map((v, i) => Math.abs(v - cuadros.at(-1).cajas[i]))));
+          if (brinco > 0.5) falla(donde, `algo de la tarjeta se mueve ${brinco.toFixed(1)} px mientras las cifras corren`);
+          if (!oye[0].startsWith(inicio === '/' ? `Más de ${A.total}` : `More than ${A.total}`) || !oye[1].startsWith(`${A.ux} `)) falla(donde, `el lector de pantalla oye ${JSON.stringify(oye)}`);
+          await ctxT.close();
+        }
+      }
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
@@ -1245,7 +1290,7 @@ if (BROWSER) {
     await quieto.goto(base + '/');
     await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
-    if (await quieto.locator('.impacto-l [data-conteo]').count()) falla('Reducir movimiento', 'las cifras de «Impacto y resultados» cuentan desde cero');
+    if (await quieto.locator('[data-conteo]').count()) falla('Reducir movimiento', 'las cifras de la portada («Trayectoria en resumen» o «Impacto y resultados») cuentan');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];

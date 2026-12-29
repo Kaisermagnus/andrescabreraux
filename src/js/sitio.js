@@ -413,7 +413,7 @@
   // va una y luego llega la otra.
   // - WCAG 2.2.2: se mueven más de 5 segundos, así que llevan botón de pausa. También esperan mientras el cursor está
   //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 8 segundos,
-  //   cuando el verbo del titular (menos de 5) ya se detuvo: nunca se mueven dos cosas a la vez.
+  //   cuando el verbo del titular (menos de 5) ya se detuvo: las dos cosas nunca se mueven a la vez.
   // - Con «reducir movimiento» no cambian solas ni aparece el botón de pausa; las flechas sí, y el cambio es al instante.
   // - La que no se ve queda aria-hidden e inert: el lector de pantalla lee solo la que está a la vista, y no se anuncia
   //   cada cambio automático (un anuncio cada 8 segundos interrumpiría lo que la persona esté leyendo).
@@ -538,8 +538,12 @@
   // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
   // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
   // data-fin guarda ese valor: en la portada, site.css lo usa para apartar su ancho y que el texto de al lado no se mueva.
+  // Empieza en cero, o en lo que diga data-contar: los años de experiencia corren desde 1 (Andrés, 28 de diciembre de 2026:
+  // «del 1 al 17, pero rápido»), así la tarjeta nunca dice «0 años».
   // Al terminar vuelve el texto original: si quedaran las dos copias, quien copie la sección pegaría «50 %50 %».
-  function iniciarConteos(cifras) {
+  // En escritorio la tarjeta de la portada se ve al abrir la página, antes de que termine de cargar. Para que no se alcance a
+  // ver «17+» y luego 1, .por-contar (site.css) deja las cifras ocultas, en su lugar, hasta que están listas para contar.
+  function iniciarConteos() {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
       return n.toLocaleString(EN ? 'en-US' : 'es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
@@ -547,7 +551,8 @@
     // Escribe la cifra con su avance (de 0 a 1) y lo que la rodea: el signo antes («+6 %») y el resto después.
     var escribir = function (v, avance) {
       var meta = v.getAttribute('data-conteo');
-      v.textContent = v.getAttribute('data-antes') + formato(parseFloat(meta) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
+      var desde = parseFloat(v.getAttribute('data-desde'));
+      v.textContent = v.getAttribute('data-antes') + formato(desde + (parseFloat(meta) - desde) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
     };
     var terminar = function (v) { if (v.parentNode) v.parentNode.textContent = v.getAttribute('data-fin'); };
     var obs = new IntersectionObserver(function (entradas) {
@@ -571,7 +576,8 @@
     window.addEventListener('beforeprint', function () {
       cada(document.querySelectorAll('[data-conteo]'), terminar);
     });
-    cada(cifras, function (b) {
+    var preparar = function (b) {
+      var desde = parseFloat(b.getAttribute('data-contar')) || 0;
       var texto = b.textContent;
       var m = texto.match(/^(\+?)([\d,]+(?:\.\d+)?)(.*)$/);
       if (!m) return;
@@ -582,6 +588,7 @@
       var visible = document.createElement('span');
       visible.setAttribute('aria-hidden', 'true');
       visible.setAttribute('data-conteo', m[2].replace(/,/g, ''));
+      visible.setAttribute('data-desde', desde);
       visible.setAttribute('data-antes', m[1]);
       visible.setAttribute('data-resto', m[3]);
       visible.setAttribute('data-fin', texto);
@@ -589,8 +596,14 @@
       b.appendChild(lector);
       b.appendChild(visible);
       obs.observe(b);
+    };
+    root.classList.add('por-contar');
+    document.addEventListener('DOMContentLoaded', function () {
+      root.classList.remove('por-contar');
+      cada(document.querySelectorAll('[data-contar]'), preparar);
     });
   }
+  iniciarConteos();
 
   // 5. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
   //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
@@ -1912,8 +1925,6 @@
     if (mapa) iniciarMapa(mapa);
     var para = document.querySelector('.por-industria');
     if (para) iniciarPara(para);
-    var cifras = document.querySelectorAll('[data-contar]');
-    if (cifras.length) iniciarConteos(cifras);
     var recos = document.querySelector('[data-recos]');
     if (recos) iniciarRecos(recos);
     var datosRutas = document.querySelectorAll('[data-ruta-datos]');
