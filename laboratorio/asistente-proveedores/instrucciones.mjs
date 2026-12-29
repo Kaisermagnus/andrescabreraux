@@ -34,14 +34,14 @@ export const mensaje = (pregunta, idioma) =>
 
 // ---------- Antes de enviar: lo que no debe salir ----------
 
-const SEP = '[ .()\\u2010-\\u2015\\u2212-]{0,3}'; // la gente los escribe con espacios, puntos, paréntesis o guiones de varios largos
+const SEP = '[ ./_()\\u2010-\\u2015\\u2212-]{0,3}'; // la gente los escribe con espacios, puntos, diagonales, paréntesis o guiones de varios largos
 const FECHA = '\\d\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])'; // año, mes y día: así «200000 hrs» no parece un RFC
 const DELICADO = [
   /[\p{L}\d._%+'-]+ ?@ ?[\p{L}\d-]+(?:\.[\p{L}\d-]+)+/gu, // correo
   new RegExp(`(?<![\\p{L}\\d])[A-ZÑ&]{4}${SEP}${FECHA}${SEP}[HMX]${SEP}[A-Z]{5}${SEP}[A-Z\\d]\\d(?![\\p{L}\\d])`, 'giu'), // CURP
   new RegExp(`(?<![\\p{L}\\d])[A-ZÑ&]{3,4}(?:${SEP}${FECHA}${SEP}[A-Z\\d]{3}|-?${FECHA})(?![\\p{L}\\d])`, 'giu'), // RFC, con o sin homoclave
   // Teléfono, tarjeta, CLABE o cuenta: ocho dígitos o más. Un periodo («2020-2022») no lo es.
-  new RegExp(`(?<!\\d)(?!(?:19|20)\\d\\d ?[\\u2010-\\u2015-] ?(?:19|20)\\d\\d(?!${SEP}\\d))\\+?\\(?\\d(?:${SEP}\\d){7,}`, 'gu'),
+  new RegExp(`(?<!\\d)\\+?\\(?(?!(?:19|20)\\d\\d ?[/\\u2010-\\u2015-] ?(?:19|20)\\d\\d(?!${SEP}\\d))\\d(?:${SEP}\\d){7,}`, 'gu'),
 ];
 
 /**
@@ -61,7 +61,8 @@ const LARGO = 2000; // letras de la respuesta completa; la más larga de Pregunt
 // Sin la línea FUENTES no hay respuesta, pero el modelo puede escribirla de otra forma: en negritas, entre corchetes o seguida.
 const FUENTES = /\n[^\p{L}\d]*(?:FUENTES?|SOURCES?)\b|[\s*_([]*\b(?:FUENTES?|SOURCES?)[*_ ]*:[*_\s]*[[(]?S\d/iu;
 // El sitio no publica precios ni sueldos, así que toda cantidad de dinero es inventada, aunque su cifra aparezca en otra parte.
-const DINERO = /[$€£]|\b(?:pesos|d[óo]lares|dollars?|euros?|usd|mxn)\b|(?![0-9])\p{N}/iu;
+// Reconoce una moneda, o «cobra», «sueldo» y parecidas seguidas de una cantidad. Un precio dicho de otra forma puede pasar.
+const DINERO = /\p{Sc}|(?<!\p{L})(?:pesos?|d[óo]lar(?:es)?|dl{1,2}s|dollars?|bucks|euros?|usd|mxn)(?!\p{L})|(?<!\p{L})(?:cobra|tarifa|honorarios|gana|sueldo|salario|charges?|rate|fee|earns?|salary)(?!\p{L})[^.]{0,30}(?:\d|(?<!\p{L})(?:cien|mil|hundred|thousand)(?!\p{L}))|(?![0-9])\p{N}/iu;
 
 const cifras = (s) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ''));
 
@@ -72,10 +73,10 @@ const cifras = (s) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/
  * @returns {{respuesta: string, fuentes: {t: string, u: string}[]} | {descartada: string}}
  */
 export function interpretar(crudo, ficha, pregunta) {
-  const texto = String(crudo ?? '').trim();
+  const texto = String(crudo ?? '').normalize('NFC').trim();
   if (!texto) return { descartada: 'vacia' };
   if (texto.length > LARGO) return { descartada: 'demasiado-larga' };
-  if (texto.includes(URGENTE)) return { descartada: 'urgente' };
+  if (texto.includes(URGENTE) || /^\P{L}*urgente\P{L}*(?:\n|$)/iu.test(texto)) return { descartada: 'urgente' };
   if (texto.includes(SIN_RESPUESTA)) return { descartada: 'no-esta-en-el-sitio' };
   if (texto.includes(FUERA_DE_TEMA)) return { descartada: 'fuera-de-tema' };
 

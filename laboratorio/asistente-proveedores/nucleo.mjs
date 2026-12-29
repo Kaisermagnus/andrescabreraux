@@ -54,8 +54,15 @@ export function configuracion(env) {
   return { ok: true, id, modelo, clave, origen, topes, claveAntibots };
 }
 
-/** Lo que ve el visitante según el resultado de `preguntar`: ok, error o el nombre de un texto fijo de respuestas.mjs. */
-export const estadoVisible = (r) => (r.estado !== 'sin-respuesta' ? r.estado : ['fuera-de-tema', 'urgente'].includes(r.motivo) ? r.motivo : 'no-esta-en-el-sitio');
+/**
+ * Lo que ve el visitante según el resultado de `preguntar`: ok, error o el nombre de un texto fijo de respuestas.mjs.
+ * Si el proveedor se niega a contestar puede ser una crisis: recibe el texto de urgencias, no la invitación a LinkedIn.
+ */
+export function estadoVisible({ estado, motivo }) {
+  if (estado !== 'sin-respuesta') return estado;
+  if (motivo === 'rechazada') return 'urgente';
+  return ['fuera-de-tema', 'urgente'].includes(motivo) ? motivo : 'no-esta-en-el-sitio';
+}
 
 /** Traduce el error del proveedor a uno propio. El texto original se descarta: algunos repiten parte de la clave. */
 function motivoDeError(estado, cuerpo) {

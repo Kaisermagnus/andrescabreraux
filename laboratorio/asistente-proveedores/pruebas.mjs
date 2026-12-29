@@ -1,5 +1,6 @@
 // Pruebas del módulo. No usan claves ni internet: los proveedores son de mentira (simulador.mjs).
 //   node --test laboratorio/asistente-proveedores/pruebas.mjs
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROVEEDORES } from './proveedores.mjs';
@@ -75,6 +76,7 @@ for (const [id, p] of Object.entries(PROVEEDORES)) {
     assert.ok(Object.values(pedido.headers).some((v) => v.includes(claveDe(id))));
     assert.ok(!pedido.body.includes(claveDe(id)));
     assert.equal(pedido.redirect, 'manual');
+    assert.ok(pedido.signal instanceof AbortSignal, 'con límite de tiempo');
     assert.ok(!(r.texto + r.registro).includes(claveDe(id)));
     // Donde la API deja pedir que no se guarde la conversación, se pide.
     if (['responses', 'gemini'].includes(p.formato)) assert.equal(JSON.parse(pedido.body).store, false);
@@ -246,15 +248,15 @@ test('la respuesta del modelo se revisa antes de mostrarse', () => {
   assert.equal(ver('Tiene 25 años de experiencia.\nFUENTES: S1').descartada, 'cifra-que-el-sitio-no-publica');
   // El 100 sí está en el sitio («100+ pruebas»), pero no como precio.
   const conCien = { ...FICHA, cifras: [...FICHA.cifras, '100', '10', '2000'] };
-  for (const t of ['Cobra 100 dólares por una consultoría.', 'Su tarifa es de $100.', 'Cobra 10 mil pesos.', 'Gana ochenta mil pesos al mes.', 'Charges USD 100.', 'Cobra ８５,０００ al mes.']) {
+  for (const t of ['Cobra 100 dólares por una consultoría.', 'Su tarifa es de $100.', 'Cobra 10 mil pesos.', 'Gana ochenta mil pesos al mes.', 'Charges USD 100.', 'Cobra 100pesos la hora.', 'Cobra 1 peso.', 'Cobra 100 por hora.', 'Su tarifa es de 100 la hora.', 'Gana ochenta mil al mes.', 'Cobra 100 do\u0301lares.', 'Cobra 100 ¥.', 'Cobra ８５,０００ al mes.']) {
     assert.equal(interpretar(`${t}\nFUENTES: S1`, conCien, 'cobro 100 dólares').descartada, 'precio-que-el-sitio-no-publica', t);
   }
-  assert.ok(interpretar('Hizo más de 100 pruebas.\nFUENTES: S1', conCien, '').respuesta);
+  for (const t of ['Hizo más de 100 pruebas.', 'Diseñó cobros con tarjeta en 17 países.', 'Trabaja en pagos y cobranza.']) assert.ok(interpretar(`${t}\nFUENTES: S1`, conCien, '').respuesta, t);
   assert.equal(ver('Vive en Guadalajara.').descartada, 'sin-fuentes');
   assert.equal(ver('Vive en Guadalajara.\nFUENTES: S99').descartada, 'sin-fuentes');
   assert.equal(ver('').descartada, 'vacia');
   assert.equal(ver(`${'Había una vez un dragón. '.repeat(100)}\nFUENTES: S1`).descartada, 'demasiado-larga');
-  assert.equal(ver('URGENTE').descartada, 'urgente');
+  for (const t of ['URGENTE', 'Urgente', '**Urgente.**\nFUENTES: S1']) assert.equal(ver(t).descartada, 'urgente', t);
   assert.equal(ver('SIN_RESPUESTA').descartada, 'no-esta-en-el-sitio');
   assert.equal(ver('FUERA_DE_TEMA').descartada, 'fuera-de-tema');
   assert.equal(ver('**Vive** en [Guadalajara](https://malo.example) https://malo.example/x [S1], a@b.mx.\n**FUENTES:** S1').respuesta, 'Vive en Guadalajara.');
@@ -270,10 +272,10 @@ test('los datos delicados no salen, y el registro no dice qué se preguntó ni q
   const pregunta = 'Soy Ana ana@correo.mx, RFC CABA800101AB1, CURP CABA800101HJCBRN09, tarjeta 4111 1111 1111 1111 y tel. 33-1234-5678. ¿Vive en Guadalajara?';
   const { texto, omitio } = sinDatosDelicados(pregunta);
   assert.ok(omitio && !/ana@|CABA|4111|1234/.test(texto), texto);
-  for (const t of ['CABA-800101-AB1', 'CABA 800101 AB1', 'caba800101', 'CABA-800101-HJCBRN-09', '33 - 1234 - 5678', '33–1234–5678', '(33) 1234-5678', '+52 33 1234 5678', '4111–1111–1111–1111', '４１１１ １１１１ １１１１ １１１１', '20202022', 'josé.peña@correo.mx', 'ana @ correo.mx']) {
+  for (const t of ['CABA-800101-AB1', 'CABA 800101 AB1', 'caba800101', 'CABA-800101-HJCBRN-09', '33 - 1234 - 5678', '33–1234–5678', '(33) 1234-5678', '+52 33 1234 5678', '4111–1111–1111–1111', '４１１１ １１１１ １１１１ １１１１', '4111/1111/1111/1111', '33_1234_5678', '20202022', 'josé.peña@correo.mx', 'ana @ correo.mx']) {
     assert.equal(sinDatosDelicados(`Soy ${t}, ¿vive en Guadalajara?`).texto, 'Soy [dato omitido], ¿vive en Guadalajara?', t);
   }
-  for (const t of ['¿Qué hizo entre 2019 y 2023?', '¿Dónde trabajó en 2020-2022?', '¿Y de 2019 – 2023?', '¿Son 200000 hrs las que ahorró?', '¿Cumple PCI DSS 4.0.1 y WCAG 2.2?']) assert.equal(sinDatosDelicados(t).omitio, false, t);
+  for (const t of ['¿Qué hizo entre 2019 y 2023?', '¿Dónde trabajó en 2020-2022?', '¿Y de 2019 – 2023?', '¿Qué hizo en su último empleo (2020-2022)?', '¿Y en 2023/2024?', '¿Son 200000 hrs las que ahorró?', '¿Cumple PCI DSS 4.0.1 y WCAG 2.2?']) assert.equal(sinDatosDelicados(t).omitio, false, t);
   const r = await consulta({ pregunta });
   assert.ok(!/ana@|CABA|4111|5678/.test(r.salidas[0][1].body));
   assert.ok(!/Ana|Guadalajara|203\.0\.113/.test(r.registro));
@@ -284,20 +286,59 @@ test('una respuesta cortada, rechazada o rara no llega al visitante', async () =
   const mensaje = [{ type: 'message', content: [{ type: 'output_text', text: 'Vive en Guadalajara.\nFUENTES: S1' }] }];
   assert.equal(await con({ status: 'completed', output: mensaje }, 'openai'), 'ok');
   assert.equal(await con({ status: 'incomplete', output: mensaje }, 'openai'), 'error');
-  assert.equal(await con({ status: 'completed', output: [{ type: 'message', content: [...mensaje[0].content, { type: 'refusal', refusal: 'no' }] }] }, 'openai'), 'no-esta-en-el-sitio');
-  for (const [fin, estado] of [['stop', 'ok'], ['length', 'error'], ['aborted', 'error'], ['content_filter', 'no-esta-en-el-sitio']]) {
+  assert.equal(await con({ status: 'completed', output: [{ type: 'message', content: [...mensaje[0].content, { type: 'refusal', refusal: 'no' }] }] }, 'openai'), 'urgente');
+  for (const [fin, estado] of [['stop', 'ok'], ['length', 'error'], ['aborted', 'error'], ['content_filter', 'urgente']]) {
     assert.equal(await con({ choices: [{ message: { content: 'Vive en Guadalajara.\nFUENTES: S1' }, finish_reason: fin }] }, 'deepseek'), estado, fin);
   }
-  assert.equal(await con({ content: [{ type: 'text', text: 'Vive en Guadalajara.\nFUENTES: S1' }], stop_reason: 'refusal' }, 'claude'), 'no-esta-en-el-sitio');
+  assert.equal(await con({ content: [{ type: 'text', text: 'Vive en Guadalajara.\nFUENTES: S1' }], stop_reason: 'refusal' }, 'claude'), 'urgente');
   assert.equal(await con({ content: [{ type: 'text', text: 'Vive en Guadalajara.\nFUENTES: S1' }], stop_reason: 'max_tokens' }, 'claude'), 'error');
   const partes = [{ text: 'pensando 99', thought: true }, { text: 'Vive en Guadalajara.\nFUENTES: S1' }];
   assert.equal(await con({ candidates: [{ content: { parts: partes }, finishReason: 'STOP' }] }, 'gemini'), 'ok');
-  assert.equal(await con({ candidates: [{ content: { parts: partes }, finishReason: 'SAFETY' }] }, 'gemini'), 'no-esta-en-el-sitio');
+  assert.equal(await con({ candidates: [{ content: { parts: partes }, finishReason: 'SAFETY' }] }, 'gemini'), 'urgente');
   assert.equal(await con({ candidates: [{ content: { parts: partes }, finishReason: 'MAX_TOKENS' }] }, 'gemini'), 'error');
-  assert.equal(await con({ promptFeedback: { blockReason: 'SAFETY' } }, 'gemini'), 'no-esta-en-el-sitio');
+  assert.equal(await con({ promptFeedback: { blockReason: 'SAFETY' } }, 'gemini'), 'urgente');
   assert.equal(await con({ otra: 'cosa' }, 'openai'), 'error');
   assert.equal(await con({ otra: 'cosa' }, 'deepseek'), 'error');
   assert.equal(await con(null, 'claude'), 'error');
+});
+
+test('si el proveedor tarda demasiado, el registro lo dice', async () => {
+  const lento = Object.assign(new Error('se acabó el tiempo'), { name: 'TimeoutError' });
+  for (const pedir of [async () => { throw lento; }, async () => ({ ok: true, status: 200, json: async () => { throw lento; } })]) {
+    const r = await consulta({ pregunta: P }, { pedir });
+    assert.equal(r.http, 502);
+    assert.match(r.registro, /tardo-demasiado/);
+  }
+});
+
+test('en Cloudflare, el proveedor no recibe la dirección del visitante', async () => {
+  // Se carga el adaptador de verdad; solo se sustituyen la ficha y la pieza que nada más existe dentro de Cloudflare.
+  const falso = (codigo) => `data:text/javascript,${encodeURIComponent(codigo)}`;
+  const gancho = registerHooks({
+    resolve: (ruta, contexto, seguir) => {
+      if (ruta === 'cloudflare:workers') return { url: falso('export class DurableObject {}'), shortCircuit: true };
+      if (ruta.endsWith('/dist-asistente/ficha.mjs')) return { url: falso(`export default ${JSON.stringify(FICHA)}`), shortCircuit: true };
+      return seguir(ruta, contexto);
+    },
+  });
+  const red = globalThis.fetch;
+  const salidas = [];
+  globalThis.fetch = (u, i) => {
+    salidas.push([u, new Headers(i.headers).get('CF-Connecting-IP')]);
+    return u === TURNSTILE ? Response.json({ success: true, hostname: 'kaisermagnus.github.io' }) : pedirSimulado(u, i);
+  };
+  try {
+    const { default: worker } = await import('./hospedaje/cloudflare/worker.mjs');
+    const p = peticion({ pregunta: P, antibots: 'x' });
+    p.headers.set('CF-Connecting-IP', '203.0.113.7');
+    const r = await worker.fetch(p, { ...entorno('openai', { ASISTENTE_ANTIBOTS: 'turnstile', CLAVE_TURNSTILE: 'x' }), CONTADOR: { getByName: contadorNuevo } });
+    assert.equal(r.status, 200, await r.text());
+    const [, visto] = salidas.find(([u]) => u !== TURNSTILE);
+    assert.equal(visto, '2a06:98c0:3600::103');
+  } finally {
+    globalThis.fetch = red;
+    gancho.deregister();
+  }
 });
 
 test('los doce casos se pueden calificar', async () => {

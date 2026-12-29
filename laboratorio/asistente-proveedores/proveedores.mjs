@@ -46,10 +46,10 @@ export const PROVEEDORES = {
     tope: 'Saldo prepagado desde $5; la recarga automática es opcional. El tope por proyecto es experimental y tarda unos 10 minutos.',
     mexico: 'Sí, en su lista oficial de países.',
     privacidad: { recibe: 'Google', entrena: false, nota: 'No, si pagas', salvo: ', salvo los que usa para hacer cumplir sus políticas', conserva: '55 días, para detectar abuso', donde: null },
-    alerta: 'Solo con facturación activa. En el plan gratis, Google usa lo que escriben para mejorar sus productos y personas pueden leerlo.',
+    alerta: 'Solo con facturación activa. En el plan gratis, Google usa lo que escriben para mejorar sus productos y personas pueden leerlo. En AI Studio, apaga también los registros: vienen encendidos y duran 55 días.',
     falta: ['Dónde guarda los datos.', 'Cómo nombrarlo: con facturación en México firma Google Cloud México, S. de R.L. de C.V.', 'Sus términos piden uso profesional y no dirigirlo a menores de 18 años.', 'Los precios: la copia oficial que leí es de octubre.'],
     verificado: '2026-10-28',
-    fuentes: ['https://aistudio.google.com/docs/pricing', 'https://aistudio.google.com/docs/choosing-a-model', 'https://ai.google.dev/gemini-api/terms', 'https://ai.google.dev/gemini-api/docs/usage-policies', 'https://aistudio.google.com/docs/billing', 'https://ai.google.dev/gemini-api/docs/available-regions'],
+    fuentes: ['https://aistudio.google.com/docs/pricing', 'https://aistudio.google.com/docs/choosing-a-model', 'https://ai.google.dev/gemini-api/terms', 'https://ai.google.dev/gemini-api/docs/usage-policies', 'https://ai.google.dev/gemini-api/docs/logs-policy', 'https://aistudio.google.com/docs/billing', 'https://ai.google.dev/gemini-api/docs/available-regions'],
   },
 
   claude: {

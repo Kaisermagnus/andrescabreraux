@@ -2,7 +2,7 @@
 //   node laboratorio/asistente-proveedores/generar.mjs     (arma la ficha; repítelo si cambió el sitio)
 //   node laboratorio/asistente-proveedores/probar.mjs      → http://127.0.0.1:4180
 // Las claves que pegues en el panel viven en la memoria de este programa y se pierden al cerrarlo. Si prefieres no
-// pegarlas cada vez, guárdalas en un archivo FUERA de esta carpeta y arranca con: node --env-file=/ruta/claves.env …
+// pegarlas cada vez, guárdalas en un archivo FUERA de la carpeta del repositorio y arranca con: node --env-file=/ruta/claves.env …
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';

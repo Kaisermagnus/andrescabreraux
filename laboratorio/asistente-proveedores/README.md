@@ -24,9 +24,9 @@ Pruebas, sin claves ni internet: `node --test laboratorio/asistente-proveedores/
 | `ASISTENTE_MODELO` | Opcional. Uno de los modelos de `proveedores.mjs`. Al cambiar de proveedor, cámbialo o quítalo. |
 | `ASISTENTE_AVISO` | El proveedor que nombra el aviso de privacidad ya publicado. Se escribe a mano, después de publicarlo. Si no coincide con el elegido, no arranca. |
 | `ASISTENTE_ORIGEN` | El sitio que puede usarlo, por ejemplo `https://kaisermagnus.github.io`. |
-| `ASISTENTE_PREGUNTAS` | Preguntas por visitante y día. Sin valor: 10. |
+| `ASISTENTE_PREGUNTAS` | Preguntas por visitante y día. Sin valor: 10. El aviso dice el número: si lo cambias, cambia los dos. |
 | `ASISTENTE_DOLARES` | Dólares por día entre todos los visitantes. Sin valor: 1. |
-| `ASISTENTE_ANTIBOTS` | `turnstile`, o `no` si se decide seguir sin él. Hay que elegir. |
+| `ASISTENTE_ANTIBOTS` | `turnstile`, o `no` si se decide seguir sin él. Hay que elegir, y el aviso lo menciona. |
 
 Las claves van aparte, como secretos del hosting: `CLAVE_OPENAI`, `CLAVE_GEMINI`, `CLAVE_CLAUDE`, `CLAVE_META`, `CLAVE_DEEPSEEK` y `CLAVE_TURNSTILE`. Solo hace falta la del proveedor elegido.
 
@@ -39,7 +39,7 @@ Las claves van aparte, como secretos del hosting: `CLAVE_OPENAI`, `CLAVE_GEMINI`
 
 Lo que no tiene que ver con Andrés recibe una respuesta fija, en broma, con su LinkedIn (`respuestas.mjs`). Una emergencia, un problema de salud o de dinero no recibe la broma, sino a dónde llamar.
 
-Ninguna respuesta puede traer un precio, ni una cifra que el sitio no publique: si la trae, se descarta.
+Se descarta toda respuesta con dinero o con una cifra que el sitio no publique. Reconoce monedas y frases como «cobra 100»; un precio dicho de otra forma podría pasar.
 
 ## Dónde vive
 
@@ -70,7 +70,7 @@ En Netlify, las claves llevan nombre propio a propósito: su AI Gateway llena po
 | `src/pages/privacidad.mjs` | Que el sitio no tiene formularios, que no recabo tus datos al visitarlo y que nada sale de tu equipo. También la descripción de la página. |
 | `src/pages/preguntas.mjs` | «No es IA» y «no se envía ni se guarda». |
 | `src/asistente.mjs` | «No es IA» y «no se envía ni se guarda», en español y en inglés; y en la respuesta de seguridad, que no hay formularios. |
-| `src/pages/caso-01.mjs` | Que el sitio no tiene formularios y no guarda datos de nadie. |
+| `src/pages/caso-01.mjs` | Que el sitio no tiene formularios, no guarda datos de nadie y ningún tercero carga código. En español y en inglés. |
 | `SECURITY.md` | Que no hay servidor de aplicación ni formularios, que solo usa recursos propios y que ningún tercero carga código. |
 
 El aviso de privacidad no tiene versión en inglés. Hasta que la tenga, el asistente no se muestra en las páginas en inglés.

@@ -1,5 +1,5 @@
 // Lo que contesta el asistente cuando no contesta la IA. Son textos fijos: no gastan más y siempre dicen lo mismo.
-// La broma es idea de Andrés (29 de diciembre de 2026: «no sé ese tema, pero tal vez Andrés lo sepa», con su LinkedIn).
+// La broma es idea de Andrés (28 de diciembre de 2026: «no sé ese tema, pero tal vez Andrés lo sepa», con su LinkedIn).
 // Los textos son propuesta hasta que él los apruebe.
 
 export const RESPUESTAS = {

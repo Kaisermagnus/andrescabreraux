@@ -33,6 +33,6 @@ export function aviso(id, { hospedaje, turnstile = true, preguntas = 10 } = {}) 
       turnstile && 'Para distinguir personas de programas automáticos uso Turnstile, de Cloudflare, Inc., que revisa datos técnicos de tu navegador y tu dirección IP.',
       'Las respuestas las genera una máquina y pueden equivocarse. Si no quieres usarlo, en la página Preguntas rápidas puedes leer las respuestas ya escritas: leerlas no manda nada a la inteligencia artificial.',
     ].filter(Boolean),
-    falta: [...p.falta, ...(HOSPEDAJES[hospedaje] ? [POR_CONFIRMAR[hospedaje]] : ['Dónde vivirá el asistente.']), ...(p.alerta ? [p.alerta] : [])],
+    falta: [...p.falta, ...(HOSPEDAJES[hospedaje] ? [POR_CONFIRMAR[hospedaje]] : ['Dónde vivirá el asistente.', ...Object.values(POR_CONFIRMAR)]), ...(p.alerta ? [p.alerta] : [])],
   };
 }

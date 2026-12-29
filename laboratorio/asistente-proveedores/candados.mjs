@@ -1,4 +1,4 @@
-// Los candados contra el abuso (Andrés, 29 de diciembre de 2026: «10 preguntas por usuario», «evitar que alguien envíe
+// Los candados contra el abuso (Andrés, 28 de diciembre de 2026: «10 preguntas por usuario», «evitar que alguien envíe
 // muchos bots», «que al día nomás gaste como $1»). Van del que frena a una persona al que frena a todos:
 //
 //   1. Tope por visitante: 10 preguntas al día. Sin cuentas de usuario, «visitante» quiere decir «conexión a internet».
