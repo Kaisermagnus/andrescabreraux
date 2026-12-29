@@ -239,6 +239,10 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 //   un MVP para probarla; ya no dice «solo si es web»: el alcance se define al negociar («no me quiero limitar»).
 // · Medidas en escritorio (verify las revisa en 1366 y 1440, en español y en inglés): «¿Cuándo lo necesitas?» en 3
 //   renglones, 3 pasos de un renglón, «Qué obtienes» en un renglón y cada grupo de chips en 3 filas como máximo (el orden de los chips lo ajusta). Si cambias un texto o un chip, ajusta para que no se salga.
+// · En celular (28 de diciembre de 2026: «en móviles como que no aporta mucho») cada grupo muestra una fila con los chips
+//   que él eligió y una flecha que despliega los demás. `celular` los nombra en español y en su orden; en inglés salen los
+//   de la misma posición. El último puede no caber en una pantalla angosta: queda bajo la flecha. En escritorio, al
+//   imprimir y sin JavaScript se ven todos.
 // · Métodos y herramientas: todos respaldados por el CV, Sobre mí o sus portafolios anteriores; nada inventado.
 // · Sin anglicismos en los títulos en español («Investigación», no «Research») ni siglas que se lean de otra forma:
 //   «documento de requisitos», no «PRD» (hay quien lo lee como un partido político).
@@ -247,8 +251,9 @@ const ICO_LUGAR = '<svg aria-hidden="true" class="hero-ico" focusable="false" vi
 //   Sin «trazabilidad normativa»: Andrés se apega a las normas, no las interpreta.
 // · Producto: documento de requisitos completo para cualquier tipo de producto (Andrés, 12 de diciembre de 2026). Desde
 //   el 17 de diciembre la portada no limita a web (ver arriba); Trabajemos y Preguntas rápidas aún precisan «si es web».
-const PILARES = [
+export const PILARES = [
   { icono: 'lupa', caso: '/portfolio/credito-personal/',
+    celular: { metodos: ['Entrevistas', 'Pruebas de usabilidad', 'Journey mapping'], herramientas: ['Maze', 'Hotjar', 'Google Analytics'] },
     es: { titulo: 'Investigación para decidir',
       cuando: 'Tus clientes abandonan a la mitad del proceso, nadie sabe por qué y cada quien tiene su propia teoría.',
       hacer: ['Hablo con tus clientes para entender qué necesitan.', 'Analizo lo que dicen y hacen para decidir qué construir.', 'Pruebo la solución con ellos antes de construirla.'],
@@ -264,21 +269,23 @@ const PILARES = [
       herramientas: ['Maze', 'Optimal Workshop', 'Hotjar', 'Google Analytics'],
       ejemplo: 'Online personal loans' } },
   { icono: 'ruta', caso: '/portfolio/guias-banxico/',
+    celular: { metodos: ['Design Thinking', 'Design Sprint', 'Scrum'], herramientas: ['Google Antigravity', 'Git y GitHub', 'Figma', 'Jira'] },
     es: { titulo: 'Producto de punta a punta',
       cuando: 'Tienes una idea, pero no está claro para quién es, qué debe resolver ni cómo saber si funciona.',
       hacer: ['Aterrizo la idea con base en los hallazgos.', 'Defino flujos, historias, criterios y casos de prueba.', 'Armo un MVP para probar la idea y saber qué mejorar.'],
       obtienes: 'Un MVP funcional que resuelve lo esencial.',
       metodos: ['Scrum', 'Kanban', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Integración continua', 'Pruebas automáticas'],
-      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git y GitHub'],
+      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git y GitHub', 'Google Antigravity'],
       ejemplo: 'Transferencias con las Guías de Banxico' },
     en: { titulo: 'End-to-end product',
       cuando: 'You have an idea, but it’s unclear who it’s for, what it should solve or how to know it works.',
       hacer: ['I shape the idea based on the research findings.', 'I define flows, stories, criteria and test cases.', 'I scope an MVP to test the idea and see what to improve.'],
       obtienes: 'A working MVP that solves the essentials.',
       metodos: ['Scrum', 'Kanban', 'Shape Up', 'Dual Track Agile', 'Lean UX', 'Design Sprint', 'Design Thinking', 'Continuous integration', 'Automated tests'],
-      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git and GitHub'],
+      herramientas: ['Figma', 'Miro', 'Adobe XD', 'Jira', 'Confluence', 'HTML', 'CSS', 'JavaScript', 'React', 'Git and GitHub', 'Google Antigravity'],
       ejemplo: 'Transfers under Banxico’s Guidelines' } },
   { icono: 'destello', caso: '/portfolio/este-sitio/',
+    celular: { metodos: ['Atomic Research', 'Pruebas de contenido'], herramientas: ['Google Antigravity', 'Claude Code'] },
     es: { titulo: 'Experiencias con IA',
       cuando: 'Quieres sumar IA a tu producto, pero no sabes por dónde empezar ni cómo saber si responde bien.',
       hacer: ['Defino dónde suma la IA y cómo preguntará tu cliente.', 'Diseño los prompts y qué debe responder en cada caso.', 'Pruebo sus respuestas con personas y corrijo lo que falle.'],
@@ -295,13 +302,37 @@ const PILARES = [
       ejemplo: 'This site' } },
 ];
 
+/** Los dos grupos de chips de un pilar, en su orden: rótulo y nombre de la flecha que despliega los demás en celular. */
+const GRUPOS_CHIPS = [
+  { k: 'metodos', rotulo: ['Métodos', 'Methods'], mas: ['Más métodos', 'More methods'] },
+  { k: 'herramientas', rotulo: ['Herramientas', 'Tools'], mas: ['Más herramientas', 'More tools'] },
+];
+
+/** Un grupo de chips. Los que se ven en celular llevan data-vista con su lugar (el CSS los ordena); la flecha va antes de
+ *  la lista en el código, para que lo que despliega quede después de ella, y empieza con hidden: solo sirve con script.
+ *  Si `celular` nombra un chip que ya no está, o las listas de los dos idiomas no miden lo mismo, la compilación se
+ *  detiene. */
+function grupoChips(i, p, { k, rotulo, mas }) {
+  const t = (es, en) => (i === 'en' ? en : es);
+  const lista = p[i][k];
+  if (p.es[k].length !== p.en[k].length) throw new Error(`«Lo que hago»: ${k} de «${p.es.titulo}» no tiene los mismos chips en español y en inglés`);
+  const vista = p.celular[k].map((nombre) => {
+    const n = p.es[k].indexOf(nombre);
+    if (n < 0) throw new Error(`«Lo que hago»: «${nombre}» se muestra en celular pero no está en ${k} de «${p[i].titulo}»`);
+    return n;
+  });
+  const id = `${k}-${i}-${p.icono}`;
+  const chips = lista.map((m, n) => `<li class="chip"${vista.includes(n) ? ` data-vista="${vista.indexOf(n) + 1}"` : ''}>${m}</li>`).join('');
+  const flecha = `<button aria-controls="${id}-lista" aria-expanded="false" class="chips-mas" data-chips-mas hidden type="button"><span class="vh">${t(...mas)}: ${p[i].titulo}</span>${FLECHA_DESPLIEGUE}</button>`;
+  return `<div class="hago-grupo"><p class="hago-k" id="${id}">${t(...rotulo)}</p><div class="hago-chips">${flecha}<ul aria-labelledby="${id}" class="chips" id="${id}-lista">${chips}</ul></div></div>`;
+}
+
 /** Un pilar de «Lo que hago»: ícono y título (renglón propio), cuándo lo necesitas, cómo lo hago en pasos, qué obtienes,
  *  métodos y herramientas, y el caso donde se ve. Cada lista se nombra con su rótulo visible (aria-labelledby).
  *  role="list": Safari quita la semántica de lista a un <ol> sin viñetas. */
 function pilar(i, p) {
   const t = (es, en) => (i === 'en' ? en : es);
-  const { titulo, cuando, hacer, obtienes, metodos, herramientas, ejemplo } = p[i];
-  const grupo = (k, nombre, lista) => `<div class="hago-grupo"><p class="hago-k" id="${k}">${nombre}</p><ul aria-labelledby="${k}" class="chips">${lista.map((m) => `<li class="chip">${m}</li>`).join('')}</ul></div>`;
+  const { titulo, cuando, hacer, obtienes, ejemplo } = p[i];
   const id = `${i}-${p.icono}`;
   return `<article>
       <h3 class="h3 hago-t">${svgIcono(p.icono, 'hago-ico')}${titulo}</h3>
@@ -310,8 +341,7 @@ function pilar(i, p) {
         <p class="hago-k" id="como-${id}">${t('Cómo lo hago', 'How I do it')}</p>
         <ol aria-labelledby="como-${id}" class="hago-hacer" role="list">${hacer.map((h) => `<li>${h}</li>`).join('')}</ol>
         <p class="hago-obtienes"><b>${t('Qué obtienes:', 'What you get:')}</b> ${obtienes}</p>
-        ${grupo(`metodos-${id}`, t('Métodos', 'Methods'), metodos)}
-        ${grupo(`herramientas-${id}`, t('Herramientas', 'Tools'), herramientas)}
+        ${GRUPOS_CHIPS.map((g) => grupoChips(i, p, g)).join('\n        ')}
       </div>
       <p class="hago-caso"><span class="hago-k">${t('Míralo en el caso', 'See it in the case study')}</span> ${enlace(i, p.caso, ejemplo, ' class="ev"')}</p>
     </article>`;

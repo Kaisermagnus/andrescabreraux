@@ -42,7 +42,7 @@ const body = `
   <p>No te pido datos personales sensibles, como los de salud, religión u opiniones políticas, ni los necesito para responderte. Por favor, no los incluyas en tu mensaje.</p>
 
   <h2>Tus derechos</h2>
-  <p>Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento (derechos ARCO), y revocar tu consentimiento, con un mensaje por LinkedIn o un correo a <a href="mailto:${site.correoArco}">${site.correoArco}</a>. Respondo en los plazos que marca la ley.</p>
+  <p>Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento (derechos ARCO), y revocar tu consentimiento, con un mensaje por LinkedIn o un correo a <a href="mailto:${site.correoArco}">${site.correoArco}</a>. También puedes pedirme que limite su uso sin borrarlos; por ejemplo, que ya no te escriba. Respondo en los plazos que marca la ley.</p>
   <p>Si consideras que tus derechos no fueron atendidos, puedes acudir a la autoridad en materia de protección de datos personales en posesión de particulares, la Secretaría Anticorrupción y Buen Gobierno.</p>
 
   <h2>Cambios a este aviso</h2>

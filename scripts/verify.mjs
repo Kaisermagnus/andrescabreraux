@@ -206,11 +206,8 @@ for (const portada of ['/', '/en/']) {
     const titulo = textoPlano((a.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="h3 hago-t"><span class="hago-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(a)) falla(portada, `el pilar «${titulo}» no lleva su ícono decorativo (aria-hidden)`);
     if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo lo necesitas`);
-    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
-    // Andrés, 17 de diciembre de 2026: «¿esto cómo se clasifica?». Los chips van en dos grupos con nombre, cada lista
-    // nombrada por su rótulo visible: primero Métodos, luego Herramientas.
-    const grupos = [...a.matchAll(/<div class="hago-grupo"><p class="hago-k" id="([^"]+)">([^<]+)<\/p><ul aria-labelledby="([^"]+)" class="chips">/g)];
-    if (grupos.length !== 2 || grupos.some((g) => g[1] !== g[3])) falla(portada, `el pilar «${titulo}» no separa sus chips en Métodos y Herramientas, cada lista nombrada por su rótulo`);
+    if ((a.match(/<li class="chip"/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
+    // Los chips van en dos grupos con nombre (primero Métodos, luego Herramientas): los revisa verify-chips.mjs.
     // Cómo lo hago: 3 pasos en una lista numerada (Andrés, 17 de diciembre de 2026: «que se entienda que es un flujo»),
     // con role="list" porque Safari quita la semántica de lista a un <ol> sin viñetas; y cada paso es una acción, sin cifras.
     if (!/<ol [^>]*class="hago-hacer" role="list">(?:<li>[^<]+<\/li>){3}<\/ol>/.test(a)) falla(portada, `el pilar «${titulo}» no dice cómo lo hago en 3 pasos numerados`);
@@ -607,6 +604,10 @@ await preguntasRapidas.estatico({ DIST, html, ids, falla });
 // ---------- 4h. Notas que redacta el agente de IA: autoría, aprobación y filtro por industria (scripts/verify-notas.mjs) ----------
 const notas = await import('./verify-notas.mjs');
 await notas.estatico({ DIST, html, falla });
+
+// ---------- 4i. Métodos y herramientas de «Lo que hago», plegados en celular (scripts/verify-chips.mjs) ----------
+const chips = await import('./verify-chips.mjs');
+chips.estatico({ html, falla });
 
 // ---------- 4d. Cierres de bloque: un solo estándar (src/components.mjs, cierre()) ----------
 // Andrés, 9 de diciembre de 2026: la línea que va debajo de cada bloque y lleva a otra página tiene una sola forma.
@@ -2086,6 +2087,7 @@ if (BROWSER) {
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
     await notas.enNavegador({ browser, base, falla, AxeBuilder });
+    await chips.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {
