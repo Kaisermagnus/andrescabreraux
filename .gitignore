@@ -11,3 +11,7 @@ dist-vista-previa/
 dist-simulacion/
 dist-prototipo/
 dist-prototipo-capturas/
+dist-asistente/
+.wrangler/
+.dev.vars*
+.netlify/

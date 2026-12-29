@@ -1,0 +1,8 @@
+# Netlify solo guarda las claves y corre la función: la página del sitio sigue en GitHub Pages.
+[build]
+  command = "node ../../generar.mjs"
+  publish = "publico"
+
+[functions]
+  directory = "funciones"
+  node_bundler = "esbuild"
