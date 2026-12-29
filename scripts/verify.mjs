@@ -1139,34 +1139,47 @@ if (BROWSER) {
       await ctxI.close();
       // Con movimiento, las cifras cuentan desde cero al llegar a ellas (Andrés, 28 de diciembre de 2026: la animación del
       // caso, también en la portada). El lector de pantalla tiene el valor final desde el inicio, lo que mide cada cifra no
-      // se mueve mientras cuenta y todas terminan en su valor.
+      // se mueve mientras cuenta, todas terminan en su valor y al copiar la sección cada cifra sale una vez, sin ceros.
       for (const inicio of ['/', '/en/']) {
         for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
           const ctxN = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
           const pn = await ctxN.newPage();
           await pn.goto(base + inicio);
           const donde = `Impacto y resultados de ${inicio} en ${viewport.width} px, con movimiento`;
+          // Más de lo que dura el conteo: si contaran sin que nadie llegue a ellas, aquí ya no estarían en cero.
+          await pn.waitForTimeout(1000);
+          const copiar = () => pn.evaluate(() => { const s = getSelection(); s.selectAllChildren(document.querySelector('.impacto-l')); const t = s.toString().replace(/\s+/g, ''); s.removeAllRanges(); return t; });
+          const cuantas = await pn.locator('.impacto-l>li').count();
+          const copiaAntes = await copiar();
           const antes = await pn.evaluate(() => [...document.querySelectorAll('.impacto-l [data-conteo]')].map((v) => ({ ahora: v.textContent, fin: v.previousElementSibling.textContent, lector: v.previousElementSibling.className, oculta: v.getAttribute('aria-hidden') })));
-          if (antes.length !== 4) falla(donde, `cuentan ${antes.length} cifras de 4`);
+          if (antes.length !== cuantas) falla(donde, `cuentan ${antes.length} cifras de ${cuantas}`);
           for (const c of antes) {
-            if (c.ahora !== c.fin.replace(/\d+/, '0')) falla(donde, `«${c.fin}» debe empezar en cero y empieza en «${c.ahora}»`);
+            if (/[1-9]/.test(c.ahora) || c.ahora.replace(/[\d.,]+/, '') !== c.fin.replace(/[\d.,]+/, '')) falla(donde, `«${c.fin}» debe empezar en cero y empieza en «${c.ahora}»`);
             if (c.lector !== 'vh' || c.oculta !== 'true') falla(donde, `el lector de pantalla no oye «${c.fin}» desde el inicio`);
           }
-          const { brinco, quedaron } = await pn.evaluate(async () => {
+          const { brinco, quedaron, saltan } = await pn.evaluate(async () => {
             const cuadro = () => new Promise((r) => requestAnimationFrame(r));
             const lis = [...document.querySelectorAll('.impacto-l>li')];
             const x = () => lis.map((li) => { const q = li.querySelector('.imp-n>span:not(.vh)').getBoundingClientRect(); return [q.left, q.width, li.getBoundingClientRect().height]; }).flat();
-            const faltan = () => lis.map((li) => li.querySelector('[data-conteo]')).filter((v) => v && v.textContent !== v.previousElementSibling.textContent);
+            // Al terminar, la cifra vuelve a su texto original y ya no hay [data-conteo].
+            const faltan = () => lis.map((li) => li.querySelector('[data-conteo]')).filter(Boolean);
             const inicio = x();
+            const vistos = lis.map(() => new Set());
+            const mirar = () => lis.forEach((li, i) => vistos[i].add(li.querySelector('[data-conteo]')?.textContent ?? li.querySelector('.imp-n b').textContent));
+            mirar();
             let brinco = 0;
             for (const li of lis) {
               li.scrollIntoView({ block: 'center', behavior: 'instant' });
-              for (let t = performance.now(); performance.now() - t < 5000 && faltan().some((v) => li.contains(v));) { await cuadro(); x().forEach((v, i) => { brinco = Math.max(brinco, Math.abs(v - inicio[i])); }); }
+              for (let t = performance.now(); performance.now() - t < 5000 && faltan().some((v) => li.contains(v));) { await cuadro(); mirar(); x().forEach((v, i) => { brinco = Math.max(brinco, Math.abs(v - inicio[i])); }); }
             }
-            return { brinco, quedaron: faltan().map((v) => `${v.textContent} en vez de ${v.previousElementSibling.textContent}`) };
+            return { brinco, saltan: lis.filter((li, i) => vistos[i].size < 3).map((li) => li.querySelector('.imp-n b').textContent), quedaron: faltan().map((v) => `${v.textContent} en vez de ${v.previousElementSibling.textContent}`) };
           });
           if (brinco > 0.5) falla(donde, `algo se mueve ${brinco.toFixed(1)} px mientras las cifras cuentan`);
           if (quedaron.length) falla(donde, `cifras que no llegaron a su valor: ${quedaron.join(', ')}`);
+          if (saltan.length) falla(donde, `cifras que saltan de cero a su valor sin contar: ${saltan.join(', ')}`);
+          const finales = await pn.locator('.impacto-l .imp-n b').allTextContents();
+          antes.forEach((c, i) => { if (finales[i] !== c.fin) falla(donde, `«${c.fin}» termina escrita como «${finales[i]}»`); });
+          if (await copiar() !== copiaAntes) falla(donde, 'al copiar la sección antes de llegar a ella, las cifras no salen igual que al final');
           await ctxN.close();
         }
       }

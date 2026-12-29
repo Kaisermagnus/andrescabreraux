@@ -84,7 +84,9 @@
 .imp-n{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}
 .imp-n b{font-family:var(--font-serif);font-weight:500;font-size:60px;line-height:.95;letter-spacing:-.025em;word-spacing:-.06em;white-space:nowrap;margin-left:-.045em;color:var(--pine)}
 /* Mientras cuenta (Andrés, 28 de diciembre de 2026: la animación del caso, también aquí) la cifra ya ocupa el ancho de su
-   valor final, así lo que mide no se mueve. La copia invisible va antes para no cambiar la línea base. */
+   valor final, así lo que mide no se mueve. La copia invisible va antes para no cambiar la línea base.
+   Mientras cuenta tampoco se copia: al pegar sale el valor real, que está en su copia para el lector de pantalla. */
+[data-conteo]{-webkit-user-select:none;user-select:none}
 .imp-n [data-conteo]{display:inline-block}
 .imp-n [data-conteo]::before{content:attr(data-fin);display:block;height:0;visibility:hidden}
 .imp-n>span:not(.vh){font:700 17px/1.3 var(--font-sans);color:var(--ink)}

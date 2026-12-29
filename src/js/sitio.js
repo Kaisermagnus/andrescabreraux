@@ -513,6 +513,7 @@
   // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
   // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
   // data-fin guarda ese valor: en la portada, site.css lo usa para apartar su ancho y que el texto de al lado no se mueva.
+  // Al terminar vuelve el texto original: si quedaran las dos copias, quien copie la sección pegaría «50 %50 %».
   function iniciarConteos(cifras) {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
@@ -523,24 +524,27 @@
       var meta = v.getAttribute('data-conteo');
       v.textContent = v.getAttribute('data-antes') + formato(parseFloat(meta) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
     };
+    var terminar = function (v) { if (v.parentNode) v.parentNode.textContent = v.getAttribute('data-fin'); };
     var obs = new IntersectionObserver(function (entradas) {
       cada(entradas, function (e) {
         if (!e.isIntersecting) return;
         obs.unobserve(e.target);
         var visible = e.target.querySelector('[data-conteo]');
+        if (!visible) return;
         var inicio = null;
         var paso = function (t) {
           if (inicio === null) inicio = t;
           var x = Math.min(1, (t - inicio) / 900);
+          if (x === 1 || sinMovimiento()) { terminar(visible); return; }
           escribir(visible, 1 - Math.pow(1 - x, 3));
-          if (x < 1) window.requestAnimationFrame(paso);
+          window.requestAnimationFrame(paso);
         };
         window.requestAnimationFrame(paso);
       });
     }, { threshold: 0.6 });
     // Al imprimir, cada cifra queda en su valor final aunque no se haya visto.
     window.addEventListener('beforeprint', function () {
-      cada(document.querySelectorAll('[data-conteo]'), function (v) { escribir(v, 1); });
+      cada(document.querySelectorAll('[data-conteo]'), terminar);
     });
     cada(cifras, function (b) {
       var texto = b.textContent;
