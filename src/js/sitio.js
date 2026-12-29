@@ -10,6 +10,7 @@
 // 9. «¿Qué te trae por aquí?»: en escritorio, los datos de cada público se ven siempre; en celular empiezan cerrados.
 // 10. Notas: el filtro por industria es CSS y funciona solo; aquí la elección pasa de la lista a la nota por la dirección
 //     (#para=bancos, que el navegador no manda al servidor), sin guardar nada, y dice cuántos resultados quedan.
+// 11. «Lo que hago»: en celular, cada grupo de métodos y herramientas muestra una fila y su flecha despliega los demás.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 // Sin JavaScript, cambiar de idioma abre la otra página arriba, como cualquier enlace.
@@ -431,6 +432,23 @@
     ajustar();
     if (mq && mq.addEventListener) mq.addEventListener('change', ajustar);
     else if (mq && mq.addListener) mq.addListener(ajustar);
+  }
+
+  // «Lo que hago» (Andrés, 28 de diciembre de 2026): en celular cada grupo de chips muestra una fila y la flecha despliega
+  // los demás. Aquí solo se guarda si está plegado; el CSS decide en qué ancho cuenta, así que en escritorio y al imprimir
+  // se ven todos. Sin script no se pliega nada y la flecha no aparece.
+  function iniciarChips(botones) {
+    cada(botones, function (b) {
+      var caja = b.parentNode;
+      caja.setAttribute('data-plegado', '');
+      b.hidden = false;
+      b.addEventListener('click', function () {
+        var abrir = caja.hasAttribute('data-plegado');
+        if (abrir) caja.removeAttribute('data-plegado');
+        else caja.setAttribute('data-plegado', '');
+        b.setAttribute('aria-expanded', String(abrir));
+      });
+    });
   }
 
   function iniciarRecos(caja) {
@@ -1889,6 +1907,7 @@
     if (recos) iniciarRecos(recos);
     var datosRutas = document.querySelectorAll('[data-ruta-datos]');
     if (datosRutas.length) iniciarDatosRutas(datosRutas);
+    iniciarChips(document.querySelectorAll('[data-chips-mas]'));
     // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
     var hoja = document.querySelector('[data-titulo-pdf]');
     if (hoja) {

@@ -132,6 +132,7 @@ main:focus{outline:none}
 /* Los tres datos: etiqueta en mono arriba y el dato abajo, en tres columnas. La cifra de alcance va más grande. En
    escritorio (y al imprimir) el despliegue no se usa: el script lo abre y esconde la flecha; sin script, el CSS muestra
    su contenido donde el navegador sabe hacerlo (::details-content) y, donde no, deja la flecha para abrirlo. */
+.ruta-flecha{width:24px;height:24px}
 @media (width > 860px){.ruta-como[open]>summary{display:none}}
 @supports selector(::details-content){
   @media print,(width > 860px){.rutas .ruta-como>summary{display:none}.ruta-como::details-content{content-visibility:visible}}
@@ -164,7 +165,6 @@ main:focus{outline:none}
   .ruta-quien{padding-right:44px}
   .ruta-como>summary{position:absolute;top:12px;right:-8px;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-s);color:var(--slate);cursor:pointer;list-style:none}
   .ruta-como>summary::-webkit-details-marker{display:none}
-  .ruta-flecha{width:24px;height:24px}
   .ruta-como[open] .ruta-flecha{transform:rotate(180deg)}
   .ruta-ficha{grid-template-columns:1fr;gap:0;margin:14px 0 0;padding:6px 18px;background:var(--slate-soft);border-radius:var(--r-s)}
   .ruta-ficha>div{padding:10px 0}

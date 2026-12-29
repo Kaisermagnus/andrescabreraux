@@ -180,6 +180,21 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago-grupo{margin:16px 0 0}
 .hago-grupo+.hago-grupo{margin-top:12px}
 .hago-grupo .hago-k,.hago-como>.hago-k{margin:0 0 6px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+/* En celular (Andrés, 28 de diciembre de 2026) cada grupo muestra una sola fila, con los chips que él eligió (data-vista,
+   en su orden), y la flecha despliega los demás. Caben los que caben: lo que no entra en la fila se recorta y queda bajo la
+   flecha, así que en una pantalla más ancha se ve uno más. La flecha es la misma de «¿Qué te trae por aquí?» y también va
+   pegada a la derecha; mide 44 × 44 px y se encima en el espacio que la lista le deja, sin sumar alto a la fila. Hasta
+   560 px: más ancho, todos caben en 3 filas, como en escritorio. */
+.chips-mas{display:none}
+@media screen and (width <= 560px){
+  .hago-chips{position:relative}
+  .hago-chips .chips{padding-right:24px}
+  .hago-chips[data-plegado] .chips{max-height:30px;overflow:hidden;overflow:clip}
+  .hago-chips[data-plegado] .chip:not([data-vista]){display:none}
+  .chip[data-vista="1"]{order:-4}.chip[data-vista="2"]{order:-3}.chip[data-vista="3"]{order:-2}.chip[data-vista="4"]{order:-1}
+  .chips-mas{position:absolute;top:-7px;right:-8px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--slate);cursor:pointer}
+  .chips-mas[aria-expanded="true"] .ruta-flecha{transform:rotate(180deg)}
+}
 .hago .hago-caso{grid-column:1;grid-row:3;align-self:start;margin:4px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}
 .hago+.cierre{margin-top:0;border-top:0}
