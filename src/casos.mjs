@@ -69,9 +69,9 @@ const MAX_PARTICIPACION = 45;
  *             frase, junto al nombre de Banxico, se leería como un encargo real con resultados medidos.
  *   cta       a dónde lleva, con sus propias palabras. No se repite entre casos y promete solo lo que su página muestra.
  *   entregue  lo que entregué: ya no va en la tarjeta, es la fila «Qué entregué» de la ficha de su página. Máximo 16 palabras.
- * Plataforma, alcance y tipo de caso (propuesta, proyecto propio o real) tampoco van en la tarjeta: están en la ficha de
- * cada caso (hechosEtiquetas). La única etiqueta de la tarjeta es el área: es lo que importa al elegir (Andrés, 28 de
- * diciembre de 2026, con comentarios que le hicieron).
+ * Plataforma y alcance (hechosEtiquetas) y tipo de caso (propuesta simulada, proyecto propio o real; se escribe en la página
+ * de cada caso y verify lo lee de ahí) tampoco van en la tarjeta: están en la ficha. La única etiqueta de la tarjeta es el
+ * área: es lo que importa al elegir (Andrés, 28 de diciembre de 2026, con comentarios que le hicieron).
  */
 const MAX_CORTO = 40;
 const MAX_BREVE = 28;
@@ -103,7 +103,7 @@ export const CASOS = {
       pestana: 'Banxico Guidelines: mobile transfers',
       descripcion: 'They’re mandatory as of December 14, 2026. I turned them into a requirements document, tested the flow before writing stories and traced every requirement to its test.',
       participacion: 'UX research and requirements definition',
-      breve: 'I turned a mandatory regulation into a four-stage flow: UX research, requirements and test cases. My own proposal, with simulated data.',
+      breve: 'I turned a mandatory regulation into a four-stage flow, with UX research, requirements and test cases. My own proposal, with simulated data.',
       entregue: 'Requirements document: flows, stories, wireframes, use cases and field rules',
       cta: 'See how I applied the Guidelines',
     },
@@ -197,7 +197,7 @@ export const CASOS = {
       pestana: 'Time clock: employees and HR',
       descripcion: 'I researched why an HR platform’s time clock frustrated employees and HR, prioritized their pain points and turned the research into decisions for Product, Sales and Marketing.',
       participacion: 'UX research and pain point prioritization',
-      breve: 'It was failing both employees and HR. I listened to both, set what to fix first, and the constant clock-in problems were solved.',
+      breve: 'It was failing both employees and HR. I listened to both, decided what to fix first, and the constant clock-in problems were solved.',
       entregue: 'A table of pain points prioritized by urgency and a deliverable for each team',
       cta: 'See what each side needed',
     },

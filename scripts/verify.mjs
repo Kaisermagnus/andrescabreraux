@@ -549,7 +549,10 @@ for (const portada of ['/', '/en/']) {
     const tipo = ficha.get(FICHA[0]) ?? '';
     const simula = (t) => /datos simulados|simulated data/i.test(t);
     if (simula(tipo) !== simula(breve)) falla(portada, `la descripción del proyecto «${titulo}» ${simula(tipo) ? 'no dice que usa datos simulados' : 'dice que usa datos simulados'} y su página dice «${tipo}»`);
-    if (/proyecto real|real project/i.test(tipo)) reales.push(ruta);
+    // Tres tipos y ninguno más: si una ficha se reescribe con otras palabras, el caso no debe saltarse la regla de reserva.
+    const clase = [['simulado', simula(tipo)], ['propio', /proyecto propio|personal project/i.test(tipo)], ['real', /proyecto real|real project/i.test(tipo)]].filter(([, es]) => es).map(([c]) => c);
+    if (clase.length !== 1) falla(ruta, `la ficha dice «${tipo}» y debe decir una sola de tres: propuesta con datos simulados, proyecto propio o proyecto real`);
+    if (clase.includes('real')) reales.push(ruta);
     if (/^(quise|quería|intenté|el reto:)|^(i wanted|i tried|the challenge:)/i.test(breve)) falla(portada, `la descripción del proyecto «${titulo}» empieza titubeante («${breve.split(/\s+/).slice(0, 3).join(' ')}…»): empieza por el hecho o por lo que hice`);
     const palabras = breve.split(/\s+/).filter(Boolean).length;
     if (!palabras || palabras > 28) falla(portada, `la descripción del proyecto «${titulo}» tiene ${palabras} palabras (de 1 a 28)`);
@@ -568,7 +571,6 @@ for (const portada of ['/', '/en/']) {
   const dichos = bajadaP.toLowerCase().split(/[^\p{L}\d]+/u).map((p) => NUMEROS[p] ?? Number(p || NaN)).find((n) => !Number.isNaN(n));
   if (bajadaP && dichos !== tarjetas.length) falla(portada, `la frase de «Proyectos destacados» («${bajadaP}») ${dichos ? `dice ${dichos}` : 'no dice cuántos casos hay'} y hay ${tarjetas.length} tarjetas`);
   const RESERVA = portada === '/' ? /No muestro pantallas[^.]*(?:cifras|datos internos)/ : /I don[’']t show [^.]*screens[^.]*(?:figures|internal data)/;
-  if (!reales.length) falla(portada, 'ninguna ficha de «Proyectos destacados» dice que su caso es un proyecto real, y la nota del candado habla de ellos');
   for (const ruta of reales) {
     if (!RESERVA.test(textoPlano(html.get(ruta) ?? ''))) falla(ruta, 'la nota de la portada dice que los casos profesionales van sin pantallas ni datos internos, y este caso no lo dice en su página');
   }
