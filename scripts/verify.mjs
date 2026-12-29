@@ -709,6 +709,13 @@ if (BROWSER) {
         page.on('pageerror', (e) => consola.push(e.message));
         await page.goto(base + ruta, { waitUntil: 'load' });
         const donde = `${ruta} (${combo.nombre}, con movimiento)`;
+        // Mientras cuenta, la cifra se ve igual que al final. En el caso de Banxico el estilo de lo que mide alcanzaba a la
+        // copia que cuenta y la cifra salía a 13.5 px y en gris (28 de diciembre de 2026).
+        const distintas = await page.evaluate(() => [...document.querySelectorAll('[data-conteo]')].filter((v) => {
+          const [a, b] = [getComputedStyle(v), getComputedStyle(v.parentElement)];
+          return a.fontSize !== b.fontSize || a.color !== b.color || a.fontFamily !== b.fontFamily;
+        }).map((v) => `«${v.dataset.fin}» a ${getComputedStyle(v).fontSize} en vez de ${getComputedStyle(v.parentElement).fontSize}`));
+        if (distintas.length) falla(donde, `cifras que no se ven igual mientras cuentan: ${distintas.join(', ')}`);
         await page.evaluate(async () => {
           const espera = (ms) => new Promise((r) => setTimeout(r, ms));
           for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo(0, y); await espera(40); }
