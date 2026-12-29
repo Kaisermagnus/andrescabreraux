@@ -179,23 +179,24 @@ const RUTAS = [
 
 // «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
 // confidencialidad (el del checador va sin cifras). Reglas del sistema Comprobante para una tira de cifras: de tres a
-// cinco, sin redondear hacia arriba y cada una rastreable a su fuente; aquí la fuente es la Experiencia del CV, con las
-// mismas palabras (verify revisa que cada cifra esté en el CV). El lugar se describe, sin nombre de empresa: las empresas
-// viven en el CV, el Resume y Sobre mí. Los resultados se lograron con equipos: el verbo dice qué parte fue mía
-// (lidero, lideré, guié, optimicé). Sin cifras de mentoría en la portada (Andrés, 9 de diciembre de 2026).
+// cinco, sin redondear hacia arriba y cada una rastreable a su fuente; aquí la fuente es la Experiencia del CV (verify
+// revisa que cada cifra esté ahí) y la redacción es la del boceto de Andrés del 28 de diciembre de 2026. El lugar se
+// describe, sin nombre de empresa: las empresas viven en el CV, el Resume y Sobre mí. Los resultados se lograron con
+// equipos: el verbo dice qué parte fue mía (lidero, lideré, guié, optimicé). Sin cifras de mentoría en la portada
+// (Andrés, 9 de diciembre de 2026).
 const IMPACTO = [
   { cifra: '20+', lector: ['Más de 20', 'More than 20'],
-    es: { que: 'iniciativas de producto', como: 'Lidero la investigación y la estrategia de usabilidad en app, dashboard, terminal MPOS, checkout y operación interna.', donde: 'Agregador bancario', cuando: 'desde 2024' },
-    en: { que: 'product initiatives', como: 'I lead research and usability strategy across app, dashboard, MPOS terminal, checkout and internal operations.', donde: 'Bank aggregator', cuando: 'since 2024' } },
+    es: { que: 'iniciativas de producto', como: 'Lidero la investigación UX y la estrategia de usabilidad en aplicaciones financieras, terminales mPOS, checkout y herramientas de operación interna.', donde: 'Agregador bancario', cuando: 'Desde 2024' },
+    en: { que: 'product initiatives', como: 'I lead UX research and usability strategy across financial apps, mPOS terminals, checkout and internal operations tools.', donde: 'Bank aggregator', cuando: 'Since 2024' } },
   { cifra: ['50 %', '50%'],
-    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la iteración de prompts en apps basadas en OpenAI: de dos semanas a una, con 94 % de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
-    en: { que: 'less development time', como: 'I led prompt iteration for OpenAI-based apps: from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
+    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la optimización de prompts en aplicaciones educativas con IA. El desarrollo pasó de dos semanas a una, con un 94\u00a0% de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
+    en: { que: 'less development time', como: 'I led prompt optimization for AI-powered education apps. Development went from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
   { cifra: ['+6 %', '+6%'],
-    es: { que: 'de microconversión', como: 'Guié a cuatro especialistas UX en el rediseño de filtros de las categorías que suman 80 % de las ventas.', donde: 'Comercio electrónico de retail', cuando: '2020 – 2022' },
-    en: { que: 'micro-conversion', como: 'I guided four UX specialists redesigning filters for the categories that make up 80% of sales.', donde: 'Retail e-commerce', cuando: '2020 – 2022' } },
+    es: { que: 'en microconversiones', como: 'Guié a cuatro especialistas UX en el rediseño de filtros para las categorías que concentraban el 80\u00a0% de las ventas.', donde: 'Comercio electrónico', cuando: '2020 – 2022' },
+    en: { que: 'micro-conversions', como: 'I guided four UX specialists in redesigning filters for the categories that accounted for 80% of sales.', donde: 'E-commerce', cuando: '2020 – 2022' } },
   { cifra: ['+60 %', '+60%'],
-    es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión con Design Thinking y pruebas A/B, en equipos Scrum.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
-    en: { que: 'more leads', como: 'I optimized conversion funnels with Design Thinking and A/B testing in Scrum teams.', donde: 'Digital marketing and web', cuando: '2010 – 2019' } },
+    es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión mediante Design Thinking y pruebas A/B en colaboración con equipos multidisciplinarios.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
+    en: { que: 'more leads', como: 'I optimized conversion funnels through Design Thinking and A/B testing, working with multidisciplinary teams.', donde: 'Digital marketing and web', cuando: '2010 – 2019' } },
 ];
 
 /** Una cifra de «Impacto y resultados»: número y qué mide, cómo se logró y dónde (descrito, sin empresa) y cuándo. */
@@ -203,7 +204,8 @@ function impacto(i, x) {
   const t = (es, en) => (i === 'en' ? en : es);
   const { que, como, donde, cuando } = x[i];
   const cifra = Array.isArray(x.cifra) ? t(...x.cifra) : x.cifra;
-  const n = x.lector ? `<b aria-hidden="true" class="num">${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num">${cifra}</b>`;
+  // data-contar: cuenta desde cero al llegar a ella, igual que las cifras del caso de Banxico (src/js/sitio.js, iniciarConteos)
+  const n = x.lector ? `<b aria-hidden="true" class="num" data-contar>${cifra}</b><span class="vh">${t(...x.lector)}</span>` : `<b class="num" data-contar>${cifra}</b>`;
   return `<li><p class="imp-n">${n} <span>${que}</span></p><p class="imp-como">${como}</p><p class="imp-donde">${donde} · ${cuando}</p></li>`;
 }
 
@@ -418,12 +420,12 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-impacto" class="sec" id="impacto">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-impacto">${t('Impacto y resultados', 'Impact and results')}</h2><p class="sec-bajada">${t('Cifras de trabajos reales, logradas con equipos. Ninguna sale de los casos simulados.', 'Figures from real jobs, achieved with teams. None come from the simulated case studies.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-impacto">${t('Impacto y resultados', 'Impact and results')}</h2><p class="sec-bajada">${t('Algunos resultados que he conseguido junto a los equipos con los que he trabajado.', 'Some of the results I’ve achieved with the teams I’ve worked with.')}</p></hgroup>
   <div>
     <ul class="impacto-l" role="list">
       ${IMPACTO.map((x) => impacto(i, x)).join('\n      ')}
     </ul>
-    ${cierre(t('Cada cifra con su empresa, su cargo y sus fechas.', 'Each figure with its company, role and dates.'), enlace(i, t('/cv/#cv-exp', '/cv/#r-exp'), t('Experiencia en el CV', 'Experience in the resume')))}
+    ${cierre(t('Cada cifra con su empresa, su cargo y sus fechas.', 'The companies, roles and dates behind these results.'), enlace(i, t('/cv/#cv-exp', '/cv/#r-exp'), t('Ver mi trayectoria profesional', 'See my professional experience')))}
   </div>
 </section>
 

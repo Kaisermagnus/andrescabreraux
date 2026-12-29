@@ -710,6 +710,13 @@ if (BROWSER) {
         page.on('pageerror', (e) => consola.push(e.message));
         await page.goto(base + ruta, { waitUntil: 'load' });
         const donde = `${ruta} (${combo.nombre}, con movimiento)`;
+        // Mientras cuenta, la cifra se ve igual que al final. En el caso de Banxico el estilo de lo que mide alcanzaba a la
+        // copia que cuenta y la cifra salía a 13.5 px y en gris (28 de diciembre de 2026).
+        const distintas = await page.evaluate(() => [...document.querySelectorAll('[data-conteo]')].filter((v) => {
+          const [a, b] = [getComputedStyle(v), getComputedStyle(v.parentElement)];
+          return a.fontSize !== b.fontSize || a.color !== b.color || a.fontFamily !== b.fontFamily;
+        }).map((v) => `«${v.dataset.fin}» a ${getComputedStyle(v).fontSize} en vez de ${getComputedStyle(v.parentElement).fontSize}`));
+        if (distintas.length) falla(donde, `cifras que no se ven igual mientras cuentan: ${distintas.join(', ')}`);
         await page.evaluate(async () => {
           const espera = (ms) => new Promise((r) => setTimeout(r, ms));
           for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo(0, y); await espera(40); }
@@ -1097,6 +1104,94 @@ if (BROWSER) {
       }
       await ctxA.close();
     }
+    // Impacto y resultados (boceto de Andrés, 28 de diciembre de 2026): el logro se lee primero. La cifra va en verde
+    // (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide; lo que mide va en negritas. En cada ancho,
+    // las cuatro se acomodan igual: al lado donde la columna da para la más larga (AL_LADO) y debajo en los demás; nada se
+    // sale de su columna.
+    {
+      const ctxI = await browser.newContext({ reducedMotion: 'reduce' });
+      const pi = await ctxI.newPage();
+      const AL_LADO = new Set([700, 1199, 1280, 1366, 1920]);
+      for (const inicio of ['/', '/en/']) {
+        for (const width of [320, 375, 430, 700, 768, 1024, 1199, 1280, 1366, 1920]) {
+          await pi.setViewportSize({ width, height: 900 });
+          await pi.goto(base + inicio);
+          const { verde, cifras } = await pi.evaluate(() => {
+            const sonda = document.body.appendChild(document.createElement('i'));
+            sonda.style.color = 'var(--pine)';
+            const verde = getComputedStyle(sonda).color;
+            sonda.remove();
+            return { verde, cifras: [...document.querySelectorAll('.impacto-l>li')].map((li) => {
+              const b = li.querySelector('.imp-n b'), que = li.querySelector('.imp-n>span:not(.vh)');
+              const cb = getComputedStyle(b), cq = getComputedStyle(que), rq = que.getBoundingClientRect(), rb = b.getBoundingClientRect();
+              const r = document.createRange(); r.selectNodeContents(b);
+              return {
+                texto: b.textContent, color: cb.color, razon: parseFloat(cb.fontSize) / parseFloat(cq.fontSize), peso: Number(cq.fontWeight),
+                renglones: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, alLado: rq.left >= rb.left + r.getBoundingClientRect().width,
+                unRenglon: rq.height < parseFloat(cq.fontSize) * 2, sale: li.scrollWidth > li.clientWidth + 1 || r.getBoundingClientRect().right > li.getBoundingClientRect().right + 1,
+              };
+            }) };
+          });
+          const donde = `Impacto y resultados de ${inicio} en ${width} px`;
+          if (cifras.length < 3) falla(donde, `se esperaban de 3 a 5 cifras y se midieron ${cifras.length}`);
+          if (cifras.some((c) => c.alLado !== AL_LADO.has(width))) falla(donde, `las cifras deben llevar lo que miden ${AL_LADO.has(width) ? 'al lado' : 'debajo'} (${cifras.map((c) => `${c.texto}: ${c.alLado ? 'al lado' : 'debajo'}`).join(', ')})`);
+          for (const c of cifras) {
+            if (c.color !== verde) falla(donde, `«${c.texto}» no va en verde (--pine): ${c.color}`);
+            if (c.razon < 3) falla(donde, `«${c.texto}» mide ${c.razon.toFixed(1)} veces lo que su rótulo; debe ser al menos el triple para leerse primero`);
+            if (c.peso < 700) falla(donde, `lo que mide «${c.texto}» va a peso ${c.peso}, no en negritas`);
+            if (c.renglones !== 1 || !c.unRenglon) falla(donde, `«${c.texto}» o lo que mide se parte en dos renglones`);
+            if (c.sale) falla(donde, `«${c.texto}» se sale de su columna`);
+          }
+        }
+      }
+      await ctxI.close();
+      // Con movimiento, las cifras cuentan desde cero al llegar a ellas (Andrés, 28 de diciembre de 2026: la animación del
+      // caso, también en la portada). El lector de pantalla tiene el valor final desde el inicio, lo que mide cada cifra no
+      // se mueve mientras cuenta, todas terminan en su valor y al copiar la sección cada cifra sale una vez, sin ceros.
+      for (const inicio of ['/', '/en/']) {
+        for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+          const ctxN = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+          const pn = await ctxN.newPage();
+          await pn.goto(base + inicio);
+          const donde = `Impacto y resultados de ${inicio} en ${viewport.width} px, con movimiento`;
+          // Más de lo que dura el conteo: si contaran sin que nadie llegue a ellas, aquí ya no estarían en cero.
+          await pn.waitForTimeout(1000);
+          const copiar = () => pn.evaluate(() => { const s = getSelection(); s.selectAllChildren(document.querySelector('.impacto-l')); const t = s.toString().replace(/\s+/g, ''); s.removeAllRanges(); return t; });
+          const cuantas = await pn.locator('.impacto-l>li').count();
+          const copiaAntes = await copiar();
+          const antes = await pn.evaluate(() => [...document.querySelectorAll('.impacto-l [data-conteo]')].map((v) => ({ ahora: v.textContent, fin: v.previousElementSibling.textContent, lector: v.previousElementSibling.className, oculta: v.getAttribute('aria-hidden') })));
+          if (antes.length !== cuantas) falla(donde, `cuentan ${antes.length} cifras de ${cuantas}`);
+          for (const c of antes) {
+            if (/[1-9]/.test(c.ahora) || c.ahora.replace(/[\d.,]+/, '') !== c.fin.replace(/[\d.,]+/, '')) falla(donde, `«${c.fin}» debe empezar en cero y empieza en «${c.ahora}»`);
+            if (c.lector !== 'vh' || c.oculta !== 'true') falla(donde, `el lector de pantalla no oye «${c.fin}» desde el inicio`);
+          }
+          const { brinco, quedaron, saltan } = await pn.evaluate(async () => {
+            const cuadro = () => new Promise((r) => requestAnimationFrame(r));
+            const lis = [...document.querySelectorAll('.impacto-l>li')];
+            const x = () => lis.map((li) => { const q = li.querySelector('.imp-n>span:not(.vh)').getBoundingClientRect(); return [q.left, q.width, li.getBoundingClientRect().height]; }).flat();
+            // Al terminar, la cifra vuelve a su texto original y ya no hay [data-conteo].
+            const faltan = () => lis.map((li) => li.querySelector('[data-conteo]')).filter(Boolean);
+            const inicio = x();
+            const vistos = lis.map(() => new Set());
+            const mirar = () => lis.forEach((li, i) => vistos[i].add(li.querySelector('[data-conteo]')?.textContent ?? li.querySelector('.imp-n b').textContent));
+            mirar();
+            let brinco = 0;
+            for (const li of lis) {
+              li.scrollIntoView({ block: 'center', behavior: 'instant' });
+              for (let t = performance.now(); performance.now() - t < 5000 && faltan().some((v) => li.contains(v));) { await cuadro(); mirar(); x().forEach((v, i) => { brinco = Math.max(brinco, Math.abs(v - inicio[i])); }); }
+            }
+            return { brinco, saltan: lis.filter((li, i) => vistos[i].size < 3).map((li) => li.querySelector('.imp-n b').textContent), quedaron: faltan().map((v) => `${v.textContent} en vez de ${v.previousElementSibling.textContent}`) };
+          });
+          if (brinco > 0.5) falla(donde, `algo se mueve ${brinco.toFixed(1)} px mientras las cifras cuentan`);
+          if (quedaron.length) falla(donde, `cifras que no llegaron a su valor: ${quedaron.join(', ')}`);
+          if (saltan.length) falla(donde, `cifras que saltan de cero a su valor sin contar: ${saltan.join(', ')}`);
+          const finales = await pn.locator('.impacto-l .imp-n b').allTextContents();
+          antes.forEach((c, i) => { if (finales[i] !== c.fin) falla(donde, `«${c.fin}» termina escrita como «${finales[i]}»`); });
+          if (await copiar() !== copiaAntes) falla(donde, 'al copiar la sección antes de llegar a ella, las cifras no salen igual que al final');
+          await ctxN.close();
+        }
+      }
+    }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
     await page.waitForTimeout(400);
@@ -1140,6 +1235,7 @@ if (BROWSER) {
     await quieto.goto(base + '/');
     await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
+    if (await quieto.locator('.impacto-l [data-conteo]').count()) falla('Reducir movimiento', 'las cifras de «Impacto y resultados» cuentan desde cero');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];
