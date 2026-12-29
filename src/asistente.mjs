@@ -172,7 +172,7 @@ export const BANCO = [
 export const REGLAS = [
   { id: 'dinero', tipo: 'fuera', r: 'Este es el sitio personal de Andrés, no un banco ni un servicio financiero: no abre cuentas ni opera dinero. Para una aclaración, contacta a tu banco o institución; si no te resuelve, a la CONDUSEF.',
     claves: ['mi transferencia', 'no me llegó', 'no llegó mi', 'abrir una cuenta', 'abrir cuenta', 'abro una cuenta', 'me cobraron', 'cobro no reconocido', 'mi tarjeta', 'mi dinero', 'mi cuenta', 'mi pago', 'aclaración', 'reembolso', 'hacer una transferencia', 'enviar dinero', 'depositar'] },
-  { id: 'empleador', tipo: 'fuera', r: 'Los casos usan un agregador ficticio y datos simulados: no comparte pantallas, clientes ni cifras de su empleador. Lo que sí puede mostrar está en el portfolio.', ver: [V.portfolio],
+  { id: 'empleador', tipo: 'fuera', r: 'No comparte pantallas, clientes ni datos internos de las empresas donde ha trabajado. Los casos de pagos usan un agregador ficticio y datos simulados; los proyectos reales son retrospectivas. Lo que sí puede mostrar está en el portfolio.', ver: [V.portfolio],
     claves: ['clientes del agregador', 'cuánto factura', 'facturación', 'ingresos de la empresa', 'cuántos comercios', 'volumen de transacciones', 'pantallas reales', 'datos reales', 'datos de la empresa', 'nda', 'confidencial', 'información interna'] },
   { id: 'legal', tipo: 'fuera', r: 'No da asesoría legal ni de cumplimiento: revisa la experiencia de un producto, no la interpretación de la norma. Eso le toca a tu equipo de cumplimiento.', ver: [V.consultoria],
     claves: ['asesoría legal', 'asesor legal', 'abogado', 'dictamen', 'jurídico', 'jurídica'] },
@@ -322,7 +322,7 @@ const BANCO_EN = {
 const REGLAS_EN = {
   dinero: { r: 'This is Andrés’s personal site, not a bank or a financial service: it doesn’t open accounts or move money. For a dispute, contact your bank or institution; if they don’t resolve it, contact CONDUSEF, Mexico’s financial consumer protection agency.',
     claves: ['my transfer', 'didn t arrive', 'did not arrive', 'never arrived', 'open an account', 'opening an account', 'i was charged', 'charged me', 'unrecognized charge', 'my card', 'my money', 'my account', 'my payment', 'refund', 'make a transfer', 'send money', 'deposit'] },
-  empleador: { r: 'The cases use a fictional aggregator and simulated data: he doesn’t share his employer’s screens, clients or figures. What he can show is in the portfolio.',
+  empleador: { r: 'He doesn’t share screens, clients or internal data from the companies he has worked for. The payments cases use a fictional aggregator and simulated data; the real projects are retrospectives. What he can show is in the portfolio.',
     claves: ['aggregator s clients', 'employer s clients', 'revenue', 'how much does the company', 'company revenue', 'how many merchants', 'transaction volume', 'real screens', 'real data', 'company data', 'nda', 'confidential', 'internal information'] },
   legal: { r: 'He doesn’t give legal or compliance advice: he reviews a product’s experience, not how the regulation is interpreted. That belongs to your compliance team.',
     claves: ['legal advice', 'legal advisor', 'lawyer', 'attorney', 'legal opinion'] },
