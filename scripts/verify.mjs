@@ -73,6 +73,16 @@ for (const [ruta, h] of html) {
     if (!attrs.includes(` src="${BASE}/assets/`) || !/\.js"/.test(attrs) || m[2].trim()) falla(ruta, 'script en línea o de otro origen');
   }
   if (/<[^>]+\sstyle=/i.test(h)) falla(ruta, 'atributo style en línea');
+  // tema.js antes de la etiqueta color-scheme: si va después, con el teléfono en oscuro y el sitio en «Claro» la barra de
+  // gestos de Android parpadea en gris oscuro al cambiar de página (src/js/tema.js).
+  const iTema = h.search(/<script src="[^"]*\/assets\/tema\.[0-9a-f]+\.js">/);
+  const iEsquema = h.indexOf('<meta name="color-scheme"');
+  if (iTema < 0 || iEsquema < 0 || iTema > iEsquema) falla(ruta, 'tema.js debe ir antes de <meta name="color-scheme">: si no, la barra de Android parpadea entre claro y gris oscuro');
+  // Con la política en <meta>, un script detiene las descargas que van después: estilos y sitio.js se precargan antes.
+  for (const [q, re] of [['los estilos', /<link rel="preload" href="[^"]*\/assets\/sitio\.[0-9a-f]+\.css" as="style">/], ['sitio.js', /<link rel="preload" href="[^"]*\/assets\/sitio\.[0-9a-f]+\.js" as="script">/]]) {
+    const i = h.search(re);
+    if (i < 0 || i > iTema) falla(ruta, `falta precargar ${q} antes de tema.js: llegarían un viaje de red más tarde`);
+  }
   if (/<style\b/i.test(h)) falla(ruta, 'bloque <style> en línea');
   if (/<[^>]+\son[a-z]+\s*=/i.test(h)) falla(ruta, 'manejador de evento en línea (on…=)');
   if (/javascript:/i.test(h)) falla(ruta, 'enlace javascript:');
@@ -350,7 +360,7 @@ for (const [ruta, h] of html) {
 // que el aviso enumera (GUARDADO en src/pages/privacidad.mjs), no hay cookies ni otras bases del navegador, y la política
 // de contenido no deja hablar con otro servidor. Si algo de esto cambia, cambia el aviso y su fecha.
 {
-  const js = await readFile(join(ROOT, 'src', 'js', 'sitio.js'), 'utf8');
+  const js = (await Promise.all(['sitio.js', 'tema.js'].map((f) => readFile(join(ROOT, 'src', 'js', f), 'utf8')))).join('\n');
   const constantes = new Map([...js.matchAll(/var (KEY\w*) = '([^']+)'/g)].map((m) => [m[1], m[2]]));
   const usadas = new Map();
   for (const m of js.matchAll(/(localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(?:'([^']+)'|(\w+))/g)) {
@@ -1775,7 +1785,8 @@ if (BROWSER) {
               if (v !== esperado) falla(`${MI}, ${s}${ps || ''} con ${via === 'cursor' ? 'el cursor' : 'el teclado'}`, `transform ${v}; se esperaba ${esperado}`);
             }
             const sombra = await loc.evaluate((el) => getComputedStyle(el).boxShadow);
-            if (sombra !== 'none') falla(`${MI}, ${sel} con ${via === 'cursor' ? 'el cursor' : 'el teclado'}`, `lleva sombra (${sombra}): la única sombra del sistema es la del papel`);
+            // La sombra transparente de los enlaces no pinta nada: aparta lugar para el tono del toque (styles/site.css)
+            if (sombra !== 'none' && !sombra.startsWith('rgba(0, 0, 0, 0)')) falla(`${MI}, ${sel} con ${via === 'cursor' ? 'el cursor' : 'el teclado'}`, `lleva sombra (${sombra}): la única sombra del sistema es la del papel`);
             if (via === 'teclado') {
               const anim = await loc.evaluate((el) => getComputedStyle(el).animationName);
               if (anim !== 'foco') falla(`${MI}, ${sel} con el teclado`, `el anillo de foco no se asienta (animación «${anim}»)`);
@@ -1796,6 +1807,8 @@ if (BROWSER) {
         await pt.goto(base + '/');
         await pt.waitForTimeout(900);
         const donde = `${MI}, pantalla táctil`;
+        // Lo que se mueve al presionar tiene un transform de reposo explícito (styles/site.css, «Respuesta al toque»)
+        const enReposo = (t) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
         const linkedin = pt.locator('#contacto a.btn').first();
         await linkedin.scrollIntoViewIfNeeded();
         await pt.waitForTimeout(300);
@@ -1806,13 +1819,13 @@ if (BROWSER) {
         await pt.waitForTimeout(400);
         const tras = await linkedin.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('.ico-ext')).transform]);
         if (tras[0] !== fondo) falla(donde, `al volver de LinkedIn el botón se queda con el color de pasar el cursor (${tras[0]})`);
-        if (tras[1] !== 'none') falla(donde, `al volver de LinkedIn el ícono de «sale del sitio» se queda movido (${tras[1]})`);
+        if (!enReposo(tras[1])) falla(donde, `al volver de LinkedIn el ícono de «sale del sitio» se queda movido (${tras[1]})`);
         await pt.evaluate(() => scrollTo(0, 0));
         await pt.waitForTimeout(300);
         await pt.locator('.hero-hablemos').tap();
         await pt.waitForTimeout(1200);
         const hab = await pt.locator('.hero-hablemos').evaluate((el) => getComputedStyle(el, '::after').transform);
-        if (hab !== 'none') falla(donde, `después de tocar «Hablemos» su flecha se queda movida (${hab})`);
+        if (!enReposo(hab)) falla(donde, `después de tocar «Hablemos» su flecha se queda movida (${hab})`);
         const riel = pt.locator('.mapa .seg button').nth(1);
         await riel.scrollIntoViewIfNeeded();
         const rielAntes = await riel.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -1851,6 +1864,170 @@ if (BROWSER) {
         if (!listeners.some((l) => l.type === 'touchstart' && l.passive)) falla(donde, 'falta el oyente pasivo de «touchstart»: en Safari de iPhone nada respondería al presionar');
         await ctxT.close();
       }
+    }
+
+    // Respuesta al toque (Andrés, 28 de diciembre de 2026: al tocar «se ve como un cuadro azul»): sin el resaltado de
+    // Chrome, cada tipo de control responde a un toque real, y al primero. Forzar :active no basta: hay estilos que con el
+    // cursor se ven y con el dedo no, porque Chrome suelta el :active antes de pintarlos (styles/site.css, «Respuesta al
+    // toque»). El cursor se pone antes encima para que el :hover, que también llega con el toque, no cuente como respuesta.
+    {
+      const TOQUES = {
+        '/': ['.buscar-abrir', '.idioma-cambio', '.tema-abrir', '.nav a', '.brand', '[data-recos-sig]', '.btn', '.hero-hablemos', '.rc-cep', '.ruta', '.ruta-como > summary', '.hago-caso a', '.caso-feature', '.mapa .seg button:not([aria-pressed="true"])', '.cierre a', '#contacto a.btn', '.site-foot a'],
+        '/notas/': ['.para-op:nth-of-type(2)', '.n-autoria a'],
+        '/portfolio/guias-banxico/': ['.indice-movil summary', 'details.conv > summary'],
+      };
+      await Promise.all(Object.entries(TOQUES).map(async ([ruta, sels]) => {
+        // Un contexto por página: una pestaña detrás de otra no pinta y su :active no se vería
+        const ctxR = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference', hasTouch: true, isMobile: true });
+        const p = await ctxR.newPage();
+        await p.goto(base + ruta);
+        // Se prueba la respuesta, no a dónde lleva: nada navega
+        await p.evaluate(() => window.addEventListener('click', (e) => { window.__clic = !!window.__el?.contains(e.target); e.preventDefault(); e.stopImmediatePropagation(); }, true));
+        for (const sel of sels) {
+          const el = p.locator(sel).first();
+          if (!(await el.count())) { falla('Respuesta al toque', `en ${ruta} ya no existe «${sel}»: actualiza la lista de verify`); continue; }
+          let v = { clic: false, visto: false };
+          // Se repite solo si el toque no llegó al control (la página se movió); si llegó y no se vio nada, es una falla
+          for (let intento = 0; intento < 3 && !v.clic; intento++) {
+            const punto = await el.evaluate(async (e) => {
+              window.__el = e;
+              e.scrollIntoView({ block: 'center', behavior: 'instant' });
+              await new Promise((r) => setTimeout(r, 350));
+              const c = e.getClientRects()[0];
+              return { x: c.left + c.width / 2, y: c.top + c.height / 2 };
+            });
+            await p.mouse.move(punto.x, punto.y);
+            await el.evaluate(async (e) => {
+              await new Promise((r) => setTimeout(r, 300));
+              const partes = [e.parentElement, e, ...e.querySelectorAll('*')].slice(0, 30);
+              const leer = () => partes.map((x) => [null, '::after'].map((ps) => { const s = getComputedStyle(x, ps); return [s.color, s.backgroundColor, s.borderColor, s.boxShadow, s.transform, s.textDecorationColor, s.textDecorationLine].join(); }).join()).join();
+              const reposo = leer();
+              window.__clic = window.__visto = false;
+              const t = performance.now();
+              (function mira() {
+                if (e.matches(':active') && leer() !== reposo) window.__visto = true;
+                if (!window.__visto && performance.now() - t < 1500) requestAnimationFrame(mira);
+              })();
+            });
+            await p.touchscreen.tap(punto.x, punto.y);
+            await p.waitForFunction(() => window.__visto, null, { timeout: 500 }).catch(() => {});
+            v = await p.evaluate(() => ({ clic: window.__clic, visto: window.__visto }));
+          }
+          if (!v.clic) falla('Respuesta al toque', `en ${ruta}, el toque no llega a «${sel}»: algo lo tapa`);
+          else if (!v.visto) falla('Respuesta al toque', `en ${ruta}, «${sel}» no cambia al tocarlo con el dedo`);
+          const azul = await el.evaluate((e) => getComputedStyle(e).webkitTapHighlightColor);
+          if (azul !== 'rgba(0, 0, 0, 0)') falla('Respuesta al toque', `en ${ruta}, «${sel}» todavía pinta el cuadro de Chrome al tocarlo (${azul})`);
+        }
+        await ctxR.close();
+      }));
+    }
+
+    // Apariencia antes de los estilos (Andrés, 28 de diciembre de 2026: la barra de gestos de Android «está parpadeando» al
+    // cambiar de página): con el teléfono en oscuro y el sitio en «Claro», la página se declara clara desde la primera
+    // etiqueta, sin esperar a los estilos ni a sitio.js. Con «Sistema» queda la etiqueta de siempre.
+    for (const [apariencia, primera, tema] of [['claro', 'light', 'light'], ['oscuro', 'dark', 'dark'], [null, 'light dark', null]]) {
+      const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+      const pa = await ctxA.newPage();
+      await pa.goto(base + '/404.html');
+      if (apariencia) await pa.evaluate((v) => localStorage.setItem('apariencia', v), apariencia);
+      let soltar;
+      const espera = new Promise((r) => { soltar = r; });
+      await ctxA.route(/\/assets\/sitio\.[0-9a-f]+\.(css|js)$/, async (r) => { await espera; await r.continue(); });
+      await pa.goto(base + '/portfolio/', { waitUntil: 'commit' });
+      // Sondeo por tiempo (polling): con los estilos detenidos, Chrome no pinta y requestAnimationFrame no volvería a mirar
+      const v = await pa.waitForFunction(() => {
+        const m = [...document.querySelectorAll('meta[name="color-scheme"]')];
+        return m.length && document.querySelector('link[rel="stylesheet"]') ? { primera: m[0].content, tema: document.documentElement.getAttribute('data-theme') } : null;
+      }, null, { polling: 50, timeout: 5000 }).then((h) => h.jsonValue(), () => null);
+      soltar();
+      if (!v || v.primera !== primera || v.tema !== tema) falla('Apariencia antes de los estilos', `con el teléfono en oscuro y el sitio en «${apariencia ?? 'sistema'}», la página arranca con ${JSON.stringify(v)}; debe ser ${JSON.stringify({ primera, tema })}`);
+      await ctxA.close();
+    }
+
+    // «Buscar» y «Preguntas» abren igual en celular (Andrés, 28 de diciembre de 2026: el fundido «se ve medio raro»): la
+    // ventana sube completa desde abajo, nunca transparente, y termina ocupando la pantalla. Con «reducir movimiento», al
+    // instante. En escritorio no cambia. Las animaciones se anotan al arrancar (animationstart): leerlas después dependería
+    // de qué tan rápido va la máquina. Al girar el teléfono con la ventana abierta, la entrada no se repite.
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const ctxH = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, hasTouch: true, isMobile: true });
+      const ph = await ctxH.newPage();
+      await ph.goto(base + '/');
+      await ph.evaluate(() => document.addEventListener('animationstart', (e) => {
+        if (!e.target.matches('dialog')) return;
+        const a = e.target.getAnimations({ subtree: true }).find((x) => x.animationName === e.animationName);
+        (window.__entradas ||= []).push({ parte: e.pseudoElement || 'ventana', nombre: e.animationName, dura: a?.effect.getTiming().duration, fundido: !!a?.effect.getKeyframes().some((k) => 'opacity' in k) });
+      }, true));
+      const formas = [];
+      for (const [nombre, abre, D, cierra] of [
+        ['Buscar', '.site-head [data-buscar-abrir]', '[data-buscar-dialogo]', '[data-buscar-cerrar]'],
+        ['Preguntas', '[data-preguntas-flotante]', '[data-preguntas-dialogo]', '[data-pr-cerrar]'],
+      ]) {
+        const donde = `Abrir «${nombre}» en celular${reducedMotion === 'reduce' ? ' con «reducir movimiento»' : ''}`;
+        try {
+          await ph.setViewportSize({ width: 390, height: 844 });
+          if (nombre === 'Preguntas') await ph.evaluate(() => scrollTo(0, 400));
+          await ph.waitForSelector(abre, { state: 'visible', timeout: 4000 });
+          await ph.evaluate(() => { window.__entradas = []; });
+          await ph.tap(abre, { timeout: 4000 });
+          await ph.waitForFunction((s) => document.querySelector(s).open, D, { timeout: 4000 });
+          if (reducedMotion === 'reduce') await ph.waitForTimeout(300);
+          else await ph.waitForFunction((s) => window.__entradas.length && !document.querySelector(s).hasAttribute('data-entra'), D, { timeout: 4000 }).catch(() => falla(donde, 'la entrada no arranca o no termina'));
+          const a = await ph.evaluate((s) => {
+            const r = document.querySelector(s).getBoundingClientRect();
+            return { entradas: window.__entradas, caja: [r.left, r.top, r.width, r.height].map(Math.round).join(), pantalla: [0, 0, innerWidth, innerHeight].join() };
+          }, D);
+          const forma = a.entradas.map((x) => `${x.parte} ${x.nombre} ${x.dura} ms`).sort().join(', ') || 'al instante';
+          formas.push(forma);
+          if (a.entradas.some((x) => x.fundido)) falla(donde, `aparece con un fundido (${forma})`);
+          if (reducedMotion === 'reduce') { if (a.entradas.length) falla(donde, `se anima (${forma})`); }
+          else if (!a.entradas.some((x) => x.parte === 'ventana' && x.nombre === 'hoja-sube')) falla(donde, `no sube desde abajo (${forma})`);
+          if (a.caja !== a.pantalla) falla(donde, `la ventana no ocupa toda la pantalla (${a.caja} de ${a.pantalla})`);
+          await ph.evaluate(() => { window.__entradas = []; });
+          for (const vista of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) { await ph.setViewportSize(vista); await ph.waitForTimeout(150); }
+          const giro = await ph.evaluate(() => window.__entradas.map((x) => x.nombre).join(', '));
+          if (giro) falla(donde, `al girar el teléfono con la ventana abierta se repite la entrada (${giro})`);
+          await ph.tap(`${D} ${cierra}`, { timeout: 4000 });
+          await ph.waitForFunction((s) => !document.querySelector(s).open, D, { timeout: 2000 }).catch(() => falla(donde, '«Cerrar» no la cierra'));
+        } catch (e) {
+          falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+        }
+      }
+      if (new Set(formas).size > 1) falla('Abrir en celular', `«Buscar» y «Preguntas» no abren igual: ${formas.join(' / ')}`);
+      await ctxH.close();
+    }
+
+    // Con zoom al 400 % (320×256) las ventanas no caben completas: al abrir con el teclado, lo que tiene el foco se ve entero
+    // y la ventana se puede desplazar hasta «Cerrar» sin teclado (WCAG 2.4.11 y 1.4.10).
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const ctxZ = await browser.newContext({ viewport: { width: 320, height: 256 }, reducedMotion });
+      const pz = await ctxZ.newPage();
+      for (const [nombre, abre, D, listo] of [
+        ['Buscar', '.site-head [data-buscar-abrir]', '[data-buscar-dialogo]', '#bd-lista .op-sug'],
+        ['Preguntas', 'footer [data-preguntas-abrir]', '[data-preguntas-dialogo]', '.pr-panel[data-listo]'],
+      ]) {
+        const donde = `Abrir «${nombre}» con zoom al 400 %${reducedMotion === 'reduce' ? ' y «reducir movimiento»' : ''}`;
+        try {
+          await pz.goto(base + '/');
+          await pz.focus(abre);
+          await pz.keyboard.press('Enter');
+          await pz.waitForSelector(`${D} ${listo}`, { timeout: 5000 });
+          await pz.waitForFunction((s) => { const d = document.querySelector(s); return d.contains(document.activeElement) && !d.getAnimations().length; }, D, { timeout: 5000 });
+          const v = await pz.evaluate((s) => {
+            const d = document.querySelector(s), r = document.activeElement.getBoundingClientRect();
+            const c = d.querySelector('[data-buscar-cerrar],[data-pr-cerrar]');
+            const seMueve = getComputedStyle(d).overflowY !== 'hidden' || d.scrollHeight <= d.clientHeight;
+            const visible = r.top >= 0 && r.bottom <= innerHeight;
+            d.scrollTop = 0;
+            const rc = c.getBoundingClientRect();
+            return { visible, donde: `${Math.round(r.top)} a ${Math.round(r.bottom)} de ${innerHeight}`, seMueve, cerrar: rc.top >= 0 && rc.bottom <= innerHeight };
+          }, D);
+          if (!v.visible) falla(donde, `lo que tiene el foco queda fuera de la vista (${v.donde})`);
+          if (!v.seMueve || !v.cerrar) falla(donde, 'no se puede desplazar hasta «Cerrar» sin teclado');
+        } catch (e) {
+          falla(donde, `la prueba se detuvo: ${e.message.split('\n')[0]}`);
+        }
+      }
+      await ctxZ.close();
     }
 
     // Buscador: «/» lo abre, sugiere con el campo vacío, tolera acentos y errores, se maneja con teclado,
@@ -1953,6 +2130,7 @@ if (BROWSER) {
       await pm.tap('[data-buscar-abrir]');
       await pm.waitForSelector('#bd-lista .op-sug', { timeout: 5000 }).catch(() => {});
       const cerrarM = await pm.evaluate(() => {
+        document.querySelector('[data-buscar-dialogo]').getAnimations().forEach((x) => x.finish()); // la ventana sube desde abajo: se mide ya en su lugar
         const c = document.querySelector('[data-buscar-dialogo] [data-buscar-cerrar]'), q = document.getElementById('bd-q');
         const r = c.getBoundingClientRect(), rq = q.getBoundingClientRect();
         return { texto: c.textContent.trim(), top: r.top, bottom: r.bottom, right: r.right, alto: r.height, ancho: r.width, arribaDelCampo: r.bottom <= rq.top + 2, sugs: document.querySelectorAll('#bd-lista .op-sug').length };

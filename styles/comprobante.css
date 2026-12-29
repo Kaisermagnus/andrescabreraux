@@ -144,6 +144,7 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
    aparece igual con el cursor, con el teclado o al presionar. */
 .rc-cep::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
 .rc-cep:is(:focus-visible,:active){text-decoration-color:currentColor}
+.rc-cep:active{background:var(--surface-3)}
 @media (hover:hover){.rc-cep:hover{text-decoration-color:currentColor}}
 .rc-note{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-mute)}
 
@@ -474,6 +475,9 @@ path.sl-e.sl-dashed{stroke-dasharray:5 4}
 /* Convenciones y fuentes */
 details.conv{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);padding:0 18px}
 details.conv summary{cursor:pointer;font-weight:600;padding:16px 0}
+/* Al presionar se marca la tarjeta completa, no un rectángulo encima de ella */
+details.conv:has(>summary:active){background:var(--surface-2)}
+details.conv>summary:active{background:none;box-shadow:none}
 details.conv[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .conv-t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 16px}
 .conv-t td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}

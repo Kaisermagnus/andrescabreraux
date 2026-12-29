@@ -105,7 +105,8 @@ const js = (await readFile(join(ROOT, 'src/js/sitio.js'), 'utf8'))
   .replace('__INDICE_BUSQUEDA_EN__', rutaIndiceEn.split('/').pop())
   .replace('__PREGUNTAS__', rutaPreguntas.split('/').pop())
   .replace('__PREGUNTAS_EN__', rutaPreguntasEn.split('/').pop());
-const assets = { css: await asset('sitio', 'css', css), js: await asset('sitio', 'js', js) };
+const tema = await readFile(join(ROOT, 'src/js/tema.js'), 'utf8');
+const assets = { css: await asset('sitio', 'css', css), tema: await asset('tema', 'js', tema), js: await asset('sitio', 'js', js) };
 
 // Indexación (Andrés, 12 de diciembre de 2026, eligió «Esperar a cerrar las marcas»): mientras alguna página tenga una
 // marca de borrador, nadie indexa el sitio. Al cerrar la última, el sitio entra a Google solo, sin otro cambio.
