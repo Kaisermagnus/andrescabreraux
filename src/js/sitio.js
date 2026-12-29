@@ -195,7 +195,8 @@
   // Dentro de una sección larga (la lista de casos en celular mide varias pantallas) se afina bloque por bloque: las dos
   // versiones tienen los mismos títulos, párrafos, viñetas y filas en el mismo orden, porque verify-idiomas lo exige
   // (espejo por sección). Se usa el bloque que está en la línea de lectura: el k-ésimo de n, y qué tanto de él se leyó.
-  var BLOQUES = 'h2,h3,h4,p,li,details,tr,img,figure';
+  // Los chips no cuentan: en celular se pliegan, y la página nueva abre con todos los grupos cerrados.
+  var BLOQUES = 'h2,h3,h4,p,li:not(.chip),details,tr,img,figure';
   function bloquesDe(seccion, main) {
     var y = window.scrollY;
     var out = [];
@@ -436,19 +437,25 @@
 
   // «Lo que hago» (Andrés, 28 de diciembre de 2026): en celular cada grupo de chips muestra una fila y la flecha despliega
   // los demás. Aquí solo se guarda si está plegado; el CSS decide en qué ancho cuenta, así que en escritorio y al imprimir
-  // se ven todos. Sin script no se pliega nada y la flecha no aparece.
+  // se ven todos. Sin script no se pliega nada y la flecha no aparece. A #h-hago solo llega quien viene del buscador: ahí
+  // se abren todos, porque la palabra que buscó puede estar en un chip plegado.
   function iniciarChips(botones) {
+    function plegar(b, si) {
+      if (si) b.parentNode.setAttribute('data-plegado', '');
+      else b.parentNode.removeAttribute('data-plegado');
+      b.setAttribute('aria-expanded', String(!si));
+    }
+    function desdeElBuscador() {
+      if (window.location.hash === '#h-hago') cada(botones, function (b) { plegar(b, false); });
+    }
     cada(botones, function (b) {
-      var caja = b.parentNode;
-      caja.setAttribute('data-plegado', '');
+      plegar(b, true);
       b.hidden = false;
-      b.addEventListener('click', function () {
-        var abrir = caja.hasAttribute('data-plegado');
-        if (abrir) caja.removeAttribute('data-plegado');
-        else caja.setAttribute('data-plegado', '');
-        b.setAttribute('aria-expanded', String(abrir));
-      });
+      b.addEventListener('click', function () { plegar(b, b.getAttribute('aria-expanded') === 'true'); });
     });
+    if (!botones.length) return;
+    desdeElBuscador();
+    window.addEventListener('hashchange', desdeElBuscador);
   }
 
   function iniciarRecos(caja) {

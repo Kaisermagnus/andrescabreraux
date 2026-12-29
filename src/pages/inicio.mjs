@@ -171,10 +171,10 @@ const RUTAS = [
 // salió (sus casos en preparación siguen en /portfolio/). Las voces de terceros van solo en el hero: «Recomendaciones
 // profesionales», entre Cómo pienso y Notas, salió el 27 de diciembre de 2026 a pedido de Andrés.
 
-// «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta dice de dónde sale el caso
-// (propuesta con datos simulados, proyecto propio o proyecto real en retrospectiva), cuenta el reto y mi participación en
-// una descripción breve y cierra con su propio enlace (src/casos.mjs, tarjetaProyecto). Plataforma, alcance y entregables
-// viven en la página de cada caso. Los que no tienen página («En preparación») no son destacados.
+// «Proyectos destacados»: los casos con página, en el orden del portfolio. Cada tarjeta lleva su área como única etiqueta,
+// dice en una descripción breve qué pasaba y qué hice (una propuesta con datos simulados lo dice ahí) y cierra con su propio
+// enlace (src/casos.mjs, tarjetaProyecto). Tipo de caso, plataforma, alcance y entregables viven en la página de cada caso.
+// Los que no tienen página («En preparación») no son destacados.
 // (DESTACADOS se define arriba de RUTAS: el tablero de Contratación cuenta sus casos.)
 
 // «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
