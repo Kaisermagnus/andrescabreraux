@@ -19,10 +19,6 @@ export const ICONOS = {
   moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.6.4 2.7 1 2.7 2.3s-1.2 2.1-2.7 2.1c-1.2 0-2.3-.5-2.8-1.5M12 6.4V8M12 16.5v1.6"/>',
   // Recursos humanos: el reloj del checador de asistencia
   reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  // Procedencia de un proyecto destacado (Andrés, 27 de diciembre de 2026): el lápiz de una propuesta y el código a la
-  // vista. El proyecto real usa el maletín del trabajo.
-  lapiz: '<path d="M4 20l.9-4.1L16.3 4.5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.1 19.1zM14.3 6.5l3.2 3.2"/>',
-  codigo: '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/>',
   // Confidencialidad: el candado de la nota al margen de «Proyectos destacados» (boceto de Andrés, 27 de diciembre de
   // 2026). La cerradura es un hueco del cuerpo, así que también se lee cuando el estilo lo rellena (.sec-nota-ico).
   candado: '<path d="M7.75 10.5V7.75a4.25 4.25 0 0 1 8.5 0v2.75"/><path class="cuerpo" fill-rule="evenodd" d="M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 13.4a1.6 1.6 0 0 0-.8 3v1.6h1.6v-1.6a1.6 1.6 0 0 0-.8-3z"/>',
