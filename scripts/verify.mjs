@@ -838,6 +838,12 @@ if (BROWSER) {
     for (const tema of ['Claro', 'Oscuro']) {
       await elegirTema(page, tema);
       await page.waitForTimeout(600); // que termine el fundido de las tarjetas antes de medir contraste
+      // Con el equipo cargado, 600 ms no alcanzan y axe mide un color a medio cambio (pasó el 28 de diciembre de 2026 en
+      // «Claro»): espera a que terminen las transiciones por tiempo, no solo el reloj.
+      await page.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 8000)),
+      ]));
       const axeMapa = await new AxeBuilder({ page }).include('[data-mapa]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of axeMapa.violations) falla(`Mapa con riel activo (${tema})`, `accesibilidad ${v.id}: ${v.help}`);
     }
@@ -1243,6 +1249,31 @@ if (BROWSER) {
           ? [`${A.mas ? `${A.total}+More than ${A.total}` : A.total} years in tech`, `${A.ux} years in UX Design`, `${A.growth} years in Growth Marketing`, `${A.fin}+More than ${A.fin} years in Financial services`]
           : [`${A.mas ? `${A.total}+Más de ${A.total}` : A.total} años en tecnología`, `${A.ux} años en Diseño UX`, `${A.growth} años en Growth Marketing`, `${A.fin}+Más de ${A.fin} años en Servicios financieros`];
         if (JSON.stringify(hero.cifras) !== JSON.stringify(esperado)) falla('Portada', `la tarjeta «Trayectoria en resumen» debe decir ${JSON.stringify(esperado)} y dice ${JSON.stringify(hero.cifras)}`);
+      }
+      // Andrés, 28 de diciembre de 2026: las tres áreas en dos renglones («Diseño / UX», «Growth / Marketing», «Servicios /
+      // financieros») y ninguna fuera del margen de la tarjeta. En celular se mide también en 360 px (su teléfono), donde
+      // «financieros» se comía el margen derecho, y en 320 px (WCAG 1.4.10). Al final la página vuelve a su ancho.
+      for (const ancho of nombre === 'celular' ? [320, 360, width] : [width]) {
+        await pp.setViewportSize({ width: ancho, height });
+        const areas = await pp.evaluate(() => {
+          const tarjeta = document.querySelector('.hero .receipt');
+          if (!tarjeta) return [];
+          const tope = tarjeta.getBoundingClientRect().right - parseFloat(getComputedStyle(tarjeta).paddingRight);
+          const cajas = (nodo) => { const r = document.createRange(); r.selectNodeContents(nodo); return [...r.getClientRects()]; };
+          return [...tarjeta.querySelectorAll('.rc-desglose > li')].map((li) => {
+            const texto = li.querySelector('.rc-area').lastChild;
+            const renglones = cajas(texto);
+            return {
+              texto: texto.textContent,
+              renglones: new Set(renglones.map((c) => Math.round(c.top))).size,
+              seSale: Math.max(...[...renglones, ...cajas(li.querySelector('.rc-cifra'))].map((c) => c.right)) > tope + 0.5,
+            };
+          });
+        });
+        for (const x of areas) {
+          if (x.renglones !== 2) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» ocupa ${x.renglones} renglón(es) en la tarjeta; las tres áreas van en dos`);
+          if (x.seSale) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» se sale del margen de la tarjeta`);
+        }
       }
       if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
       if (!hero.reco || !hero.reco.citas.length) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');

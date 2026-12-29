@@ -464,11 +464,15 @@ main:focus{outline:none}
 .rc-total{margin:8px 0 0;display:flex;align-items:center;gap:var(--s-3)}
 .rc-total .rc-amount{margin:0}
 .rc-total-t{font-size:15px;line-height:1.3;color:var(--ink-soft);max-width:9ch}
-.rc-desglose{list-style:none;margin:var(--s-4) 0 0;padding:0;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:var(--s-4)}
+/* Andrés, 28 de diciembre de 2026, en su celular: las tres áreas en dos renglones («Diseño / UX», «Growth / Marketing»,
+   «Servicios / financieros»), para que la fila no se sienta apretada y el espacio se reparta. El salto lo da
+   width:min-content (cada etiqueta son dos palabras), sin <br>: el lector oye «7 años en Diseño UX» de corrido. Las
+   columnas auto reparten por igual lo que sobra; antes, en 360 px, la tercera se comía el margen derecho de la tarjeta. */
+.rc-desglose{list-style:none;margin:var(--s-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:var(--s-1)}
 .rc-desglose li{display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.3;color:var(--ink-soft)}
 .rc-cifra{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-.rc-area{font-weight:600;color:var(--ink);text-wrap:balance}
-.rc-desglose .rc-sector{border-left:1px solid var(--line-strong);padding-left:var(--s-4);margin-left:calc(-1 * var(--s-2))}
+.rc-area{width:min-content;font-weight:600;color:var(--ink)}
+.rc-desglose .rc-sector{border-left:1px solid var(--line-strong);padding-left:var(--s-4)}
 .rc-sub{font-family:var(--font-serif);font-weight:500;font-size:32px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
 .rc-rows dd{text-wrap:balance}
 .hero .rc-cep{margin-top:var(--s-5)}
