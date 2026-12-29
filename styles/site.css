@@ -72,14 +72,31 @@
 .proyecto .caso-cta{margin-top:auto;padding-top:18px}
 @media (max-width:860px){.proyectos{grid-template-columns:minmax(0,1fr)}}
 
+/* Impacto y resultados (boceto de Andrés, 28 de diciembre de 2026: resaltar los logros con color y tamaño, con las
+   tipografías de siempre). El logro se lee primero: la cifra, grande y en verde, y a su lado qué mide, en negritas; luego
+   cómo se logró y, en gris, dónde y cuándo. La cifra y lo que mide van en un renglón solo donde caben las cuatro; si no,
+   las cuatro se apilan igual. Por eso se pregunta el ancho de la caja y no el de la pantalla: «+60 % en generación de
+   prospectos», la más larga, pide 394 px. Si alguien agranda solo el texto, lo que mide baja en vez de encimarse (wrap).
+   El margen negativo quita el aire que traen los números de Newsreader: la cifra arranca al ras del párrafo. La última
+   fila no lleva línea: cierra el bloque la del cierre, de lado a lado. */
 .impacto-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s-6);border-top:1.5px solid var(--ink)}
-.impacto-l>li{margin:0;padding:20px 0 22px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
-.imp-n{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
-.imp-n b{font-family:var(--font-serif);font-weight:500;font-size:clamp(36px,3.4vw,44px);line-height:1;letter-spacing:-.015em;color:var(--ink)}
-.imp-n>span:not(.vh){font:600 16px/1.3 var(--font-sans);color:var(--ink)}
-.imp-como{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:var(--ink-soft);max-width:46ch}
-.imp-donde{margin:auto 0 0;font:500 13.5px/1.35 var(--font-sans);color:var(--ink-mute)}
+.impacto-l>li{container-type:inline-size;margin:0;padding:22px 0 24px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.imp-n{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}
+.imp-n b{font-family:var(--font-serif);font-weight:500;font-size:60px;line-height:.95;letter-spacing:-.025em;word-spacing:-.06em;white-space:nowrap;margin-left:-.045em;color:var(--pine)}
+/* Mientras cuenta (Andrés, 28 de diciembre de 2026: la animación del caso, también aquí) la cifra ya ocupa el ancho de su
+   valor final, así lo que mide no se mueve. La copia invisible va antes para no cambiar la línea base.
+   Mientras cuenta tampoco se copia: al pegar sale el valor real, que está en su copia para el lector de pantalla. */
+[data-conteo]{-webkit-user-select:none;user-select:none}
+.imp-n [data-conteo]{display:inline-block}
+.imp-n [data-conteo]::before{content:attr(data-fin);display:block;height:0;visibility:hidden}
+.imp-n>span:not(.vh){font:700 17px/1.3 var(--font-sans);color:var(--ink)}
+@container (min-width:398px){.imp-n{flex-flow:row wrap;align-items:baseline;gap:2px 10px;margin-bottom:4px}}
+.imp-como{margin:0 0 12px;font-size:16.5px;line-height:1.5;color:var(--ink);max-width:46ch;text-wrap:pretty}
+.imp-donde{margin:auto 0 0;font:500 14.5px/1.4 var(--font-sans);color:var(--ink-mute)}
+.impacto-l>li:last-child{border-bottom:0;padding-bottom:0}
 @media (max-width:760px){.impacto-l{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px){.impacto-l>li:nth-last-child(2):nth-child(odd){border-bottom:0;padding-bottom:0}}
+@media print{.impacto-l>li{break-inside:avoid}}
 .page-head{padding:40px 0 28px}
 .page-head h1{margin:0 0 16px}
 .page-head .dek{max-width:62ch;margin:0}
