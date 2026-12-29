@@ -1,0 +1,21 @@
+{
+  "name": "asistente-andres",
+  "main": "worker.mjs",
+  "build": { "command": "node ../../generar.mjs" },
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "durable_objects": { "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contador"] }],
+  "vars": {
+    "ASISTENTE_ENCENDIDO": "no",
+    "ASISTENTE_PROVEEDOR": "",
+    "ASISTENTE_MODELO": "",
+    "ASISTENTE_AVISO": "",
+    "ASISTENTE_ORIGEN": "https://kaisermagnus.github.io",
+    "ASISTENTE_PREGUNTAS": "10",
+    "ASISTENTE_DOLARES": "1",
+    "ASISTENTE_ANTIBOTS": "turnstile"
+  }
+}

@@ -439,7 +439,9 @@ for (const [ruta, id] of [['/cv/', 'cv-hab'], ['/cv/resume/', 'r-skills']]) {
 }
 
 // ---------- 3. Secretos en todo el repositorio ----------
-const SECRETOS = /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{32,}/;
+// Incluye las claves de los proveedores de IA y de Turnstile (laboratorio/asistente-proveedores/): «sk-» de OpenAI, Claude y
+// DeepSeek, «AIza» y «AQ.» de Google, «LLM_» de Meta.
+const SECRETOS = /\bsk-[A-Za-z0-9_-]{20,}|\bAIza[A-Za-z0-9_-]{30,}|\bAQ\.[A-Za-z0-9_-]{20,}|\bLLM_\d+_[A-Za-z0-9_-]{16,}|\b0x4A[A-Za-z0-9_-]{28,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}/;
 for (const f of await archivos(ROOT, (p) => !/\.(woff2|png|jpg|ico)$/.test(p))) {
   if (SECRETOS.test(await readFile(f, 'utf8'))) falla(relative(ROOT, f), 'parece contener una credencial');
 }
