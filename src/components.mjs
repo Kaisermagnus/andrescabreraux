@@ -46,7 +46,7 @@ export const DOMINIO = [
 const A = site.anios;
 const RC = {
   es: {
-    titulo: 'Trayectoria en resumen', dominio: 'Dominio en productos financieros', form: 'Formación', formD: 'Ingeniería&nbsp;en Computación', cv: 'Ver CV y Resume',
+    titulo: 'Trayectoria en resumen', dominio: 'Dominio de productos financieros', form: 'Formación', formD: 'Ingeniería&nbsp;en Computación', cv: 'Ver CV y Resume',
     totalLector: `${A.mas ? 'Más de ' : ''}${A.total}`, total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', anios: 'años', en: 'en', ux: 'Diseño UX', growth: 'Growth Marketing', fin: 'Servicios financieros', finLector: `Más de ${A.fin}`,
   },
   en: {
@@ -72,8 +72,8 @@ const RC = {
  * lista para todos (aria-labelledby).
  * Los 4+ suman el agregador bancario, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
  * diciembre de 2026). La tarjeta no pasa de 600 px en 1366: cada fila nueva debe caber en un renglón.
- * Andrés, 30 de diciembre de 2026, con su boceto: la tarjeta es 15 % más ancha, el encabezado de la lista dice «Dominio en
- * productos financieros» y el pie va en un solo bloque: la formación a la izquierda (etiqueta arriba, dato abajo) y a la
+ * Andrés, 30 de diciembre de 2026, con su boceto: la tarjeta es 15 % más ancha, el encabezado de la lista dice «Dominio de
+ * productos financieros» (eligió «de», la preposición de los ejemplos de la RAE) y el pie va en un solo bloque: la formación a la izquierda (etiqueta arriba, dato abajo) y a la
  * derecha un botón con contorno, «Ver CV y Resume», que lleva a lo mismo que «CV y Resume» del menú.
  */
 export function comprobante(i = 'es') {

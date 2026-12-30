@@ -1403,7 +1403,7 @@ if (BROWSER) {
       if (width >= 1280 && Math.abs(hero.anchoTarjeta - 415) > 3) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.anchoTarjeta)} px de ancho; van 415`);
       const renglonesVan = inicio === '/' && width >= 1366 ? 3 : 2;
       if (width >= 1280 && hero.renglonesTitular !== renglonesVan) falla('Portada', `en ${nombre} el titular ocupa ${hero.renglonesTitular} renglones bajo el verbo; van ${renglonesVan}`);
-      if (hero.dominio !== (inicio === '/' ? 'Dominio en productos financieros' : 'Expertise in financial products')) falla('Portada', `la lista de la tarjeta se titula «${hero.dominio}»`);
+      if (hero.dominio !== (inicio === '/' ? 'Dominio de productos financieros' : 'Expertise in financial products')) falla('Portada', `la lista de la tarjeta se titula «${hero.dominio}»`);
       // Cifras de la tarjeta (Andrés, 12 de diciembre de 2026): primero el total grande y debajo su desglose en una fila de
       // tres (UX, Growth y servicios financieros), con las cifras de site.anios. Una «4+» sola se leía como toda la carrera.
       {
