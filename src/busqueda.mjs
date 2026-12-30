@@ -37,7 +37,7 @@ export const SUGERIDAS = [
   { t: 'Sobre mí', alias: ['about', 'quien soy', 'trayectoria', 'acerca de'] },
   { t: 'Herramientas', alias: ['tools', 'figma', 'software'] },
   // La franja de cifras de la portada: su título no dice «impacto» ni «resultados», que es como se busca.
-  { t: site.tituloCifras.es, alias: ['impacto', 'resultados', 'logros', 'metricas'] },
+  { t: site.tituloCifras.es, alias: ['impacto y resultados', 'resultados', 'logros', 'metricas'] },
   { t: 'Privacidad', alias: ['aviso de privacidad', 'datos personales', 'arco'] },
 ];
 
@@ -78,7 +78,7 @@ export const SUGERIDAS_EN = [
   { t: 'CNBV', alias: ['national banking and securities commission', 'comision nacional bancaria'] },
   { t: 'Personal credit', alias: ['loan', 'loans', 'microloans', 'apr', 'cat', 'calculator', 'credito'] },
   { t: 'Time clock', alias: ['attendance', 'clock in', 'time tracking', 'human resources', 'hr', 'payroll', 'checador'] },
-  { t: site.tituloCifras.en, alias: ['impact', 'results', 'achievements', 'metrics'] },
+  { t: site.tituloCifras.en, alias: ['impact and results', 'results', 'achievements', 'metrics'] },
 ];
 
 export const SINONIMOS_EN = {

@@ -963,8 +963,8 @@ if (BROWSER) {
             if (s.posicionCab === 'sticky') falla(donde, 'el título de #rutas se queda fijo en escritorio y taparía el cierre de su columna');
             continue;
           }
-          // Otra excepción (Andrés, 30 de diciembre de 2026): la franja de cifras lleva el título arriba, no al margen. Fijo
-          // las taparía, y no hace falta: la franja cabe entera bajo el encabezado.
+          // Otra excepción (Andrés, 30 de diciembre de 2026): la franja de cifras lleva el título arriba, no al margen, y fijo
+          // las taparía. Con las cuatro en fila no hace falta: la franja cabe entera bajo el encabezado, y aquí se revisa.
           if (v.fija === 'margen' && s.id === 'impacto') {
             if (s.posicionCab === 'sticky') falla(donde, 'el título de #impacto se queda fijo en escritorio y taparía las cifras');
             const libre = await pr.evaluate(() => innerHeight - document.querySelector('.site-head').getBoundingClientRect().height - document.getElementById('impacto').getBoundingClientRect().height);
@@ -1139,16 +1139,17 @@ if (BROWSER) {
       await ctxA.close();
     }
     // Franja de cifras (referencia de Andrés, 30 de diciembre de 2026): de orilla a orilla sobre la superficie clara, con las
-    // cuatro en fila desde 1200 px, dos por fila en tableta y una debajo de otra en celular. El logro se lee primero: la
-    // cifra va en verde (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide, que va debajo y en
-    // negritas. En fila, cada texto cabe en tres renglones y «dónde · cuándo» en uno, así las cuatro se leen parejas. Nada
-    // se sale de su columna, y con colores forzados el fondo pintado se quita para no pelear con los del sistema.
+    // cuatro en fila en escritorio, dos por fila en tableta y una debajo de otra en celular; nunca tres y una sola, tampoco
+    // si alguien agranda solo el texto (ahí bajan de renglón en vez de encimarse). El logro se lee primero: la cifra va en
+    // verde (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide, que va debajo y en negritas. En
+    // fila, cada texto cabe en tres renglones y «dónde · cuándo» en uno, así las cuatro se leen parejas. Nada se sale de su
+    // columna, y con colores forzados el fondo pintado se quita para no pelear con los del sistema.
     {
       const ctxI = await browser.newContext({ reducedMotion: 'reduce' });
       const pi = await ctxI.newPage();
       for (const inicio of ['/', '/en/']) {
-        for (const width of [320, 375, 430, 760, 768, 1024, 1199, 1200, 1366, 1920]) {
-          const porFila = width >= 1200 ? 4 : width > 760 ? 2 : 1;
+        for (const width of [320, 375, 430, 768, 1024, 1150, 1200, 1366, 1920]) {
+          const porFila = width >= 1200 ? 4 : width >= 768 ? 2 : 1;
           await pi.setViewportSize({ width, height: 900 });
           await pi.goto(base + inicio);
           const { verde, franja, cifras } = await pi.evaluate(() => {
@@ -1157,7 +1158,7 @@ if (BROWSER) {
             const verde = getComputedStyle(sonda).color;
             sonda.remove();
             const sec = document.getElementById('impacto'), fondo = getComputedStyle(sec), raiz = getComputedStyle(document.documentElement);
-            const franja = { pinta: fondo.borderImageSource.startsWith('linear-gradient') && fondo.borderImageOutset.includes(`${innerWidth}px`), papel: fondo.getPropertyValue('--paper').trim() === raiz.getPropertyValue('--surface').trim(), doble: getComputedStyle(sec.nextElementSibling).borderTopWidth !== '0px' };
+            const franja = { papel: fondo.getPropertyValue('--paper').trim() === raiz.getPropertyValue('--surface').trim(), doble: getComputedStyle(sec.nextElementSibling).borderTopWidth !== '0px' };
             const renglonesDe = (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
             return { verde, franja, cifras: [...document.querySelectorAll('.impacto-l>li')].map((li) => {
               const b = li.querySelector('.imp-n b'), que = li.querySelector('.imp-n>span:not(.vh)');
@@ -1173,11 +1174,37 @@ if (BROWSER) {
           });
           const donde = `Franja de cifras de ${inicio} en ${width} px`;
           if (cifras.length < 3) falla(donde, `se esperaban de 3 a 5 cifras y se midieron ${cifras.length}`);
-          if (!franja.pinta || !franja.papel) falla(donde, 'la franja no va de orilla a orilla sobre la superficie clara');
+          // Lo que de verdad se pinta: a 2 px de cada orilla y a media altura, el color es el de la superficie. Se compara con
+          // una muestra de ese color, porque un border-image roto conserva sus valores calculados y no se ve.
+          const alto = await pi.evaluate(() => {
+            const m = document.body.appendChild(document.createElement('i'));
+            m.id = 'muestra'; m.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;z-index:9999;background:var(--surface)';
+            const r = document.getElementById('impacto').getBoundingClientRect();
+            scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2);
+            return innerHeight / 2;
+          });
+          const color = (x, y) => pi.screenshot({ clip: { x, y, width: 4, height: 4 } });
+          const superficie = await color(0, 0);
+          const orillas = [await color(2, alto), await color(width - 6, alto)];
+          if (!franja.papel || orillas.some((o) => !o.equals(superficie))) falla(donde, 'la franja no va de orilla a orilla sobre la superficie clara');
           if (franja.doble) falla(donde, 'la sección de abajo repite la línea con que cierra la franja');
           const enFila = cifras.filter((c) => c.fila === cifras[0].fila).length;
           if (enFila !== porFila) falla(donde, `van ${enFila} cifras por fila y deben ser ${porFila}`);
           for (const c of porFila === 4 ? cifras : []) if (c.como > 3 || c.donde > 1) falla(donde, `«${c.texto}» rompe la fila: su texto ocupa ${c.como} renglones (máximo 3) y su lugar y fecha, ${c.donde} (máximo 1)`);
+          // Solo el texto al doble (WCAG 1.4.4): nada se encima ni se sale, y siguen siendo cuatro, dos o una por fila.
+          if (width >= 768) {
+            const doble = await pi.evaluate(() => {
+              const todos = [document.getElementById('impacto'), ...document.querySelectorAll('#impacto *')].map((e) => [e, parseFloat(getComputedStyle(e).fontSize)]);
+              for (const [e, px] of todos) e.style.fontSize = `${px * 2}px`;
+              const lis = [...document.querySelectorAll('.impacto-l>li')];
+              return {
+                fila: lis.filter((li) => Math.abs(li.getBoundingClientRect().top - lis[0].getBoundingClientRect().top) < 1).length,
+                salen: lis.filter((li) => { const r = document.createRange(); r.selectNodeContents(li); return [...r.getClientRects()].some((x) => x.right > li.getBoundingClientRect().right + 1); }).map((li) => li.querySelector('.imp-n b').textContent),
+              };
+            });
+            if (![1, 2, 4].includes(doble.fila)) falla(donde, `con el texto al doble van ${doble.fila} cifras por fila y queda una sola abajo`);
+            if (doble.salen.length) falla(donde, `con el texto al doble se salen de su columna: ${doble.salen.join(', ')}`);
+          }
           for (const c of cifras) {
             if (c.color !== verde) falla(donde, `«${c.texto}» no va en verde (--pine): ${c.color}`);
             if (c.razon < 3) falla(donde, `«${c.texto}» mide ${c.razon.toFixed(1)} veces lo que su rótulo; debe ser al menos el triple para leerse primero`);
@@ -1190,6 +1217,15 @@ if (BROWSER) {
       }
       await pi.emulateMedia({ forcedColors: 'active' });
       if (await pi.evaluate(() => getComputedStyle(document.getElementById('impacto')).borderImageSource) !== 'none') falla('Franja de cifras con colores forzados', 'el fondo pintado se queda y puede dejar el texto del sistema sin contraste');
+      await pi.emulateMedia({ forcedColors: 'none' });
+      // El caso de Banxico tiene un capítulo con el mismo id: los estilos de la franja no le tocan (30 de diciembre de 2026:
+      // le deshacían sus tres columnas y le pintaban el fondo).
+      await pi.setViewportSize({ width: 1366, height: 900 });
+      for (const caso of ['/portfolio/guias-banxico/', '/en/portfolio/banxico-guidelines/']) {
+        await pi.goto(base + caso);
+        const cap = await pi.evaluate(() => { const s = document.getElementById('impacto'), g = s?.querySelector('.impacto'); return g && { fondo: getComputedStyle(s).borderImageSource, columnas: getComputedStyle(g).gridTemplateColumns.split(' ').length, forma: getComputedStyle(g).display }; });
+        if (!cap || cap.fondo !== 'none' || cap.forma !== 'grid' || cap.columnas !== 3) falla(caso, `el capítulo de impacto toma los estilos de la franja de la portada (${JSON.stringify(cap)})`);
+      }
       await ctxI.close();
       // Con movimiento, las cifras cuentan desde cero al llegar a ellas (Andrés, 28 de diciembre de 2026: la animación del
       // caso, también en la portada). El lector de pantalla tiene el valor final desde el inicio, lo que mide cada cifra no

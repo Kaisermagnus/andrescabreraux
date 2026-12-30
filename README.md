@@ -77,6 +77,7 @@ cierre('Cada nota trae su fuente primaria y la fecha en que la verifiqué.', ['T
 
 - El contexto dice qué encuentras al otro lado, en una frase.
 - El enlace dice a dónde vas: el título de la página destino, o «Todos los…/Todas las…» si es el índice de lo que acabas de ver. Nunca «Ver más» ni «aquí».
+- En escritorio, dos cierres de la portada no van debajo ni llevan línea: el de «¿Qué te trae por aquí?» va bajo su título, en la columna al margen, y el de la franja de cifras, a la derecha del suyo y en un solo renglón (desde 1200 px). El orden de lectura no cambia.
 - En la portada, cada sección termina en su cierre, salvo el Mapa (su tabla es otra vista del mismo contenido) y Contacto (cierra la página con botones).
 
 `npm run verify` revisa esa forma y que todos los cierres de la portada se vean igual en claro, oscuro, escritorio y celular.

@@ -188,17 +188,17 @@ const RUTAS = [
 // se quita. Sin cifras de mentoría en la portada (Andrés, 9 de diciembre de 2026).
 const IMPACTO = [
   { cifra: '20+', lector: ['Más de 20', 'More than 20'],
-    es: { que: 'iniciativas de producto', como: 'Lidero la investigación UX y la usabilidad en app, dashboard, terminal mPOS y checkout.', donde: 'Agregador bancario', cuando: 'Desde 2024' },
-    en: { que: 'product initiatives', como: 'I lead UX research and usability across the app, dashboard, mPOS terminal and checkout.', donde: 'Bank aggregator', cuando: 'Since 2024' } },
+    es: { que: 'iniciativas de producto', como: 'Lidero investigación y usabilidad en app, dashboard, mPOS, checkout y operación interna.', donde: 'Agregador bancario', cuando: 'Desde 2024' },
+    en: { que: 'product initiatives', como: 'I lead research and usability across app, dashboard, mPOS, checkout and internal operations.', donde: 'Bank aggregator', cuando: 'Since 2024' } },
   { cifra: ['50 %', '50%'],
-    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la optimización de prompts: de dos semanas a una, con 94\u00a0% de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
-    en: { que: 'less development time', como: 'I led prompt optimization: from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
+    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la optimización de prompts: el desarrollo pasó de dos semanas a una, con 94\u00a0% de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
+    en: { que: 'less development time', como: 'I led prompt optimization: development went from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
   { cifra: ['+6 %', '+6%'],
-    es: { que: 'en microconversiones', como: 'Guié a cuatro especialistas UX en el rediseño de filtros de las categorías con 80\u00a0% de las ventas.', donde: 'Comercio electrónico', cuando: '2020 – 2022' },
+    es: { que: 'en microconversiones', como: 'Guié a cuatro especialistas UX en el rediseño de filtros en categorías que suman 80\u00a0% de las ventas.', donde: 'Comercio electrónico', cuando: '2020 – 2022' },
     en: { que: 'micro-conversions', como: 'I guided four UX specialists in redesigning filters for the categories behind 80% of sales.', donde: 'E-commerce', cuando: '2020 – 2022' } },
   { cifra: ['+60 %', '+60%'],
     es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión con Design Thinking y pruebas A/B en equipos Scrum.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
-    en: { que: 'more leads', como: 'I optimized conversion funnels with Design Thinking and A/B testing in Scrum teams.', donde: 'Marketing and web', cuando: '2010 – 2019' } },
+    en: { que: 'more leads', como: 'I optimized conversion funnels with Design Thinking and A/B testing in Scrum teams.', donde: 'Digital marketing, web', cuando: '2010 – 2019' } },
 ];
 
 /** Una cifra de la franja: número y qué mide, cómo se logró y dónde (descrito, sin empresa) y cuándo. */
