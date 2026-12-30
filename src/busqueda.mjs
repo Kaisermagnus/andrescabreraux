@@ -2,6 +2,7 @@
 // La búsqueda corre en el navegador (src/js/sitio.js) sobre un JSON con huella en /assets/. Sin JavaScript,
 // el botón «Buscar» lleva a /buscar/, que lista todo el sitio por secciones.
 import { esc } from './components.mjs';
+import { site } from './site.mjs';
 
 /**
  * Búsquedas sugeridas. Las «destacadas» se ofrecen con el campo vacío; todas aparecen mientras se escribe
@@ -35,6 +36,8 @@ export const SUGERIDAS = [
   { t: 'Cómo pienso', alias: ['marco', 'principios', 'fases', 'arbol', 'agentes'] },
   { t: 'Sobre mí', alias: ['about', 'quien soy', 'trayectoria', 'acerca de'] },
   { t: 'Herramientas', alias: ['tools', 'figma', 'software'] },
+  // La franja de cifras de la portada: su título no dice «impacto» ni «resultados», que es como se busca.
+  { t: site.tituloCifras.es, alias: ['impacto', 'resultados', 'logros', 'metricas'] },
   { t: 'Privacidad', alias: ['aviso de privacidad', 'datos personales', 'arco'] },
 ];
 
@@ -75,6 +78,7 @@ export const SUGERIDAS_EN = [
   { t: 'CNBV', alias: ['national banking and securities commission', 'comision nacional bancaria'] },
   { t: 'Personal credit', alias: ['loan', 'loans', 'microloans', 'apr', 'cat', 'calculator', 'credito'] },
   { t: 'Time clock', alias: ['attendance', 'clock in', 'time tracking', 'human resources', 'hr', 'payroll', 'checador'] },
+  { t: site.tituloCifras.en, alias: ['impact', 'results', 'achievements', 'metrics'] },
 ];
 
 export const SINONIMOS_EN = {

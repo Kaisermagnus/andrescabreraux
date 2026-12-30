@@ -510,8 +510,8 @@ compartir.estatico({ html, falla, DIST, SITE: site.url });
 const seo = await import('./verify-seo.mjs');
 seo.estatico({ html, falla, DIST, SITE: site.url });
 
-// Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados · Impacto y
-// resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Las Notas solo existen en español. La
+// Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados · franja
+// de cifras (#impacto) · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Las Notas solo existen en español. La
 // sección Portfolio salió: sus casos en preparación siguen en /portfolio/. «Recomendaciones profesionales» salió el 27 de
 // diciembre de 2026.
 const EMPRESAS = /\b(?:Kubik|Worky|Coppel|Espiralapp|AMCO|Bioma Digital|Estrasol|Grupo Insoft|Inteco|Fairplay|BluePixel|Create for Life|Ganabet)\b/i;
@@ -576,19 +576,25 @@ for (const portada of ['/', '/en/']) {
   const empresaP = textoPlano(proyectos).match(EMPRESAS);
   if (empresaP) falla(portada, `«Proyectos destacados» nombra dónde trabajé («${empresaP[0]}»): el lugar se describe`);
 
-  // Impacto y resultados: tira de cifras del sistema Comprobante (de 3 a 5, sin relleno), cada una con qué mide, cómo se
-  // logró y dónde; el lugar se describe (las empresas viven en el CV) y cada cifra está en el CV, su fuente.
+  // Franja de cifras (#impacto): tira de cifras del sistema Comprobante (de 3 a 5, sin relleno), cada una con qué mide, cómo
+  // se logró y dónde; el lugar se describe (las empresas viven en el CV) y cada cifra está en el CV, su fuente. Que sean
+  // reales se da por hecho y no se dice (Andrés, 30 de diciembre de 2026: «obvio tengo que poner datos reales»).
   const impacto = seccion('impacto');
   const cifras = [...impacto.matchAll(/<li><p class="imp-n">([\s\S]*?)<\/p><p class="imp-como">([^<]+)<\/p><p class="imp-donde">([^<]+ · [^<]+)<\/p><\/li>/g)];
-  if (cifras.length < 3 || cifras.length > 5) falla(portada, `«Impacto y resultados» debe tener de 3 a 5 cifras, cada una con qué mide, cómo y dónde (tiene ${cifras.length})`);
+  if (cifras.length < 3 || cifras.length > 5) falla(portada, `la franja de cifras debe tener de 3 a 5, cada una con qué mide, cómo y dónde (tiene ${cifras.length})`);
   const cv = textoPlano(html.get('/cv/') ?? '').replace(/[\u00a0\u202f]/g, ' ');
   for (const [, n, como] of cifras) {
     const numeros = [...textoPlano(n + ' ' + como).matchAll(/\d+(?:\s?%|\+)?/g)].map((m) => m[0].replace(/\s?%/, ' %')).filter((x) => /%|\+/.test(x));
-    for (const x of numeros) if (!cv.includes(x) && !cv.includes(x.replace(/^\+/, ''))) falla(portada, `la cifra «${x}» de «Impacto y resultados» no está en el CV, su fuente`);
+    for (const x of numeros) if (!cv.includes(x) && !cv.includes(x.replace(/^\+/, ''))) falla(portada, `la cifra «${x}» de la franja no está en el CV, su fuente`);
   }
   const empresaI = textoPlano(impacto).match(EMPRESAS);
-  if (empresaI) falla(portada, `«Impacto y resultados» nombra dónde trabajé («${empresaI[0]}»): el lugar se describe y la empresa vive en el CV`);
-  if (/mentor/i.test(textoPlano(impacto))) falla(portada, '«Impacto y resultados» lleva cifras de mentoría: en la portada no van (Andrés, 9 de diciembre de 2026)');
+  if (empresaI) falla(portada, `la franja de cifras nombra dónde trabajé («${empresaI[0]}»): el lugar se describe y la empresa vive en el CV`);
+  if (/mentor/i.test(textoPlano(impacto))) falla(portada, 'la franja de cifras lleva cifras de mentoría: en la portada no van (Andrés, 9 de diciembre de 2026)');
+  const aclara = textoPlano(impacto).match(/\b(?:real(?:es)?|simulad[oa]s?|comprobad[oa]s?|verificad[oa]s?|simulated|verified|proven)\b/i);
+  if (aclara) falla(portada, `la franja de cifras aclara lo que se da por hecho («${aclara[0]}»)`);
+  // La franja se nombra igual en la portada, el buscador y la declaración de accesibilidad.
+  const tituloCifras = site.tituloCifras[portada === '/' ? 'es' : 'en'];
+  if (!impacto.includes(`id="h-impacto">${tituloCifras}</h2>`)) falla(portada, `la franja de cifras no se titula «${tituloCifras}» (site.tituloCifras)`);
 
   // Las recomendaciones de la portada van solo en el hero (Andrés, 27 de diciembre de 2026: «me comentaron que con el hero,
   // basta»). La sección «Recomendaciones profesionales» salió; las 18 completas viven en Sobre mí.
@@ -957,6 +963,14 @@ if (BROWSER) {
             if (s.posicionCab === 'sticky') falla(donde, 'el título de #rutas se queda fijo en escritorio y taparía el cierre de su columna');
             continue;
           }
+          // Otra excepción (Andrés, 30 de diciembre de 2026): la franja de cifras lleva el título arriba, no al margen. Fijo
+          // las taparía, y no hace falta: la franja cabe entera bajo el encabezado.
+          if (v.fija === 'margen' && s.id === 'impacto') {
+            if (s.posicionCab === 'sticky') falla(donde, 'el título de #impacto se queda fijo en escritorio y taparía las cifras');
+            const libre = await pr.evaluate(() => innerHeight - document.querySelector('.site-head').getBoundingClientRect().height - document.getElementById('impacto').getBoundingClientRect().height);
+            if (libre < 0) falla(donde, `la franja de cifras no cabe en la pantalla (le faltan ${Math.round(-libre)} px) y su título no acompaña`);
+            continue;
+          }
           const m = await pr.evaluate(({ id, sig }) => {
             const sec = document.getElementById(id);
             const cab = document.querySelector('.site-head').getBoundingClientRect().bottom;
@@ -1066,8 +1080,15 @@ if (BROWSER) {
           const rt = titulo.getBoundingClientRect();
           return { bajoTitulo: Math.round(rx.top - rt.bottom), izq: Math.round(rx.left - rt.left) };
         })() : null;
+        // En escritorio, el de la franja de cifras va a la derecha del título, en su renglón y sin línea (referencia de
+        // Andrés, 30 de diciembre de 2026).
+        const cifras = c.closest('#impacto')?.querySelector('.impacto-l').getBoundingClientRect();
+        const arriba = cifras && rc.bottom <= cifras.top ? (() => {
+          const base = (e) => { const s = e.appendChild(document.createElement('i')); s.style.cssText = 'display:inline-block;width:0;height:0'; const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
+          return { baja: base(ctx) - base(c.closest('#impacto').querySelector('.sec-label')), derecha: Math.round(cifras.right - rc.right), enUno: ra.top < rx.bottom - 1 && rc.height < 32 };
+        })() : null;
         return {
-          margen,
+          margen, arriba,
           texto: a.textContent.trim(),
           estilo: [cc.fontSize, cc.color, cc.fontWeight, ca.fontSize, ca.fontWeight, ca.color, ca.textDecorationLine].join(' | '),
           flecha: flecha.includes('→'),
@@ -1081,7 +1102,10 @@ if (BROWSER) {
       if (cierres.length < 5) falla(donde, `se esperaban 5 cierres de bloque y hay ${cierres.length}`);
       const estilos = new Set(cierres.map((c) => c.estilo));
       if (estilos.size > 1) falla(donde, `no todos se ven igual: ${[...estilos].join(' ≠ ')}`);
-      const conLinea = cierres.filter((c) => !c.margen);
+      const deCifras = cierres.find((c) => c.arriba);
+      if (combo.viewport.width >= 1200 && !deCifras) falla(donde, 'en escritorio, el cierre de la franja de cifras debe ir a la derecha de su título');
+      if (deCifras && (!deCifras.arriba.enUno || Math.abs(deCifras.arriba.baja) > 1 || deCifras.arriba.derecha !== 0)) falla(donde, `el cierre «${deCifras.texto}» no va en el renglón del título, al ras de la derecha (${JSON.stringify(deCifras.arriba)})`);
+      const conLinea = cierres.filter((c) => !c.margen && !c.arriba);
       const aires = new Set(conLinea.map((c) => c.aire));
       if (aires.size > 1 || aires.has(null)) falla(donde, `la distancia entre la línea y el texto cambia (${conLinea.map((c) => `${c.texto}: ${c.aire ?? 'sin línea'}`).join(', ')})`);
       const deRutas = cierres.find((c) => c.margen);
@@ -1090,8 +1114,8 @@ if (BROWSER) {
       if (deRutas && deRutas.margen.izq !== 0) falla(donde, `el cierre «${deRutas.texto}» no arranca en el borde izquierdo del título (${deRutas.margen.izq} px)`);
       for (const c of cierres) {
         if (!c.flecha) falla(donde, `«${c.texto}» no lleva su flecha`);
-        if (c.izq !== 0) falla(donde, `«${c.texto}» no arranca en el borde izquierdo de su contexto (${c.izq} px)`);
-        if (!c.enLinea) falla(donde, `«${c.texto}» no va debajo de su contexto`);
+        if (c.izq !== 0 && !c.arriba) falla(donde, `«${c.texto}» no arranca en el borde izquierdo de su contexto (${c.izq} px)`);
+        if (!c.enLinea && !c.arriba) falla(donde, `«${c.texto}» no va debajo de su contexto`);
         if (c.alto < 24) falla(donde, `«${c.texto}» mide ${c.alto} px de alto; el mínimo es 24 (WCAG 2.5.8)`);
       }
       await ctxC.close();
@@ -1114,46 +1138,58 @@ if (BROWSER) {
       }
       await ctxA.close();
     }
-    // Impacto y resultados (boceto de Andrés, 28 de diciembre de 2026): el logro se lee primero. La cifra va en verde
-    // (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide; lo que mide va en negritas. En cada ancho,
-    // las cuatro se acomodan igual: al lado donde la columna da para la más larga (AL_LADO) y debajo en los demás; nada se
-    // sale de su columna.
+    // Franja de cifras (referencia de Andrés, 30 de diciembre de 2026): de orilla a orilla sobre la superficie clara, con las
+    // cuatro en fila desde 1200 px, dos por fila en tableta y una debajo de otra en celular. El logro se lee primero: la
+    // cifra va en verde (--pine), en un solo renglón y al menos al triple del tamaño de lo que mide, que va debajo y en
+    // negritas. En fila, cada texto cabe en tres renglones y «dónde · cuándo» en uno, así las cuatro se leen parejas. Nada
+    // se sale de su columna, y con colores forzados el fondo pintado se quita para no pelear con los del sistema.
     {
       const ctxI = await browser.newContext({ reducedMotion: 'reduce' });
       const pi = await ctxI.newPage();
-      const AL_LADO = new Set([700, 1199, 1280, 1366, 1920]);
       for (const inicio of ['/', '/en/']) {
-        for (const width of [320, 375, 430, 700, 768, 1024, 1199, 1280, 1366, 1920]) {
+        for (const width of [320, 375, 430, 760, 768, 1024, 1199, 1200, 1366, 1920]) {
+          const porFila = width >= 1200 ? 4 : width > 760 ? 2 : 1;
           await pi.setViewportSize({ width, height: 900 });
           await pi.goto(base + inicio);
-          const { verde, cifras } = await pi.evaluate(() => {
+          const { verde, franja, cifras } = await pi.evaluate(() => {
             const sonda = document.body.appendChild(document.createElement('i'));
             sonda.style.color = 'var(--pine)';
             const verde = getComputedStyle(sonda).color;
             sonda.remove();
-            return { verde, cifras: [...document.querySelectorAll('.impacto-l>li')].map((li) => {
+            const sec = document.getElementById('impacto'), fondo = getComputedStyle(sec), raiz = getComputedStyle(document.documentElement);
+            const franja = { pinta: fondo.borderImageSource.startsWith('linear-gradient') && fondo.borderImageOutset.includes(`${innerWidth}px`), papel: fondo.getPropertyValue('--paper').trim() === raiz.getPropertyValue('--surface').trim(), doble: getComputedStyle(sec.nextElementSibling).borderTopWidth !== '0px' };
+            const renglonesDe = (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+            return { verde, franja, cifras: [...document.querySelectorAll('.impacto-l>li')].map((li) => {
               const b = li.querySelector('.imp-n b'), que = li.querySelector('.imp-n>span:not(.vh)');
               const cb = getComputedStyle(b), cq = getComputedStyle(que), rq = que.getBoundingClientRect(), rb = b.getBoundingClientRect();
               const r = document.createRange(); r.selectNodeContents(b);
               return {
                 texto: b.textContent, color: cb.color, razon: parseFloat(cb.fontSize) / parseFloat(cq.fontSize), peso: Number(cq.fontWeight),
-                renglones: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, alLado: rq.left >= rb.left + r.getBoundingClientRect().width,
+                renglones: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, debajo: rq.top >= rb.bottom - 1,
+                fila: Math.round(li.getBoundingClientRect().top), como: renglonesDe(li.querySelector('.imp-como')), donde: renglonesDe(li.querySelector('.imp-donde')),
                 unRenglon: rq.height < parseFloat(cq.fontSize) * 2, sale: li.scrollWidth > li.clientWidth + 1 || r.getBoundingClientRect().right > li.getBoundingClientRect().right + 1,
               };
             }) };
           });
-          const donde = `Impacto y resultados de ${inicio} en ${width} px`;
+          const donde = `Franja de cifras de ${inicio} en ${width} px`;
           if (cifras.length < 3) falla(donde, `se esperaban de 3 a 5 cifras y se midieron ${cifras.length}`);
-          if (cifras.some((c) => c.alLado !== AL_LADO.has(width))) falla(donde, `las cifras deben llevar lo que miden ${AL_LADO.has(width) ? 'al lado' : 'debajo'} (${cifras.map((c) => `${c.texto}: ${c.alLado ? 'al lado' : 'debajo'}`).join(', ')})`);
+          if (!franja.pinta || !franja.papel) falla(donde, 'la franja no va de orilla a orilla sobre la superficie clara');
+          if (franja.doble) falla(donde, 'la sección de abajo repite la línea con que cierra la franja');
+          const enFila = cifras.filter((c) => c.fila === cifras[0].fila).length;
+          if (enFila !== porFila) falla(donde, `van ${enFila} cifras por fila y deben ser ${porFila}`);
+          for (const c of porFila === 4 ? cifras : []) if (c.como > 3 || c.donde > 1) falla(donde, `«${c.texto}» rompe la fila: su texto ocupa ${c.como} renglones (máximo 3) y su lugar y fecha, ${c.donde} (máximo 1)`);
           for (const c of cifras) {
             if (c.color !== verde) falla(donde, `«${c.texto}» no va en verde (--pine): ${c.color}`);
             if (c.razon < 3) falla(donde, `«${c.texto}» mide ${c.razon.toFixed(1)} veces lo que su rótulo; debe ser al menos el triple para leerse primero`);
             if (c.peso < 700) falla(donde, `lo que mide «${c.texto}» va a peso ${c.peso}, no en negritas`);
+            if (!c.debajo) falla(donde, `lo que mide «${c.texto}» no va debajo de la cifra`);
             if (c.renglones !== 1 || !c.unRenglon) falla(donde, `«${c.texto}» o lo que mide se parte en dos renglones`);
             if (c.sale) falla(donde, `«${c.texto}» se sale de su columna`);
           }
         }
       }
+      await pi.emulateMedia({ forcedColors: 'active' });
+      if (await pi.evaluate(() => getComputedStyle(document.getElementById('impacto')).borderImageSource) !== 'none') falla('Franja de cifras con colores forzados', 'el fondo pintado se queda y puede dejar el texto del sistema sin contraste');
       await ctxI.close();
       // Con movimiento, las cifras cuentan desde cero al llegar a ellas (Andrés, 28 de diciembre de 2026: la animación del
       // caso, también en la portada). El lector de pantalla tiene el valor final desde el inicio, lo que mide cada cifra no
@@ -1163,7 +1199,7 @@ if (BROWSER) {
           const ctxN = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
           const pn = await ctxN.newPage();
           await pn.goto(base + inicio);
-          const donde = `Impacto y resultados de ${inicio} en ${viewport.width} px, con movimiento`;
+          const donde = `Franja de cifras de ${inicio} en ${viewport.width} px, con movimiento`;
           // Más de lo que dura el conteo: si contaran sin que nadie llegue a ellas, aquí ya no estarían en cero.
           await pn.waitForTimeout(1000);
           const copiar = () => pn.evaluate(() => { const s = getSelection(); s.selectAllChildren(document.querySelector('.impacto-l')); const t = s.toString().replace(/\s+/g, ''); s.removeAllRanges(); return t; });
@@ -1290,7 +1326,7 @@ if (BROWSER) {
     await quieto.goto(base + '/');
     await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
-    if (await quieto.locator('[data-conteo]').count()) falla('Reducir movimiento', 'las cifras de la portada («Trayectoria en resumen» o «Impacto y resultados») cuentan');
+    if (await quieto.locator('[data-conteo]').count()) falla('Reducir movimiento', 'las cifras de la portada («Trayectoria en resumen» o la franja) cuentan');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];

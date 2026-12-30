@@ -166,8 +166,8 @@ const RUTAS = [
     ir: { href: '/trabajemos/#mentoria', es: 'Solicitar una mentoría', en: 'Request mentoring' } },
 ];
 // Orden de la portada (Andrés, 20 de diciembre de 2026): Hero · ¿Qué te trae por aquí? · Proyectos destacados ·
-// Impacto y resultados · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Primero la evidencia (qué
-// hice y qué logré) y después el cómo. Proyectos destacados e Impacto y resultados son secciones nuevas; la de Portfolio
+// franja de cifras (#impacto) · Lo que hago · Mapa del ecosistema · Cómo pienso · Notas · Contacto. Primero la evidencia (qué
+// hice y qué logré) y después el cómo. Proyectos destacados y las cifras son secciones nuevas; la de Portfolio
 // salió (sus casos en preparación siguen en /portfolio/). Las voces de terceros van solo en el hero: «Recomendaciones
 // profesionales», entre Cómo pienso y Notas, salió el 27 de diciembre de 2026 a pedido de Andrés.
 
@@ -177,29 +177,31 @@ const RUTAS = [
 // Los que no tienen página («En preparación») no son destacados.
 // (DESTACADOS se define arriba de RUTAS: el tablero de Contratación cuenta sus casos.)
 
-// «Impacto y resultados»: cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
-// confidencialidad (el del checador va sin cifras). Reglas del sistema Comprobante para una tira de cifras: de tres a
-// cinco, sin redondear hacia arriba y cada una rastreable a su fuente; aquí la fuente es la Experiencia del CV (verify
-// revisa que cada cifra esté ahí) y la redacción es la del boceto de Andrés del 28 de diciembre de 2026. El lugar se
-// describe, sin nombre de empresa: las empresas viven en el CV, el Resume y Sobre mí. Los resultados se lograron con
-// equipos: el verbo dice qué parte fue mía (lidero, lideré, guié, optimicé). Sin cifras de mentoría en la portada
-// (Andrés, 9 de diciembre de 2026).
+// Franja de cifras (#impacto; Andrés, 30 de diciembre de 2026: una franja de orilla a orilla, con los datos en fila, que
+// rompa la monotonía de la portada). Cifras de trabajos reales, nunca de los casos simulados ni de un caso bajo acuerdo de
+// confidencialidad (el del checador va sin cifras), y no se aclara: «obvio tengo que poner datos reales». Reglas del
+// sistema Comprobante para una tira de cifras: de tres a cinco, sin redondear hacia arriba y cada una rastreable a su
+// fuente; aquí la fuente es la Experiencia del CV (verify revisa que cada cifra esté ahí). En fila, cada columna da para
+// tres renglones: los textos son los que aprobó Andrés el 28 de diciembre, recortados a la medida de su referencia. El
+// lugar se describe, sin nombre de empresa: las empresas viven en el CV, el Resume y Sobre mí. Los resultados se lograron
+// con equipos y ya no hay una bajada que lo diga: el verbo dice qué parte fue mía (lidero, lideré, guié, optimicé) y no
+// se quita. Sin cifras de mentoría en la portada (Andrés, 9 de diciembre de 2026).
 const IMPACTO = [
   { cifra: '20+', lector: ['Más de 20', 'More than 20'],
-    es: { que: 'iniciativas de producto', como: 'Lidero la investigación UX y la estrategia de usabilidad en aplicaciones financieras, terminales mPOS, checkout y herramientas de operación interna.', donde: 'Agregador bancario', cuando: 'Desde 2024' },
-    en: { que: 'product initiatives', como: 'I lead UX research and usability strategy across financial apps, mPOS terminals, checkout and internal operations tools.', donde: 'Bank aggregator', cuando: 'Since 2024' } },
+    es: { que: 'iniciativas de producto', como: 'Lidero la investigación UX y la usabilidad en app, dashboard, terminal mPOS y checkout.', donde: 'Agregador bancario', cuando: 'Desde 2024' },
+    en: { que: 'product initiatives', como: 'I lead UX research and usability across the app, dashboard, mPOS terminal and checkout.', donde: 'Bank aggregator', cuando: 'Since 2024' } },
   { cifra: ['50 %', '50%'],
-    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la optimización de prompts en aplicaciones educativas con IA. El desarrollo pasó de dos semanas a una, con un 94\u00a0% de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
-    en: { que: 'less development time', como: 'I led prompt optimization for AI-powered education apps. Development went from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
+    es: { que: 'menos tiempo de desarrollo', como: 'Lideré la optimización de prompts: de dos semanas a una, con 94\u00a0% de satisfacción.', donde: 'Educación con IA', cuando: '2023 – 2024' },
+    en: { que: 'less development time', como: 'I led prompt optimization: from two weeks to one, with 94% user satisfaction.', donde: 'AI in education', cuando: '2023 – 2024' } },
   { cifra: ['+6 %', '+6%'],
-    es: { que: 'en microconversiones', como: 'Guié a cuatro especialistas UX en el rediseño de filtros para las categorías que concentraban el 80\u00a0% de las ventas.', donde: 'Comercio electrónico', cuando: '2020 – 2022' },
-    en: { que: 'micro-conversions', como: 'I guided four UX specialists in redesigning filters for the categories that accounted for 80% of sales.', donde: 'E-commerce', cuando: '2020 – 2022' } },
+    es: { que: 'en microconversiones', como: 'Guié a cuatro especialistas UX en el rediseño de filtros de las categorías con 80\u00a0% de las ventas.', donde: 'Comercio electrónico', cuando: '2020 – 2022' },
+    en: { que: 'micro-conversions', como: 'I guided four UX specialists in redesigning filters for the categories behind 80% of sales.', donde: 'E-commerce', cuando: '2020 – 2022' } },
   { cifra: ['+60 %', '+60%'],
-    es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión mediante Design Thinking y pruebas A/B en colaboración con equipos multidisciplinarios.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
-    en: { que: 'more leads', como: 'I optimized conversion funnels through Design Thinking and A/B testing, working with multidisciplinary teams.', donde: 'Digital marketing and web', cuando: '2010 – 2019' } },
+    es: { que: 'en generación de prospectos', como: 'Optimicé embudos de conversión con Design Thinking y pruebas A/B en equipos Scrum.', donde: 'Marketing digital y web', cuando: '2010 – 2019' },
+    en: { que: 'more leads', como: 'I optimized conversion funnels with Design Thinking and A/B testing in Scrum teams.', donde: 'Marketing and web', cuando: '2010 – 2019' } },
 ];
 
-/** Una cifra de «Impacto y resultados»: número y qué mide, cómo se logró y dónde (descrito, sin empresa) y cuándo. */
+/** Una cifra de la franja: número y qué mide, cómo se logró y dónde (descrito, sin empresa) y cuándo. */
 function impacto(i, x) {
   const t = (es, en) => (i === 'en' ? en : es);
   const { que, como, donde, cuando } = x[i];
@@ -420,7 +422,7 @@ const cuerpo = (i) => {
 </section>
 
 <section aria-labelledby="h-impacto" class="sec" id="impacto">
-  <hgroup class="sec-cab"><h2 class="sec-label" id="h-impacto">${t('Impacto y resultados', 'Impact and results')}</h2><p class="sec-bajada">${t('Algunos resultados que he conseguido junto a los equipos con los que he trabajado.', 'Some of the results I’ve achieved with the teams I’ve worked with.')}</p></hgroup>
+  <hgroup class="sec-cab"><h2 class="sec-label" id="h-impacto">${site.tituloCifras[i]}</h2></hgroup>
   <div>
     <ul class="impacto-l" role="list">
       ${IMPACTO.map((x) => impacto(i, x)).join('\n      ')}
