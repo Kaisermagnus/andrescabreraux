@@ -34,7 +34,7 @@ export const site = {
   googleVerificacion: '',
   // Fecha de la declaración de accesibilidad: cambia solo cuando cambia la declaración. La fecha de cada página (pie,
   // mapa del sitio y datos estructurados) ya no vive aquí: sale de src/fechas.json (src/fechas.mjs).
-  accesibilidadActualizado: '2026-12-29',
+  accesibilidadActualizado: '2026-12-30',
   // Fecha del CV y el Resume: cambia solo cuando cambia su contenido (no mueve la del aviso de privacidad).
   cvActualizado: '2026-12-13',
   // Fecha del aviso de privacidad: cambia solo cuando cambia el aviso (el aviso promete publicar cada cambio con su fecha).
@@ -44,6 +44,9 @@ export const site = {
   // CV, el Resume, Sobre mí y Preguntas rápidas: si cambia una cifra, cambia aquí y verify revisa que todas las páginas
   // digan lo mismo. `mas` pone el «+» y el «más de» del total.
   anios: { total: 17, mas: true, ux: 7, growth: 10, fin: 4 },
+  // Título de la franja de cifras de la portada (#impacto): lo usan la portada, el buscador y la declaración de
+  // accesibilidad. No dice que las cifras sean reales ni comprobadas: eso se da por hecho (Andrés, 30 de diciembre de 2026).
+  tituloCifras: { es: 'Mi trabajo en cifras', en: 'My work in numbers' },
 };
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
