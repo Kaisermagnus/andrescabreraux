@@ -398,10 +398,11 @@ main:focus{outline:none}
 .hero-ico{flex:none;width:18px;height:18px;fill:none;stroke:var(--slate);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .titular{margin:0 0 var(--s-6)}
 .hero .titular h1{margin:0;font-size:clamp(34px,4vw,56px);line-height:1.12}
-/* En inglés el renglón más largo no cabe a 56 px junto a la tarjeta más ancha (30 de diciembre de 2026): 2 px menos y sigue en tres */
-[data-sitio="en"] .hero .titular h1{font-size:clamp(34px,4vw,54px)}
-/* Lo mismo en español en una laptop de 1280 px: hasta 2 px menos y el botón no baja un renglón */
-@media (min-width:1250px) and (max-width:1309px){[data-sitio="es"] .hero .titular h1{font-size:50px}}
+/* Junto a la tarjeta más ancha (30 de diciembre de 2026) el renglón más largo ya no cabe con la letra de antes: en inglés
+   baja de 56 a 53 px y en español, en una laptop de 1280 px, de 51 a 49. Así el titular no gana un renglón y el botón no
+   baja. Con 2 % de holgura: cada sistema dibuja la letra un poco más ancha o más angosta (en GitHub Actions, 50 px no cupo). */
+[data-sitio="en"] .hero .titular h1{font-size:clamp(34px,4vw,53px)}
+@media (min-width:1225px) and (max-width:1309px){[data-sitio="es"] .hero .titular h1{font-size:49px}}
 .verbo{display:grid;justify-items:start;color:var(--slate)}
 /* En inglés el sujeto «I» queda fijo y el verbo gira a su lado, en el mismo renglón. */
 .verbo-fila{display:flex;gap:.26em}
