@@ -1658,7 +1658,7 @@
 
   // Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Andrés, 24 de diciembre de 2026: que se vea desde
   // el inicio. Donde cabe en el margen, a un lado de la columna de contenido (pantallas anchas), sale desde que llegas
-  // y nunca tapa nada. Donde no cabe, sale en cuanto empiezas a bajar: al llegar taparía «Ver el CV completo»
+  // y nunca tapa nada. Donde no cabe, sale en cuanto empiezas a bajar: al llegar taparía el pie de «Trayectoria»
   // (1280 × 720), un caso del Portfolio o «Pausar recomendaciones» (360 × 640); ya en movimiento, nada queda tapado
   // quieto. En páginas cortas sale desde el inicio. Aparece y se va sin animación. Solo donde la ventana funciona: en
   // /preguntas/ el panel ya está en la página.
