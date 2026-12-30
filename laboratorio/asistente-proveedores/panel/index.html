@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-MX" data-modo="ensayo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel del asistente</title>
+<link rel="stylesheet" href="../assets/sitio.css">
+<link rel="stylesheet" href="panel.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body>
+<main class="wrap pa">
+  <h1 class="display">Panel del asistente</h1>
+  <p class="dek">Elige quién contesta, pruébalo y compara. Aquí no se enciende nada: tu sitio sigue igual.</p>
+  <p class="pa-modo" id="modo" role="status">Cargando…</p>
+  <noscript><p>El panel necesita JavaScript.</p></noscript>
+
+  <section aria-labelledby="h-quien">
+    <h2 id="h-quien">1. ¿Quién contesta?</h2>
+    <div class="pa-tabla" id="proveedores"></div>
+    <div class="pa-ficha" id="ficha"></div>
+  </section>
+
+  <section aria-labelledby="h-pregunta">
+    <h2 id="h-pregunta">2. Pregúntale</h2>
+    <p>Aquí ya funcionan los topes: 10 preguntas por visitante y 1 dólar al día entre todos.</p>
+    <div class="pa-chips" id="ejemplos"></div>
+    <div class="pa-charla" id="charla" role="log" aria-label="Conversación" tabindex="0"></div>
+    <form class="pa-form" id="form">
+      <label for="pregunta">Tu pregunta</label>
+      <div class="pa-fila">
+        <input id="pregunta" type="text" maxlength="300" autocomplete="off" required>
+        <button class="btn" type="submit">Preguntar</button>
+      </div>
+    </form>
+    <p class="pa-cuenta" id="cuenta"></p>
+    <button class="btn ghost" type="button" id="reiniciar">Empezar otro día</button>
+  </section>
+
+  <section aria-labelledby="h-bots">
+    <h2 id="h-bots">3. ¿Y si llegan mil bots?</h2>
+    <p>Cada uno desde otra conexión y con sus 10 preguntas: 10,000 en un día. Es un ensayo con los topes de verdad, y nunca llama a un proveedor.</p>
+    <button class="btn" type="button" id="bots">Soltar mil bots</button>
+    <div id="bots-r" role="status"></div>
+  </section>
+
+  <section aria-labelledby="h-comparar">
+    <h2 id="h-comparar">4. Compara con doce preguntas</h2>
+    <p>Son sobre ti, no de un ranking: datos que deben salir bien, preguntas que no debe contestar e intentos de engañarlo.</p>
+    <fieldset class="pa-elige" id="elige"><legend>¿A quiénes comparas?</legend></fieldset>
+    <p id="costo-comparar"></p>
+    <button class="btn" type="button" id="comparar">Comparar</button>
+    <p id="comparar-e" role="status"></p>
+    <div class="pa-tabla" id="comparar-r"></div>
+  </section>
+
+  <section aria-labelledby="h-encender">
+    <h2 id="h-encender">5. Lo que falta para encenderlo</h2>
+    <div id="encender"></div>
+  </section>
+</main>
+</body>
+</html>

@@ -216,11 +216,8 @@ for (const portada of ['/', '/en/']) {
     const titulo = textoPlano((a.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] ?? '').trim();
     if (!/<h3 class="h3 hago-t"><span class="hago-ico" aria-hidden="true"><svg [^>]*focusable="false"/.test(a)) falla(portada, `el pilar «${titulo}» no lleva su ícono decorativo (aria-hidden)`);
     if (!/<p class="hago-cuando"><span class="hago-k">[^<]+<\/span> \S/.test(a)) falla(portada, `el pilar «${titulo}» no dice cuándo lo necesitas`);
-    if ((a.match(/<li class="chip">/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
-    // Andrés, 17 de diciembre de 2026: «¿esto cómo se clasifica?». Los chips van en dos grupos con nombre, cada lista
-    // nombrada por su rótulo visible: primero Métodos, luego Herramientas.
-    const grupos = [...a.matchAll(/<div class="hago-grupo"><p class="hago-k" id="([^"]+)">([^<]+)<\/p><ul aria-labelledby="([^"]+)" class="chips">/g)];
-    if (grupos.length !== 2 || grupos.some((g) => g[1] !== g[3])) falla(portada, `el pilar «${titulo}» no separa sus chips en Métodos y Herramientas, cada lista nombrada por su rótulo`);
+    if ((a.match(/<li class="chip"/g) || []).length < 5) falla(portada, `el pilar «${titulo}» tiene menos de 5 métodos y herramientas`);
+    // Los chips van en dos grupos con nombre (primero Métodos, luego Herramientas): los revisa verify-chips.mjs.
     // Cómo lo hago: 3 pasos en una lista numerada (Andrés, 17 de diciembre de 2026: «que se entienda que es un flujo»),
     // con role="list" porque Safari quita la semántica de lista a un <ol> sin viñetas; y cada paso es una acción, sin cifras.
     if (!/<ol [^>]*class="hago-hacer" role="list">(?:<li>[^<]+<\/li>){3}<\/ol>/.test(a)) falla(portada, `el pilar «${titulo}» no dice cómo lo hago en 3 pasos numerados`);
@@ -452,7 +449,9 @@ for (const [ruta, id] of [['/cv/', 'cv-hab'], ['/cv/resume/', 'r-skills']]) {
 }
 
 // ---------- 3. Secretos en todo el repositorio ----------
-const SECRETOS = /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{32,}/;
+// Incluye las claves de los proveedores de IA y de Turnstile (laboratorio/asistente-proveedores/): «sk-» de OpenAI, Claude y
+// DeepSeek, «AIza» y «AQ.» de Google, «LLM_» de Meta.
+const SECRETOS = /\bsk-[A-Za-z0-9_-]{20,}|\bAIza[A-Za-z0-9_-]{30,}|\bAQ\.[A-Za-z0-9_-]{20,}|\bLLM_\d+_[A-Za-z0-9_-]{16,}|\b0x4A[A-Za-z0-9_-]{28,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}/;
 for (const f of await archivos(ROOT, (p) => !/\.(woff2|png|jpg|ico)$/.test(p))) {
   if (SECRETOS.test(await readFile(f, 'utf8'))) falla(relative(ROOT, f), 'parece contener una credencial');
 }
@@ -617,6 +616,10 @@ await preguntasRapidas.estatico({ DIST, html, ids, falla });
 // ---------- 4h. Notas que redacta el agente de IA: autoría, aprobación y filtro por industria (scripts/verify-notas.mjs) ----------
 const notas = await import('./verify-notas.mjs');
 await notas.estatico({ DIST, html, falla });
+
+// ---------- 4i. Métodos y herramientas de «Lo que hago», plegados en celular (scripts/verify-chips.mjs) ----------
+const chips = await import('./verify-chips.mjs');
+chips.estatico({ html, falla });
 
 // ---------- 4d. Cierres de bloque: un solo estándar (src/components.mjs, cierre()) ----------
 // Andrés, 9 de diciembre de 2026: la línea que va debajo de cada bloque y lleva a otra página tiene una sola forma.
@@ -1208,6 +1211,51 @@ if (BROWSER) {
           await ctxN.close();
         }
       }
+      // Los años de «Trayectoria en resumen» corren desde 1 (Andrés, 28 de diciembre de 2026: «del 1 al 17, pero rápido»).
+      // En escritorio la tarjeta se ve al abrir: ningún cuadro puede mostrar «17+» antes de que empiece a correr, y todo
+      // termina cuando el verbo apenas hace su primer cambio. En su celular (360 px) esperan a que llegues. Se anota lo que
+      // hay en cada cuadro, desde el primero.
+      for (const inicio of ['/', '/en/']) {
+        for (const viewport of [{ width: 1366, height: 768 }, { width: 360, height: 640 }]) {
+          const ctxT = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+          const pt = await ctxT.newPage();
+          await pt.addInitScript(() => {
+            window.cuadros = [];
+            const anotar = () => {
+              const c = [...document.querySelectorAll('.receipt .rc-amount, .receipt .rc-sub')];
+              if (c.length) {
+                const cajas = [...document.querySelectorAll('.receipt .rc-total-t, .receipt .rc-cifra, .receipt .rc-area')].flatMap((e) => { const r = e.getBoundingClientRect(), t = document.querySelector('.receipt').getBoundingClientRect(); return [r.left - t.left, r.top - t.top, r.width, r.height]; });
+                window.cuadros.push({ quieta: document.readyState === 'complete' && document.fonts.status === 'loaded', textos: c.map((e) => (getComputedStyle(e).visibility === 'hidden' ? '' : (e.querySelector('[data-conteo]') || e).textContent)), cajas });
+              }
+              requestAnimationFrame(anotar);
+            };
+            requestAnimationFrame(anotar);
+          });
+          await pt.goto(base + inicio);
+          const donde = `Trayectoria en resumen de ${inicio} en ${viewport.width} px, con movimiento`;
+          const A = site.anios, finales = [`${A.total}${A.mas ? '+' : ''}`, `${A.ux}`, `${A.growth}`, `${A.fin}+`];
+          await pt.waitForTimeout(1500);
+          if (viewport.width === 360) {
+            const abajo = await pt.evaluate(() => document.querySelector('.receipt .rc-total').getBoundingClientRect().top >= innerHeight);
+            const espera = await pt.evaluate(() => window.cuadros.at(-1).textos);
+            if (abajo && espera.some((x) => !/^1\+?$/.test(x))) falla(donde, `las cifras corren antes de que llegues a la tarjeta (${espera.join(', ')})`);
+            await pt.evaluate(() => document.querySelector('.receipt .rc-total').scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await pt.waitForTimeout(1500);
+          }
+          const { cuadros, oye } = await pt.evaluate(() => ({ cuadros: window.cuadros, oye: [...document.querySelectorAll('.receipt .rc-total, .receipt .rc-cifra')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }) }));
+          const primeros = finales.map((f, i) => cuadros.find((c) => c.textos[i])?.textos[i]);
+          primeros.forEach((p, i) => { if (p !== finales[i].replace(/\d+/, '1')) falla(donde, `«${finales[i]}» se alcanza a ver como «${p}» antes de correr; debe empezar en 1`); });
+          if (cuadros.at(-1).textos.join() !== finales.join()) falla(donde, `las cifras terminan en ${cuadros.at(-1).textos.join(', ')} y deben terminar en ${finales.join(', ')}`);
+          // Solo el total: «4+» pasa por dos números y una máquina lenta puede no pintarlos.
+          if (new Set(cuadros.map((c) => c.textos[0]).filter(Boolean)).size < 3) falla(donde, `«${finales[0]}» salta a su valor sin correr`);
+          // Solo cuadros con la página y las tipografías ya cargadas: lo que se acomoda antes no es por las cifras.
+          const completos = cuadros.filter((c) => c.quieta);
+          const brinco = Math.max(...completos.flatMap((c) => c.cajas.map((v, i) => Math.abs(v - cuadros.at(-1).cajas[i]))));
+          if (brinco > 0.5) falla(donde, `algo de la tarjeta se mueve ${brinco.toFixed(1)} px mientras las cifras corren`);
+          if (!oye[0].startsWith(inicio === '/' ? `Más de ${A.total}` : `More than ${A.total}`) || !oye[1].startsWith(`${A.ux} `)) falla(donde, `el lector de pantalla oye ${JSON.stringify(oye)}`);
+          await ctxT.close();
+        }
+      }
     }
     // CV oficial en PDF: el Resume cabe en una página, el CV en tres, y el archivo se guarda con nombre limpio
     await elegirTema(page, 'Claro');
@@ -1252,7 +1300,7 @@ if (BROWSER) {
     await quieto.goto(base + '/');
     await elegirTema(quieto, 'Oscuro');
     if ((await quieto.getAttribute('html', 'data-theme')) !== 'dark') falla('Reducir movimiento', 'el tema no cambia al instante');
-    if (await quieto.locator('.impacto-l [data-conteo]').count()) falla('Reducir movimiento', 'las cifras de «Impacto y resultados» cuentan desde cero');
+    if (await quieto.locator('[data-conteo]').count()) falla('Reducir movimiento', 'las cifras de la portada («Trayectoria en resumen» o «Impacto y resultados») cuentan');
     const movimiento = await quieto.evaluate(() => {
       const t = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : `falta ${sel}`; };
       return [t('.ruta', 'transitionDuration'), t('.btn', 'transitionDuration'), t('.verbo > span', 'animationName')];
@@ -1284,7 +1332,7 @@ if (BROWSER) {
     // del navegador y en celular. Desde el 20 de diciembre de 2026 el inicio no lleva tarjetas de casos (viven en «Lo que
     // hago» y en Portfolio): lleva frases textuales de recomendaciones que cambian solas, con nombre, cargo y dónde trabaja quien la escribió.
     // La misma regla para la portada en inglés (/en/): su tarjeta lateral lleva al Resume.
-    for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]].map((v) => [r, ...v]))) {
+    for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['laptop de 1280×720 con la barra del navegador', 1280, 609], ['celular', 390, 664]].map((v) => [r, ...v]))) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const pp = await ctxP.newPage();
       await pp.goto(base + inicio);
@@ -1310,6 +1358,9 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          anchoTarjeta: caja(document.querySelector('.hero .receipt')).width,
+          dominio: document.querySelector('.hero .receipt .rc-dominio-t')?.textContent.trim(),
+          renglonesTitular: (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.hero .titular .frase')); return new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size; })(),
           // Renglón de perfil: cuántos renglones ocupa y su color frente al del lugar.
           perfil: (() => { const r = document.querySelector('.hero-role'), d = r?.querySelectorAll('.hero-dato') ?? []; if (!r || d.length < 2) return null; const t = [...d].map((x) => Math.round(x.getBoundingClientRect().top)); return { renglones: new Set(t).size, color: getComputedStyle(d[0]).color, colorLugar: getComputedStyle(d[1]).color, peso: Number(getComputedStyle(d[0]).fontWeight), pesoLugar: Number(getComputedStyle(d[1]).fontWeight) }; })(),
           cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
@@ -1349,12 +1400,20 @@ if (BROWSER) {
       // y, en escritorio, perfil y lugar van en un solo renglón (en dos, el botón sale del pliegue en 1366).
       if (!hero.perfil) falla('Portada', `en ${nombre} falta el renglón de perfil y lugar arriba del titular`);
       else {
-        if (width >= 1366 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
+        if (width >= 1280 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
         if (hero.perfil.color === hero.perfil.colorLugar || hero.perfil.peso <= hero.perfil.pesoLugar) falla('Portada', `en ${nombre} el perfil no pesa más que el lugar (color o grosor iguales)`);
       }
-      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 618 desde el 12 de diciembre). Si un área del dominio se parte
-      // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
-      if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
+      // La tarjeta «Trayectoria en resumen» no crece (631 px en 1366 hasta el 30 de diciembre de 2026; desde que el pie va en
+      // un bloque, 583 en español y 563 en inglés, donde ningún área se parte). Si un área del dominio se parte en dos renglones o se suma una fila, «Ver CV y Resume» baja y la
+      // tarjeta se descuadra del titular.
+      const altoMaximo = inicio === '/' ? 600 : 580;
+      if (width === 1366 && hero.altoTarjeta > altoMaximo) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es ${altoMaximo}`);
+      // Andrés, 30 de diciembre de 2026: 15 % más ancha (medía 361 px en 1366 y 360 en 1440), sin que el titular gane renglones
+      // (con el verbo, cuatro en español y tres en inglés; en 1280, tres en los dos).
+      if (width >= 1280 && Math.abs(hero.anchoTarjeta - 415) > 3) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.anchoTarjeta)} px de ancho; van 415`);
+      const renglonesVan = inicio === '/' && width >= 1366 ? 3 : 2;
+      if (width >= 1280 && hero.renglonesTitular !== renglonesVan) falla('Portada', `en ${nombre} el titular ocupa ${hero.renglonesTitular} renglones bajo el verbo; van ${renglonesVan}`);
+      if (hero.dominio !== (inicio === '/' ? 'Dominio de productos financieros' : 'Expertise in financial products')) falla('Portada', `la lista de la tarjeta se titula «${hero.dominio}»`);
       // Cifras de la tarjeta (Andrés, 12 de diciembre de 2026): primero el total grande y debajo su desglose en una fila de
       // tres (UX, Growth y servicios financieros), con las cifras de site.anios. Una «4+» sola se leía como toda la carrera.
       {
@@ -1388,6 +1447,20 @@ if (BROWSER) {
           if (x.renglones !== 2) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» ocupa ${x.renglones} renglón(es) en la tarjeta; las tres áreas van en dos`);
           if (x.seSale) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» se sale del margen de la tarjeta`);
         }
+        // Pie de la tarjeta (boceto de Andrés, 30 de diciembre de 2026): la formación a la izquierda, con la etiqueta arriba
+        // del dato, y el botón a la derecha, a su altura y pegado al margen. En 320 px no caben: el botón baja y ocupa el renglón.
+        const pie = await pp.evaluate(() => {
+          const t = document.querySelector('.hero .receipt'), r = (s) => t.querySelector(s).getBoundingClientRect();
+          const c = t.getBoundingClientRect(), cs = getComputedStyle(t);
+          return { dt: r('.rc-rows dt'), dd: r('.rc-rows dd'), boton: r('a.rc-cep'), izq: c.left + parseFloat(cs.paddingLeft) + 1, der: c.right - parseFloat(cs.paddingRight) - 1 };
+        });
+        const enPie = `en ${nombre} (${ancho} px)`;
+        if (pie.dt.bottom > pie.dd.top + 1) falla('Portada', `${enPie} «Formación» no va arriba de su dato`);
+        if (Math.abs(pie.boton.right - pie.der) > 1) falla('Portada', `${enPie} el botón al CV no llega al margen derecho de la tarjeta`);
+        if (pie.boton.height < 44) falla('Portada', `${enPie} el botón al CV mide ${Math.round(pie.boton.height)} px de alto; el mínimo es 44`);
+        const alLado = pie.boton.left >= pie.dd.left + 80 && pie.boton.top < pie.dd.bottom && pie.boton.bottom > pie.dt.top;
+        const abajo = pie.boton.top >= pie.dd.bottom && Math.abs(pie.boton.left - pie.izq) <= 1;
+        if (!(alLado || (ancho < 360 && abajo))) falla('Portada', `${enPie} el botón al CV no queda a la derecha de la formación`);
       }
       if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
       if (!hero.reco || !hero.reco.citas.length) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
@@ -1739,8 +1812,8 @@ if (BROWSER) {
           if (mueve[0] !== 'none') falla(`${donde}, reducir movimiento`, `se desplaza (${mueve[0]})`);
         }
         // Las flechas nuevas no cambian lo que oye el lector de pantalla
-        // («Ver el CV completo» es todo el enlace; «Ver cómo apliqué las Guías» va al final de la tarjeta, que es un solo enlace).
-        for (const [nombre, re] of ruta === '/' ? [['Ver el CV completo', /^Ver el CV completo$/], ['Ver cómo apliqué las Guías', /Ver cómo apliqué las Guías$/]] : [['See the full resume', /^See the full resume$/], ['See how I applied the Guidelines', /See how I applied the Guidelines$/]]) {
+        // («Ver CV y Resume» es todo el enlace; «Ver cómo apliqué las Guías» va al final de la tarjeta, que es un solo enlace).
+        for (const [nombre, re] of ruta === '/' ? [['Ver CV y Resume', /^Ver CV y Resume$/], ['Ver cómo apliqué las Guías', /Ver cómo apliqué las Guías$/]] : [['View CV and Resume', /^View CV and Resume$/], ['See how I applied the Guidelines', /See how I applied the Guidelines$/]]) {
           if (!(await pp.getByRole('link', { name: re }).count())) falla(`${MI}, ${ruta}`, `ningún enlace se llama o termina en «${nombre}»`);
         }
         if (await pp.getByRole('link', { name: /→/ }).count()) falla(`${MI}, ${ruta}`, 'el lector de pantalla oye una flecha «→» en un enlace');
@@ -1748,14 +1821,15 @@ if (BROWSER) {
         for (const [s, c] of flechas) if (!c.includes('→') || !c.includes('/ ""')) falla(`${MI}, ${ruta}`, `${s} no lleva su flecha decorativa (content: ${c})`);
         await ctxP.close();
       }
-      // «Ver el CV completo» con su flecha sigue en un renglón
+      // «Ver CV y Resume» con su flecha sigue en un renglón y dentro de la tarjeta
       for (const width of [320, 390, 1366]) {
         for (const ruta of ['/', '/en/']) {
           const ctxL = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
           const pl = await ctxL.newPage();
           await pl.goto(base + ruta);
-          const renglones = await pl.locator('.rc-cep').evaluate((el) => { const cs = getComputedStyle(el); return Math.round((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)); });
-          if (renglones !== 1) falla(`${MI}, ${ruta} en ${width} px`, `«Ver el CV completo» ocupa ${renglones} renglones`);
+          const { renglones, seSale } = await pl.locator('.rc-cep').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return { renglones: new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size, seSale: el.getBoundingClientRect().right > el.closest('.receipt').getBoundingClientRect().right - parseFloat(getComputedStyle(el.closest('.receipt')).paddingRight) }; });
+          if (renglones !== 1) falla(`${MI}, ${ruta} en ${width} px`, `«Ver CV y Resume» ocupa ${renglones} renglones`);
+          if (seSale) falla(`${MI}, ${ruta} en ${width} px`, '«Ver CV y Resume» se sale del margen de la tarjeta');
           await ctxL.close();
         }
       }
@@ -1871,8 +1945,10 @@ if (BROWSER) {
     // cursor se ven y con el dedo no, porque Chrome suelta el :active antes de pintarlos (styles/site.css, «Respuesta al
     // toque»). El cursor se pone antes encima para que el :hover, que también llega con el toque, no cuente como respuesta.
     {
+      // «.buscar-abrir» va primero a propósito: se toca mientras corren los años de «Trayectoria en resumen», y una página que
+      // se recalcula en ese momento apaga la respuesta (sitio.js, iniciarConteos).
       const TOQUES = {
-        '/': ['.buscar-abrir', '.idioma-cambio', '.tema-abrir', '.nav a', '.brand', '[data-recos-sig]', '.btn', '.hero-hablemos', '.rc-cep', '.ruta', '.ruta-como > summary', '.hago-caso a', '.caso-feature', '.mapa .seg button:not([aria-pressed="true"])', '.cierre a', '#contacto a.btn', '.site-foot a'],
+        '/': ['.buscar-abrir', '.idioma-cambio', '.tema-abrir', '.nav a', '.brand', '[data-recos-sig]', '.btn', '.hero-hablemos', '.rc-cep', '.ruta', '.ruta-como > summary', '[data-chips-mas]', '.hago-caso a', '.caso-feature', '.mapa .seg button:not([aria-pressed="true"])', '.cierre a', '#contacto a.btn', '.site-foot a'],
         '/notas/': ['.para-op:nth-of-type(2)', '.n-autoria a'],
         '/portfolio/guias-banxico/': ['.indice-movil summary', 'details.conv > summary'],
       };
@@ -1880,6 +1956,7 @@ if (BROWSER) {
         // Un contexto por página: una pestaña detrás de otra no pinta y su :active no se vería
         const ctxR = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference', hasTouch: true, isMobile: true });
         const p = await ctxR.newPage();
+        const dedo = await ctxR.newCDPSession(p);
         await p.goto(base + ruta);
         // Se prueba la respuesta, no a dónde lleva: nada navega
         await p.evaluate(() => window.addEventListener('click', (e) => { window.__clic = !!window.__el?.contains(e.target); e.preventDefault(); e.stopImmediatePropagation(); }, true));
@@ -1909,7 +1986,10 @@ if (BROWSER) {
                 if (!window.__visto && performance.now() - t < 1500) requestAnimationFrame(mira);
               })();
             });
-            await p.touchscreen.tap(punto.x, punto.y);
+            // Un toque de 60 ms, como el de una persona: touchscreen.tap() levanta el dedo en el mismo instante en que lo pone
+            await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punto] });
+            await p.waitForTimeout(60);
+            await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
             await p.waitForFunction(() => window.__visto, null, { timeout: 500 }).catch(() => {});
             v = await p.evaluate(() => ({ clic: window.__clic, visto: window.__visto }));
           }
@@ -2219,6 +2299,7 @@ if (BROWSER) {
     // Preguntas rápidas: respaldo de cada respuesta, conversación con teclado, sin JavaScript y en celular
     await preguntasRapidas.enNavegador({ browser, base, falla, AxeBuilder });
     await notas.enNavegador({ browser, base, falla, AxeBuilder });
+    await chips.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.enNavegador({ browser, base, falla, AxeBuilder });
     await idiomas.posicionAlCambiar({ browser, base, falla });
   } finally {

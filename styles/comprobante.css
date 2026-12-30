@@ -116,12 +116,17 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 /* ---- Portada */
 /* Portada */
 .hero{padding:clamp(44px,7vw,96px) 0 clamp(56px,7vw,92px)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:clamp(32px,5vw,76px);align-items:start}
+/* La tarjeta mide 15 % más que antes (Andrés, 30 de diciembre de 2026): 415 px en vez de 361 con la columna completa. El
+   ancho sale del espacio entre las dos columnas (de 68 a 40 px) y de lo que le sobraba al titular. La izquierda se queda en
+   645 px: con menos de 635, el perfil y el lugar ya no caben en un renglón (en inglés son más largos) y el titular en
+   inglés pasa de tres renglones a cuatro. Entre 921 y 1160 px de ventana la columna es más angosta y el perfil sí ocupa
+   dos renglones; el botón sigue en la primera pantalla. */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.217fr) minmax(345px,.783fr);gap:clamp(32px,4vw,40px);align-items:start}
 .hero-role{font:600 15px/1.4 var(--font-sans);color:var(--slate);margin:0 0 18px}
 .hero h1{margin:0 0 24px}
 .hero .dek{max-width:58ch;margin:0 0 30px}
 .hero-where{margin:24px 0 0}
-@media (max-width:920px){.hero-grid{grid-template-columns:1fr}.receipt{max-width:440px}}
+@media (max-width:920px){.hero-grid{grid-template-columns:1fr}.receipt{max-width:506px}}
 
 /* El comprobante: lo único con sombra en todo el sitio, porque es un papel */
 .receipt{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:22px 22px 18px;box-shadow:var(--shadow-paper)}
@@ -133,19 +138,26 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .rc-amount{margin:8px 0 0;font-family:var(--font-serif);font-weight:500;font-size:clamp(60px,6.2vw,80px);line-height:.95;letter-spacing:-.025em}
 .rc-amount-sub{margin:8px 0 0;color:var(--ink-soft);font-size:15px}
 .rc-cut{position:relative;height:0;border-top:1.5px dashed var(--line-strong);margin:22px -22px 18px}
-.rc-cut::before,.rc-cut::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--paper)}
-.rc-cut::before{left:-12px}.rc-cut::after{right:-12px}
-.rc-rows{margin:0;display:grid;gap:9px}
-.rc-rows div{display:grid;grid-template-columns:122px minmax(0,1fr);gap:12px;font-size:14.5px;line-height:1.4}
+/* Las muescas siguen el borde de la tarjeta (boceto de Andrés, 30 de diciembre de 2026). Solo se dibuja la mitad de
+   adentro: la de afuera se veía como un punto claro sobre la sombra. */
+.rc-cut::before,.rc-cut::after{content:"";position:absolute;top:-11px;box-sizing:border-box;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+.rc-cut::before{left:-12px;clip-path:inset(0 0 0 11px)}.rc-cut::after{right:-12px;clip-path:inset(0 11px 0 0)}
+/* Pie de la tarjeta (Andrés, 30 de diciembre de 2026, con su boceto): a la izquierda la formación, con la etiqueta arriba
+   del dato; a la derecha, el botón al CV. La formación se lleva casi todo el espacio que sobra (999 a 1), así el botón
+   queda pegado al margen derecho. Si no caben juntos (320 px, o letra muy grande), el botón baja y ocupa el renglón; y si
+   ni así cabe, su texto se parte en vez de salirse de la tarjeta. */
+.rc-pie{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3)}
+.rc-rows{flex:999 1 auto;width:min-content;margin:0;display:grid;gap:var(--s-3);font-size:14.5px;line-height:1.4}
 .rc-rows dt{color:var(--ink-mute)}
-.rc-rows dd{margin:0}
-.rc-cep{display:block;margin:20px 0 0;padding:12px 14px;border-radius:var(--r-s);background:var(--slate-soft);color:var(--slate);font-weight:600;font-size:14.5px;text-decoration:underline;text-decoration-color:transparent;text-align:center}
-/* «Ver el CV completo» lleva a otra página: como los demás enlaces que salen de un bloque, lleva su flecha. El subrayado
-   aparece igual con el cursor, con el teclado o al presionar. */
-.rc-cep::after{content:"→";content:"→" / "";display:inline-block;margin-left:6px}
-.rc-cep:is(:focus-visible,:active){text-decoration-color:currentColor}
-.rc-cep:active{background:var(--surface-3)}
-@media (hover:hover){.rc-cep:hover{text-decoration-color:currentColor}}
+.rc-rows dd{margin:0;text-wrap:balance}
+/* Botón con contorno (.btn.ghost), más suave que el del inicio para no competir con «Ver portfolio», que es la acción
+   principal. Lleva a otra página: como los demás enlaces que salen de un bloque, lleva su flecha. El contorno se marca
+   igual con el cursor, con el teclado o al presionar. */
+.rc-cep{flex:1 1 auto;justify-content:center;box-sizing:border-box;max-width:100%;min-height:44px;padding:0 14px;border-color:var(--line-strong);font-size:14.5px;line-height:1.3}
+.rc-cep::after{content:"→";content:"→" / "";display:inline-block}
+.rc-cep:focus-visible{border-color:var(--ink)}
+/* En un celular de 360 px caben lado a lado, con un poco de holgura: hay teléfonos que dibujan la letra más ancha */
+@media (max-width:400px){.rc-pie{column-gap:var(--s-2)}.rc-cep{gap:6px;padding:0 11px;font-size:14px}}
 .rc-note{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-mute)}
 
 /* Lo que hago (Andrés, 11 de diciembre de 2026): un pilar por fila, como «¿Qué te trae por aquí?» y «Cómo pienso».
@@ -181,6 +193,22 @@ html[data-lang="en"] [lang="es"]:not(.always){display:none!important}
 .hago-grupo{margin:16px 0 0}
 .hago-grupo+.hago-grupo{margin-top:12px}
 .hago-grupo .hago-k,.hago-como>.hago-k{margin:0 0 6px;font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute)}
+/* En celular (Andrés, 28 de diciembre de 2026) cada grupo muestra una sola fila, con los chips que él eligió (data-vista,
+   en su orden), y la flecha despliega los demás. Caben los que caben: lo que no entra en la fila se recorta y queda bajo la
+   flecha, así que en una pantalla más ancha se ve uno más. La flecha es la misma de «¿Qué te trae por aquí?» y también va
+   pegada a la derecha; mide 44 × 44 px y se encima en el espacio que la lista le deja, sin sumar alto a la fila. El alto
+   de la fila sale del renglón (1lh, más los 14 px de relleno y borde del chip): con el texto agrandado o más espaciado
+   crece y no corta los chips. Los 30 px quedan para navegadores que no conocen lh. */
+.chips-mas{display:none}
+@media screen and (width <= 560px){
+  .hago-chips{position:relative}
+  .hago-chips .chips{padding-right:24px;font:500 13px/1.2 var(--font-sans)}
+  .hago-chips[data-plegado] .chips{max-height:30px;max-height:calc(1lh + 14px);overflow:hidden;overflow:clip}
+  .hago-chips[data-plegado] .chip:not([data-vista]){display:none}
+  .chip[data-vista="1"]{order:-4}.chip[data-vista="2"]{order:-3}.chip[data-vista="3"]{order:-2}.chip[data-vista="4"]{order:-1}
+  .chips-mas{position:absolute;top:-7px;right:-8px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--slate);cursor:pointer}
+  .chips-mas[aria-expanded="true"] .ruta-flecha{transform:rotate(180deg)}
+}
 .hago .hago-caso{grid-column:1;grid-row:3;align-self:start;margin:4px 0 0;font-size:15px}
 .hago-caso .ev{font-weight:600}
 .hago+.cierre{margin-top:0;border-top:0}

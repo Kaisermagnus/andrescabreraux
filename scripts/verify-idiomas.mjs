@@ -421,7 +421,7 @@ function lectura() {
   let n = 0;
   let fb = 0;
   if (/^(SECTION|ARTICLE)$/.test(el.tagName) && !el.hasAttribute('data-ancla-par')) {
-    const tops = [...el.querySelectorAll('h2,h3,h4,p,li,details,tr,img,figure')].filter((b) => b.getClientRects().length && !flota(b)).map((b) => b.getBoundingClientRect().top + scrollY);
+    const tops = [...el.querySelectorAll('h2,h3,h4,p,li:not(.chip),details,tr,img,figure')].filter((b) => b.getClientRects().length && !flota(b)).map((b) => b.getBoundingClientRect().top + scrollY);
     n = tops.length;
     tops.forEach((t, j) => { if (t <= linea + 1 && (k < 0 || t >= tops[k])) k = j; });
     if (k >= 0) {
@@ -515,7 +515,7 @@ export async function posicionAlCambiar({ browser, base, falla }) {
             const main = document.getElementById('contenido');
             const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
             const flota = (el) => { for (let x = el; x && x !== main; x = x.parentElement) if (/sticky|fixed/.test(getComputedStyle(x).position)) return true; return false; };
-            const tops = [...document.getElementById(id).querySelectorAll('h2,h3,h4,p,li,details,tr,img,figure')].filter((b) => b.getClientRects().length && !flota(b)).map((b) => b.getBoundingClientRect().top + scrollY);
+            const tops = [...document.getElementById(id).querySelectorAll('h2,h3,h4,p,li:not(.chip),details,tr,img,figure')].filter((b) => b.getClientRects().length && !flota(b)).map((b) => b.getBoundingClientRect().top + scrollY);
             const anclas = [...main.querySelectorAll('section[id],article[id],h2[id],h3[id]')].filter((e) => !e.closest('[data-sin-par]') && e.getClientRects().length && !flota(e)).map((e) => e.getBoundingClientRect().top + scrollY);
             const top = document.getElementById(id).getBoundingClientRect().top + scrollY;
             const fin = Math.min(document.documentElement.scrollHeight, ...anclas.filter((t) => t > top + 1));

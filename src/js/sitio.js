@@ -10,6 +10,7 @@
 // 9. «¿Qué te trae por aquí?»: en escritorio, los datos de cada público se ven siempre; en celular empiezan cerrados.
 // 10. Notas: el filtro por industria es CSS y funciona solo; aquí la elección pasa de la lista a la nota por la dirección
 //     (#para=bancos, que el navegador no manda al servidor), sin guardar nada, y dice cuántos resultados quedan.
+// 11. «Lo que hago»: en celular, cada grupo de métodos y herramientas muestra una fila y su flecha despliega los demás.
 // Sin JavaScript el sitio funciona completo: el tema sigue al sistema, el mapa se lee en lista, los botones no aparecen
 // y «Buscar» lleva al mapa del sitio en /buscar/; «Preguntas rápidas», a todas las respuestas en /preguntas/.
 // Sin JavaScript, cambiar de idioma abre la otra página arriba, como cualquier enlace.
@@ -194,7 +195,8 @@
   // Dentro de una sección larga (la lista de casos en celular mide varias pantallas) se afina bloque por bloque: las dos
   // versiones tienen los mismos títulos, párrafos, viñetas y filas en el mismo orden, porque verify-idiomas lo exige
   // (espejo por sección). Se usa el bloque que está en la línea de lectura: el k-ésimo de n, y qué tanto de él se leyó.
-  var BLOQUES = 'h2,h3,h4,p,li,details,tr,img,figure';
+  // Los chips no cuentan: en celular se pliegan, y la página nueva abre con todos los grupos cerrados.
+  var BLOQUES = 'h2,h3,h4,p,li:not(.chip),details,tr,img,figure';
   function bloquesDe(seccion, main) {
     var y = window.scrollY;
     var out = [];
@@ -411,7 +413,7 @@
   // va una y luego llega la otra.
   // - WCAG 2.2.2: se mueven más de 5 segundos, así que llevan botón de pausa. También esperan mientras el cursor está
   //   encima o el foco dentro, fuera de la pantalla y con la pestaña oculta. La primera vuelta llega a los 8 segundos,
-  //   cuando el verbo del titular (menos de 5) ya se detuvo: nunca se mueven dos cosas a la vez.
+  //   cuando el verbo del titular (menos de 5) ya se detuvo: las dos cosas nunca se mueven a la vez.
   // - Con «reducir movimiento» no cambian solas ni aparece el botón de pausa; las flechas sí, y el cambio es al instante.
   // - La que no se ve queda aria-hidden e inert: el lector de pantalla lee solo la que está a la vista, y no se anuncia
   //   cada cambio automático (un anuncio cada 8 segundos interrumpiría lo que la persona esté leyendo).
@@ -431,6 +433,29 @@
     ajustar();
     if (mq && mq.addEventListener) mq.addEventListener('change', ajustar);
     else if (mq && mq.addListener) mq.addListener(ajustar);
+  }
+
+  // «Lo que hago» (Andrés, 28 de diciembre de 2026): en celular cada grupo de chips muestra una fila y la flecha despliega
+  // los demás. Aquí solo se guarda si está plegado; el CSS decide en qué ancho cuenta, así que en escritorio y al imprimir
+  // se ven todos. Sin script no se pliega nada y la flecha no aparece. A #h-hago solo llega quien viene del buscador: ahí
+  // se abren todos, porque la palabra que buscó puede estar en un chip plegado.
+  function iniciarChips(botones) {
+    function plegar(b, si) {
+      if (si) b.parentNode.setAttribute('data-plegado', '');
+      else b.parentNode.removeAttribute('data-plegado');
+      b.setAttribute('aria-expanded', String(!si));
+    }
+    function desdeElBuscador() {
+      if (window.location.hash === '#h-hago') cada(botones, function (b) { plegar(b, false); });
+    }
+    cada(botones, function (b) {
+      plegar(b, true);
+      b.hidden = false;
+      b.addEventListener('click', function () { plegar(b, b.getAttribute('aria-expanded') === 'true'); });
+    });
+    if (!botones.length) return;
+    desdeElBuscador();
+    window.addEventListener('hashchange', desdeElBuscador);
   }
 
   function iniciarRecos(caja) {
@@ -513,8 +538,12 @@
   // Cifras que cuentan hasta su valor al entrar en pantalla, una sola vez.
   // El valor real queda escrito para el lector de pantalla desde el inicio; solo se anima la copia visible.
   // data-fin guarda ese valor: en la portada, site.css lo usa para apartar su ancho y que el texto de al lado no se mueva.
+  // Empieza en cero, o en lo que diga data-contar: los años de experiencia corren desde 1 (Andrés, 28 de diciembre de 2026:
+  // «del 1 al 17, pero rápido»), así la tarjeta nunca dice «0 años».
   // Al terminar vuelve el texto original: si quedaran las dos copias, quien copie la sección pegaría «50 %50 %».
-  function iniciarConteos(cifras) {
+  // En escritorio la tarjeta de la portada se ve al abrir la página, antes de que termine de cargar. Para que no se alcance a
+  // ver «17+» y luego 1, .por-contar (site.css) deja las cifras ocultas, en su lugar, hasta que están listas para contar.
+  function iniciarConteos() {
     if (sinMovimiento() || !('IntersectionObserver' in window)) return;
     var formato = function (n, decimales) {
       return n.toLocaleString(EN ? 'en-US' : 'es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
@@ -522,9 +551,18 @@
     // Escribe la cifra con su avance (de 0 a 1) y lo que la rodea: el signo antes («+6 %») y el resto después.
     var escribir = function (v, avance) {
       var meta = v.getAttribute('data-conteo');
-      v.textContent = v.getAttribute('data-antes') + formato(parseFloat(meta) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
+      var desde = parseFloat(v.getAttribute('data-desde'));
+      v.textContent = v.getAttribute('data-antes') + formato(desde + (parseFloat(meta) - desde) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
     };
     var terminar = function (v) { if (v.parentNode) v.parentNode.textContent = v.getAttribute('data-fin'); };
+    // Mientras tocas la pantalla, la cuenta espera y sigue donde iba. Cada cifra nueva recalcula la página y Chrome apaga
+    // el :active de lo que estás tocando: sin esta pausa, durante el primer segundo ningún botón respondería al dedo.
+    // Si el dedo se desliza para bajar (pointercancel), la cuenta no se detiene.
+    var espera = 0;
+    var esperar = function (ms) { espera = window.performance.now() + ms; };
+    document.addEventListener('touchstart', function () { esperar(600); }, { passive: true });
+    document.addEventListener('touchend', function () { if (espera) esperar(250); }, { passive: true });
+    document.addEventListener('pointercancel', function () { espera = 0; });
     var obs = new IntersectionObserver(function (entradas) {
       cada(entradas, function (e) {
         if (!e.isIntersecting) return;
@@ -532,11 +570,14 @@
         var visible = e.target.querySelector('[data-conteo]');
         if (!visible) return;
         var inicio = null;
+        var previo = null;
         var paso = function (t) {
           if (inicio === null) inicio = t;
+          else if (t < espera) inicio += t - previo;
+          previo = t;
           var x = Math.min(1, (t - inicio) / 900);
           if (x === 1 || sinMovimiento()) { terminar(visible); return; }
-          escribir(visible, 1 - Math.pow(1 - x, 3));
+          if (t >= espera) escribir(visible, 1 - Math.pow(1 - x, 3));
           window.requestAnimationFrame(paso);
         };
         window.requestAnimationFrame(paso);
@@ -546,7 +587,8 @@
     window.addEventListener('beforeprint', function () {
       cada(document.querySelectorAll('[data-conteo]'), terminar);
     });
-    cada(cifras, function (b) {
+    var preparar = function (b) {
+      var desde = parseFloat(b.getAttribute('data-contar')) || 0;
       var texto = b.textContent;
       var m = texto.match(/^(\+?)([\d,]+(?:\.\d+)?)(.*)$/);
       if (!m) return;
@@ -557,6 +599,7 @@
       var visible = document.createElement('span');
       visible.setAttribute('aria-hidden', 'true');
       visible.setAttribute('data-conteo', m[2].replace(/,/g, ''));
+      visible.setAttribute('data-desde', desde);
       visible.setAttribute('data-antes', m[1]);
       visible.setAttribute('data-resto', m[3]);
       visible.setAttribute('data-fin', texto);
@@ -564,8 +607,14 @@
       b.appendChild(lector);
       b.appendChild(visible);
       obs.observe(b);
+    };
+    root.classList.add('por-contar');
+    document.addEventListener('DOMContentLoaded', function () {
+      root.classList.remove('por-contar');
+      cada(document.querySelectorAll('[data-contar]'), preparar);
     });
   }
+  iniciarConteos();
 
   // 5. Buscador con sugerencias. El índice (un JSON con huella que se arma al compilar) se pide la primera vez
   //    que alguien abre el buscador. No le importan acentos ni mayúsculas, y tolera un error de dedo.
@@ -1639,7 +1688,7 @@
 
   // Botón flotante «Preguntas» (src/asistente.mjs, botonPreguntas). Andrés, 24 de diciembre de 2026: que se vea desde
   // el inicio. Donde cabe en el margen, a un lado de la columna de contenido (pantallas anchas), sale desde que llegas
-  // y nunca tapa nada. Donde no cabe, sale en cuanto empiezas a bajar: al llegar taparía «Ver el CV completo»
+  // y nunca tapa nada. Donde no cabe, sale en cuanto empiezas a bajar: al llegar taparía el pie de «Trayectoria»
   // (1280 × 720), un caso del Portfolio o «Pausar recomendaciones» (360 × 640); ya en movimiento, nada queda tapado
   // quieto. En páginas cortas sale desde el inicio. Aparece y se va sin animación. Solo donde la ventana funciona: en
   // /preguntas/ el panel ya está en la página.
@@ -1906,12 +1955,11 @@
     if (mapa) iniciarMapa(mapa);
     var para = document.querySelector('.por-industria');
     if (para) iniciarPara(para);
-    var cifras = document.querySelectorAll('[data-contar]');
-    if (cifras.length) iniciarConteos(cifras);
     var recos = document.querySelector('[data-recos]');
     if (recos) iniciarRecos(recos);
     var datosRutas = document.querySelectorAll('[data-ruta-datos]');
     if (datosRutas.length) iniciarDatosRutas(datosRutas);
+    iniciarChips(document.querySelectorAll('[data-chips-mas]'));
     // Al guardar como PDF, el navegador usa el título de la página como nombre del archivo.
     var hoja = document.querySelector('[data-titulo-pdf]');
     if (hoja) {

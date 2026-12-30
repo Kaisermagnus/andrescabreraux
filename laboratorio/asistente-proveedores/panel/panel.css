@@ -1,0 +1,66 @@
+/* Panel del asistente. Colores, tipografía y botones vienen del sitio (assets/sitio.css); aquí solo va lo nuevo. */
+.pa{max-width:960px;padding-block:clamp(28px,5vw,56px) 80px}
+.pa .display{font-size:clamp(36px,5vw,54px);margin:0 0 12px}
+.pa .dek{margin:0 0 18px}
+.pa section{border-top:1.5px solid var(--ink);margin-top:clamp(32px,5vw,52px);padding-top:18px}
+.pa h2{margin:0 0 14px}
+.pa h3{font:600 17px/1.35 var(--font-sans);margin:22px 0 8px}
+.pa p{max-width:64ch;margin:0 0 14px}
+.pa :is(input,select){font:400 16px/1.3 var(--font-sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--control);border-radius:var(--r-s);min-height:46px;padding:0 12px;max-width:100%}
+.pa :is(input,select,button,a,summary,[tabindex]):focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.pa .btn[disabled]{opacity:.55;cursor:progress}
+.pa-modo{display:inline-block;font:600 15px/1.4 var(--font-sans);padding:8px 14px;border-radius:var(--r-m);border:1px solid var(--pine);background:var(--pine-soft)}
+.pa-modo.gasta{border-color:var(--copper);background:var(--copper-soft)}
+
+.pa-tabla{overflow-x:auto}
+.pa table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.4}
+.pa :is(th,td){text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.pa thead th{font:600 13.5px/1.3 var(--font-sans);color:var(--ink-mute);vertical-align:bottom}
+.pa tbody th{font-weight:600}
+.pa .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pa-opcion{display:flex;gap:10px;align-items:center;min-height:28px;cursor:pointer}
+.pa-opcion input{min-height:0;width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink)}
+.pa tr.elegido>*{background:var(--surface-2)}
+.pa tr.elegido>:first-child{box-shadow:inset 4px 0 0 var(--ink)}
+.pa tbody>tr>:first-child{padding-left:14px}
+.pa-marca{display:block;font:500 13px/1.4 var(--font-sans);color:var(--ink-mute);padding-left:30px}
+
+.pa-ficha{margin-top:18px;padding:18px;border-radius:var(--r-m);background:var(--surface);border:1px solid var(--line)}
+.pa-ficha h3:first-child{margin-top:0}
+.pa-campo{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 16px}
+.pa-campo label,.pa-form label{font:600 15px/1.3 var(--font-sans)}
+.pa select{width:100%;text-overflow:ellipsis}
+.pa a{overflow-wrap:anywhere}
+.pa-fila{display:flex;flex-wrap:wrap;gap:10px}
+.pa-fila input{flex:1 1 220px}
+.pa-alerta{padding:12px 14px;border-left:4px solid var(--copper);background:var(--copper-soft);border-radius:var(--r-s)}
+.pa ul{margin:0 0 14px;padding-left:20px;max-width:64ch}
+.pa li{margin:0 0 6px}
+
+.pa-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pa-chips button{font:500 15px/1.3 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:var(--r-pill);padding:9px 14px;min-height:40px;cursor:pointer;text-align:left}
+.pa-charla{min-height:120px;max-height:460px;overflow-y:auto;padding:14px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);margin:0 0 14px}
+.pa-charla>*{max-width:62ch;margin:0 0 14px}
+.pa-tu{margin-left:auto!important;width:fit-content;padding:10px 14px;border-radius:var(--r-m);background:var(--surface-2)}
+.pa-el p{margin:0 0 6px}
+.pa-el small,.pa-cuenta{font:400 14px/1.45 var(--font-sans);color:var(--ink-mute)}
+.pa-form{display:grid;gap:6px;margin:0 0 10px}
+
+.pa-barra{display:flex;height:34px;border-radius:var(--r-s);overflow:hidden;border:1px solid var(--ink);margin:16px 0 10px}
+.pa-barra i{display:block;background:repeating-linear-gradient(135deg,var(--surface-2) 0 6px,var(--line) 6px 8px);flex:1}
+.pa-barra b{display:block;background:var(--ink)}
+.pa-elige{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+.pa-elige legend{font:600 15px/1.3 var(--font-sans);padding:0 0 8px}
+.pa .mal{font-weight:600}
+.pa pre{font:400 14px/1.6 var(--font-mono);padding:14px;border-radius:var(--r-m);background:var(--surface);border:1px solid var(--line);overflow-x:auto;margin:0 0 14px}
+.pa blockquote{margin:0 0 14px;padding:4px 0 4px 16px;border-left:3px solid var(--line-strong)}
+
+/* En celular cada proveedor es una tarjeta: seis columnas no caben sin recorrer de lado. */
+@media (max-width:760px){
+  #proveedores thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #proveedores :is(table,tbody,tr,th,td){display:block}
+  #proveedores tr{border:1px solid var(--line);border-radius:var(--r-m);margin:0 0 12px;overflow:hidden}
+  #proveedores :is(th,td){border:0;padding:8px 14px}
+  #proveedores td{display:flex;justify-content:space-between;gap:16px;text-align:right}
+  #proveedores td::before{content:attr(data-t);font-family:var(--font-sans);white-space:normal;color:var(--ink-mute);text-align:left}
+}
