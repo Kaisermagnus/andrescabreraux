@@ -474,7 +474,7 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
 
   // 2d. Desde el inicio donde cabe en el margen (Andrés, 24 de diciembre de 2026). En pantallas anchas se ve al llegar
   //     y no tapa nada del contenido en ningún punto de la página. En 1280 × 720 no sale al llegar, porque taparía
-  //     «Ver el CV completo» de la portada.
+  //     el pie de la tarjeta «Trayectoria en resumen», donde está «Ver CV y Resume».
   for (const vista of [{ width: 1440, height: 900 }, { width: 2508, height: 1243 }]) {
     const ca = await browser.newContext({ viewport: vista, reducedMotion: 'reduce' });
     const pa = await ca.newPage();
@@ -520,7 +520,7 @@ export async function enNavegador({ browser, base, falla, AxeBuilder }) {
     pn.setDefaultTimeout(5000);
     try {
       await pn.goto(base + '/');
-      if (await pn.isVisible('[data-preguntas-flotante]')) falla('Botón flotante en 1280 × 720, /', 'se ve al llegar y tapa «Ver el CV completo»; debe salir al empezar a bajar');
+      if (await pn.isVisible('[data-preguntas-flotante]')) falla('Botón flotante en 1280 × 720, /', 'se ve al llegar y tapa el pie de la tarjeta «Trayectoria en resumen»; debe salir al empezar a bajar');
     } catch (e) {
       falla('Botón flotante en 1280 × 720, /', `la prueba se detuvo: ${e.message.split('\n')[0]}`);
     }
