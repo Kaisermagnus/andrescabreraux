@@ -255,6 +255,9 @@ export function layout({ path, title, pestana, description, body, lang, jsonld, 
     ? `<meta property="article:published_time" content="${articulo.datePublished}">\n<meta property="article:modified_time" content="${articulo.dateModified}">\n`
     : '';
   const twitter = `<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">\n${imagen ? `<meta name="twitter:image:alt" content="${alt}">\n` : ''}`;
+  // El orden importa y verify lo revisa: tema.js va antes de <meta name="color-scheme"> (src/js/tema.js explica por qué), y
+  // las precargas antes de tema.js. Con la política de contenido en <meta>, Chrome no adelanta descargas mientras espera un
+  // script: sin las precargas, los estilos se pedirían hasta que tema.js llegara (un viaje de red más antes de ver algo).
   return `<!doctype html>
 <html lang="${lang}" data-sitio="${i}">
 <head>
@@ -262,6 +265,11 @@ export function layout({ path, title, pestana, description, body, lang, jsonld, 
 ${csp ? `<meta http-equiv="Content-Security-Policy" content="${CSP_META}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
+<link rel="preload" href="${assets.css}" as="style">
+<link rel="preload" href="${assets.js}" as="script">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="${assets.tema}"></script>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f2f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1215" media="(prefers-color-scheme: dark)">
@@ -275,8 +283,6 @@ ${perfil}${ogFechas}<meta property="og:title" content="${esc(tituloParaCompartir
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="${lang.startsWith('en') ? 'en_US' : 'es_MX'}">
 ${ogAlterna}${ogImagen}${twitter}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.css}">
 <script src="${assets.js}"></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>

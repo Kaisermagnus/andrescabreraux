@@ -503,6 +503,9 @@ path.sl-e.sl-dashed{stroke-dasharray:5 4}
 /* Convenciones y fuentes */
 details.conv{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);padding:0 18px}
 details.conv summary{cursor:pointer;font-weight:600;padding:16px 0}
+/* Al presionar se marca la tarjeta completa, no un rectángulo encima de ella */
+details.conv:has(>summary:active){background:var(--surface-2)}
+details.conv>summary:active{background:none;box-shadow:none}
 details.conv[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .conv-t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 16px}
 .conv-t td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}

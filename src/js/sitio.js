@@ -1,5 +1,5 @@
-// Único JavaScript del sitio. Se carga como archivo propio (la política de contenido prohíbe scripts en línea).
-// 1. Apariencia: Sistema, Claro u Oscuro. Se aplica antes de pintar para evitar el destello.
+// El JavaScript del sitio. Se carga como archivo propio (la política de contenido prohíbe scripts en línea).
+// 1. Apariencia: Sistema, Claro u Oscuro. La elección guardada la aplica src/js/tema.js, que va antes que todo.
 // 2. Botón de imprimir o guardar como PDF en la página del CV.
 // 3. Mapa del ecosistema: resalta por qué plataformas y módulos pasa cada riel o hilo.
 // 4. Índice «En este caso»: marca la sección que está en pantalla y cierra el índice plegable al elegir una.
@@ -40,7 +40,7 @@
     else root.removeAttribute('data-theme');
   }
 
-  aplicar(leer());
+  aplicar(leer()); // tema.js ya lo hizo; esto cubre el caso de que ese archivo no haya llegado
 
   // Movimiento: con «reducir movimiento» activo en el sistema, todo cambia al instante.
   var mqReducir = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -555,6 +555,14 @@
       v.textContent = v.getAttribute('data-antes') + formato(desde + (parseFloat(meta) - desde) * avance, (meta.split('.')[1] || '').length) + v.getAttribute('data-resto');
     };
     var terminar = function (v) { if (v.parentNode) v.parentNode.textContent = v.getAttribute('data-fin'); };
+    // Mientras tocas la pantalla, la cuenta espera y sigue donde iba. Cada cifra nueva recalcula la página y Chrome apaga
+    // el :active de lo que estás tocando: sin esta pausa, durante el primer segundo ningún botón respondería al dedo.
+    // Si el dedo se desliza para bajar (pointercancel), la cuenta no se detiene.
+    var espera = 0;
+    var esperar = function (ms) { espera = window.performance.now() + ms; };
+    document.addEventListener('touchstart', function () { esperar(600); }, { passive: true });
+    document.addEventListener('touchend', function () { if (espera) esperar(250); }, { passive: true });
+    document.addEventListener('pointercancel', function () { espera = 0; });
     var obs = new IntersectionObserver(function (entradas) {
       cada(entradas, function (e) {
         if (!e.isIntersecting) return;
@@ -562,11 +570,14 @@
         var visible = e.target.querySelector('[data-conteo]');
         if (!visible) return;
         var inicio = null;
+        var previo = null;
         var paso = function (t) {
           if (inicio === null) inicio = t;
+          else if (t < espera) inicio += t - previo;
+          previo = t;
           var x = Math.min(1, (t - inicio) / 900);
           if (x === 1 || sinMovimiento()) { terminar(visible); return; }
-          escribir(visible, 1 - Math.pow(1 - x, 3));
+          if (t >= espera) escribir(visible, 1 - Math.pow(1 - x, 3));
           window.requestAnimationFrame(paso);
         };
         window.requestAnimationFrame(paso);
@@ -1215,6 +1226,17 @@
     try { return window.localStorage.getItem(KEY_ATAJO) !== 'no'; } catch (e) { return true; }
   }
 
+  // «Buscar» y «Preguntas» entran igual: en celular, la ventana sube desde abajo (styles/site.css, «hoja»). La entrada se
+  // marca con data-entra cuando el foco ya está puesto: si el campo recibiera el foco con la ventana todavía fuera de la
+  // pantalla, el teléfono intentaría desplazarse para alcanzarlo. La marca se quita al terminar; si se quedara, girar el
+  // teléfono con la ventana abierta repetiría la entrada.
+  function prepararEntrada(dialogo) {
+    function lista() { dialogo.removeAttribute('data-entra'); }
+    dialogo.addEventListener('animationend', function (e) { if (e.target === dialogo && !e.pseudoElement) lista(); });
+    dialogo.addEventListener('close', lista);
+  }
+  function entrar(dialogo) { dialogo.setAttribute('data-entra', ''); }
+
   function iniciarBusqueda() {
     var abridores = document.querySelectorAll('[data-buscar-abrir]');
     var dialogo = document.querySelector('[data-buscar-dialogo]');
@@ -1229,6 +1251,7 @@
     }
     if (dialogo && dialogo.showModal) {
       enDialogo = iniciarBuscador(dialogo.querySelector('[data-buscador]'), cerrar);
+      prepararEntrada(dialogo);
       dialogo.addEventListener('close', function () {
         if (devolverFoco && abridor && abridor.focus) abridor.focus();
         devolverFoco = true;
@@ -1253,8 +1276,9 @@
       if (!enDialogo) return false;
       abridor = desde || document.activeElement;
       if (!dialogo.open) dialogo.showModal();
-      enDialogo.input.focus();
+      enDialogo.input.focus({ preventScroll: true });
       enDialogo.input.select();
+      entrar(dialogo);
       enDialogo.preparar();
       return true;
     }
@@ -1608,6 +1632,7 @@
       var rd = dialogo.querySelector('[data-preguntas]');
       enDialogo = iniciarPreguntas(rd);
       rd.hidden = false;
+      prepararEntrada(dialogo);
       dialogo.addEventListener('close', function () {
         if (devolver && abridor && abridor.focus) abridor.focus();
         devolver = true;
@@ -1629,9 +1654,14 @@
       }
       abridor = desde;
       dialogo.showModal();
+      entrar(dialogo);
       enDialogo.preparar().then(function () {
         var b = enDialogo.primero();
-        if (b && dialogo.open) b.focus();
+        if (!b || !dialogo.open) return;
+        b.focus({ preventScroll: true });
+        // Con zoom alto la ventana no cabe completa: acerca la opción que tiene el foco moviendo solo la ventana, no la página
+        var falta = b.getBoundingClientRect().bottom - dialogo.getBoundingClientRect().bottom;
+        if (falta > 0) dialogo.scrollTop += falta + 8;
       }, function () {
         dialogo.close();
         window.location.assign(desde.href); // sin banco, la página /preguntas/ tiene todas las respuestas
