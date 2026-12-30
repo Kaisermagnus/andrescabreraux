@@ -1394,7 +1394,7 @@ if (BROWSER) {
     // del navegador y en celular. Desde el 20 de diciembre de 2026 el inicio no lleva tarjetas de casos (viven en «Lo que
     // hago» y en Portfolio): lleva frases textuales de recomendaciones que cambian solas, con nombre, cargo y dónde trabaja quien la escribió.
     // La misma regla para la portada en inglés (/en/): su tarjeta lateral lleva al Resume.
-    for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['celular', 390, 664]].map((v) => [r, ...v]))) {
+    for (const [inicio, nombre, width, height] of ['/', '/en/'].flatMap((r) => [['Mac de 1440×900 con la barra de Chrome', 1440, 780], ['laptop de 1366×768 con la barra del navegador', 1366, 657], ['laptop de 1280×720 con la barra del navegador', 1280, 609], ['celular', 390, 664]].map((v) => [r, ...v]))) {
       const ctxP = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const pp = await ctxP.newPage();
       await pp.goto(base + inicio);
@@ -1420,6 +1420,9 @@ if (BROWSER) {
           contacto: !!document.querySelector('main #contacto'),
           cv: !!document.querySelector('.hero .receipt a[href$="/cv/"], .hero .receipt a[href$="/en/resume/"]'),
           altoTarjeta: caja(document.querySelector('.hero .receipt')).height,
+          anchoTarjeta: caja(document.querySelector('.hero .receipt')).width,
+          dominio: document.querySelector('.hero .receipt .rc-dominio-t')?.textContent.trim(),
+          renglonesTitular: (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.hero .titular .frase')); return new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size; })(),
           // Renglón de perfil: cuántos renglones ocupa y su color frente al del lugar.
           perfil: (() => { const r = document.querySelector('.hero-role'), d = r?.querySelectorAll('.hero-dato') ?? []; if (!r || d.length < 2) return null; const t = [...d].map((x) => Math.round(x.getBoundingClientRect().top)); return { renglones: new Set(t).size, color: getComputedStyle(d[0]).color, colorLugar: getComputedStyle(d[1]).color, peso: Number(getComputedStyle(d[0]).fontWeight), pesoLugar: Number(getComputedStyle(d[1]).fontWeight) }; })(),
           cifras: [...document.querySelectorAll('.hero .receipt .rc-total, .hero .receipt .rc-desglose > li')].map((p) => p.textContent.replace(/\s+/g, ' ').trim()),
@@ -1459,12 +1462,20 @@ if (BROWSER) {
       // y, en escritorio, perfil y lugar van en un solo renglón (en dos, el botón sale del pliegue en 1366).
       if (!hero.perfil) falla('Portada', `en ${nombre} falta el renglón de perfil y lugar arriba del titular`);
       else {
-        if (width >= 1366 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
+        if (width >= 1280 && hero.perfil.renglones !== 1) falla('Portada', `en ${nombre} el perfil y el lugar ocupan ${hero.perfil.renglones} renglones; van en uno`);
         if (hero.perfil.color === hero.perfil.colorLugar || hero.perfil.peso <= hero.perfil.pesoLugar) falla('Portada', `en ${nombre} el perfil no pesa más que el lugar (color o grosor iguales)`);
       }
-      // La tarjeta «Trayectoria en resumen» no crece (8 de diciembre de 2026: 632 px en 1366; 618 desde el 12 de diciembre). Si un área del dominio se parte
-      // en dos renglones o se suma una fila, «Ver el CV completo» baja y la tarjeta se descuadra del titular.
-      if (width === 1366 && hero.altoTarjeta > 640) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es 640`);
+      // La tarjeta «Trayectoria en resumen» no crece (631 px en 1366 hasta el 30 de diciembre de 2026; desde que el pie va en
+      // un bloque, 583 en español y 563 en inglés, donde ningún área se parte). Si un área del dominio se parte en dos renglones o se suma una fila, «Ver CV y Resume» baja y la
+      // tarjeta se descuadra del titular.
+      const altoMaximo = inicio === '/' ? 600 : 580;
+      if (width === 1366 && hero.altoTarjeta > altoMaximo) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.altoTarjeta)} px de alto; el máximo es ${altoMaximo}`);
+      // Andrés, 30 de diciembre de 2026: 15 % más ancha (medía 361 px en 1366 y 360 en 1440), sin que el titular gane renglones
+      // (con el verbo, cuatro en español y tres en inglés; en 1280, tres en los dos).
+      if (width >= 1280 && Math.abs(hero.anchoTarjeta - 415) > 3) falla('Portada', `en ${nombre} la tarjeta «Trayectoria en resumen» mide ${Math.round(hero.anchoTarjeta)} px de ancho; van 415`);
+      const renglonesVan = inicio === '/' && width >= 1366 ? 3 : 2;
+      if (width >= 1280 && hero.renglonesTitular !== renglonesVan) falla('Portada', `en ${nombre} el titular ocupa ${hero.renglonesTitular} renglones bajo el verbo; van ${renglonesVan}`);
+      if (hero.dominio !== (inicio === '/' ? 'Dominio de productos financieros' : 'Expertise in financial products')) falla('Portada', `la lista de la tarjeta se titula «${hero.dominio}»`);
       // Cifras de la tarjeta (Andrés, 12 de diciembre de 2026): primero el total grande y debajo su desglose en una fila de
       // tres (UX, Growth y servicios financieros), con las cifras de site.anios. Una «4+» sola se leía como toda la carrera.
       {
@@ -1498,6 +1509,20 @@ if (BROWSER) {
           if (x.renglones !== 2) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» ocupa ${x.renglones} renglón(es) en la tarjeta; las tres áreas van en dos`);
           if (x.seSale) falla('Portada', `en ${nombre} (${ancho} px) «${x.texto}» se sale del margen de la tarjeta`);
         }
+        // Pie de la tarjeta (boceto de Andrés, 30 de diciembre de 2026): la formación a la izquierda, con la etiqueta arriba
+        // del dato, y el botón a la derecha, a su altura y pegado al margen. En 320 px no caben: el botón baja y ocupa el renglón.
+        const pie = await pp.evaluate(() => {
+          const t = document.querySelector('.hero .receipt'), r = (s) => t.querySelector(s).getBoundingClientRect();
+          const c = t.getBoundingClientRect(), cs = getComputedStyle(t);
+          return { dt: r('.rc-rows dt'), dd: r('.rc-rows dd'), boton: r('a.rc-cep'), izq: c.left + parseFloat(cs.paddingLeft) + 1, der: c.right - parseFloat(cs.paddingRight) - 1 };
+        });
+        const enPie = `en ${nombre} (${ancho} px)`;
+        if (pie.dt.bottom > pie.dd.top + 1) falla('Portada', `${enPie} «Formación» no va arriba de su dato`);
+        if (Math.abs(pie.boton.right - pie.der) > 1) falla('Portada', `${enPie} el botón al CV no llega al margen derecho de la tarjeta`);
+        if (pie.boton.height < 44) falla('Portada', `${enPie} el botón al CV mide ${Math.round(pie.boton.height)} px de alto; el mínimo es 44`);
+        const alLado = pie.boton.left >= pie.dd.left + 80 && pie.boton.top < pie.dd.bottom && pie.boton.bottom > pie.dt.top;
+        const abajo = pie.boton.top >= pie.dd.bottom && Math.abs(pie.boton.left - pie.izq) <= 1;
+        if (!(alLado || (ancho < 360 && abajo))) falla('Portada', `${enPie} el botón al CV no queda a la derecha de la formación`);
       }
       if (hero.estrellas) falla('Portada', 'el inicio volvió a mostrar tarjetas de casos (Andrés, 20 de diciembre de 2026: se ven en «Lo que hago» y en Portfolio)');
       if (!hero.reco || !hero.reco.citas.length) falla('Portada', 'el inicio no tiene la recomendación bajo el titular');
@@ -1849,8 +1874,8 @@ if (BROWSER) {
           if (mueve[0] !== 'none') falla(`${donde}, reducir movimiento`, `se desplaza (${mueve[0]})`);
         }
         // Las flechas nuevas no cambian lo que oye el lector de pantalla
-        // («Ver el CV completo» es todo el enlace; «Ver cómo apliqué las Guías» va al final de la tarjeta, que es un solo enlace).
-        for (const [nombre, re] of ruta === '/' ? [['Ver el CV completo', /^Ver el CV completo$/], ['Ver cómo apliqué las Guías', /Ver cómo apliqué las Guías$/]] : [['See the full resume', /^See the full resume$/], ['See how I applied the Guidelines', /See how I applied the Guidelines$/]]) {
+        // («Ver CV y Resume» es todo el enlace; «Ver cómo apliqué las Guías» va al final de la tarjeta, que es un solo enlace).
+        for (const [nombre, re] of ruta === '/' ? [['Ver CV y Resume', /^Ver CV y Resume$/], ['Ver cómo apliqué las Guías', /Ver cómo apliqué las Guías$/]] : [['View CV and Resume', /^View CV and Resume$/], ['See how I applied the Guidelines', /See how I applied the Guidelines$/]]) {
           if (!(await pp.getByRole('link', { name: re }).count())) falla(`${MI}, ${ruta}`, `ningún enlace se llama o termina en «${nombre}»`);
         }
         if (await pp.getByRole('link', { name: /→/ }).count()) falla(`${MI}, ${ruta}`, 'el lector de pantalla oye una flecha «→» en un enlace');
@@ -1858,14 +1883,15 @@ if (BROWSER) {
         for (const [s, c] of flechas) if (!c.includes('→') || !c.includes('/ ""')) falla(`${MI}, ${ruta}`, `${s} no lleva su flecha decorativa (content: ${c})`);
         await ctxP.close();
       }
-      // «Ver el CV completo» con su flecha sigue en un renglón
+      // «Ver CV y Resume» con su flecha sigue en un renglón y dentro de la tarjeta
       for (const width of [320, 390, 1366]) {
         for (const ruta of ['/', '/en/']) {
           const ctxL = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
           const pl = await ctxL.newPage();
           await pl.goto(base + ruta);
-          const renglones = await pl.locator('.rc-cep').evaluate((el) => { const cs = getComputedStyle(el); return Math.round((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)); });
-          if (renglones !== 1) falla(`${MI}, ${ruta} en ${width} px`, `«Ver el CV completo» ocupa ${renglones} renglones`);
+          const { renglones, seSale } = await pl.locator('.rc-cep').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return { renglones: new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size, seSale: el.getBoundingClientRect().right > el.closest('.receipt').getBoundingClientRect().right - parseFloat(getComputedStyle(el.closest('.receipt')).paddingRight) }; });
+          if (renglones !== 1) falla(`${MI}, ${ruta} en ${width} px`, `«Ver CV y Resume» ocupa ${renglones} renglones`);
+          if (seSale) falla(`${MI}, ${ruta} en ${width} px`, '«Ver CV y Resume» se sale del margen de la tarjeta');
           await ctxL.close();
         }
       }
