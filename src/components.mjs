@@ -27,8 +27,8 @@ export const conf = (id, html) => `<span data-confirmar="${esc(id)}">${html}</sp
  * Desde el 10 de diciembre de 2026, con las palabras de Andrés: lenguaje para todo público («Cobros presenciales», «Cobros
  * en línea»…), lo técnico (tarjeta presente, BIN sponsor, frontend SPEI) se queda en el Portfolio y en el CV.
  * Cada área lleva un ícono de línea en vez de viñeta (Andrés, 8 de diciembre de 2026): decorativo, sin logos de marcas.
- * Cada área cabe en un renglón en 1366×768 salvo la de cuentas CLABE (en ambos idiomas): si otro texto se alarga, la tarjeta
- * pasa de 640 px y «Ver el CV completo» sale del pliegue. Por eso en inglés «checkout, payment links» lleva coma y no «and».
+ * Cada área cabe en un renglón en 1366×768 salvo la de cuentas CLABE en español: si otro texto se alarga, la tarjeta
+ * pasa de su alto máximo (600 px, verify) y «Ver CV y Resume» baja del pliegue. Por eso en inglés «checkout, payment links» lleva coma y no «and».
  * El perfil del CV y el resumen del Resume nombran las cuatro áreas; el cargo real vive en la experiencia.
  * Andrés, 21 de diciembre de 2026: una línea para la apertura de cuenta con KYC (registro, INE, prueba de vida y
  * validación), con las palabras del Mapa del ecosistema, y en cuentas CLABE también las dispersiones masivas.
@@ -46,11 +46,11 @@ export const DOMINIO = [
 const A = site.anios;
 const RC = {
   es: {
-    titulo: 'Trayectoria en resumen', dominio: 'Experiencia en productos financieros', form: 'Formación', formD: 'Ingeniería en Computación', cv: 'Ver el CV completo',
+    titulo: 'Trayectoria en resumen', dominio: 'Dominio de productos financieros', form: 'Formación', formD: 'Ingeniería&nbsp;en Computación', cv: 'Ver CV y Resume',
     totalLector: `${A.mas ? 'Más de ' : ''}${A.total}`, total: 'años en tecnología', desglose: 'Desglose de los años en tecnología', anios: 'años', en: 'en', ux: 'Diseño UX', growth: 'Growth Marketing', fin: 'Servicios financieros', finLector: `Más de ${A.fin}`,
   },
   en: {
-    titulo: 'Career at a glance', dominio: 'Experience in financial products', form: 'Education', formD: 'Computer Engineering', cv: 'See the full resume',
+    titulo: 'Career at a glance', dominio: 'Expertise in financial products', form: 'Education', formD: 'Computer Engineering', cv: 'View CV and Resume',
     totalLector: `${A.mas ? 'More than ' : ''}${A.total}`, total: 'years in tech', desglose: 'Breakdown of the years in tech', anios: 'years', en: 'in', ux: 'UX Design', growth: 'Growth Marketing', fin: 'Financial services', finLector: `More than ${A.fin}`,
   },
 };
@@ -71,7 +71,10 @@ const RC = {
  * productos financieros». Antes era solo un aria-label («Dominio en servicios financieros»); ahora el mismo texto nombra la
  * lista para todos (aria-labelledby).
  * Los 4+ suman el agregador bancario, Coppel y proyectos con clientes financieros en consultoras y agencias (Andrés, 6 de
- * diciembre de 2026). La tarjeta no pasa de 640 px en 1366: cada fila nueva debe caber en un renglón.
+ * diciembre de 2026). La tarjeta no pasa de 600 px en 1366: cada fila nueva debe caber en un renglón.
+ * Andrés, 30 de diciembre de 2026, con su boceto: la tarjeta es 15 % más ancha, el encabezado de la lista dice «Dominio de
+ * productos financieros» (eligió «de», la preposición de los ejemplos de la RAE) y el pie va en un solo bloque: la formación a la izquierda (etiqueta arriba, dato abajo) y a la
+ * derecha un botón con contorno, «Ver CV y Resume», que lleva a lo mismo que «CV y Resume» del menú.
  */
 export function comprobante(i = 'es') {
   const t = RC[i];
@@ -91,10 +94,12 @@ export function comprobante(i = 'es') {
     ${DOMINIO.map(([ico, es, en]) => `<li>${svgIcono(ico, 'rc-ico')}<span>${i === 'en' ? en : es}</span></li>`).join('\n    ')}
   </ul>
   <div aria-hidden="true" class="rc-cut"></div>
-  <dl class="rc-rows">
-    <div><dt>${t.form}</dt><dd>${t.formD}</dd></div>
-  </dl>
-  <a class="rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+  <div class="rc-pie">
+    <dl class="rc-rows">
+      <div><dt>${t.form}</dt><dd>${t.formD}</dd></div>
+    </dl>
+    <a class="btn ghost rc-cep" href="${cv.href}"${cv.es ? ' hreflang="es"' : ''}>${t.cv}${cv.es ? ' <span class="en-es">(in Spanish)</span>' : ''}</a>
+  </div>
 </aside>`;
 }
 
