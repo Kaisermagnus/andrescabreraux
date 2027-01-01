@@ -1,7 +1,7 @@
 {
   "/": {
-    "huella": "864b3fa1e4a9",
-    "fecha": "2026-12-30"
+    "huella": "29d2c9a67f58",
+    "fecha": "2027-01-01"
   },
   "/accesibilidad/": {
     "huella": "b02664cf3dc2",
@@ -56,12 +56,16 @@
     "fecha": "2026-12-27"
   },
   "/notas/": {
-    "huella": "913fcd482cd1",
-    "fecha": "2026-12-27"
+    "huella": "dafe0fae6fa4",
+    "fecha": "2027-01-01"
   },
   "/notas/deposito-el-mismo-dia/": {
     "huella": "7a2b2f89ff16",
     "fecha": "2026-12-27"
+  },
+  "/notas/gasolineras-y-casetas/": {
+    "huella": "0a9c89ee804e",
+    "fecha": "2027-01-01"
   },
   "/notas/nivel-2-bis/": {
     "huella": "d11621779772",

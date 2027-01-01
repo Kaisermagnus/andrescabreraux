@@ -1,0 +1,126 @@
+{
+  "slug": "gasolineras-y-casetas",
+  "titulo": "Gasolineras y casetas: recibir pago digital",
+  "bajada": "Desde enero de 2027, gasolineras y casetas federales concesionadas no pueden pedir un monto mínimo ni un cargo adicional por pago digital. A más tardar el 30 de junio, todas las islas de gasolinera y todas las casetas federales concesionadas deben recibirlo. La meta es que sea la única forma de pago, pero ninguna de las dos normas dice qué día termina la transición.",
+  "descripcion": "A más tardar el 30 de junio de 2027, cada isla de gasolinera y cada caseta federal concesionada debe recibir pagos digitales. Antes, después y qué revisar.",
+  "redactada": "2027-01-01",
+  "verificada": "2027-01-01",
+  "revisada": null,
+  "ilustracion": "mpos",
+  "norma": "Disposiciones para recibir pagos digitales en la venta de gasolinas y diésel, de la Comisión Nacional de Energía, y en el cobro de peaje, de la Secretaría de Infraestructura, Comunicaciones y Transportes",
+  "vigencia": [
+    { "fecha": "2026-12-31", "que": "se publican las dos normas. Entran en vigor el día hábil siguiente: la de gasolinas, el 4 o el 5 de enero de 2027; la de peajes, el 4 o el 6, según qué calendario de días inhábiles cuente. El 4 es la fecha más segura. Al entrar en vigor empiezan los puntos marcados «Desde enero de 2027»." },
+    { "fecha": "2027-06-30", "que": "último día para que todas las islas y casetas reciban pagos digitales. Donde no hay internet, ni siquiera satelital, se puede pedir más tiempo: lo más seguro es hacerlo a más tardar el 4 de marzo." },
+    { "fecha": "2027-12-31", "que": "último día del semestre en que deben abrirse, poco a poco, islas y carriles exclusivos para pago digital. En los demás se puede recibir efectivo durante la transición; las normas no dicen qué día termina ni si ese permiso sigue después de esta fecha." }
+  ],
+  "resumen": {
+    "que": "Primero, todas las islas y casetas deben recibir pago digital; entre julio y diciembre de 2027, algunas empiezan a recibir únicamente ese. El pago digital incluye código QR, NFC (acercar la tarjeta o el celular), tarjeta y transferencia. Una isla es cada espacio con bombas donde se detiene el coche a cargar; una caseta es cada cabina de cobro, no toda la plaza.",
+    "quien": "A quien tiene el permiso para vender gasolinas y diésel al público («Persona Permisionaria») y a quien tiene la concesión federal de una carretera o un puente de cuota («Persona Concesionaria»). Al banco o a la empresa que procesa esos pagos le toca de forma indirecta."
+  },
+  "explica": "Una contingencia es una falla que no es culpa del negocio y que impide los pagos digitales en todas las islas de la estación, o de forma generalizada en la plaza de cobro: por ejemplo, un corte de luz o de internet, una falla técnica o un incidente de seguridad informática. Mientras dura, se debe habilitar el pago en efectivo o con cheque, también en una isla o un carril exclusivo. No es contingencia un adeudo con el proveedor, la falta de contrato, de mantenimiento, de previsión o de personal capacitado, ni una decisión del negocio (artículos 9 y 12 de la norma de gasolinas; 10 y 13 de la de peajes).",
+  "citas": [
+    { "id": "islas", "texto": "Durante el primer semestre de 2027, las Personas Permisionarias deben habilitar la infraestructura necesaria para la recepción de los Medios de Pago Digitales y Electrónicos […] en el cien por ciento (100%) de sus Islas de despacho en cada Estación de Servicio.", "donde": "Transitorio tercero (gasolinas)", "fuente": "gasolinas", "destacada": true },
+    { "id": "transicion", "texto": "Concluido el periodo de transición aplicable, las Personas Concesionarias deberán informar […] que el pago de la Cuota de Peaje, únicamente se podrán realizar a través de Medios de Pago Digitales y Electrónicos, sin perjuicio de las excepciones temporales previstas para casos de Contingencia.", "donde": "Artículo 16, segundo párrafo (peajes)", "fuente": "peajes", "destacada": true },
+    { "id": "cheque", "texto": "Cuando se presente una Contingencia que imposibilite la recepción de Medios de Pago Digitales y Electrónicos, se permitirá el pago en efectivo o cheque.", "donde": "Artículo 15", "fuente": "ley", "destacada": true },
+    { "id": "exclusivas", "texto": "Durante el segundo semestre de 2027, las Personas Permisionarias deben implementar, de manera paulatina, Islas de despacho exclusivas para cobro a través de Medios de Pago Digitales y Electrónicos", "donde": "Transitorio cuarto (gasolinas)", "fuente": "gasolinas" },
+    { "id": "efectivo", "texto": "Durante esta etapa de implementación gradual, las Personas Permisionarias pueden continuar recibiendo pagos en efectivo en las Islas de despacho que no se encuentren sujetas a la obligación de recibir exclusivamente Medios de Pago Digitales y Electrónicos.", "donde": "Transitorio cuarto (gasolinas)", "fuente": "gasolinas" },
+    { "id": "minimo", "texto": "deben cumplir con las siguientes obligaciones: […] Abstenerse de condicionar la aceptación de Medios de Pago Digitales y Electrónicos a un monto mínimo de compra o al cobro de cargos adicionales por su utilización", "donde": "Artículo 5, fracción III (gasolinas)", "fuente": "gasolinas" },
+    { "id": "registro", "texto": "deben cumplir con las siguientes obligaciones: […] Contar con Sistemas de Punto de Venta que permitan registrar las operaciones de venta y pago […] Llevar la Bitácora de Contingencias […] y conservarla por un plazo de cinco años contados a partir del acontecimiento de la o las Contingencias", "donde": "Artículo 5, fracciones IV y V (gasolinas)", "fuente": "gasolinas" },
+    { "id": "dispositivos", "texto": "deben: […] Contar con dispositivos habilitados para recibir pagos mediante códigos QR, tecnología NFC, y cualquier aparato, tarjeta o interfaz que permita la realización de pagos, incluyendo tarjetas de débito y crédito, que cumplan con las especificaciones técnicas y operativas que emita el Banco de México", "donde": "Artículo 7, fracción I (gasolinas)", "fuente": "gasolinas" },
+    { "id": "informar", "texto": "deben: […] Informar a las Personas Usuarias Finales, por los medios disponibles en la Estación de Servicio, los Medios de Pago Digitales y Electrónicos habilitados en la misma.", "donde": "Artículo 7, fracción III (gasolinas)", "fuente": "gasolinas" },
+    { "id": "generalizado", "texto": "que no impliquen un impedimento generalizado en la totalidad de las Islas de despacho de la Estación de Servicio […] no debe ser considerada como una Contingencia, por lo que las Operaciones Económicas correspondientes deben realizarse a través de Medios de Pago Digitales y Electrónicos", "donde": "Artículo 9, último párrafo (gasolinas)", "fuente": "gasolinas" },
+    { "id": "alcance", "texto": "Las Contingencias no deben invocarse para justificar de manera permanente o recurrente el incumplimiento […] cuando la atención de la Contingencia dependa de terceros, la Persona Permisionaria debe reportarla de inmediato al proveedor […] y conservar la información con la que se acredite que se realizó dicho reporte.", "donde": "Artículo 10 (gasolinas)", "fuente": "gasolinas" },
+    { "id": "avisos", "texto": "deben reportar el inicio de la Contingencia sin dilación alguna […] la línea de atención telefónica 079 […] Dentro de las veinticuatro horas siguientes al momento de la conclusión […] deben notificarlo a la Comisión […] así como reportar el fin de dicha Contingencia en la línea de atención telefónica 079.", "donde": "Artículo 11, fracciones II y VII (gasolinas)", "fuente": "gasolinas" },
+    { "id": "atender", "texto": "deben observar el siguiente procedimiento: […] Informar de manera visible a las Personas Usuarias Finales sobre la imposibilidad temporal de recibir los Medios de Pago Digitales y Electrónicos; […] Habilitar la recepción de pagos en términos del artículo 15 de la Ley de Economía Digital durante la Contingencia", "donde": "Artículo 11, fracciones III y IV (gasolinas)", "fuente": "gasolinas" },
+    { "id": "restablecer", "texto": "deben observar el siguiente procedimiento: […] Realizar las acciones que se encuentren a su alcance para restablecer el funcionamiento […] así como verificar su correcto funcionamiento y reanudar su recepción de manera inmediata una vez concluida la Contingencia", "donde": "Artículo 11, fracción V (gasolinas)", "fuente": "gasolinas" },
+    { "id": "bitacora", "texto": "debe contener, al menos, la siguiente información: […] Número de permiso […] Folio único […] Fecha y hora de inicio y conclusión, así como duración […] Descripción de la Contingencia y las causas que la originaron; […] Islas de despacho, Medios de Pago Digitales y Electrónicos, y Sistemas de Punto de Venta afectados", "donde": "Artículo 13, fracciones I a V (gasolinas)", "fuente": "gasolinas" },
+    { "id": "ampliar", "texto": "dentro del plazo de sesenta días naturales siguientes a la entrada en vigor de las presentes Disposiciones, las Personas Permisionarias pueden presentar su solicitud ante la Comisión, […] indicando que carecen de Conectividad", "donde": "Transitorio octavo (gasolinas)", "fuente": "gasolinas" }
+  ],
+  "comparaciones": [
+    {
+      "forma": "pantalla",
+      "titulo": "La pantalla con la que se cobra en una isla",
+      "antes": {
+        "origen": "ilustrativo",
+        "frase": "Esta estación inventada pide una compra mínima y cobra un cargo por usar tarjeta: las dos cosas quedan prohibidas.",
+        "piezas": [
+          { "k": "Total", "v": "$150.00", "grande": true, "cambio": "igual" },
+          { "v": "Compra mínima con tarjeta: $200.00", "cambio": "quita", "tipo": "obligatorio", "cita": "minimo" },
+          { "v": "Cargo por pagar con tarjeta: $5.00", "cambio": "quita", "tipo": "obligatorio", "cita": "minimo" },
+          { "v": "Tarjeta", "boton": "principal", "cambio": "igual" },
+          { "v": "Efectivo", "boton": "secundario", "cambio": "igual" }
+        ]
+      },
+      "despues": {
+        "frase": "El código QR y el NFC se exigen a más tardar el 30 de junio de 2027, y la norma de gasolinas no se queda en estos tres: pide poder recibir «cualquier aparato, tarjeta o interfaz que permita la realización de pagos» (artículo 7, fracción I). Durante una contingencia, el pago en efectivo o cheque se habilita también en las islas exclusivas.",
+        "piezas": [
+          { "k": "Total", "v": "$150.00", "grande": true, "cambio": "igual" },
+          { "v": "Tarjeta", "boton": "principal", "cambio": "igual" },
+          { "v": "Código QR", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "dispositivos" },
+          { "v": "Acercar tarjeta o celular (NFC)", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "dispositivos" },
+          { "v": "Efectivo, durante la transición y si la isla no es exclusiva", "boton": "secundario", "cambio": "cambia", "tipo": "permitido", "cita": "efectivo" },
+          { "v": "Efectivo o cheque, durante una contingencia", "boton": "secundario", "cambio": "nuevo", "tipo": "obligatorio", "cita": "atender" }
+        ]
+      }
+    },
+    {
+      "forma": "flujo",
+      "titulo": "Cuando falla el cobro digital",
+      "antes": {
+        "origen": "ilustrativo",
+        "frase": "En este ejemplo, cada turno decide qué hacer.",
+        "piezas": [
+          { "t": "La terminal de una isla no responde", "cambio": "igual" },
+          { "t": "Se cobra en efectivo", "d": "Sin ver si otra isla puede cobrar con medios digitales.", "cambio": "igual" },
+          { "t": "La terminal vuelve a funcionar", "d": "Nadie anota cuánto duró la falla ni a quién se reportó.", "cambio": "igual" }
+        ]
+      },
+      "despues": {
+        "frase": "Así queda en una gasolinera desde enero de 2027; en una plaza de cobro es parecido (artículo 12 de la norma de peajes). Si la causa es un desastre natural, se siguen además los protocolos y las declaratorias oficiales. Los avisos a la autoridad y al 079, la línea telefónica del gobierno federal, no están aplazados, pero sus canales pueden no estar listos: pregunta a tu área de cumplimiento cómo dejar constancia.",
+        "piezas": [
+          { "t": "La terminal de una isla no responde", "cambio": "igual" },
+          { "t": "¿Otra isla puede cobrar con medios digitales?", "d": "Si puede, no es una contingencia: se cobra ahí o con otro medio digital, y una isla exclusiva no puede pasar a efectivo. En las demás, el efectivo se puede recibir durante la transición, aunque no haya contingencia. Tampoco es contingencia si la causa es del negocio, como un adeudo o la falta de mantenimiento (artículo 12 de la norma de gasolinas).", "cambio": "nuevo", "tipo": "obligatorio", "cita": "generalizado" },
+          { "t": "Si es contingencia, se anota en la bitácora", "d": "Desde qué hora y qué islas y medios de pago afecta. La lista completa de datos está en los artículos 11 y 13 de la norma de gasolinas.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "bitacora" },
+          { "t": "Se reporta al 079", "d": "Sin demora, con los datos de la estación y la causa.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "avisos" },
+          { "t": "Se reporta al proveedor", "d": "De inmediato, si la solución depende de él, y se guarda la prueba del reporte.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "alcance" },
+          { "t": "Se pone un aviso visible y se recibe efectivo o cheque", "d": "En las islas exclusivas, únicamente mientras dura la contingencia. Cada venta se anota en la bitácora.", "cambio": "cambia", "tipo": "obligatorio", "cita": "atender" },
+          { "t": "Se restablece el cobro digital", "d": "Se hace lo que esté al alcance para arreglarlo, se revisa que funcione y se reanuda de inmediato.", "cambio": "cambia", "tipo": "obligatorio", "cita": "restablecer" },
+          { "t": "Se completa la bitácora y se avisa que terminó", "d": "El aviso va a la Comisión Nacional de Energía y al 079, en las 24 horas siguientes.", "cambio": "nuevo", "tipo": "obligatorio", "cita": "avisos" }
+        ]
+      }
+    }
+  ],
+  "industrias": {
+    "comercios": { "alcance": "directo", "porque": "Obliga solo a gasolineras con permiso para vender al público y a concesionarias de carreteras o puentes federales de cuota, también si abren después de la entrada en vigor. Las carreteras estatales concesionadas tendrán sus propias reglas (transitorio décimo de la norma de peajes)." },
+    "agregadores": { "alcance": "indirecto", "porque": "La obligación es de la gasolinera o de la concesionaria. Te toca si les das la terminal, el código QR o el servicio que procesa sus pagos." },
+    "bancos": { "alcance": "indirecto", "porque": "La obligación es de la gasolinera o de la concesionaria. Te toca si tu banco les procesa los pagos con tarjeta o les da un código QR para cobrar." },
+    "ifpe": { "alcance": "indirecto", "porque": "La obligación es de la gasolinera o de la concesionaria. Te toca si les das un código QR u otro servicio para cobrar." }
+  },
+  "revisar": [
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["comercios"], "t": "Que ninguna isla ni caseta pida un monto mínimo ni cobre un cargo adicional por pagar con medios digitales. Ningún transitorio aplaza este punto, y la norma de peajes dice lo mismo (artículo 6, fracción III).", "cita": "minimo", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["comercios"], "t": "Que la gente vea qué medios de pago digitales están habilitados. En una plaza de cobro se informa antes de entrar al carril y, si no todas las casetas son iguales, se señala cuáles reciben pago digital y cuáles todavía efectivo (artículos 15 y 16 de la norma de peajes).", "cita": "informar", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["comercios"], "t": "Que el sistema de punto de venta de cada gasolinera registre siempre las ventas y sus pagos, no solo durante una contingencia.", "cita": "registro", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["comercios"], "t": "Que no se registre como contingencia una falla que deja a otra isla cobrando con medios digitales. En una isla o un carril exclusivo, esas ventas siguen siendo digitales; en los demás, el efectivo se puede recibir durante la transición (transitorio cuarto de las dos normas). Las normas no aclaran qué pasa si en todas falla un solo medio de pago, o si en una plaza de cobro falla una parte de las casetas: pregunta a tu área de cumplimiento.", "cita": "generalizado", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "flujo", "industrias": ["comercios"], "t": "Que durante una contingencia haya un aviso visible y se reciba efectivo o cheque, también en una isla o un carril exclusivo. En una plaza de cobro, el aviso dice además qué medios de pago sí se reciben (artículo 12 de la norma de peajes).", "cita": "atender", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "datos", "industrias": ["comercios"], "t": "Que la bitácora esté siempre al día, guarde cada venta o cruce cobrado durante la contingencia, se conserve cinco años y se pueda entregar cuando la autoridad la pida (artículos 5 y 13 de la norma de gasolinas; 6 y 14 de la de peajes).", "cita": "registro", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["comercios"], "t": "Que las contingencias no se usen de manera permanente o recurrente para justificar que no se cumple. Los medios digitales y su conexión a internet deben funcionar de forma continua y segura (artículo 5, fracción II, de la norma de gasolinas y 6, fracción II, de la de peajes).", "cita": "alcance", "desde": "2027-01" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["comercios"], "t": "Que alguien avise al 079 en cuanto empieza una contingencia y, en las 24 horas siguientes a que termina, al 079 y a la autoridad. Ningún transitorio aplaza estos avisos; la fecha está por confirmar porque la autoridad tiene 60 días naturales para abrir la plataforma y 60 días hábiles para coordinar la línea.", "cita": "avisos", "desde": "por confirmar" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["comercios"], "t": "Que todas las islas y todas las casetas reciban código QR, NFC, tarjeta y cualquier otro medio digital, con personal capacitado y las especificaciones de Banco de México (artículo 7 de la norma de gasolinas; 8 y transitorio tercero de la de peajes). La autoridad puede pedir información del avance antes de esa fecha.", "cita": "islas", "hasta": "2027-06-30" },
+    { "tipo": "obligatorio", "toca": "proceso", "industrias": ["comercios"], "t": "Que entre julio y diciembre se abran, poco a poco, islas y carriles exclusivos para pago digital, y que se reporte a la autoridad; las normas no dicen cuántos. En una plaza de cobro, según su diseño, se empieza por la derecha de quien maneja y se termina en la extrema izquierda (transitorio cuarto de la norma de peajes).", "cita": "exclusivas", "hasta": "2027-12-31" },
+    { "tipo": "obligatorio", "toca": "pantalla", "industrias": ["comercios"], "t": "Que cada plaza de cobro pueda avisar, cuando concluya la transición, que la cuota se paga únicamente con medios digitales, salvo en una contingencia. La fecha está por confirmar porque la norma de peajes no dice qué día concluye.", "cita": "transicion", "desde": "por confirmar" },
+    { "tipo": "permitido", "toca": "proceso", "industrias": ["comercios"], "t": "Revisa si alguna estación o plaza está en una zona sin internet fijo, móvil ni satelital: de manera excepcional puedes pedir más tiempo, y la autoridad decide si lo da. La solicitud vence entre el 4 y el 6 de marzo de 2027 para una gasolinera, y entre el 4 y el 7 para una plaza de cobro, según cómo se cuente el plazo; el formato puede publicarse hasta el final de ese mismo plazo de 60 días naturales.", "cita": "ampliar" },
+    { "tipo": "recomendado", "toca": "proceso", "industrias": ["comercios"], "t": "Revisa los carriles que cobran con TAG, el dispositivo que identifica al vehículo y que la norma de peajes reconoce como medio de pago electrónico (artículo 3, fracción XIV). Esa norma pide además código QR, NFC y tarjeta en todas las casetas, sin exceptuar las automáticas: pregunta a tu área de cumplimiento si esos carriles necesitan más equipo." },
+    { "tipo": "recomendado", "toca": "datos", "industrias": ["agregadores", "bancos", "ifpe"], "t": "Revisa si das un folio cuando una gasolinera o una plaza de cobro te reporta una falla, con la hora en que empezó y terminó y los equipos afectados. Su bitácora pide el nombre de tu empresa y ese folio, u otra prueba del reporte, cuando exista (artículo 13, fracción VII, de la norma de gasolinas; 14, fracción VIII, de la de peajes)." },
+    { "tipo": "recomendado", "toca": "flujo", "industrias": ["agregadores", "bancos"], "t": "Revisa si las terminales que das a gasolineras y plazas de cobro permiten cobrar con código QR; si no, esos negocios necesitan otro equipo. La Ley de Economía Digital prevé que Banco de México, junto con la Comisión Nacional Bancaria y de Valores, pueda pedirlo a las entidades financieras que dan terminales (artículo 19, fracción IV)." },
+    { "tipo": "recomendado", "toca": "contrato", "industrias": ["agregadores", "bancos", "ifpe"], "t": "Revisa si alguna configuración o contrato pide un monto mínimo o suma un cargo por pagar con medios digitales en una gasolinera o en una caseta: esos negocios no pueden aplicarlo." }
+  ],
+  "fuentes": [
+    { "id": "gasolinas", "titulo": "Acuerdo de la Comisión Nacional de Energía con las disposiciones para la recepción de medios de pago digitales y electrónicos en el expendio al público de gasolinas y diésel (DOF, 31 de diciembre de 2026)", "corto": "Disposiciones para gasolinas y diésel, 2026", "url": "https://sidof.segob.gob.mx/notas/docFuente/5810084" },
+    { "id": "peajes", "titulo": "Acuerdo de la Secretaría de Infraestructura, Comunicaciones y Transportes con las disposiciones para el cobro de peaje a través de medios de pago digitales y electrónicos, en caminos y puentes federales concesionados (DOF, 31 de diciembre de 2026)", "corto": "Disposiciones para peajes, 2026", "url": "https://sidof.segob.gob.mx/notas/docFuente/5810088" },
+    { "id": "ley", "titulo": "Ley de Economía Digital para Pagos Digitales y Electrónicos (DOF, 4 de noviembre de 2026)", "corto": "Ley de Economía Digital", "url": "https://sidof.segob.gob.mx/notas/docFuente/5803017" },
+    { "id": "inhabiles-energia", "titulo": "Días inhábiles en la Comisión Nacional de Energía, diciembre de 2026 y año 2027 (DOF, 18 de diciembre de 2026)", "url": "https://sidof.segob.gob.mx/notas/docFuente/5808224" },
+    { "id": "inhabiles-sict", "titulo": "Días no hábiles en la Secretaría de Infraestructura, Comunicaciones y Transportes, diciembre de 2026 y enero de 2027 (DOF, 1 de diciembre de 2026)", "url": "https://sidof.segob.gob.mx/notas/docFuente/5806117" }
+  ],
+  "relacionado": { "texto": "Leer cuándo se deposita un cobro con tarjeta", "ruta": "/notas/deposito-el-mismo-dia/" },
+  "en": "From January 2027, gas stations and federally concessioned toll roads and bridges in Mexico may not set a minimum amount or add a surcharge for digital payments. By June 30, every pump island and toll booth must accept them; by December 31, digital-only islands and lanes must be phased in. The stated goal is digital-only payment, but neither rule says when the cash transition ends."
+}
